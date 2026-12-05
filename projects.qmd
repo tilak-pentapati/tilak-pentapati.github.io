@@ -1,6 +1,5 @@
 ---
-title: "Projects"
-subtitle: "Twelve reproducible analyses in Python and R plus an external engineering showcase — filter by method, tool, or keyword."
+title: "My Projects"
 listing:
   contents: 
     - "projects/python/*/index.qmd"
@@ -16,7 +15,7 @@ listing:
 
 ```{=html}
 <script>
-// Enhance "Live data" chips (cards + sidebar) and mark external showcase cards.
+// Enhance "Live data" card chips and mark external showcase cards.
 // Re-runs when Quarto's list.js filters or sorts the listing.
 document.addEventListener("DOMContentLoaded", function () {
   function enhanceListing() {
@@ -24,11 +23,6 @@ document.addEventListener("DOMContentLoaded", function () {
       if (chip.textContent.trim() === "Live data") {
         chip.classList.add("live-category");
         chip.textContent = "Live · updated nightly";
-      }
-    });
-    document.querySelectorAll(".quarto-listing-category .category").forEach(function (cat) {
-      if (cat.dataset.category === "TGl2ZSUyMGRhdGE=" && !cat.classList.contains("live-sidebar-cat")) {
-        cat.classList.add("live-sidebar-cat");
       }
     });
     document.querySelectorAll(".quarto-listing .quarto-grid-item").forEach(function (card) {
