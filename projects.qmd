@@ -1,5 +1,6 @@
 ---
-title: "My Projects"
+title: "Projects"
+subtitle: "Twelve reproducible analyses in Python and R plus an external engineering showcase — filter by method, tool, or keyword."
 listing:
   contents: 
     - "projects/python/*/index.qmd"
@@ -15,14 +16,48 @@ listing:
 
 ```{=html}
 <script>
-// Pages with the "Live data" category are re-executed nightly: give that chip a live style.
+// Enhance "Live data" chips (cards + sidebar) and mark external showcase cards.
+// Re-runs when Quarto's list.js filters or sorts the listing.
 document.addEventListener("DOMContentLoaded", function () {
-  document.querySelectorAll(".quarto-listing .listing-category").forEach(function (chip) {
-    if (chip.textContent.trim() === "Live data") {
-      chip.classList.add("live-category");
-      chip.textContent = "Live · updated nightly";
-    }
-  });
+  function enhanceListing() {
+    document.querySelectorAll(".quarto-listing .listing-category").forEach(function (chip) {
+      if (chip.textContent.trim() === "Live data") {
+        chip.classList.add("live-category");
+        chip.textContent = "Live · updated nightly";
+      }
+    });
+    document.querySelectorAll(".quarto-listing-category .category").forEach(function (cat) {
+      if (cat.dataset.category === "TGl2ZSUyMGRhdGE=" && !cat.classList.contains("live-sidebar-cat")) {
+        cat.classList.add("live-sidebar-cat");
+      }
+    });
+    document.querySelectorAll(".quarto-listing .quarto-grid-item").forEach(function (card) {
+      var link = card.closest("a[href]") || card.querySelector("a[href]");
+      if (!link) return;
+      var url;
+      try {
+        url = new URL(link.getAttribute("href") || "", window.location.href);
+      } catch (e) {
+        return;
+      }
+      var isExternal = (url.origin !== window.location.origin) || !url.pathname.includes("/projects/");
+      if (isExternal && !card.querySelector(".ext-badge")) {
+        var title = card.querySelector(".listing-title");
+        if (title) {
+          var badge = document.createElement("span");
+          badge.className = "ext-badge";
+          badge.title = "Opens external project showcase";
+          badge.innerHTML = ' <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> (external showcase)</span>';
+          title.appendChild(badge);
+        }
+      }
+    });
+  }
+  enhanceListing();
+  var listEl = document.querySelector(".quarto-listing .list");
+  if (listEl) {
+    new MutationObserver(enhanceListing).observe(listEl, { childList: true, subtree: true });
+  }
 });
 </script>
 ```

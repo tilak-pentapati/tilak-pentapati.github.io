@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>My Projects – Jay Tilak Pentapati</title>
+<title>Projects – Jay Tilak Pentapati</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -50,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-0f05cba98e93abd5bfacabf37e46c573.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fc0e31d79c953a8fa7f54c20372d8b39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-17c3d6e687752a0c3987621f9c76a35b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-fc0e31d79c953a8fa7f54c20372d8b39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-8f62a5a86913e2d802f71b5a8ea0fb7c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-10f3c5bbc357df3602ea864d5c27a3b8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-8f62a5a86913e2d802f71b5a8ea0fb7c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -140,10 +140,12 @@ window.Quarto = {
 };
 </script>
 
-<meta property="og:title" content="My Projects – Jay Tilak Pentapati">
+<meta property="og:title" content="Projects – Jay Tilak Pentapati">
+<meta property="og:description" content="Twelve reproducible analyses in Python and R plus an external engineering showcase — filter by method, tool, or keyword.">
 <meta property="og:image" content="https://tilak-pentapati.github.io/projects/python/energy_inequality/thumbnail.svg">
 <meta property="og:site_name" content="Jay Tilak Pentapati">
-<meta name="twitter:title" content="My Projects – Jay Tilak Pentapati">
+<meta name="twitter:title" content="Projects – Jay Tilak Pentapati">
+<meta name="twitter:description" content="Twelve reproducible analyses in Python and R plus an external engineering showcase — filter by method, tool, or keyword.">
 <meta name="twitter:image" content="https://tilak-pentapati.github.io/projects/python/energy_inequality/thumbnail.svg">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -374,7 +376,8 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">My Projects</h1>
+<h1 class="title">Projects</h1>
+<p class="subtitle lead">Twelve reproducible analyses in Python and R plus an external engineering showcase — filter by method, tool, or keyword.</p>
 </div>
 
 
@@ -392,14 +395,48 @@ window.Quarto = {
 
 
 <script>
-// Pages with the "Live data" category are re-executed nightly: give that chip a live style.
+// Enhance "Live data" chips (cards + sidebar) and mark external showcase cards.
+// Re-runs when Quarto's list.js filters or sorts the listing.
 document.addEventListener("DOMContentLoaded", function () {
-  document.querySelectorAll(".quarto-listing .listing-category").forEach(function (chip) {
-    if (chip.textContent.trim() === "Live data") {
-      chip.classList.add("live-category");
-      chip.textContent = "Live · updated nightly";
-    }
-  });
+  function enhanceListing() {
+    document.querySelectorAll(".quarto-listing .listing-category").forEach(function (chip) {
+      if (chip.textContent.trim() === "Live data") {
+        chip.classList.add("live-category");
+        chip.textContent = "Live · updated nightly";
+      }
+    });
+    document.querySelectorAll(".quarto-listing-category .category").forEach(function (cat) {
+      if (cat.dataset.category === "TGl2ZSUyMGRhdGE=" && !cat.classList.contains("live-sidebar-cat")) {
+        cat.classList.add("live-sidebar-cat");
+      }
+    });
+    document.querySelectorAll(".quarto-listing .quarto-grid-item").forEach(function (card) {
+      var link = card.closest("a[href]") || card.querySelector("a[href]");
+      if (!link) return;
+      var url;
+      try {
+        url = new URL(link.getAttribute("href") || "", window.location.href);
+      } catch (e) {
+        return;
+      }
+      var isExternal = (url.origin !== window.location.origin) || !url.pathname.includes("/projects/");
+      if (isExternal && !card.querySelector(".ext-badge")) {
+        var title = card.querySelector(".listing-title");
+        if (title) {
+          var badge = document.createElement("span");
+          badge.className = "ext-badge";
+          badge.title = "Opens external project showcase";
+          badge.innerHTML = ' <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> (external showcase)</span>';
+          title.appendChild(badge);
+        }
+      }
+    });
+  }
+  enhanceListing();
+  var listEl = document.querySelector(".quarto-listing .list");
+  if (listEl) {
+    new MutationObserver(enhanceListing).observe(listEl, { childList: true, subtree: true });
+  }
 });
 </script>
 
@@ -430,7 +467,7 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
 </div>
 <div class="list grid quarto-listing-cols-3">
-<div class="g-col-1" data-index="0" data-categories="UHl0aG9uJTJDU3BhdGlhbCUyMEFuYWx5c2lzJTJDU3BhdGlhbCUyMEVjb25vbWV0cmljcyUyQ0VuZXJneQ==" data-listing-date-sort="1725145200000" data-listing-file-modified-sort="1793549007488" data-listing-date-modified-sort="1793059200000" data-listing-reading-time-sort="61" data-listing-word-count-sort="12006">
+<div class="g-col-1" data-index="0" data-categories="UHl0aG9uJTJDU3BhdGlhbCUyMEFuYWx5c2lzJTJDU3BhdGlhbCUyMEVjb25vbWV0cmljcyUyQ0VuZXJneQ==" data-listing-date-sort="1725145200000" data-listing-file-modified-sort="1796501414518" data-listing-date-modified-sort="1793059200000" data-listing-reading-time-sort="61" data-listing-word-count-sort="12006">
 <a href="./projects/python/energy_inequality/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -463,7 +500,7 @@ Sep 1, 2024
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="1" data-categories="UiUyQ1NwYXRpYWwlMjBNb2RlbGxpbmclMkNNdWx0aWxldmVsJTIwTW9kZWxsaW5nJTJDR1dSJTJDU3BhdGlvLVRlbXBvcmFsJTIwQW5hbHlzaXM=" data-listing-date-sort="1715814000000" data-listing-file-modified-sort="1792951433873" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="39" data-listing-word-count-sort="7630">
+<div class="g-col-1" data-index="1" data-categories="UiUyQ1NwYXRpYWwlMjBNb2RlbGxpbmclMkNNdWx0aWxldmVsJTIwTW9kZWxsaW5nJTJDR1dSJTJDU3BhdGlvLVRlbXBvcmFsJTIwQW5hbHlzaXM=" data-listing-date-sort="1715814000000" data-listing-file-modified-sort="1796501414531" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="39" data-listing-word-count-sort="7630">
 <a href="./projects/r/stm_covid/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -498,7 +535,7 @@ May 16, 2024
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="2" data-categories="UiUyQ1NwYXRpYWwlMjBFY29ub21ldHJpY3MlMkNTcGF0aWFsJTIwQW5hbHlzaXMlMkNBaXJibmI=" data-listing-date-sort="1710979200000" data-listing-file-modified-sort="1792951433872" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="25" data-listing-word-count-sort="4946">
+<div class="g-col-1" data-index="2" data-categories="UiUyQ1NwYXRpYWwlMjBFY29ub21ldHJpY3MlMkNTcGF0aWFsJTIwQW5hbHlzaXMlMkNBaXJibmI=" data-listing-date-sort="1710979200000" data-listing-file-modified-sort="1796501414530" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="25" data-listing-word-count-sort="4946">
 <a href="./projects/r/se_m_airbnb/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -531,7 +568,7 @@ Mar 21, 2024
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="3" data-categories="UHl0aG9uJTJDU3BhdGlhbCUyMEFuYWx5c2lzJTJDTGl2ZSUyMGRhdGE=" data-listing-date-sort="1709510400000" data-listing-file-modified-sort="1792951433871" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="27" data-listing-word-count-sort="5259">
+<div class="g-col-1" data-index="3" data-categories="UHl0aG9uJTJDU3BhdGlhbCUyMEFuYWx5c2lzJTJDTGl2ZSUyMGRhdGE=" data-listing-date-sort="1709510400000" data-listing-file-modified-sort="1796501414526" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="27" data-listing-word-count-sort="5259">
 <a href="./projects/python/satellites_overhead/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -562,7 +599,7 @@ Mar 4, 2024
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="4" data-categories="UiUyQ1NwYXRpYWwlMjBBbmFseXNpcyUyQ0FpcmJuYg==" data-listing-date-sort="1704844800000" data-listing-file-modified-sort="1792951433872" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="38" data-listing-word-count-sort="7513">
+<div class="g-col-1" data-index="4" data-categories="UiUyQ1NwYXRpYWwlMjBBbmFseXNpcyUyQ0FpcmJuYg==" data-listing-date-sort="1704844800000" data-listing-file-modified-sort="1796501414530" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="38" data-listing-word-count-sort="7513">
 <a href="./projects/r/airbnb_sf/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -593,7 +630,7 @@ Jan 10, 2024
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="5" data-categories="UiUyQ1NwYXRpYWwlMjBFY29ub21ldHJpY3MlMkNPTFMlMjBSZWdyZXNzaW9u" data-listing-date-sort="1704672000000" data-listing-file-modified-sort="1792951433871" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="39" data-listing-word-count-sort="7640">
+<div class="g-col-1" data-index="5" data-categories="UiUyQ1NwYXRpYWwlMjBFY29ub21ldHJpY3MlMkNPTFMlMjBSZWdyZXNzaW9u" data-listing-date-sort="1704672000000" data-listing-file-modified-sort="1796501414528" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="39" data-listing-word-count-sort="7640">
 <a href="./projects/r/GCH_census/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -624,7 +661,7 @@ Jan 8, 2024
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="6" data-categories="UHl0aG9uJTJDQmlnJTIwRGF0YSUyMEFuYWx5dGljcyUyQ01hY2hpbmUlMjBMZWFybmluZyUyQ1BDQQ==" data-listing-date-sort="1703894400000" data-listing-file-modified-sort="1792951433870" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="21" data-listing-word-count-sort="4035">
+<div class="g-col-1" data-index="6" data-categories="UHl0aG9uJTJDQmlnJTIwRGF0YSUyMEFuYWx5dGljcyUyQ01hY2hpbmUlMjBMZWFybmluZyUyQ1BDQQ==" data-listing-date-sort="1703894400000" data-listing-file-modified-sort="1796501414508" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="21" data-listing-word-count-sort="4035">
 <a href="./projects/python/SP500_comp/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -657,7 +694,7 @@ Dec 30, 2023
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="7" data-categories="UiUyQ01hY2hpbmUlMjBMZWFybmluZyUyQ0hlYWx0aGNhcmUlMjBBbmFseXRpY3MlMkNEYXRhJTIwUHJlcHJvY2Vzc2luZw==" data-listing-date-sort="1703894400000" data-listing-file-modified-sort="1792951433872" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="31" data-listing-word-count-sort="6098">
+<div class="g-col-1" data-index="7" data-categories="UiUyQ01hY2hpbmUlMjBMZWFybmluZyUyQ0hlYWx0aGNhcmUlMjBBbmFseXRpY3MlMkNEYXRhJTIwUHJlcHJvY2Vzc2luZw==" data-listing-date-sort="1703894400000" data-listing-file-modified-sort="1796501414529" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="31" data-listing-word-count-sort="6098">
 <a href="./projects/r/StrokePredictionModel/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -690,7 +727,7 @@ Dec 30, 2023
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="8" data-categories="UHl0aG9uJTJDU3BhdGlhbCUyMEFuYWx5c2lzJTJDUmV0YWlsJTIwQW5hbHl0aWNzJTJDTmV0d29yayUyMEFuYWx5c2lz" data-listing-date-sort="1702598400000" data-listing-file-modified-sort="1792951433871" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="22" data-listing-word-count-sort="4375">
+<div class="g-col-1" data-index="8" data-categories="UHl0aG9uJTJDU3BhdGlhbCUyMEFuYWx5c2lzJTJDUmV0YWlsJTIwQW5hbHl0aWNzJTJDTmV0d29yayUyMEFuYWx5c2lz" data-listing-date-sort="1702598400000" data-listing-file-modified-sort="1796501414520" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="22" data-listing-word-count-sort="4375">
 <a href="./projects/python/retail_site_select/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -723,7 +760,7 @@ Dec 15, 2023
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="9" data-categories="UiUyQ1NvY2lhbCUyMFN1cnZleSUyMEFuYWx5c2lz" data-listing-date-sort="1701129600000" data-listing-file-modified-sort="1792951433872" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="41" data-listing-word-count-sort="8188">
+<div class="g-col-1" data-index="9" data-categories="UiUyQ1NvY2lhbCUyMFN1cnZleSUyMEFuYWx5c2lz" data-listing-date-sort="1701129600000" data-listing-file-modified-sort="1796501414530" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="41" data-listing-word-count-sort="8188">
 <a href="./projects/r/aps_eda/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -752,7 +789,7 @@ Nov 28, 2023
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="10" data-categories="UHl0aG9uJTJDUHlTcGFyayUyQ0JpZyUyMERhdGElMjBBbmFseXRpY3MlMkNTcGF0aWFsJTIwQW5hbHlzaXM=" data-listing-date-sort="1700524800000" data-listing-file-modified-sort="1792951433870" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="7" data-listing-word-count-sort="1330">
+<div class="g-col-1" data-index="10" data-categories="UHl0aG9uJTJDUHlTcGFyayUyQ0JpZyUyMERhdGElMjBBbmFseXRpY3MlMkNTcGF0aWFsJTIwQW5hbHlzaXM=" data-listing-date-sort="1700524800000" data-listing-file-modified-sort="1796501414508" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="7" data-listing-word-count-sort="1330">
 <a href="./projects/python/bd_gps/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -785,7 +822,7 @@ Nov 21, 2023
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="11" data-categories="UHl0aG9uJTJDU3BhdGlhbCUyMEFuYWx5c2lz" data-listing-date-sort="1698274800000" data-listing-file-modified-sort="1792951433871" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="23" data-listing-word-count-sort="4521">
+<div class="g-col-1" data-index="11" data-categories="UHl0aG9uJTJDU3BhdGlhbCUyMEFuYWx5c2lz" data-listing-date-sort="1698274800000" data-listing-file-modified-sort="1796501414528" data-listing-date-modified-sort="1792796400000" data-listing-reading-time-sort="23" data-listing-word-count-sort="4521">
 <a href="./projects/python/stPopLCR/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -854,6 +891,38 @@ document.addEventListener("click", function (e) {
   if (link && link.closest(".quarto-listing")) {
     link.setAttribute("target", "_blank");
     link.setAttribute("rel", "noopener noreferrer");
+  }
+});
+
+// Progressive UX enhancements for long technical project pages (zero freeze impact):
+// 1) Wrap bare wide tables in .table-responsive so narrow viewports never overflow.
+// 2) Add a subtle 2px reading progress bar at the top of the viewport.
+document.addEventListener("DOMContentLoaded", function () {
+  var main = document.querySelector("main.content");
+  if (main) {
+    main.querySelectorAll("table").forEach(function (tbl) {
+      if (tbl.closest(".table-responsive, .dt-container, .pagedtable-wrapper, .gt_table")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "table-responsive";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  if (document.getElementById("project-summary")) {
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var update = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
   }
 });
 </script>
@@ -1282,13 +1351,13 @@ document.addEventListener("click", function (e) {
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
     <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/tilak-pentapati">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank">
       <i class="bi bi-github" role="img" aria-label="GitHub">
 </i> 
     </a>
   </li>  
     <li class="nav-item compact">
-    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank">
       <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
 </i> 
     </a>

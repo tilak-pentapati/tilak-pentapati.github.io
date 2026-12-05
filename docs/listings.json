@@ -19,9 +19,10 @@
   {
     "listing": "/index.html",
     "items": [
+      "/projects/python/energy_inequality/index.html",
       "/projects/r/stm_covid/index.html",
-      "/projects/r/StrokePredictionModel/index.html",
-      "/projects/python/satellites_overhead/index.html"
+      "/projects/python/satellites_overhead/index.html",
+      "/projects/r/StrokePredictionModel/index.html"
     ]
   }
 ]

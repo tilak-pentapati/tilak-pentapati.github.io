@@ -134,6 +134,15 @@ code, pre, kbd, samp { font-family: $font-family-monospace, ui-monospace, Menlo,
     border: 1px solid rgba($success, 0.45);
     background: rgba($success, 0.1);
   }
+
+  .es-sep {
+    color: $secondary;
+    margin: 0 0.15rem;
+  }
+
+  .es-code-link {
+    font-weight: 500;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -199,6 +208,29 @@ $ack-icon: if(lightness($body-bg) < 50%, $ack-yellow, #9a7400);
   font-weight: 600;
 }
 
+.quarto-listing-category .category.live-sidebar-cat {
+  color: $success;
+  font-weight: 600;
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: $success;
+    margin-right: 0.35rem;
+    vertical-align: 0.08rem;
+  }
+}
+
+.ext-badge {
+  font-size: 0.78em;
+  color: $secondary;
+  margin-left: 0.25rem;
+  vertical-align: 0.05em;
+}
+
 @media (max-width: 575.98px) {
   .eng-summary .es-row {
     grid-template-columns: 1fr;
@@ -207,8 +239,99 @@ $ack-icon: if(lightness($body-bg) < 50%, $ack-yellow, #9a7400);
 }
 
 // ---------------------------------------------------------------------------
+// Project listing cards (home Featured work + Projects page)
+// ---------------------------------------------------------------------------
+.quarto-grid-item {
+  border-radius: $es-radius !important;
+  border: 1px solid rgba($body-color, 0.12) !important;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: rgba($primary, 0.45) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.32, 0.08));
+  }
+
+  .card-img-top {
+    overflow: hidden;
+    border-bottom: 1px solid rgba($body-color, 0.08);
+  }
+
+  img.thumbnail-image {
+    transition: transform 0.25s ease;
+  }
+
+  &:hover img.thumbnail-image {
+    transform: scale(1.025);
+  }
+
+  .listing-title {
+    font-family: $headings-font-family;
+    line-height: 1.3;
+  }
+
+  .listing-description {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+}
+
+// Soften glare on light-background SVG thumbnails in dark mode.
+body.quarto-dark .quarto-grid-item img.thumbnail-image[src$=".svg"] {
+  filter: brightness(0.93) contrast(1.02);
+}
+
+.featured-cta {
+  margin-top: 0.25rem;
+  font-weight: 600;
+}
+
+// ---------------------------------------------------------------------------
 // About page (index.qmd)
 // ---------------------------------------------------------------------------
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0 1.6rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba($body-color, 0.12);
+  border-radius: $es-radius;
+  background: rgba($primary, 0.035);
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+
+    p { margin: 0; }
+  }
+
+  .stat-num {
+    display: block;
+    font-family: $headings-font-family;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: $primary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-label {
+    display: block;
+    font-size: 0.78rem;
+    color: $secondary;
+    line-height: 1.3;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .interest-chips {
   margin: 0.5rem 0 1.5rem;
 
@@ -216,17 +339,29 @@ $ack-icon: if(lightness($body-bg) < 50%, $ack-yellow, #9a7400);
   p {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.45rem;
     margin: 0;
   }
 
-  span {
+  span,
+  a {
     white-space: nowrap;
-    padding: 0.2rem 0.75rem;
+    padding: 0.24rem 0.78rem;
     border-radius: 999px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     border: 1px solid rgba($primary, 0.35);
     background: rgba($primary, 0.07);
+    color: $body-color;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  a:hover,
+  a:focus-visible {
+    background: rgba($primary, 0.16);
+    border-color: $primary;
+    color: $primary;
+    transform: translateY(-1px);
   }
 }
 
@@ -286,18 +421,44 @@ $ack-icon: if(lightness($body-bg) < 50%, $ack-yellow, #9a7400);
   height: 100%;
   border: 1px solid rgba($body-color, 0.12);
   border-radius: $es-radius;
-  padding: 0.7rem 0.9rem;
+  padding: 0.85rem 1rem;
+  background: rgba($body-color, 0.015);
+  transition: border-color 0.15s ease;
+
+  &:hover {
+    border-color: rgba($primary, 0.35);
+  }
 
   .skill-head {
+    display: block;
     font-weight: 700;
-    font-size: 0.8rem;
-    letter-spacing: 0.06em;
+    font-size: 0.78rem;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     color: $secondary;
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.5rem;
   }
 
   p:last-child { margin-bottom: 0; }
+}
+
+.skill-tags {
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0;
+  }
+
+  span {
+    display: inline-block;
+    font-size: 0.82rem;
+    line-height: 1.25;
+    padding: 0.18rem 0.55rem;
+    border-radius: 0.35rem;
+    border: 1px solid rgba($body-color, 0.14);
+    background: rgba($body-color, 0.04);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -337,7 +498,28 @@ $viz-dark: lightness($body-bg) < 50%;
   .wm-pop-area { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: $secondary; }
   .wm-pop-title { font-weight: 700; color: $link-color; text-decoration: none; }
   .wm-pop-link { font-size: 0.82rem; }
-  .wm-reset { width: 34px; height: 34px; border: 2px solid rgba(0, 0, 0, 0.2); cursor: pointer; font-size: 1rem; }
+  .wm-ctrl-group {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+  .wm-reset {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    cursor: pointer;
+    font-size: 1rem;
+    display: grid;
+    place-items: center;
+    &:hover { background: rgba($primary, 0.12); }
+    & + .wm-reset { border-top: 1px solid rgba($body-color, 0.16); }
+  }
+  .wm-uk {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
 }
 
 .wm-chips {
@@ -358,7 +540,14 @@ $viz-dark: lightness($body-bg) < 50%;
   color: $body-color;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   &:hover, &:focus-visible { background: rgba($primary, 0.16); color: $body-color; }
+  &.is-active {
+    background: $primary;
+    border-color: $primary;
+    color: $body-bg;
+    .bi { color: $body-bg; }
+  }
   .bi { color: $primary; }
 }
 .wm-chip-off { border-style: dashed; }
@@ -409,19 +598,89 @@ $viz-dark: lightness($body-bg) < 50%;
 .sn-legend {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.3rem 1rem;
   font-size: 0.8rem;
   color: $secondary;
   margin-top: 0.4rem;
 }
+.sn-meta {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+}
 .sn-key { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: -0.05rem; }
 .sn-key-project { background: var(--viz-project); }
 .sn-key-method { background: var(--viz-method); }
 .sn-key-tool { background: var(--viz-tool); }
-.sn-info { min-height: 3.2rem; font-size: 0.9rem; margin-top: 0.4rem; }
+.sn-info { min-height: 3.2rem; font-size: 0.9rem; margin-top: 0.45rem; }
 .sn-hint { color: $secondary; }
+.sn-clear {
+  margin-left: 0.45rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid rgba($body-color, 0.25);
+  background: transparent;
+  color: $secondary;
+  cursor: pointer;
+  vertical-align: 0.05rem;
+  &:hover, &:focus-visible { border-color: $primary; color: $primary; }
+}
 .network-controls form { --label-width: auto; }
 .network-controls form > label { margin-right: 0.5rem; }
+
+// ---------------------------------------------------------------------------
+// Reading progress bar (long technical project pages) & 404 recovery layout
+// ---------------------------------------------------------------------------
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 0;
+  background: $primary;
+  z-index: 1050;
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+.not-found-box {
+  max-width: 34rem;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid rgba($body-color, 0.14);
+  border-left: 4px solid $primary;
+  border-radius: $es-radius;
+  background: rgba($primary, 0.035);
+
+  p:last-child { margin-bottom: 0; }
+}
+
+.not-found-actions {
+  margin: 0.9rem 0;
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quarto-grid-item,
+  .quarto-grid-item img.thumbnail-image,
+  .interest-chips a,
+  .reading-progress {
+    transition: none;
+  }
+  .quarto-grid-item:hover,
+  .quarto-grid-item:hover img.thumbnail-image,
+  .interest-chips a:hover {
+    transform: none;
+  }
+}
 
 /* ---- Interactive tables (itables / DataTables) -----------------------
    DataTables ships a white container; follow the site theme instead.
@@ -435,8 +694,16 @@ body.quarto-dark .dt-container {
   input, select { background-color: transparent; color: inherit; }
 }
 
-/* Long bare URLs (e.g. in reference lists) must wrap on phones. */
+/* Long bare URLs and inline code formulas must wrap cleanly on phones. */
 a.uri, .csl-entry a { overflow-wrap: anywhere; }
+p code:not(.sourceCode),
+li code:not(.sourceCode),
+td code:not(.sourceCode),
+dd code:not(.sourceCode),
+th code:not(.sourceCode) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
 /* Numbered display equations scroll inside themselves rather than widening the page. */
 .katex-display { overflow-x: auto; overflow-y: hidden; }

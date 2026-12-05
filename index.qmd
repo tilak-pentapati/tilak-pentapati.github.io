@@ -29,14 +29,15 @@ about:
 listing:
   id: featured
   contents:
+    - projects/python/energy_inequality/index.qmd
     - projects/r/stm_covid/index.qmd
-    - projects/r/StrokePredictionModel/index.qmd
     - projects/python/satellites_overhead/index.qmd
+    - projects/r/StrokePredictionModel/index.qmd
   type: grid
-  grid-columns: 3
-  fields: [image, title, description]
-  max-description-length: 140
-  image-height: 140px
+  grid-columns: 2
+  fields: [image, date, title, description]
+  max-description-length: 155
+  image-height: 185px
   sort: false
 ---
 
@@ -45,13 +46,40 @@ in engineering has shaped both how I approach problems and my broader
 philosophical outlook. I try to keep in mind a phrase from Carl Sagan's book:
 "Look again at that dot. That's here. That's home. That's us."
 
+::: {.stat-strip role="region" aria-label="Portfolio highlights"}
+::: {.stat-item}
+[13]{.stat-num}
+[Published projects]{.stat-label}
+:::
+
+::: {.stat-item}
+[Python & R]{.stat-num}
+[Dual-stack pipelines]{.stat-label}
+:::
+
+::: {.stat-item}
+[35,672]{.stat-num}
+[LSOAs · 15-yr study]{.stat-label}
+:::
+
+::: {.stat-item}
+[Nightly]{.stat-num}
+[Live orbital TLE feed]{.stat-label}
+:::
+:::
+
 ### Research interests
 
-<!-- TODO: confirm or edit. Drawn from the topics of the projects on this site. -->
+<!-- Click any topic to filter the Projects catalogue by that category. -->
 ::: {.interest-chips}
-[Spatial econometrics]{} [Spatio-temporal modelling]{} [Geodemographics]{}
-[Machine learning]{} [Big-data pipelines]{} [Remote sensing & satellites]{}
-[Energy systems]{} [Space systems & robotics]{}
+[Spatial econometrics](projects.html#category=Spatial%20Econometrics)
+[Spatio-temporal modelling](projects.html#category=Spatio-Temporal%20Analysis)
+[Spatial analysis](projects.html#category=Spatial%20Analysis)
+[Machine learning](projects.html#category=Machine%20Learning)
+[Big-data pipelines](projects.html#category=Big%20Data%20Analytics)
+[Live orbital data](projects.html#category=Live%20data)
+[Energy systems](projects.html#category=Energy)
+[Space systems & robotics](projects.html#category=Space%20Systems)
 :::
 
 ## Featured work
@@ -59,7 +87,7 @@ philosophical outlook. I try to keep in mind a phrase from Carl Sagan's book:
 ::: {#featured}
 :::
 
-[All projects →](projects.qmd){.btn .btn-outline-primary .btn-sm}
+[Explore all 13 projects →](projects.qmd){.btn .btn-outline-primary .btn-sm .featured-cta}
 
 ## Education
 
@@ -94,24 +122,29 @@ Hydrocarbon Production Engineering, Engineering Mathematics.
 ::: {.skill-card}
 [Languages]{.skill-head}
 
-Python, R, SQL (Google BigQuery), HTML/CSS, MATLAB
+::: {.skill-tags}
+[Python]{} [R]{} [SQL (BigQuery)]{} [HTML / CSS]{} [MATLAB]{}
 :::
-:::
-
-::: {.g-col-12 .g-col-md-4}
-::: {.skill-card}
-[Technical]{.skill-head}
-
-Data analytics, spatial data science, Spark, Linux, Microsoft Office
 :::
 :::
 
 ::: {.g-col-12 .g-col-md-4}
 ::: {.skill-card}
-[Developer tools]{.skill-head}
+[Methods & Stack]{.skill-head}
 
-Git, Docker, VS Code, PyCharm, QGIS, ArcGIS, Google Earth Engine,
-SolidWorks, MATLAB, Octave
+::: {.skill-tags}
+[Spatial Data Science]{} [PySAL & GeoPandas]{} [tidymodels]{} [Apache Spark]{} [MGWR / GWR]{} [Quarto & OJS]{}
+:::
+:::
+:::
+
+::: {.g-col-12 .g-col-md-4}
+::: {.skill-card}
+[Tools & Platforms]{.skill-head}
+
+::: {.skill-tags}
+[Git]{} [Docker]{} [Linux]{} [QGIS]{} [ArcGIS Pro]{} [Google Earth Engine]{} [VS Code]{} [SolidWorks]{} [Octave]{}
+:::
 :::
 :::
 :::
@@ -168,27 +201,42 @@ workMap = {
   }
   const L = await require("leaflet@1.9.4/dist/leaflet.js");
 
-  const map = L.map(mapEl, {scrollWheelZoom: false, worldCopyJump: true, zoomSnap: 0.5, maxZoom: 16});
+  const map = L.map(mapEl, {scrollWheelZoom: false, worldCopyJump: true, zoomSnap: 1, maxZoom: 16});
   // Esri Canvas basemaps: keyless, with matching light and dark variants.
   const esri = (dark, kind) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark ? "Dark" : "Light"}_Gray_${kind}/MapServer/tile/{z}/{y}/{x}`;
   const isDark = () => document.body.classList.contains("quarto-dark");
-  const base = L.tileLayer(esri(isDark(), "Base"), {
+  const makeBase = dark => L.tileLayer(esri(dark, "Base"), {
     maxZoom: 16,
     attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
-  }).addTo(map);
-  const labels = L.tileLayer(esri(isDark(), "Reference"), {maxZoom: 16}).addTo(map);
+  });
+  const makeLabels = dark => L.tileLayer(esri(dark, "Reference"), {maxZoom: 16});
+  let currentDark = isDark();
+  let base = makeBase(currentDark).addTo(map);
+  let labels = makeLabels(currentDark).addTo(map);
   const themeObs = new MutationObserver(() => {
-    base.setUrl(esri(isDark(), "Base"));
-    labels.setUrl(esri(isDark(), "Reference"));
+    const nextDark = isDark();
+    if (nextDark === currentDark) return;
+    currentDark = nextDark;
+    map.removeLayer(base);
+    map.removeLayer(labels);
+    base = makeBase(currentDark).addTo(map);
+    labels = makeLabels(currentDark).addTo(map);
+    base.bringToBack();
   });
   themeObs.observe(document.body, {attributes: true, attributeFilter: ["class"]});
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-  const popup = p => `<div class="wm-pop">
+  const popup = p => {
+    const ext = p.external ? ' target="_blank" rel="noopener"' : "";
+    return `<div class="wm-pop">
       <div class="wm-pop-area">${esc(p.study_area.label)}</div>
-      <a class="wm-pop-title" href="${p.href}">${esc(p.title)}</a>
+      <a class="wm-pop-title" href="${p.href}"${ext}>${esc(p.title)}</a>
       <p>${esc(p.blurb)}</p>
-      <a class="wm-pop-link" href="${p.href}">Open project →</a></div>`;
+      <a class="wm-pop-link" href="${p.href}"${ext}>Open project →</a></div>`;
+  };
+  const setActiveChip = id => {
+    for (const c of mapChips) c.classList.toggle("is-active", c._p.id === id);
+  };
   const markers = new Map();
   for (const p of mapped) {
     const ll = [p.study_area.lat, p.study_area.lon];
@@ -198,28 +246,41 @@ workMap = {
     const m = L.circleMarker(ll, {radius: 7, className: "wm-pt"})
       .bindPopup(popup(p), {maxWidth: 280})
       .bindTooltip(p.short_title, {direction: "top", offset: [0, -6]})
+      .on("popupopen", () => setActiveChip(p.id))
+      .on("popupclose", () => setActiveChip(null))
       .addTo(map);
     markers.set(p.id, m);
   }
+  const ukMapped = mapped.filter(p => p.study_area.lat > 49 && p.study_area.lat < 61 && p.study_area.lon > -8 && p.study_area.lon < 3);
   const fitAll = () => map.fitBounds(L.latLngBounds(mapped.map(p => [p.study_area.lat, p.study_area.lon])), {padding: [30, 30]});
+  const fitUK = () => map.fitBounds(L.latLngBounds(ukMapped.map(p => [p.study_area.lat, p.study_area.lon])), {padding: [35, 35], maxZoom: 7});
   fitAll();
+  const scopeZoom = {local: 11, regional: 9, city: 9, national: 6};
   for (const c of mapChips) {
     c.onclick = () => {
       const p = c._p, m = markers.get(p.id);
-      map.flyTo(m.getLatLng(), p.study_area.scope === "national" ? 5.5 : 9, {duration: 0.8});
+      setActiveChip(p.id);
+      map.flyTo(m.getLatLng(), scopeZoom[p.study_area.scope] ?? 8, {duration: 0.8});
       map.once("moveend", () => m.openPopup());
       mapEl.scrollIntoView({block: "nearest", behavior: "smooth"});
     };
   }
-  const reset = L.control({position: "topleft"});
-  reset.onAdd = () => {
-    const b = L.DomUtil.create("button", "wm-reset leaflet-bar");
-    b.type = "button"; b.title = "Show all study areas"; b.setAttribute("aria-label", b.title);
-    b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
-    L.DomEvent.on(b, "click", e => { L.DomEvent.stop(e); map.closePopup(); fitAll(); });
-    return b;
+  const viewCtrl = L.control({position: "topleft"});
+  viewCtrl.onAdd = () => {
+    const box = L.DomUtil.create("div", "leaflet-bar wm-ctrl-group");
+    const bAll = L.DomUtil.create("button", "wm-reset", box);
+    bAll.type = "button"; bAll.title = "Show all study areas"; bAll.setAttribute("aria-label", bAll.title);
+    bAll.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+    L.DomEvent.on(bAll, "click", e => { L.DomEvent.stop(e); map.closePopup(); setActiveChip(null); fitAll(); });
+    if (ukMapped.length > 1) {
+      const bUK = L.DomUtil.create("button", "wm-reset wm-uk", box);
+      bUK.type = "button"; bUK.title = `Focus UK study areas (${ukMapped.length})`; bUK.setAttribute("aria-label", bUK.title);
+      bUK.textContent = "UK";
+      L.DomEvent.on(bUK, "click", e => { L.DomEvent.stop(e); map.closePopup(); setActiveChip(null); fitUK(); });
+    }
+    return box;
   };
-  reset.addTo(map);
+  viewCtrl.addTo(map);
   invalidation.then(() => { themeObs.disconnect(); map.remove(); });
 }
 ```
@@ -243,6 +304,7 @@ viewof netAllTools = Inputs.toggle({label: "Single-project tools", value: false}
 //| echo: false
 skillGraph = {
   // Skills = project categories + summary-card stack, de-duplicated case-insensitively.
+  const shortLabel = s => s.replace(/\s*\([^)]*\)\s*$/, "");
   const skills = new Map();
   for (const p of projects) {
     const seen = new Set();
@@ -250,19 +312,19 @@ skillGraph = {
       const key = name.toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key);
-      if (!skills.has(key)) skills.set(key, {id: "s:" + key, name, kind, all: []});
+      if (!skills.has(key)) skills.set(key, {id: "s:" + key, name, label: shortLabel(name), kind, all: []});
       skills.get(key).all.push(p.id);
     }
   }
   const ps = projects.filter(p => netCategory === "All projects" || p.categories.includes(netCategory));
   const keep = new Set(ps.map(p => p.id));
-  const nodes = ps.map(p => ({id: "p:" + p.id, type: "project", name: p.short_title, p}));
+  const nodes = ps.map(p => ({id: "p:" + p.id, type: "project", name: p.short_title, label: p.short_title, p}));
   const links = [];
   for (const s of skills.values()) {
     if (s.all.length < 2 && !netAllTools) continue;
     const here = s.all.filter(id => keep.has(id));
     if (!here.length) continue;
-    nodes.push({id: s.id, type: s.kind, name: s.name, count: s.all.length});
+    nodes.push({id: s.id, type: s.kind, name: s.name, label: s.label, count: s.all.length});
     for (const id of here) links.push({source: "p:" + id, target: s.id});
   }
   return {nodes, links};
@@ -274,12 +336,14 @@ skillGraph = {
 skillNetwork = {
   const {nodes, links} = structuredClone(skillGraph);
   for (const n of nodes) if (n.type === "project") n.p = skillGraph.nodes.find(m => m.id === n.id).p;
+  const projCount = nodes.filter(n => n.type === "project").length;
+  const skillCount = nodes.length - projCount;
   const small = width < 576;
   const w = width, h = small ? 600 : Math.round(Math.max(400, Math.min(520, w * 0.65)));
   const rad = n => n.type === "project" ? (small ? 8 : 10) : 4 + Math.sqrt(n.count) * 2;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  for (const d of nodes) d.half = Math.max(rad(d), d.name.length * (d.type === "project" ? 3.3 : 2.9));
+  for (const d of nodes) d.half = Math.max(rad(d), d.label.length * (d.type === "project" ? 3.3 : 2.9));
   nodes.forEach((d, i) => {
     const a = i * 2.4, r = 10 * Math.sqrt(i + 1);
     d.x = w / 2 + r * Math.cos(a); d.y = h / 2 + r * Math.sin(a);
@@ -288,7 +352,7 @@ skillNetwork = {
   const sim = d3.forceSimulation(nodes)
     .force("link", d3.forceLink(links).id(d => d.id).distance(small ? 45 : 70).strength(0.4))
     .force("charge", d3.forceManyBody().strength(small ? -170 : -320))
-    .force("collide", d3.forceCollide(d => rad(d) + (d.type === "project" ? 22 : Math.min(18, 4 + d.name.length * 1.2))))
+    .force("collide", d3.forceCollide(d => rad(d) + (d.type === "project" ? 22 : Math.min(18, 4 + d.label.length * 1.2))))
     // Python projects drift left (top on phones), R projects right (bottom);
     // shared skills settle between.
     .force("x", small ? d3.forceX(w / 2).strength(0.06)
@@ -298,7 +362,7 @@ skillNetwork = {
 
   const svg = d3.create("svg").attr("viewBox", [0, 0, w, h]).attr("width", w).attr("height", h)
     .attr("class", "skill-net").attr("role", "img")
-    .attr("aria-label", `Network of ${nodes.filter(n => n.type === "project").length} projects and the skills they use`);
+    .attr("aria-label", `Network of ${projCount} projects and ${skillCount} skills`);
   const link = svg.append("g").attr("class", "sn-links").selectAll("line").data(links).join("line");
   const node = svg.append("g").selectAll("g").data(nodes).join("g")
     // On phones only projects and skills shared by 3+ projects keep a label until highlighted.
@@ -309,14 +373,15 @@ skillNetwork = {
   node.append("circle").attr("r", rad);
   node.append("text").attr("class", "sn-label")
     .attr("dy", d => d.type === "project" ? -rad(d) - 5 : rad(d) + 11)
-    .text(d => d.name);
+    .text(d => d.label);
 
   const info = html`<div class="sn-info" aria-live="polite"></div>`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
   const neighbours = new Map(nodes.map(n => [n.id, new Set([n.id])]));
   for (const l of links) { neighbours.get(l.source.id).add(l.target.id); neighbours.get(l.target.id).add(l.source.id); }
   let pinned = null, armed = null;
-  const defaultInfo = () => { info.innerHTML = `<span class="sn-hint">Hover or tap a node.</span>`; };
+  const clearPin = () => { pinned = armed = null; highlight(null); };
+  const defaultInfo = () => { info.innerHTML = `<span class="sn-hint">Hover or tap a node to inspect connections.</span>`; };
   const highlight = d => {
     if (!d) {
       node.classed("is-dim", false).classed("is-on", false);
@@ -327,15 +392,18 @@ skillNetwork = {
     node.classed("is-dim", n => !nb.has(n.id)).classed("is-on", n => nb.has(n.id));
     link.classed("is-on", l => l.source.id === d.id || l.target.id === d.id)
       .classed("is-dim", l => l.source.id !== d.id && l.target.id !== d.id);
+    const clearBtn = pinned ? ` <button type="button" class="sn-clear">Clear</button>` : "";
     if (d.type === "project") {
       const ext = d.p.external ? ' target="_blank" rel="noopener"' : "";
-      info.innerHTML = `<a href="${d.p.href}"${ext}><strong>${esc(d.p.title)}</strong></a><br>
+      info.innerHTML = `<a href="${d.p.href}"${ext}><strong>${esc(d.p.title)}</strong></a>${clearBtn}<br>
         <span>${esc(d.p.blurb)}</span>`;
     } else {
       const ps = nodes.filter(n => n.type === "project" && nb.has(n.id));
       info.innerHTML = `<strong>${esc(d.name)}</strong> · ${d.type === "tool" ? "tool" : "method / topic"} ·
-        used in ${ps.map(n => `<a href="${n.p.href}"${n.p.external ? ' target="_blank" rel="noopener"' : ""}>${esc(n.name)}</a>`).join(", ")}`;
+        used in ${ps.map(n => `<a href="${n.p.href}"${n.p.external ? ' target="_blank" rel="noopener"' : ""}>${esc(n.name)}</a>`).join(", ")}${clearBtn}`;
     }
+    const btn = info.querySelector(".sn-clear");
+    if (btn) btn.addEventListener("click", clearPin);
   };
   const open = d => d.p.external ? window.open(d.p.href, "_blank", "noopener") : (window.location.href = d.p.href);
   defaultInfo();
@@ -364,7 +432,7 @@ skillNetwork = {
       if (d.type === "project") open(d);
       else { pinned = pinned === d ? null : d; highlight(pinned ?? d); }
     });
-  svg.on("click", () => { pinned = armed = null; highlight(null); });
+  svg.on("click", clearPin);
 
   node.call(d3.drag()
     .on("start", (e, d) => { if (!e.active) sim.alphaTarget(0.2).restart(); d.fx = d.x; d.fy = d.y; })
@@ -394,6 +462,7 @@ skillNetwork = {
       <span><i class="sn-key sn-key-project"></i>Project</span>
       <span><i class="sn-key sn-key-method"></i>Method / topic</span>
       <span><i class="sn-key sn-key-tool"></i>Tool / library</span>
+      <span class="sn-meta">${projCount} project${projCount === 1 ? "" : "s"} · ${skillCount} skill${skillCount === 1 ? "" : "s"} · ${links.length} links</span>
     </figcaption>
     ${info}
   </figure>`;

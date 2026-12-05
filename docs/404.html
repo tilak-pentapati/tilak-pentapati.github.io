@@ -48,9 +48,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="/site_libs/quarto-html/quarto-syntax-highlighting-0f05cba98e93abd5bfacabf37e46c573.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="/site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="/site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="/site_libs/bootstrap/bootstrap-fc0e31d79c953a8fa7f54c20372d8b39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="/site_libs/bootstrap/bootstrap-dark-17c3d6e687752a0c3987621f9c76a35b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="/site_libs/bootstrap/bootstrap-fc0e31d79c953a8fa7f54c20372d8b39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="/site_libs/bootstrap/bootstrap-8f62a5a86913e2d802f71b5a8ea0fb7c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="/site_libs/bootstrap/bootstrap-dark-10f3c5bbc357df3602ea864d5c27a3b8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="/site_libs/bootstrap/bootstrap-8f62a5a86913e2d802f71b5a8ea0fb7c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -81,11 +81,9 @@ ul.task-list li input[type="checkbox"] {
 
 
 <meta property="og:title" content="Page not found – Jay Tilak Pentapati">
-<meta property="og:description" content="Geographic data science and engineering portfolio of Jay Tilak Pentapati: spatial analysis, statistical modelling, machine learning and systems design.">
 <meta property="og:image" content="https://tilak-pentapati.github.io/pic_linkedin_V2.jpg">
 <meta property="og:site_name" content="Jay Tilak Pentapati">
 <meta name="twitter:title" content="Page not found – Jay Tilak Pentapati">
-<meta name="twitter:description" content="Geographic data science and engineering portfolio of Jay Tilak Pentapati: spatial analysis, statistical modelling, machine learning and systems design.">
 <meta name="twitter:image" content="https://tilak-pentapati.github.io/pic_linkedin_V2.jpg">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -331,12 +329,13 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<div class="not-found-box">
 <p>The page you were looking for doesn’t exist or has moved.</p>
-<ul>
-<li><a href="/./index.html">Home</a></li>
-<li><a href="/./projects.html">Projects</a></li>
-</ul>
-<p>You can also use the search in the navigation bar.</p>
+<div class="not-found-actions">
+<p><a href="/./index.html" class="btn btn-primary btn-sm">Back to Home</a> <a href="/./projects.html" class="btn btn-outline-primary btn-sm">Browse Projects</a></p>
+</div>
+<p>You can also use the search icon in the navigation bar to find a specific project, method, or study area.</p>
+</div>
 
 
 
@@ -348,6 +347,38 @@ document.addEventListener("click", function (e) {
   if (link && link.closest(".quarto-listing")) {
     link.setAttribute("target", "_blank");
     link.setAttribute("rel", "noopener noreferrer");
+  }
+});
+
+// Progressive UX enhancements for long technical project pages (zero freeze impact):
+// 1) Wrap bare wide tables in .table-responsive so narrow viewports never overflow.
+// 2) Add a subtle 2px reading progress bar at the top of the viewport.
+document.addEventListener("DOMContentLoaded", function () {
+  var main = document.querySelector("main.content");
+  if (main) {
+    main.querySelectorAll("table").forEach(function (tbl) {
+      if (tbl.closest(".table-responsive, .dt-container, .pagedtable-wrapper, .gt_table")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "table-responsive";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  if (document.getElementById("project-summary")) {
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var update = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
   }
 });
 </script>
@@ -776,13 +807,13 @@ document.addEventListener("click", function (e) {
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
     <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/tilak-pentapati">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank">
       <i class="bi bi-github" role="img" aria-label="GitHub">
 </i> 
     </a>
   </li>  
     <li class="nav-item compact">
-    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank">
       <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
 </i> 
     </a>
