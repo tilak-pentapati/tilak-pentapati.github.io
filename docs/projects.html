@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Projects – Jay Tilak Pentapati</title>
+<title>My Projects – Jay Tilak Pentapati</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -50,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-0f05cba98e93abd5bfacabf37e46c573.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-8f62a5a86913e2d802f71b5a8ea0fb7c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-10f3c5bbc357df3602ea864d5c27a3b8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-8f62a5a86913e2d802f71b5a8ea0fb7c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-3321efd5dc114c71e86ce51f3a9583ca.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-a314728f870ae4406933113183a84fed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-3321efd5dc114c71e86ce51f3a9583ca.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -140,12 +140,10 @@ window.Quarto = {
 };
 </script>
 
-<meta property="og:title" content="Projects – Jay Tilak Pentapati">
-<meta property="og:description" content="Twelve reproducible analyses in Python and R plus an external engineering showcase — filter by method, tool, or keyword.">
+<meta property="og:title" content="My Projects – Jay Tilak Pentapati">
 <meta property="og:image" content="https://tilak-pentapati.github.io/projects/python/energy_inequality/thumbnail.svg">
 <meta property="og:site_name" content="Jay Tilak Pentapati">
-<meta name="twitter:title" content="Projects – Jay Tilak Pentapati">
-<meta name="twitter:description" content="Twelve reproducible analyses in Python and R plus an external engineering showcase — filter by method, tool, or keyword.">
+<meta name="twitter:title" content="My Projects – Jay Tilak Pentapati">
 <meta name="twitter:image" content="https://tilak-pentapati.github.io/projects/python/energy_inequality/thumbnail.svg">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -376,8 +374,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Projects</h1>
-<p class="subtitle lead">Twelve reproducible analyses in Python and R plus an external engineering showcase — filter by method, tool, or keyword.</p>
+<h1 class="title">My Projects</h1>
 </div>
 
 
@@ -395,7 +392,7 @@ window.Quarto = {
 
 
 <script>
-// Enhance "Live data" chips (cards + sidebar) and mark external showcase cards.
+// Enhance "Live data" card chips and mark external showcase cards.
 // Re-runs when Quarto's list.js filters or sorts the listing.
 document.addEventListener("DOMContentLoaded", function () {
   function enhanceListing() {
@@ -403,11 +400,6 @@ document.addEventListener("DOMContentLoaded", function () {
       if (chip.textContent.trim() === "Live data") {
         chip.classList.add("live-category");
         chip.textContent = "Live · updated nightly";
-      }
-    });
-    document.querySelectorAll(".quarto-listing-category .category").forEach(function (cat) {
-      if (cat.dataset.category === "TGl2ZSUyMGRhdGE=" && !cat.classList.contains("live-sidebar-cat")) {
-        cat.classList.add("live-sidebar-cat");
       }
     });
     document.querySelectorAll(".quarto-listing .quarto-grid-item").forEach(function (card) {

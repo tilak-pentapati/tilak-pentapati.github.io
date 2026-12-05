@@ -46,28 +46,6 @@ in engineering has shaped both how I approach problems and my broader
 philosophical outlook. I try to keep in mind a phrase from Carl Sagan's book:
 "Look again at that dot. That's here. That's home. That's us."
 
-::: {.stat-strip role="region" aria-label="Portfolio highlights"}
-::: {.stat-item}
-[13]{.stat-num}
-[Published projects]{.stat-label}
-:::
-
-::: {.stat-item}
-[Python & R]{.stat-num}
-[Dual-stack pipelines]{.stat-label}
-:::
-
-::: {.stat-item}
-[35,672]{.stat-num}
-[LSOAs · 15-yr study]{.stat-label}
-:::
-
-::: {.stat-item}
-[Nightly]{.stat-num}
-[Live orbital TLE feed]{.stat-label}
-:::
-:::
-
 ### Research interests
 
 <!-- Click any topic to filter the Projects catalogue by that category. -->
