@@ -87,9 +87,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-1e0c881bb12c5e6bf52155c63c65c2af.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../../site_libs/bootstrap/bootstrap-dark-9dea0fc80e202fd1ca6ff06f2ae2d7a7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../../site_libs/bootstrap/bootstrap-1e0c881bb12c5e6bf52155c63c65c2af.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-e00fa45a9eefea0aa788004ef670e95b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-e42cd494c5f41952b398403fcb635efa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-e00fa45a9eefea0aa788004ef670e95b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -571,7 +571,7 @@ Stack
 Code
 </div>
 <div class="es-value">
-<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/GCH_census/index.qmd">Page source (.qmd)</a>
+<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/GCH_census/index.qmd" class="es-code-link" target="_blank" rel="noopener">Page source (.qmd)</a>
 </div>
 </div>
 </div>
@@ -2913,6 +2913,38 @@ document.addEventListener("click", function (e) {
     link.setAttribute("rel", "noopener noreferrer");
   }
 });
+
+// Progressive UX enhancements for long technical project pages (zero freeze impact):
+// 1) Wrap bare wide tables in .table-responsive so narrow viewports never overflow.
+// 2) Add a subtle 2px reading progress bar at the top of the viewport.
+document.addEventListener("DOMContentLoaded", function () {
+  var main = document.querySelector("main.content");
+  if (main) {
+    main.querySelectorAll("table").forEach(function (tbl) {
+      if (tbl.closest(".table-responsive, .dt-container, .pagedtable-wrapper, .gt_table")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "table-responsive";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  if (document.getElementById("project-summary")) {
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var update = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+});
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
@@ -4359,13 +4391,13 @@ document.addEventListener("click", function (e) {
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
     <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/tilak-pentapati">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank">
       <i class="bi bi-github" role="img" aria-label="GitHub">
 </i> 
     </a>
   </li>  
     <li class="nav-item compact">
-    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank">
       <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
 </i> 
     </a>

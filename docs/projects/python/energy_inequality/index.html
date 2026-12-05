@@ -107,9 +107,9 @@ div.csl-indent {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-1e0c881bb12c5e6bf52155c63c65c2af.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../../site_libs/bootstrap/bootstrap-dark-9dea0fc80e202fd1ca6ff06f2ae2d7a7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../../site_libs/bootstrap/bootstrap-1e0c881bb12c5e6bf52155c63c65c2af.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-e00fa45a9eefea0aa788004ef670e95b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-e42cd494c5f41952b398403fcb635efa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-e00fa45a9eefea0aa788004ef670e95b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -538,7 +538,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="project-summary" class="eng-summary" aria-label="Project summary" role="note">
+<div id="project-summary" class="eng-summary" role="note" aria-label="Project summary">
 <div class="es-title">
 <i class="bi bi-clipboard-data" aria-hidden="true"></i>At a glance
 </div>
@@ -587,7 +587,7 @@ Stack
 Code
 </div>
 <div class="es-value">
-<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/energy_inequality/index.qmd">Page source (.qmd)</a>
+<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/energy_inequality/index.qmd" class="es-code-link" rel="noopener" target="_blank">Page source (.qmd)</a> <span class="es-sep">·</span> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/energy_inequality" class="es-code-link" rel="noopener" target="_blank">Data and analysis pipeline</a>
 </div>
 </div>
 </div>
@@ -2880,6 +2880,38 @@ document.addEventListener("click", function (e) {
     link.setAttribute("rel", "noopener noreferrer");
   }
 });
+
+// Progressive UX enhancements for long technical project pages (zero freeze impact):
+// 1) Wrap bare wide tables in .table-responsive so narrow viewports never overflow.
+// 2) Add a subtle 2px reading progress bar at the top of the viewport.
+document.addEventListener("DOMContentLoaded", function () {
+  var main = document.querySelector("main.content");
+  if (main) {
+    main.querySelectorAll("table").forEach(function (tbl) {
+      if (tbl.closest(".table-responsive, .dt-container, .pagedtable-wrapper, .gt_table")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "table-responsive";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  if (document.getElementById("project-summary")) {
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var update = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+});
 </script>
 <script type="ojs-module-contents">
 eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBpbmRpY2F0b3IgPSBJbnB1dHMuc2VsZWN0KFxuICBuZXcgTWFwKFtcbiAgICBbXCJDb252ZXJnZW5jZSBjbHViLCAyMDEw4oCTMjQgKDEgPSBoaWdoZXN0KVwiLCBcImNsdWJcIl0sXG4gICAgW1wiUmVsYXRpdmUgY29uc3VtcHRpb24sIDIwMjQgKEUmVyA9IDEpXCIsIFwicmVsXzIwMjRcIl0sXG4gICAgW1wiQ2hhbmdlIGluIGtXaCBwZXIgbWV0ZXIsIDIwMTDigJMyNCAoJSlcIiwgXCJjaGFuZ2VfcGN0XCJdLFxuICAgIFtcIk1lYW4ga1doIHBlciBtZXRlciwgMjAyNFwiLCBcImt3aF8yMDI0XCJdXG4gIF0pLFxuICB7bGFiZWw6IFwiU2hvd1wifVxuKVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiUGxvdC5wbG90KHtcbiAgd2lkdGg6IE1hdGgubWluKHdpZHRoLCA2NDApLFxuICBoZWlnaHQ6IE1hdGgubWluKHdpZHRoLCA2NDApICogMS4xNSxcbiAgcHJvamVjdGlvbjoge3R5cGU6IFwidHJhbnN2ZXJzZS1tZXJjYXRvclwiLCByb3RhdGU6IFsyLCAwXSwgZG9tYWluOiBsYWRfZ2VvanNvbn0sXG4gIGNvbG9yOiB7XG4gICAgbGVnZW5kOiB0cnVlLFxuICAgIHR5cGU6IGluZGljYXRvciA9PT0gXCJjbHViXCIgPyBcIm9yZGluYWxcIiA6IFwicXVhbnRpemVcIixcbiAgICBkb21haW46IGluZGljYXRvciA9PT0gXCJjbHViXCIgPyBkMy5yYW5nZSgxLCAxMykgOiB1bmRlZmluZWQsXG4gICAgbjogaW5kaWNhdG9yID09PSBcImNsdWJcIiA/IHVuZGVmaW5lZCA6IDcsXG4gICAgc2NoZW1lOiBpbmRpY2F0b3IgPT09IFwiY2hhbmdlX3BjdFwiID8gXCJyZGJ1XCIgOiBcInlsZ25idVwiLFxuICAgIHJldmVyc2U6IGluZGljYXRvciA9PT0gXCJjbHViXCIsXG4gICAgbGFiZWw6IGluZGljYXRvclxuICB9LFxuICBtYXJrczogW1xuICAgIFBsb3QuZ2VvKGxhZF9nZW9qc29uLCB7XG4gICAgICAvLyBjbHViIDAgPSBkaXZlcmdlbnQgYXV0aG9yaXRpZXM6IGxlZnQgdW5maWxsZWQgcmF0aGVyIHRoYW4gY29sb3VyZWQgYXMgYSBjbHViXG4gICAgICBmaWxsOiBkID0+IChpbmRpY2F0b3IgPT09IFwiY2x1YlwiICYmIGQucHJvcGVydGllcy5jbHViID09PSAwKSA/IHVuZGVmaW5lZCA6IGQucHJvcGVydGllc1tpbmRpY2F0b3JdLFxuICAgICAgc3Ryb2tlOiBcImN1cnJlbnRDb2xvclwiLCBzdHJva2VPcGFjaXR5OiAwLjI1LCBzdHJva2VXaWR0aDogMC4zXG4gICAgfSksXG4gICAgUGxvdC50aXAobGFkX2dlb2pzb24uZmVhdHVyZXMsIFBsb3QucG9pbnRlcihQbG90LmNlbnRyb2lkKHtcbiAgICAgIGdlb21ldHJ5OiBkID0+IGQuZ2VvbWV0cnksXG4gICAgICB0aXRsZTogZCA9PiBgJHtkLnByb3BlcnRpZXMubGFkX25tfVxcbiR7ZC5wcm9wZXJ0aWVzLmNsdWIgPT09IDAgPyBcIkRpdmVyZ2VudFwiIDogXCJDbHViIFwiICsgZC5wcm9wZXJ0aWVzLmNsdWJ9IMK3JHtkLnByb3BlcnRpZXMua3doXzIwMjR9IGtXaCAoMjAyNClcXG5SZWxhdGl2ZSAke2QucHJvcGVydGllcy5yZWxfMjAyNH0gwrcgY2hhbmdlICR7ZC5wcm9wZXJ0aWVzLmNoYW5nZV9wY3R9JWBcbiAgICB9KSkpXG4gIF1cbn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ2luZGljYXRvcicpIn1dfQ==
@@ -3983,13 +4015,13 @@ window._ojs.runtime.interpretFromScriptTags();
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
     <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/tilak-pentapati">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank">
       <i class="bi bi-github" role="img" aria-label="GitHub">
 </i> 
     </a>
   </li>  
     <li class="nav-item compact">
-    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank">
       <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
 </i> 
     </a>

@@ -52,9 +52,11 @@ website:
       - icon: github
         href: https://github.com/tilak-pentapati
         aria-label: GitHub
+        target: _blank
       - icon: linkedin
         href: https://linkedin.com/in/jay-tilak-pentapati
         aria-label: LinkedIn
+        target: _blank
 
 format:
   html:

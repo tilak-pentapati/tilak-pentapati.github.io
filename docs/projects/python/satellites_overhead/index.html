@@ -87,9 +87,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-1e0c881bb12c5e6bf52155c63c65c2af.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../../site_libs/bootstrap/bootstrap-dark-9dea0fc80e202fd1ca6ff06f2ae2d7a7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../../site_libs/bootstrap/bootstrap-1e0c881bb12c5e6bf52155c63c65c2af.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-e00fa45a9eefea0aa788004ef670e95b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-e42cd494c5f41952b398403fcb635efa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-e00fa45a9eefea0aa788004ef670e95b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -500,7 +500,7 @@ Stack
 Code
 </div>
 <div class="es-value">
-<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/satellites_overhead/index.qmd">Page source (.qmd)</a>
+<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/satellites_overhead/index.qmd" class="es-code-link" target="_blank" rel="noopener">Page source (.qmd)</a>
 </div>
 </div>
 </div>
@@ -2009,6 +2009,38 @@ document.addEventListener("click", function (e) {
     link.setAttribute("rel", "noopener noreferrer");
   }
 });
+
+// Progressive UX enhancements for long technical project pages (zero freeze impact):
+// 1) Wrap bare wide tables in .table-responsive so narrow viewports never overflow.
+// 2) Add a subtle 2px reading progress bar at the top of the viewport.
+document.addEventListener("DOMContentLoaded", function () {
+  var main = document.querySelector("main.content");
+  if (main) {
+    main.querySelectorAll("table").forEach(function (tbl) {
+      if (tbl.closest(".table-responsive, .dt-container, .pagedtable-wrapper, .gt_table")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "table-responsive";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  if (document.getElementById("project-summary")) {
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var update = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+});
 </script>
 <script type="ojs-module-contents">
 eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InNhdFJvd3MgPSB0cmFuc3Bvc2Uoc2F0X2xvbmcpXG5cbnNhdFZpZXcgPSB7XG4gIGNvbnN0IGJ5Q291bnRyeSA9IGQzLnJvbGx1cHMoXG4gICAgc2F0Um93cy5maWx0ZXIoZCA9PiBzYXRUaW1lID09PSBcIjI0LWhvdXIgbWVhblwiIHx8IGQudGltZSA9PT0gc2F0VGltZSksXG4gICAgdiA9PiAoe2NvdW50OiBkMy5tZWFuKHYsIGQgPT4gZC5jb3VudCksIGFyZWE6IHZbMF0uYXJlYV9rbTJ9KSxcbiAgICBkID0+IGQuQ291bnRyaWVzKTtcbiAgY29uc3QgcGVyQXJlYSA9IHNhdE1ldHJpYyA9PT0gXCJQZXIgbWlsbGlvbiBrbcKyXCI7XG4gIGNvbnN0IHEgPSBzYXRTZWFyY2gudHJpbSgpLnRvTG93ZXJDYXNlKCk7XG4gIHJldHVybiBieUNvdW50cnlcbiAgICAubWFwKChbY291bnRyeSwgc10pID0+ICh7Y291bnRyeSwgdmFsdWU6IHBlckFyZWEgPyBzLmNvdW50IC8gKHMuYXJlYSAvIDFlNikgOiBzLmNvdW50LCBhcmVhOiBzLmFyZWF9KSlcbiAgICAvLyBkZW5zaXR5IGlzIHVuc3RhYmxlIGZvciBtaWNyby1zdGF0ZXMsIHNvIGl0IGlzIHNob3duIGZvciBjb3VudHJpZXMgPj0gMTAwLDAwMCBrbcKyIG9ubHlcbiAgICAuZmlsdGVyKGQgPT4gIXBlckFyZWEgfHwgZC5hcmVhID49IDFlNSlcbiAgICAuZmlsdGVyKGQgPT4gIXEgfHwgZC5jb3VudHJ5LnRvTG93ZXJDYXNlKCkuaW5jbHVkZXMocSkpXG4gICAgLnNvcnQoKGEsIGIpID0+IGQzLmRlc2NlbmRpbmcoYS52YWx1ZSwgYi52YWx1ZSkpXG4gICAgLnNsaWNlKDAsIHNhdFRvcE4pO1xufVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoidmlld29mIHNhdFRpbWUgPSBJbnB1dHMuc2VsZWN0KFtcIjI0LWhvdXIgbWVhblwiLCAuLi5zYXRfdGltZXNdLFxuICB7bGFiZWw6IFwiU25hcHNob3QgKFVUQylcIiwgdmFsdWU6IFwiMjQtaG91ciBtZWFuXCIsXG4gICBmb3JtYXQ6IHQgPT4gdCA9PT0gXCIyNC1ob3VyIG1lYW5cIiA/IHQgOiBgJHt0LnNsaWNlKDAsIDEwKX0gJHt0LnNsaWNlKDExLCAxNil9IFVUQ2B9KVxudmlld29mIHNhdE1ldHJpYyA9IElucHV0cy5yYWRpbyhbXCJTYXRlbGxpdGVzIG92ZXJoZWFkXCIsIFwiUGVyIG1pbGxpb24ga23CslwiXSxcbiAge2xhYmVsOiBcIk1lYXN1cmVcIiwgdmFsdWU6IFwiU2F0ZWxsaXRlcyBvdmVyaGVhZFwifSlcbnZpZXdvZiBzYXRUb3BOID0gSW5wdXRzLnJhbmdlKFs1LCA0MF0sIHtsYWJlbDogXCJDb3VudHJpZXMgc2hvd25cIiwgc3RlcDogMSwgdmFsdWU6IDE1fSlcbnZpZXdvZiBzYXRTZWFyY2ggPSBJbnB1dHMudGV4dCh7bGFiZWw6IFwiRmlsdGVyIGNvdW50cmllc1wiLCBwbGFjZWhvbGRlcjogXCJlLmcuIFVuaXRlZCwgQnJhemlsXCJ9KVxuXG5QbG90LnBsb3Qoe1xuICB3aWR0aDogTWF0aC5taW4od2lkdGgsIDgyMCksXG4gIGhlaWdodDogNDAgKyAyMiAqIE1hdGgubWF4KHNhdFZpZXcubGVuZ3RoLCAxKSxcbiAgbWFyZ2luTGVmdDogMTcwLFxuICB4OiB7bGFiZWw6IHNhdE1ldHJpYyA9PT0gXCJQZXIgbWlsbGlvbiBrbcKyXCIgPyBcIlNhdGVsbGl0ZXMgcGVyIG1pbGxpb24ga23CsiDihpJcIiA6IFwiU2F0ZWxsaXRlcyBvdmVyaGVhZCDihpJcIiwgZ3JpZDogdHJ1ZX0sXG4gIHk6IHtsYWJlbDogbnVsbCwgZG9tYWluOiBzYXRWaWV3Lm1hcChkID0+IGQuY291bnRyeSksXG4gICAgICB0aWNrRm9ybWF0OiBkID0+IGQubGVuZ3RoID4gMjQgPyBkLnNsaWNlKDAsIDIzKSArIFwi4oCmXCIgOiBkfSxcbiAgbWFya3M6IFtcbiAgICBQbG90LmJhclgoc2F0Vmlldywge3g6IFwidmFsdWVcIiwgeTogXCJjb3VudHJ5XCIsIGZpbGw6IFwiIzJlOGI1N1wiLCB0aXA6IHRydWV9KSxcbiAgICBQbG90LnJ1bGVYKFswXSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnc2F0VGltZScpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdzYXRNZXRyaWMnKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnc2F0VG9wTicpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdzYXRTZWFyY2gnKSJ9XX0=
@@ -3219,13 +3251,13 @@ window._ojs.runtime.interpretFromScriptTags();
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
     <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/tilak-pentapati">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank">
       <i class="bi bi-github" role="img" aria-label="GitHub">
 </i> 
     </a>
   </li>  
     <li class="nav-item compact">
-    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank">
       <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
 </i> 
     </a>

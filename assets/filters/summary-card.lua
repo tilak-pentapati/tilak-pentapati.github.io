@@ -69,18 +69,34 @@ local function row(label, blocks, extra_class)
   }, pandoc.Attr("", classes))
 end
 
-local function code_link(meta, summary)
-  local link = summary.code
-  if link == nil and meta["code-links"] ~= nil and #meta["code-links"] > 0 then
-    link = meta["code-links"][1]
+local function code_links(meta, summary)
+  local items = {}
+  if summary.code ~= nil and summary.code.href ~= nil then
+    table.insert(items, summary.code)
+  elseif meta["code-links"] ~= nil and #meta["code-links"] > 0 then
+    for _, l in ipairs(meta["code-links"]) do
+      if l.href ~= nil then table.insert(items, l) end
+    end
   end
-  if link == nil or link.href == nil then
+  if #items == 0 then
     return nil
   end
-  local text = link.text and stringify(link.text) or "Source"
-  return pandoc.Blocks({ pandoc.Plain({
-    pandoc.Link({ pandoc.Str(text) }, stringify(link.href)),
-  }) })
+  local inlines = {}
+  for i, link in ipairs(items) do
+    if i > 1 then
+      table.insert(inlines, pandoc.Space())
+      table.insert(inlines, pandoc.Span({ pandoc.Str("·") }, pandoc.Attr("", { "es-sep" })))
+      table.insert(inlines, pandoc.Space())
+    end
+    local text = link.text and stringify(link.text) or "Source"
+    table.insert(inlines, pandoc.Link(
+      { pandoc.Str(text) },
+      stringify(link.href),
+      "",
+      pandoc.Attr("", { "es-code-link" }, { target = "_blank", rel = "noopener" })
+    ))
+  end
+  return pandoc.Blocks({ pandoc.Plain(inlines) })
 end
 
 function Pandoc(doc)
@@ -109,7 +125,7 @@ function Pandoc(doc)
     table.insert(rows, row("Stack", pandoc.Blocks({ pandoc.Plain(chips) })))
   end
 
-  local code = code_link(doc.meta, summary)
+  local code = code_links(doc.meta, summary)
   table.insert(rows, row("Code", code or to_blocks(pandoc.Inlines("TODO: add code link"))))
 
   local title = pandoc.Div({ pandoc.Plain({

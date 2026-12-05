@@ -3,9 +3,14 @@ title: "Page not found"
 toc: false
 ---
 
+::: {.not-found-box}
 The page you were looking for doesn't exist or has moved.
 
-- [Home](/index.html)
-- [Projects](/projects.html)
+::: {.not-found-actions}
+[Back to Home](/index.html){.btn .btn-primary .btn-sm}
+[Browse Projects](/projects.html){.btn .btn-outline-primary .btn-sm}
+:::
 
-You can also use the search in the navigation bar.
+You can also use the search icon in the navigation bar to find a specific
+project, method, or study area.
+:::
