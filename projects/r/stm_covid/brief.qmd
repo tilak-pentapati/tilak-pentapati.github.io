@@ -1,0 +1,185 @@
+---
+title: "Multilevel, Geographically Weighted and Spatio-Temporal Modelling of COVID-19 in England"
+description: "Empirical investigation of England's Alpha variant wave revealing how household overcrowding, ethnic diversity and health vulnerability drove local infection risk and south-to-north space-time viral diffusion."
+date: "2024-05-16"
+image: stm_map.svg
+categories: [R, Spatial Modelling, Multilevel Modelling, GWR, Spatio-Temporal Analysis]
+bibliography: references.bib
+is_brief: true
+number-sections: false
+toc: true
+toc-depth: 2
+lightbox: true
+format:
+  html:
+    code-tools: false
+---
+
+::: {.brief-banner}
+<div>
+[Technical Brief]{.brief-badge} Structured synthesis of multilevel, geographically weighted, and spatio-temporal evidence from England's Alpha variant wave.
+</div>
+
+[Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
+:::
+
+::: {.brief-kpis role="region" aria-label="Headline study metrics"}
+::: {.brief-kpi}
+[149 × 60]{.bk-num}
+[Upper-tier local authorities tracked daily across 9 regions (8,940 space-time observations)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[57.7%]{.bk-num}
+[Unconditional Wave-3 infection variance explained between regions (VPC)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[0.50 → 0.92]{.bk-num}
+[Cross-sectional explanatory power (global OLS R² → Adaptive GWR quasi-global R²)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[171,098 → 9,261]{.bk-num}
+[Space-time residual deviance drop (Poisson → Negative Binomial + interactions)]{.bk-label}
+:::
+:::
+
+## 1. Research Scope & Questions
+
+England's third COVID-19 wave (`01 December 2020` – `29 January 2021`), driven by the emergence of the Alpha (`B.1.1.7`) variant, unfolded with pronounced geographic asymmetry across urban cores, suburban hinterlands, and peripheral counties. Relying on global, non-spatial regressions risks conflating regional epidemic timing with local socio-demographic composition, underestimating standard errors under hierarchical nesting, and obscuring spatially varying structural drivers [@gelman2006data; @Fotheringham_et_al_2002_book].
+
+This study combines official daily COVID-19 case counts with Census compositional indicators—household overcrowding (`crowded_hou`), residents aged 65+ (`elderly`), non-white ethnic minority share (`ethnic`), and limiting long-term illness (`lt_illness`) [@patias2021]—across all **149 Upper Tier Local Authority Districts (UTLADs)** nested within England's **9 Government Office Regions** (projected in British National Grid, `EPSG:27700`). Moving progressively from cross-sectional multilevel models (`lme4`) to fixed- and adaptive-bandwidth Geographically Weighted Regression (`spgwr`) and Fixed Rank Kriging (`FRK`) space-time count GLMs (`MASS::glm.nb`, `spacetime::STIDF`), the investigation addresses four core research questions:
+
+::: {.brief-rqs}
+::: {.brief-rq}
+[RQ1 · Hierarchical Variance & Composition]{.rq-tag}
+
+How much of England's Wave-3 COVID-19 infection disparity reflects **between-region macro differences** versus **within-region local variation**, and how much of that regional gap is explained by demographic and housing composition?
+:::
+
+::: {.brief-rq}
+[RQ2 · Regional Heterogeneity in Vulnerability Slopes]{.rq-tag}
+
+Does the association between chronic health vulnerability (`lt_illness`) and local infection risk operate uniformly across England, or do **regional slopes** steepen in the hardest-hit regions?
+:::
+
+::: {.brief-rq}
+[RQ3 · Continuous Spatial Non-Stationarity]{.rq-tag}
+
+When discrete regional boundaries are relaxed via **Geographically Weighted Regression (GWR)**, do predictor magnitudes, signs, and statistical significance shift locally across space, and how do fixed versus adaptive kernels compare?
+:::
+
+::: {.brief-rq}
+[RQ4 · Space-Time Diffusion & Overdispersed Count Dynamics]{.rq-tag}
+
+How did the Alpha wave propagate across space and time over the 60-day daily panel, and how effectively do **FRK spatial basis functions** combined with Negative Binomial space-time interactions capture overdispersion and directional spread?
+:::
+:::
+
+---
+
+## 2. Empirical Findings, Maps & Literature Justification
+
+Click any map or figure below to inspect it full-screen.
+
+::: {.brief-finding}
+### Finding 1: Macro-Regional Clustering Dominates Wave-3 Risk Before and After Compositional Adjustment (RQ1)
+
+Across the 60-day Wave-3 window, cumulative infection risk (`covid19_r`) averaged **37.1 cases per 1,000 residents** ($\text{SD} = 17.2$, median `33.0`, range `10–91`), peaking in east London, Essex, and Kent while remaining low across the South West and Yorkshire. Standard OLS treats UTLADs as independent and ignores administrative clustering [@gelman2006data]. Fitting a two-level REML null varying-intercept model (`m1_mlm`) partitions total variance into between-region variance $\sigma^2_{u0} = \mathbf{157.65}$ ($\text{SD} = 12.56$) and within-region UTLAD variance $\sigma^2_e = \mathbf{115.80}$ ($\text{SD} = 10.76$), yielding an unconditional **Variance Partition Coefficient (VPC) of 57.7%**. Over half of all spatial variation in Wave-3 burden lay between the 9 Government Office Regions, with unconditional regional intercepts ranging from **+23.91** (*London*) and **+12.08** (*East of England*) down to **−12.27** (*South West*) and **−13.92** (*Yorkshire and The Humber*).
+
+Adding the four compositional covariates in `m2_mlm` significantly improves model fit (ML AIC drops from **1,163.6** to **1,135.1**, $\chi^2(4) = 36.54, p = 2.2 \times 10^{-7}$), cutting between-region variance by **18.3%** (to `128.80`) and within-region variance by **19.7%** (to `93.04`). Limiting long-term illness ($\hat{\beta} = +126.99, t = 2.90$, 95% CI `[35.1, 212.3]`), overcrowded housing ($+94.04$), and ethnic minority share ($+22.00$) raise infection risk, while elderly share ($-55.80$) is protective—consistent with shielding and lower workplace mobility among older cohorts. Controlling for composition shrinks London's regional residual from **+23.91** to **+17.15**, yet the conditional **VPC remains 58.1%**, confirming that regional timing of the Alpha surge exerted a powerful contextual effect beyond local demographics.
+
+::: {.bf-metrics}
+[Wave-3 mean: 37.1 / 1,000 (range 10–91)]{}
+[Null VPC: 57.7% · Conditional VPC: 58.1%]{}
+[London residual: +23.91 → +17.15]{}
+[LRT m1 → m2: χ²(4) = 36.5, p < 10⁻⁶]{}
+:::
+
+![](brief_figures/wave3_covid_risk_map.png){fig-alt="Choropleth map of Wave-3 cumulative COVID-19 cases per 1,000 residents across 149 English UTLADs and 9 regions (December 2020 to January 2021), showing an intense hotspot across London, Essex, and Kent."}
+:::
+
+::: {.brief-finding}
+### Finding 2: Regional Baseline Differences & Steepening Health-Vulnerability Slopes (RQ2)
+
+Relaxing the constant-slope assumption via mean-centered predictors [@bristol2020; @gelman2006data] demonstrates that allowing slopes to vary *without* varying regional intercepts (`m3_mlm`) severely misspecifies the hierarchy (**AIC = 1,180.8**, deviance **1,166.8**). Conversely, specifying both varying regional intercepts and varying regional slopes for long-term illness (`m4_mlm`) yields the best-fitting multilevel model (**AIC = 1,130.8**, deviance **1,112.8**; LRT vs. `m3_mlm`: $\chi^2(2) = 53.94, p = 1.9 \times 10^{-12}$), trimming Level-1 residual variance further to `82.5` ($\text{SD} = 9.08$).
+
+Across England, the average fixed slope for `z_lt_illness` is strongly positive ($\hat{\beta}_4 = \mathbf{+137.12}$, ~1.37 additional cases per 1,000 per percentage point of chronic illness), paired with a strong positive intercept–slope correlation (**$r = +0.87$**). Total regional slopes range sharply from **+506.0** in *London*, **+189.5** in *East of England*, **+160.5** in *South East*, **+135.3** in *West Midlands*, and **+122.5** in *North West* down to near-zero in the *South West* (**+0.08**) and *Yorkshire and The Humber* (**−4.70**). Where regional Alpha prevalence was highest, pre-existing chronic health deprivation amplified local infection risk far more steeply—underscoring the compounding effect of structural health inequalities during epidemic surges [@patias2021].
+
+::: {.bf-metrics}
+[m4_mlm AIC: 1,130.8 vs m3_mlm 1,180.8]{}
+[Intercept–slope correlation: r = +0.87]{}
+[Fixed LT illness slope: +137.12]{}
+[Regional slope range: −4.7 (YH) to +506.0 (London)]{}
+:::
+
+![](brief_figures/regional_varying_slopes.png){fig-alt="Faceted scatterplots with linear regression fits across all nine English regions comparing Wave-3 COVID-19 infection risk per 1,000 residents against long-term illness percentage, illustrating steeper positive slopes in London, West Midlands, and North West."}
+:::
+
+::: {.brief-finding}
+### Finding 3: Pronounced Spatial Non-Stationarity & Superiority of Adaptive-Kernel GWR (RQ3)
+
+Global OLS (`ols_gwr`) passes global multicollinearity diagnostics (all VIFs `< 10`: `crowded_hou` 7.87, `ethnic` 9.22, `elderly` 3.25, `lt_illness` 1.57 [@belsley2005regression]), yet explains only **49.7%** of variance ($\text{RSS} = 21,952.7$, $\text{AIC} = 1,178.8$) and leaves strongly clustered spatial residuals. Crucially, global OLS masks the effect of long-term illness entirely ($\hat{\beta} = -62.4, p = 0.112$).
+
+Allowing local parameters to vary continuously via Gaussian GWR [@brunsdon1998geographically; @Fotheringham_et_al_2002_book; @comber2022] dramatically improves fit. Because English UTLADs span tiny compact London boroughs alongside vast rural shire counties, an **adaptive spatial kernel** (`adapt = 0.030`, ~4 nearest UTLADs) outperforms a **fixed distance kernel** (`46.4 km`), raising quasi-global $R^2$ from **0.846** to **0.925** (median local $R^2 = \mathbf{0.825}$, range `0.382–0.977`), cutting RSS to **3,291.6**, and lowering AIC from **1,027.5** to **940.2** ($\text{AIC}_c = 1,071.8$). Local $t$-tests ($|t| > 2$ [@lu2014gwmodel]) uncover dramatic sign reversals and geographic regimes:
+
+- **Long-term illness (`lt_illness`):** Reverses from globally negative to **significantly positive in 67 UTLADs** (median `+176.2`, range `−125.6` to `+888.4`, spanning the North West, West Midlands, Yorkshire, London, and South East), with only **3** significantly negative UTLADs.
+- **Non-white ethnic share (`ethnic`):** **56 UTLADs significantly positive** (0 negative; median `+53.1`), concentrated across the Midlands, South West, South East, and London.
+- **Elderly 65+ (`elderly`):** **18 UTLADs significantly negative** (0 positive; median `−74.5`), concentrated in Lancashire/Merseyside, Essex, and Kent.
+- **Overcrowded housing (`crowded_hou`):** **11 UTLADs significantly positive** (East of England, Lincolnshire, inner London) versus **17 significantly negative** in northern England—highlighting local collinearity between overcrowding and ethnicity/deprivation [@wheeler2005multicollinearity].
+
+*In the Full Technical Study, readers can inspect every UTLAD interactively via the **4-layer Adaptive GWR Leaflet map**, switching radio layers across all four predictors to read exact local $\hat{\beta}$, $t$-statistics, and Local $R^2$.*
+
+::: {.bf-metrics}
+[Quasi-global R²: 0.497 (OLS) → 0.925 (Adaptive GWR)]{}
+[Adaptive AIC: 940.2 vs Fixed 1,027.5]{}
+[Sig. positive UTLADs: LT illness 67 · Ethnic 56]{}
+[Sig. negative UTLADs: Elderly 18 (0 positive)]{}
+:::
+
+![](brief_figures/gwr_local_significance.png){fig-alt="Four-panel map of local t-statistic significance (|t| > 2) from Adaptive GWR across English UTLADs for overcrowded housing, elderly 65+, non-white ethnic share, and long-term illness."}
+:::
+
+::: {.brief-finding}
+### Finding 4: South-to-North Viral Diffusion, Overdispersion & FRK Negative Binomial GLMs (RQ4)
+
+Reshaping the 60-day daily panel into a formal `spacetime::STIDF` object (**8,940 UTLAD-day observations**) [@pebesma2012spacetime; @wikle2019spatio] exposes strong daily persistence (**first-order temporal autocorrelation $r_{t, t-1} = \mathbf{0.781}$**), a clear 7-day weekly testing/reporting cycle, and a pronounced geographic wave. Weekly incidence surged first in London, Essex, and Kent during Weeks 1–5 (with populous boroughs such as Newham, Redbridge, Enfield, and Medway exceeding 300 daily cases per 100,000 around late December / early January) before propagating northward and westward into the Midlands and North West (Liverpool, Sefton, Wirral, Sandwell) in Weeks 5–7 and receding under national lockdown in Weeks 8–9.
+
+To model daily count rates (`n_covid19_r`) while capturing continuous spatial autocorrelation, 9 Gaussian radial basis functions (`B1`–`B9`) are generated via **Fixed Rank Kriging** (`FRK::auto_basis(nres = 1)`) [@cressie2008fixed; @zammit2017frk] and embedded in progressive trend-surface GLMs. A standard Poisson GLM (`poisson_m1`) suffers from severe overdispersion (**$\text{Deviance}/\text{df} = 19.17$**, residual deviance **171,098**, AIC **222,129.5**). Switching to a **Negative Binomial GLM (`nb_m1`, $\theta = 3.52$)** collapses residual deviance to **9,294.9** (AIC **84,817.1**). Adding pairwise space-time interactions (`(long + lat + time_index)^2`) in **`nb_m2`** ($\theta = 3.70$) further improves fit (**residual deviance = 9,260.8**, **AIC = 84,355.7**, lifting observed–predicted correlation from `r = 0.51` to `r = 0.56`). Both **`long:time_index`** ($\hat{\beta} = -0.0078, z = -24.91, p < 0.001$) and **`lat:time_index`** ($\hat{\beta} = -0.00084, z = -2.87, p = 0.004$) alongside **`long:lat`** ($+0.369, p < 0.001$) are highly significant, formally capturing the directional westward and northward rebalancing of the Alpha wave away from its South-East origin. Global partial effects confirm elevated risk for `lt_illness` ($+5.78, p < 0.001$) and `ethnic` ($+0.82, p < 0.001$) and lower risk for `elderly` ($-2.04, p < 0.001$).
+
+*In the Full Technical Study, readers can scrub through Weeks 1–9 interactively via the **Observable JS Wave-3 Weekly Diffusion Explorer**, featuring a week slider, regional filter, live South-vs-North KPI panel, latitude-by-incidence scatter plot with linear regression trend, and ranked top-15 UTLAD bar chart.*
+
+::: {.bf-metrics}
+[Temporal autocorrelation: r(t, t−1) = 0.781]{}
+[Poisson overdispersion: Deviance/df = 19.17]{}
+[NB + interactions deviance: 9,260.8 (AIC 84,356)]{}
+[Space-time terms: long:time z = −24.9 · lat:time z = −2.9]{}
+:::
+
+![](brief_figures/wave3_weekly_diffusion_maps.png){fig-alt="Nine-panel small-multiple choropleth map series (Weeks W1 to W9, December 2020 to January 2021) illustrating the emergence of Wave-3 COVID-19 in London and the South East, northward diffusion into the Midlands and North West, and post-lockdown decline."}
+:::
+
+---
+
+## 3. Public-Health Implications & Methodological Caveats
+
+- **Combine rapid regional containment with locally targeted vulnerability support:** Because **57.7%–58.1%** of cross-sectional variance resides between regions while local vulnerability slopes vary widely (especially for chronic health deprivation and ethnic minority exposure), uniform national thresholds under-protect high-risk communities inside surging regions.
+- **Avoid global-average inference and unadjusted Poisson counts in spatial epidemiology:** Global OLS hid the positive risk gradient of long-term illness (which is significantly positive in **67 of 149 UTLADs** under Adaptive GWR), and standard Poisson count models severely understated uncertainty ($\text{Deviance}/\text{df} = 19.2$), underscoring the necessity of local kernels and Negative Binomial / basis-function specifications [@comber2022; @wikle2019spatio].
+- **Ecological, scale, and collinearity caveats:** All inferences reflect *area-level* associations across UTLADs rather than individual clinical risk and are subject to ecological fallacy and the Modifiable Areal Unit Problem (MAUP) [@robinson1950ecological; @openshaw1981modifiable; @fotheringham1991modifiable]. In addition, local predictor collinearity—particularly between overcrowded housing and ethnic minority share in dense urban cores—can destabilise individual GWR or space-time partial slopes (`crowded_hou` flips negative in `nb_m1`/`nb_m2` once FRK basis functions and ethnicity are included) and warrants caution in causal attribution [@wheeler2005multicollinearity].
+
+---
+
+::: {.brief-cta}
+### Explore the Full Technical Study & Interactive Tools
+
+Open the complete technical study to interact with both embedded exploratory tools—the **4-layer Adaptive GWR Leaflet map** (inspecting local $\hat{\beta}$, $t$-statistics, and Local $R^2$ across all 149 UTLADs) and the **Observable JS Wave-3 Weekly Diffusion Explorer** (scrubbing Weeks 1–9 with live South-vs-North metrics and latitude diffusion plots)—alongside full `lme4`, `spgwr`, `FRK`, and `MASS::glm.nb` diagnostics, Hovmöller heatmaps, time-series decompositions, and reproducible R code.
+
+::: {.brief-cta-actions}
+[Open Full Technical Study →](index.html){.btn .btn-primary}
+[View Page Source (.qmd)](https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/stm_covid/index.qmd){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+[Project Directory](https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/r/stm_covid){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+:::
+:::
+
+## References

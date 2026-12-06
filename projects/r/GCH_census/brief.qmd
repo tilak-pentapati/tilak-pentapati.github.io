@@ -1,0 +1,199 @@
+---
+title: "Ordinary Least Squares Regression for modelling Green Central Heating in Census 2021"
+description: "Multivariate regression analysis of Census 2021 data revealing how dwelling morphology, off-gas-grid infrastructure and housing tenure affect residential green heating uptake across England and Wales."
+date: "2024-01-08"
+image: greenCH.svg
+categories: [R, Spatial Econometrics, OLS Regression]
+is_brief: true
+number-sections: false
+toc: true
+toc-depth: 2
+lightbox: true
+format:
+  html:
+    code-tools: false
+---
+
+::: {.brief-banner}
+<div>
+[Technical Brief]{.brief-badge} Structured synthesis of research questions, nested OLS interaction–polynomial modelling, diagnostic evidence, and policy conclusions.
+</div>
+
+[Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
+:::
+
+::: {.brief-kpis role="region" aria-label="Headline study metrics"}
+::: {.brief-kpi}
+[331]{.bk-num}
+[England & Wales local authority districts analysed (55 Census 2021 variables)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[8.73%]{.bk-num}
+[Median green central heating uptake (IQR 1.78 pp; skewness 1.73)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[22.5% → 58.5%]{.bk-num}
+[Variance explained (R²) from baseline OLS to final interaction–polynomial model M2]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[54.0%]{.bk-num}
+[Relative predictor adequacy captured by quadratic detached housing alone]{.bk-label}
+:::
+:::
+
+## 1. Research Scope & Questions
+
+Decarbonising residential space heating is among the most structurally constrained challenges in UK climate policy: housing stock morphology, mains-gas network coverage, and landlord–tenant tenure regimes vary sharply across local authorities [2], [3]. Using official **Census 2021** district-level aggregates compiled by the Office for National Statistics across all **$N = 331$ local authority districts (LADs)** in England and Wales (49 continuous and 6 categorical variables) [1], this study models district-level variation in **`Green_Central_Heating`**—defined as the percentage of households using renewable heating (heat pumps or biomass), district/communal heat networks, or off-grid tank/bottled gas.
+
+Drawing on macro-level technology-adoption research [4], [5] and UK energy-geography scholarship [2], [3], the analysis combines rank-based bivariate screening, sequential Narrative OLS estimation, backwards-eliminated multiplicative interactions, quadratic polynomial testing, and formal Gauss–Markov regression diagnostics [6]–[8] to address four core research questions:
+
+::: {.brief-rqs}
+::: {.brief-rq}
+[RQ1 · Distribution & Confounding Control]{.rq-tag}
+
+How is district-level green central heating distributed across England and Wales, and how much of the apparent negative urban labour-market gradient (`Full_Time_Employee`) is **explained away** once housing stock, heating infrastructure, tenure, and age structure are controlled?
+:::
+
+::: {.brief-rq}
+[RQ2 · Off-Gas-Grid & Non-Linear Morphology]{.rq-tag}
+
+Does the share of households lacking conventional central heating (`No_Central_Heating`) translate uniformly into green heating uptake, or is its marginal effect **conditioned by detached housing morphology** (`Detached`) and non-linear curvature (`I(Detached^2)`)?
+:::
+
+::: {.brief-rq}
+[RQ3 · Tenure & Split-Incentive Moderation]{.rq-tag}
+
+How does owner-occupation (`Owned`) moderate green heating adoption across detached and off-grid housing stocks, reflecting homeowner capital autonomy versus **landlord–tenant split incentives**?
+:::
+
+::: {.brief-rq}
+[RQ4 · OLS Diagnostics & Spatial Validity]{.rq-tag}
+
+Does the final interaction–polynomial model (`M2`) satisfy classical OLS assumptions—residual normality, homoscedasticity, low multicollinearity, and error independence—and what **econometric remedies** are warranted?
+:::
+:::
+
+---
+
+## 2. Empirical Findings, Figures & Literature Justification
+
+Click any figure below to inspect it full-screen.
+
+::: {.brief-finding}
+### Finding 1: Positively Skewed Uptake & Narrative Confounding Attenuation (RQ1)
+
+Across England and Wales, `Green_Central_Heating` is substantially right-skewed (**skewness = 1.73**), rendering the arithmetic mean sensitive to rural off-grid outliers. Non-parametric location and spread estimates place the national district **median at 8.73%** with an **interquartile range (IQR) of 1.78 percentage points**, alongside a long upper tail exceeding 17% in rural authorities [1]. Non-parametric Spearman screening across all 54 candidate variables (excluding district identifier) reveals strong positive monotonic associations with rural/ageing indicators—`Extractive_Job` ($\rho = 0.729^{**}, r = 0.868^{**}$), `Age_65_plus` ($\rho = 0.584^{**}$), and `Detached` ($\rho = 0.537^{**}, r = 0.519^{**}$)—and strong negative associations with urban density (`Density` $\rho = -0.735^{**}$), `Flats` ($\rho = -0.527^{**}$), youthful demographic structure (`Age_Profile` $\rho = -0.512^{**}$), and `Full_Time_Employee` ($\rho = -0.412^{**}, r = -0.475^{**}$). Unlike individual-level adoption frameworks that emphasise educational attainment [4], [5], district-level `Degree_plus` exhibits no statistically significant bivariate link ($r = -0.077, p = 0.16$).
+
+Sequential **Narrative OLS modelling** demonstrates that the apparent negative effect of full-time employment is heavily confounded by urban housing stock. In the baseline specification (`Model 1`), `Full_Time_Employee` carries a slope of **$-0.21^{**}$** ($R^2 = 22.54\%$, $\text{AIC} = 1,255.30$). Introducing dwelling morphology, off-grid heating, and tenure (`Model 2`: `+ Detached + No_Central_Heating + Owned`) attenuates the `Full_Time_Employee` coefficient by **38.8%** (to **$-0.13^{**}$**), more than doubles explained variance to **$R^2 = 53.08\%$** (Adjusted $R^2 = 52.51\%$), and cuts $\text{AIC}$ by **159.93 points** to **$1,095.37$** (nested $F = 72.30, p = 7.64 \times 10^{-36}$). Adding the median-split demographic factor `Age_Profile` (`Model 3`, `Youthful` $\beta = -0.54^{**}, p = 0.0044$) further attenuates `Full_Time_Employee` (49.2% cumulative reduction) but contributes only **+1.16 percentage points** to $R^2$ ($54.24\%$), favouring `Model 2` as the parsimonious main-effects baseline.
+
+::: {.bf-metrics}
+[Median = 8.73% · IQR = 1.78 pp · Skew = 1.73]{}
+[Model 1 → Model 2 R²: 22.54% → 53.08%]{}
+[Full_Time_Employee slope attenuated 38.8%]{}
+[ΔAIC = −159.93 (F = 72.30, p < 10⁻³⁵)]{}
+:::
+
+![](brief_figures/gch_univariate_distribution.png){fig-alt="Histogram and kernel density distribution of Green Central Heating percentage across 331 England and Wales local authority districts showing positive skewness (1.73), median (8.73%), and IQR (1.78%)."}
+:::
+
+::: {.brief-finding}
+### Finding 2: Off-Gas-Grid Rural Conditioning & Non-Linear Detached-Housing Dominance (RQ2)
+
+Testing all $\binom{4}{2} = 6$ two-way interactions among the four continuous predictors (`Model 2 I`, $R^2 = 59.81\%$) exposes severe product-term collinearity and confirms that all three interactions involving `Full_Time_Employee` are statistically non-significant ($p > 0.08$). Backwards elimination retains the three housing–heating–tenure interactions (`Model 2 IS`: `Detached × No_Central_Heating`, `No_Central_Heating × Owned`, and `Detached × Owned`), all significant at $p < 0.01$ and raising fit to **$R^2 = 58.00\%$** ($\text{AIC} = 1,064.73$, $\Delta\text{AIC} = -30.64$ relative to `Model 2`). Subsequent quadratic specification testing across each predictor (`M1`–`M4`) establishes that only **`I(Detached^2)`** is statistically significant ($\beta = +0.0013^*, p = 0.0455$; all other quadratic terms $p > 0.10$), yielding the final preferred model **`M2`** with **$R^2 = 58.52\%$** (Adjusted $R^2 = 57.49\%$) and **$\text{AIC} = 1,062.61$**.
+
+Crucially, the positive `Detached × No_Central_Heating` interaction ($\beta = +0.0479^{**}, p < 0.0001$ in `M2`) resolves why `No_Central_Heating` displays only modest standalone linear correlation ($r = 0.261^{**}$, adequacy **11.67%**). In low-detached urban authorities (`Detached = 13.43%`), higher `No_Central_Heating` produces an almost flat green-heating response (~8–10%), indicating urban heating deprivation without alternative-system substitution. In detached-housing rural districts (`Detached = 38.76%`), however, rising off-grid shares drive predicted green central heating steeply above **35%**, echoing UK rural fuel-poverty research showing that off-gas-grid detached properties rely disproportionately on non-mains heating technologies [2], [3]. Single-predictor adequacy decomposition (`adequacy_lm(M2)`) confirms dwelling morphology as the dominant explanatory block: **`I(Detached^2)` alone accounts for 54.03%** of full-model $R^2$ (single-predictor $R^2 = 31.62\%$), ahead of linear `Detached` (**46.03%**) and `Full_Time_Employee` (**38.52%**).
+
+::: {.bf-metrics}
+[Final Model M2: R² = 58.52% · Adj. R² = 57.49% · AIC = 1,062.61]{}
+[Detached × No_Central_Heating: β = +0.0479 (p < 0.0001)]{}
+[I(Detached²) quadratic: β = +0.0013 (p = 0.0455)]{}
+[Adequacy: I(Detached²) 54.03% · Detached 46.03%]{}
+:::
+
+![](brief_figures/interaction_offgrid_detached.png){fig-alt="Marginal effect interaction plot of Green Central Heating against No Central Heating across low (13.43%), mean (26.1%), and high (38.76%) percentages of detached housing stock."}
+:::
+
+::: {.brief-finding}
+### Finding 3: Owner-Occupation & Split-Incentive Moderation Across Housing Stock (RQ3)
+
+Housing tenure (`Owned`) exhibits a modest standalone correlation ($r = 0.191^{**}$, single-predictor $R^2 = 3.65\%$, adequacy **6.24%**) and a negative conditional main effect evaluated at zero detached and off-grid shares ($\beta = -0.1525^{**}$ in `M2`). Yet both multiplicative interactions involving tenure—`Detached × Owned` ($\beta = +0.0026^{**}, p = 0.0091$ in `M2`; $+0.0037^{**}$ in `Model 2 IS`) and `No_Central_Heating × Owned` ($\beta = +0.0308^{**}, p = 0.00025$ in `M2`)—are strongly positive.
+
+Marginal predictions across `Detached` and `Owned` reveal a distinct **crossover point at 36.5% detached housing** (predicted `Green_Central_Heating` = **10.2%**). Above this structural threshold, high-homeownership districts (`Owned = 74.82%`) exhibit substantially steeper green heating uptake than lower-ownership districts (`Owned = 54.64%`). This conditional tenure effect directly reflects the **landlord–tenant split-incentive barrier** widely documented in UK residential energy policy: owner-occupiers possess both property rights and multi-year payback horizons to finance heat pumps, biomass, or alternative heating installations, whereas landlords in private and social rented stock face misaligned capital-cost versus energy-bill incentives [3], [4]. In contrast, `Full_Time_Employee` operates purely additively ($\beta = -0.0806^{**}, p = 4 \times 10^{-5}$), producing parallel downward slopes across tenure tiers that track mains-gas urban commuter corridors.
+
+::: {.bf-metrics}
+[Detached × Owned: β = +0.0026 (p = 0.0091)]{}
+[No_Central_Heating × Owned: β = +0.0308 (p = 0.00025)]{}
+[Tenure crossover: 36.5% detached (10.2% GCH)]{}
+[Full_Time_Employee additive slope: −0.0806 (p < 0.0001)]{}
+:::
+
+![](brief_figures/interaction_detached_owned.png){fig-alt="Marginal effect interaction plot of Green Central Heating against Detached housing across low (54.64%), mean (64.73%), and high (74.82%) homeownership levels, highlighting the crossover point at (36.5, 10.2)."}
+:::
+
+::: {.brief-finding}
+### Finding 4: Classical OLS Diagnostics — Heteroscedasticity & Residual Spatial Clustering (RQ4)
+
+Formal diagnostic verification of `M2` using the `car` diagnostic suite [6] confirms acceptable residual symmetry and low main-predictor collinearity, while identifying two systematic assumption violations typical of cross-sectional spatial aggregates:
+
+- **Residual Normality & Multicollinearity (Satisfied):** Residual skewness falls from **1.73** (raw outcome) to **0.954**, meeting the $|\text{skew}| < 1$ threshold for approximate normality with only a mild upper rural tail. Variance Inflation Factors on the four core continuous predictors (`vif(model2)`) remain well below 5 (`Full_Time_Employee = 1.13`, `No_Central_Heating = 1.31`, `Detached = 2.61`, `Owned = 2.90`; **mean VIF = 2.0**) [6].
+- **Homoscedasticity (Rejected):** The Breusch–Pagan / Cook–Weisberg non-constant variance score test (`ncvTest(M2)`) [7], [6] decisively rejects constant error variance (**$\chi^2 = 38.16, \text{df} = 1, p = 6.51 \times 10^{-10}$**). The spread-level plot reveals widening studentized residual dispersion at higher fitted values (rural high-adoption authorities) and indicates a variance-stabilising power transformation of **$\lambda = -1.07$**; inference should therefore be paired with heteroscedasticity-consistent (HC3) standard errors (`car::hccm`) or Weighted Least Squares [6].
+- **Error Independence (Rejected):** The Durbin–Watson test (`durbinWatsonTest(M2)`) [8], [6] yields **$\text{DW} = 1.40$** with lag-1 residual autocorrelation **$\hat{\rho} = 0.300$** ($p < 0.001$), signalling positive geographic clustering across ordered districts that motivates regional fixed effects or explicit spatial-econometric specifications.
+
+::: {.bf-metrics}
+[Residual skew: 1.73 → 0.954]{}
+[Mean VIF = 2.0 (max 2.90 < 5)]{}
+[Breusch–Pagan χ² = 38.16 (p = 6.51 × 10⁻¹⁰)]{}
+[Durbin–Watson DW = 1.40 (ρ = 0.300, p < 0.001)]{}
+:::
+
+![](brief_figures/diagnostics_spread_level_m2.png){fig-alt="Spread-level plot of absolute studentized residuals against fitted values for final model M2, illustrating increasing error variance at higher fitted values (suggested power transformation lambda = -1.07)."}
+:::
+
+---
+
+## 3. Interactive "What-If" Predictor, Policy Implications & Caveats
+
+::: {.callout-tip}
+## Interactive OJS "What-If" District Predictor in the Full Study
+
+Because `M2` combines a quadratic `Detached` term with three multiplicative interactions, the [Full Technical Study](index.html) embeds a live **Observable JS (OJS) District Predictor**. Readers can move sliders for `Detached` (`0.1%–54.0%`), `Owned` (`25.7%–81.2%`), `No_Central_Heating` (`0.5%–17.5%`), and `Full_Time_Employee` (`22.8%–48.3%`)—bounded to observed Census 2021 ranges—to inspect real-time predicted green central heating %, percentile rank across all 331 England & Wales LADs, an automated machine-precision parity check against R `predict(M2)`, and the dynamically tilting quadratic `Detached` response curve plotted over the 331 observed districts.
+:::
+
+- **Broadening decarbonisation beyond off-grid rural adopters:** Existing Census 2021 green central heating adoption is disproportionately concentrated in rural, detached, owner-occupied, off-gas-grid authorities (`Detached` + `I(Detached^2)` dominance). Achieving national net-zero heating targets requires complementary policies targeting **urban mains-gas districts** dominated by flats and terraces, notably communal district heat networks and capital subsidies for lower-income local authorities [2], [3].
+- **Addressing landlord–tenant split incentives:** Because owner-occupation amplifies adoption across detached and off-grid housing stocks while rented sectors lag, minimum energy efficiency standards (MEES), landlord retrofit incentives, and social-housing decarbonisation programmes are essential to close the tenure gap [3].
+- **Definitional & spatial-aggregation caveats:** The Census 2021 composite `Green_Central_Heating` category combines genuinely low-carbon systems (heat pumps, biomass, district heat) with off-grid tank/bottled gas (LPG), which inflates rural uptake totals relative to pure renewable heat installations [1]. Additionally, district-level OLS estimates are subject to ecological aggregation and residual spatial autocorrelation ($\text{DW} = 1.40$), motivating LSOA-scale and spatial-error or multilevel extensions alongside HC3-robust inference [6].
+
+---
+
+::: {.brief-cta}
+### Explore the Full Technical Study & Interactive Predictor
+
+Open the complete study to experiment with the **interactive Observable JS "What-If" District Predictor**, inspect full bivariate correlation tables across all 54 candidate predictors, review nested ANOVA, backwards-elimination, and polynomial comparison tables, and view the reproducible R code.
+
+::: {.brief-cta-actions}
+[Open Full Technical Study & OJS Predictor →](index.html){.btn .btn-primary}
+[View Page Source (.qmd)](https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/GCH_census/index.qmd){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+[Project Repository](https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/r/GCH_census){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+:::
+:::
+
+## References
+
+[1] Office for National Statistics, *Census 2021: Type of central heating in household and local authority district profiles*, Newport, UK: ONS, 2023. Available: https://www.ons.gov.uk/census/aboutcensus/releaseplans
+
+[2] D. Roberts, E. Vera-Toscano, and E. Phimister, "Fuel poverty in the UK: Is there a difference between rural and urban areas?," *Energy Policy*, vol. 87, pp. 216–223, Dec. 2015.
+
+[3] B. Boardman, *Fixing Fuel Poverty: Challenges and Solutions*. London, UK: Earthscan, 2010.
+
+[4] D. Hooks *et al.*, "Exploring factors influencing technology adoption rate at the macro level: A predictive model," *Technology in Society*, vol. 68, art. no. 101826, 2022, doi: 10.1016/j.techsoc.2021.101826.
+
+[5] G. Bruckmann, F. Willibald, and V. Blanco, "Battery electric vehicle adoption in regions without strong policies," *Transportation Research Part D: Transport and Environment*, vol. 90, art. no. 102615, 2021, doi: 10.1016/j.trd.2020.102615.
+
+[6] J. Fox and S. Weisberg, *An R Companion to Applied Regression*, 3rd ed. Thousand Oaks, CA, USA: Sage, 2019.
+
+[7] T. S. Breusch and A. R. Pagan, "A simple test for heteroscedasticity and random coefficient variation," *Econometrica*, vol. 47, no. 5, pp. 1287–1294, Sep. 1979.
+
+[8] J. Durbin and G. S. Watson, "Testing for serial correlation in least squares regression: I," *Biometrika*, vol. 37, no. 3/4, pp. 409–428, Dec. 1950.

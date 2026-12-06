@@ -1,0 +1,345 @@
+---
+title: "Big Data Trajectory Analysis: Microsoft GeoLife GPS Dataset"
+description: "Distributed processing and spatiotemporal trajectory analysis of Microsoft GeoLife GPS logs using Apache Spark (PySpark)."
+date: "2023-11-21"
+image: bd_gps.svg
+categories: [Python, PySpark, Big Data Analytics, Spatial Analysis]
+bibliography: references.bib
+is_brief: true
+number-sections: false
+toc: true
+toc-depth: 2
+lightbox: true
+format:
+  html:
+    code-tools: false
+---
+
+::: {.brief-banner}
+<div>
+[Technical Brief]{.brief-badge} Structured synthesis of distributed trajectory architecture, PySpark spatiotemporal metrics, cohort mobility distributions, and empirical conclusions.
+</div>
+
+[Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
+:::
+
+::: {.brief-kpis role="region" aria-label="Headline study metrics"}
+::: {.brief-kpi}
+[12 users]{.bk-num}
+[GeoLife cohort (IDs 130–141) spanning 429 active user-days]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[73,712 km]{.bk-num}
+[Cumulative ellipsoidal geodesic distance across all trajectories]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[78.0%]{.bk-num}
+[Share of cohort distance logged by User 140 (57,523.8 km)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[4,086 pts]{.bk-num}
+[Peak 500 m Beijing grid cell density (39.978°N, 116.332°E)]{.bk-label}
+:::
+:::
+
+## 1. Research Scope & Analytical Questions
+
+Raw GPS trajectory logs present recurring spatiotemporal big-data challenges: heterogeneous logging cadences, legacy timestamp formats, strict per-user temporal ordering across distributed partitions, and ellipsoidal distance computation at scale [@zheng2008understanding; @zheng2009mining; @zheng2010geolife]. Using **Apache Spark (`PySpark`)**, this study processes a 12-user cohort (`UserID` 130–141) from the **Microsoft GeoLife GPS Trajectory Dataset** [@geolife2011guide] through an explicit `StructType` ingestion schema, dual GMT-to-China Standard Time ($\text{GMT}+8$) temporal alignment [@nelamali2019unix], partitioned Spark Window functions (`lag`, `first`, `row_number`), a registered `geopy.distance.geodesic` User-Defined Function (`distance_udf`), and a $0.005^\circ$ ($\approx 500\text{ m}$) Beijing spatial-grid aggregation. The pipeline addresses four analytical questions:
+
+::: {.brief-rqs}
+::: {.brief-rq}
+[RQ1 · Temporal Alignment & Logging Persistence]{.rq-tag}
+
+Once legacy Delphi serial timestamps and GMT calendar strings are aligned to China Standard Time ($\text{GMT}+8$), how skewed is user participation across **active tracking days** ($\ge 5$ fixes/day) and **high-volume weeks** ($> 100$ fixes/week)?
+:::
+
+::: {.brief-rq}
+[RQ2 · Heavy-Tailed Geodesic Mobility]{.rq-tag}
+
+How does **cumulative and peak single-day ellipsoidal distance** distribute across users, and is total mileage driven by observation duration or by **long-haul inter-city corridors**?
+:::
+
+::: {.brief-rq}
+[RQ3 · Spatial Reach, Beijing Concentration & Elevation Spans]{.rq-tag}
+
+How far south of Beijing do users travel, where do Beijing fixes concentrate on a **$500\text{ m}$ grid**, and what do daily elevation spans reveal about both terrain traversal and **raw GPS altitude anomalies**?
+:::
+
+::: {.brief-rq}
+[RQ4 · Segment Velocities & Sensor Diagnostics]{.rq-tag}
+
+What peak point-to-point speeds emerge from lagged timestamp differencing, and how cleanly can **plausible transport modes** be separated from **short-interval GPS fix-jump artifacts**?
+:::
+:::
+
+---
+
+## 2. Empirical Findings & Interactive Comparisons
+
+Hover over any point or bar in the interactive charts below to inspect full user-level metrics from the PySpark pipeline.
+
+```{ojs}
+//| echo: false
+//| output: false
+gpsUsers = [
+  { id: 130, label: "User 130", activeDays: 21, totalKm: 402.1, maxDayKm: 58.0, maxDayDate: "2009-09-12", maxAltSpan: 4208.7, maxSpeed: 251.9, maxSpeedDate: "2009-07-13", minLat: 39.7557, minLatDate: "2009-07-13", weeks100: 6, regime: "Beijing-only (≥ 39.7°N)" },
+  { id: 131, label: "User 131", activeDays: 20, totalKm: 967.6, maxDayKm: 198.9, maxDayDate: "2009-04-21", maxAltSpan: 0.0, maxSpeed: 184.5, maxSpeedDate: "2009-08-01", minLat: 39.7722, minLatDate: "2009-04-22", weeks100: 9, regime: "Beijing-only (≥ 39.7°N)" },
+  { id: 132, label: "User 132", activeDays: 6, totalKm: 382.3, maxDayKm: 209.4, maxDayDate: "2010-05-01", maxAltSpan: 0.0, maxSpeed: 138.9, maxSpeedDate: "2010-05-01", minLat: 29.6424, minLatDate: "2010-02-19", weeks100: 2, regime: "Inter-city (< 35°N)" },
+  { id: 133, label: "User 133", activeDays: 6, totalKm: 3503.6, maxDayKm: 1753.2, maxDayDate: "2011-01-30", maxAltSpan: 739.7, maxSpeed: 194.3, maxSpeedDate: "2011-04-21", minLat: 24.5050, minLatDate: "2011-01-30", weeks100: 4, regime: "Inter-city (< 35°N)" },
+  { id: 134, label: "User 134", activeDays: 57, totalKm: 4562.5, maxDayKm: 1988.5, maxDayDate: "2007-07-17", maxAltSpan: 531.5, maxSpeed: 194.8, maxSpeedDate: "2007-05-08", minLat: 22.3337, minLatDate: "2007-07-17", weeks100: 1, regime: "Inter-city (< 35°N)" },
+  { id: 135, label: "User 135", activeDays: 14, totalKm: 2037.7, maxDayKm: 1119.1, maxDayDate: "2009-01-25", maxAltSpan: 1254.0, maxSpeed: 163.4, maxSpeedDate: "2009-01-25", minLat: 26.3889, minLatDate: "2009-01-26", weeks100: 6, regime: "Inter-city (< 35°N)" },
+  { id: 136, label: "User 136", activeDays: 12, totalKm: 123.3, maxDayKm: 44.6, maxDayDate: "2008-05-30", maxAltSpan: 757.9, maxSpeed: 42.3, maxSpeedDate: "2008-05-11", minLat: 39.9029, minLatDate: "2008-05-25", weeks100: 0, regime: "Beijing-only (≥ 39.7°N)" },
+  { id: 137, label: "User 137", activeDays: 2, totalKm: 1642.4, maxDayKm: 1412.4, maxDayDate: "2011-01-28", maxAltSpan: 1203.5, maxSpeed: 124.0, maxSpeedDate: "2011-01-28", minLat: 27.2879, minLatDate: "2011-01-29", weeks100: 1, regime: "Inter-city (< 35°N)" },
+  { id: 138, label: "User 138", activeDays: 15, totalKm: 173.4, maxDayKm: 45.4, maxDayDate: "2007-05-26", maxAltSpan: 849.7, maxSpeed: 90.7, maxSpeedDate: "2007-06-12", minLat: 39.9065, minLatDate: "2007-05-25", weeks100: 1, regime: "Beijing-only (≥ 39.7°N)" },
+  { id: 139, label: "User 139", activeDays: 14, totalKm: 2155.0, maxDayKm: 917.2, maxDayDate: "2007-09-07", maxAltSpan: 2221.1, maxSpeed: 59.6, maxSpeedDate: "2007-10-04", minLat: 34.2350, minLatDate: "2007-09-05", weeks100: 0, regime: "Inter-city (< 35°N)" },
+  { id: 140, label: "User 140", activeDays: 237, totalKm: 57523.8, maxDayKm: 11034.1, maxDayDate: "2009-07-20", maxAltSpan: 54806.4, maxSpeed: 904.2, maxSpeedDate: "2009-01-14", minLat: 27.0947, minLatDate: "2009-01-16", weeks100: 46, regime: "Inter-city (< 35°N)" },
+  { id: 141, label: "User 141", activeDays: 25, totalKm: 238.1, maxDayKm: 32.4, maxDayDate: "2011-10-22", maxAltSpan: 0.0, maxSpeed: 550.3, maxSpeedDate: "2011-09-17", minLat: 39.9147, minLatDate: "2011-09-25", weeks100: 8, regime: "Beijing-only (≥ 39.7°N)" }
+]
+
+gpsByDist = [...gpsUsers].sort((a, b) => d3.descending(a.totalKm, b.totalKm))
+
+peakMetrics = new Map([
+  ["Peak Single-Day Distance (km)", {
+    key: "maxDayKm",
+    scale: "sqrt",
+    domain: [0, 12500],
+    xLabel: "Peak single-day geodesic distance (km, √ scale) →",
+    fmt: d => `${d.maxDayKm.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km (${d.maxDayDate})`
+  }],
+  ["Max Daily Altitude Span (raw ft)", {
+    key: "maxAltSpan",
+    scale: "sqrt",
+    domain: [0, 62000],
+    xLabel: "Max daily altitude span (raw GeoLife ft, √ scale) →",
+    fmt: d => d.maxAltSpan === 0 ? "0.0 (unlogged)" : `${d.maxAltSpan.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ft`
+  }],
+  ["Peak Segment Speed (km/h)", {
+    key: "maxSpeed",
+    scale: "linear",
+    domain: [0, 1080],
+    xLabel: "Peak point-to-point speed (km/h) →",
+    fmt: d => `${d.maxSpeed.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km/h (${d.maxSpeedDate})`
+  }]
+])
+
+activePeakSpec = peakMetrics.get(briefPeakMetric)
+gpsByPeak = [...gpsUsers].sort((a, b) => d3.descending(a[activePeakSpec.key], b[activePeakSpec.key]))
+```
+
+::: {.brief-finding}
+### Finding 1: Deterministic GMT+8 Alignment & Highly Skewed Logging Persistence (RQ1)
+
+Raw GeoLife coordinates are standardised to four decimal places ($\approx 11\text{ m}$ at the equator), while legacy Delphi serial dates (days elapsed since `1899-12-30 00:00:00 GMT` [@geolife2011guide]) and concatenated calendar timestamps are shifted forward by $+\frac{1}{3}\text{ day}$ and $+28,800\text{ s}$ respectively to produce China Standard Time (`DelphiDateChina`, `ChinaTimestamp`, `ChinaDate`) [@nelamali2019unix]. Properly aligning midnight boundaries is essential before daily and weekly grouping, as late-afternoon GMT logs roll into the following China calendar date.
+
+Across the 12-user sample, tracking spans **429 active user-days** (cohort median **14.5 days**, range **2–237 days**), but longitudinal continuity is heavily concentrated in a single participant. **User 140** logs **235** qualifying days with $\ge 5$ GPS points (out of 237 active days) and **46** high-volume calendar weeks exceeding 100 points—accounting for **54.8%** of all **84** qualifying user-weeks across the cohort (grouped by `UserID`, `Year`, and `WeekNo` so identical week numbers across years never collide). Persistence drops sharply thereafter: **User 134** logs **41** qualifying days (out of 57 active days, yet only **1** week $> 100$ points, indicating sparse daily sampling), followed by **User 141** (**25** days, **8** weeks), **User 130** (**21** days, **6** weeks), and **User 131** (**20** days, **9** weeks). Two users (**136** and **139**) never exceed 100 fixes in any single week.
+
+::: {.bf-metrics}
+[429 active user-days (median 14.5)]{}
+[Top consistency: User 140 (235 days ≥ 5 pts)]{}
+[84 weeks > 100 pts (User 140: 46 / 54.8%)]{}
+[Timezone shift: +8 h (+1/3 Delphi day)]{}
+:::
+:::
+
+::: {.brief-finding}
+### Finding 2: Heavy-Tailed Geodesic Distance Dominated by Inter-City Corridors (RQ2)
+
+Using a Spark Window partitioned by `UserID` and ordered chronologically by `ChinaTimestamp`, lagged coordinate pairs are evaluated via `geopy.distance.geodesic` (with initial `NULL` lags coalesced to zero-distance origins). Cumulative ellipsoidal travel across all 12 users reaches **73,711.9 km** (exact: **73,711.85 km**), yet the distribution is starkly heavy-tailed: the cohort median is just **1,305.0 km**, nearly **44× lower** than the top traveller. **User 140** alone contributes **57,523.8 km** (**78.0%** of total mileage), followed by **User 134** (**4,562.5 km**), **User 133** (**3,503.6 km**), **User 139** (**2,155.0 km**), **User 135** (**2,037.7 km**), and **User 137** (**1,642.4 km**).
+
+Crucially, aggregate distance decouples from tracking duration because inter-city trunk trips dwarf routine urban commuting—consistent with the heavy-tailed human-mobility structure documented in GeoLife [@zheng2008understanding; @zheng2010geolife]. **User 137** accumulated **1,642.4 km** in only **2 active days** (including **1,412.4 km** on 2011-01-28), whereas Beijing-bound **User 141** logged **25 active days** yet only **238.1 km** (peak day **32.4 km**). Every user exceeding **1,000 km** cumulative distance belongs to the inter-city regime (`min lat < 35°N`), whereas all five Beijing-only users remain below **968 km**.
+
+::: {.bf-metrics}
+[Cumulative distance: 73,711.9 km]{}
+[User 140 share: 78.0% (57,523.8 km)]{}
+[Cohort median: 1,305.0 km]{}
+[2-day inter-city burst: 1,642.4 km (User 137)]{}
+:::
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: Math.min(width, 760),
+  height: 360,
+  marginLeft: 74,
+  marginRight: 160,
+  marginTop: 22,
+  marginBottom: 42,
+  style: { background: "transparent", color: "inherit", fontSize: "12px" },
+  color: {
+    legend: true,
+    domain: ["Inter-city (< 35°N)", "Beijing-only (≥ 39.7°N)"],
+    range: ["#1f5a96", "#d97706"]
+  },
+  r: { range: [4, 11] },
+  x: {
+    type: "log",
+    domain: [100, 100000],
+    grid: true,
+    label: "Cumulative geodesic distance (km, log scale) →",
+    tickFormat: d => d >= 1000 ? `${d / 1000}k` : `${d}`
+  },
+  y: {
+    label: null,
+    domain: gpsByDist.map(d => d.label)
+  },
+  marks: [
+    Plot.ruleY(gpsByDist, {
+      x1: 100,
+      x2: "totalKm",
+      y: "label",
+      stroke: "regime",
+      strokeWidth: 2,
+      strokeOpacity: 0.55
+    }),
+    Plot.dot(gpsByDist, {
+      x: "totalKm",
+      y: "label",
+      r: "activeDays",
+      fill: "regime",
+      stroke: "currentColor",
+      strokeOpacity: 0.25,
+      channels: {
+        "Spatial Regime": "regime",
+        "Total Distance (km)": "totalKm",
+        "Active Days": "activeDays",
+        "Weeks > 100 pts": "weeks100",
+        "Southernmost Lat (°N)": "minLat"
+      },
+      tip: true
+    }),
+    Plot.text(gpsByDist, {
+      x: "totalKm",
+      y: "label",
+      text: d => `${d.totalKm.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km · ${d.activeDays}d`,
+      dx: 14,
+      textAnchor: "start",
+      fill: "currentColor",
+      fontSize: 11
+    })
+  ]
+})
+```
+
+*Per-user cumulative geodesic distance (log scale) ranked across all 12 GeoLife users; marker radius scales with active tracking days (`2–237 d`) and colour distinguishes inter-city travellers from Beijing-only trajectories.*
+:::
+
+::: {.brief-finding}
+### Finding 3: Bifurcated Spatial Reach, Beijing Hotspots & Elevation Extremes (RQ3)
+
+Minimum-latitude extraction (with `first("ChinaDate")` over chronological windows resolving date ties) splits the cohort across a **17.58°** north–south span (**22.3337°N** to **39.9147°N**). Five users (**130, 131, 136, 138, 141**) stay exclusively within the Beijing metropolitan latitude band (**39.7557°N–39.9147°N**), whereas seven users travel deep into central and southern China—led by **User 134** (**22.3337°N**, 2007-07-17), **User 133** (**24.505°N**, 2011-01-30), **User 135** (**26.3889°N**, 2009-01-26), **User 140** (**27.0947°N**, 2009-01-16), **User 137** (**27.2879°N**, 2011-01-29), **User 132** (**29.6424°N**, 2010-02-19), and **User 139** (**34.235°N**, 2007-09-05). For four inter-city users (**133, 134, 135, 137**), peak single-day distance (**1,119.1–1,988.5 km**) lands on the exact date—or the day immediately preceding—their southernmost fix, confirming direct long-haul north–south journeys. Within Beijing (`39.6°–40.3°N`, `116.0°–116.8°E`), $0.005^\circ$ ($\approx 500\text{ m}$) grid aggregation concentrates densely around Haidian District (the Zhongguancun / university / Microsoft Research Asia corridor [@zheng2009mining]), peaking at **4,086 GPS points** at `(39.978°N, 116.332°E)` and **3,468 points** at `(39.978°N, 116.328°E)`, with all top-15 hotspot cells exceeding **807 points**.
+
+Daily vertical elevation spans ($\max(\text{Altitude}) - \min(\text{Altitude})$) reveal stark sensor heterogeneity alongside real travel. Three users (**131, 132, 141**) show **0.0** span (unlogged or constant altitude), eight users span **531.5–4,208.7** raw units (led by **User 130** at **4,208.7** and **User 139** at **2,221.1**), and **User 140** spikes to **54,806.4**. Because GeoLife stores altitude in raw feet and encodes invalid fixes with `-777` [@geolife2011guide], unfiltered vertical spans combine airborne/topographic relief with unmasked GPS altitude-outlier excursions.
+
+::: {.bf-metrics}
+[Southernmost reach: 22.3337°N (User 134)]{}
+[Spatial split: 7 inter-city · 5 Beijing-only]{}
+[Top 500 m cell: 4,086 pts (39.978°N, 116.332°E)]{}
+[Max daily altitude span: 54,806.4 raw ft]{}
+:::
+
+```{ojs}
+//| echo: false
+viewof briefPeakMetric = Inputs.radio(Array.from(peakMetrics.keys()), {
+  value: "Peak Single-Day Distance (km)",
+  label: "Compare extreme"
+})
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: Math.min(width, 760),
+  height: 360,
+  marginLeft: 74,
+  marginRight: 180,
+  marginTop: 22,
+  marginBottom: 42,
+  style: { background: "transparent", color: "inherit", fontSize: "12px" },
+  color: {
+    legend: true,
+    domain: ["Inter-city (< 35°N)", "Beijing-only (≥ 39.7°N)"],
+    range: ["#1f5a96", "#d97706"]
+  },
+  x: {
+    type: activePeakSpec.scale,
+    domain: activePeakSpec.domain,
+    grid: true,
+    label: activePeakSpec.xLabel
+  },
+  y: {
+    label: null,
+    domain: gpsByPeak.map(d => d.label)
+  },
+  marks: [
+    Plot.barX(gpsByPeak, {
+      x: activePeakSpec.key,
+      y: "label",
+      fill: "regime",
+      fillOpacity: 0.85,
+      channels: {
+        "Spatial Regime": "regime",
+        "Peak Day (km)": "maxDayKm",
+        "Peak Day Date": "maxDayDate",
+        "Max Alt Span (raw ft)": "maxAltSpan",
+        "Peak Speed (km/h)": "maxSpeed",
+        "Peak Speed Date": "maxSpeedDate"
+      },
+      tip: true
+    }),
+    Plot.text(gpsByPeak, {
+      x: activePeakSpec.key,
+      y: "label",
+      text: d => activePeakSpec.fmt(d),
+      dx: 6,
+      textAnchor: "start",
+      fill: "currentColor",
+      fontSize: 11
+    }),
+    Plot.ruleX([0])
+  ]
+})
+```
+
+*Per-user extreme mobility comparison across Peak Single-Day Geodesic Distance, Max Daily Altitude Span (raw GeoLife feet; square-root scale anchors `0.0` unlogged users cleanly at zero), and Peak Segment Speed.*
+:::
+
+::: {.brief-finding}
+### Finding 4: Peak Segment Velocities & Separating Transport Modes from GPS Artifacts (RQ4)
+
+Point-to-point velocities are computed by lagging `ChinaTimestamp` within each user partition (with an explicit `2001-01-15 00:00:00` null sentinel preventing division-by-zero errors) and applying `row_number()` ordered by `ChinaDate` to extract each user's earliest peak-speed date. Cohort peak velocities span **42.3 km/h** (**User 136**, 2008-05-11) to **904.2 km/h** (**User 140**, 2009-01-14), with a cohort median of **174.0 km/h**.
+
+Cross-checking peak velocity against daily mileage and latitudinal extent cleanly separates physical transport modes from sensor glitches. Nine users fall within realistic ground-to-rail bands—urban surface speeds (**42.3–90.7 km/h** for Users **136, 139, 138**) and expressway or inter-city rail speeds (**124.0–251.9 km/h** for Users **137, 132, 135, 131, 133, 134, 130**)—while **User 140**'s **904.2 km/h** peak aligns with commercial jet cruise speed two days before reaching `27.0947°N`. In stark contrast, **User 141** records a **550.3 km/h** segment on 2011-09-17 despite never leaving Beijing (`min lat = 39.9147°N`) and logging a peak single-day distance of only **32.4 km**—a clear signature of a short-interval GPS multipath or cold-start fix jump. Jointly evaluating velocity, daily distance, and spatial extent thus provides an effective unsupervised quality-assurance filter for raw GPS streams [@zheng2008understanding; @zheng2010geolife].
+
+::: {.bf-metrics}
+[Peak speed: 904.2 km/h (User 140, 2009-01-14)]{}
+[Cohort median peak speed: 174.0 km/h]{}
+[Beijing-only anomaly: 550.3 km/h (User 141)]{}
+[Lowest peak speed: 42.3 km/h (User 136)]{}
+:::
+:::
+
+---
+
+## 3. Architectural Insights & Methodological Caveats
+
+- **Partitioned windowing & server-side spatial aggregation:** Enforcing an explicit `StructType` schema eliminates expensive full-scan type inference, while Spark Window specifications partitioned by `UserID` and ordered by `ChinaTimestamp` preserve strict per-user temporal causality without cross-user boundary bleed. Aggregating Beijing fixes onto a $0.005^\circ$ ($\approx 500\text{ m}$) grid inside Spark avoids shipping raw point clouds to the browser.
+- **Geodesic UDF accuracy vs. cluster serialization cost:** Registering `geopy.distance.geodesic` as a Python UDF yields accurate WGS84 ellipsoidal distances, at the cost of JVM–Python row serialization overhead. Scaling this workflow across the full 182-user GeoLife archive [@geolife2011guide] would benefit from vectorized Apache Arrow Pandas UDFs or native Spark SQL / Apache Sedona spatial expressions.
+- **Unfiltered raw sensor extremes:** To stay faithful to the benchmark specification, the pipeline computes raw metrics without stripping `-777` invalid altitude sentinels [@geolife2011guide], segmenting multi-day logging gaps into discrete trips, or applying velocity/Kalman outlier filters. Consequently, extreme vertical spans (**54,806.4** raw ft for User 140), zero-altitude logs (Users 131, 132, 141), and isolated speed spikes (**550.3 km/h** for Beijing-only User 141) should be interpreted jointly with daily mileage and spatial reach.
+
+---
+
+::: {.brief-cta}
+### Explore the Full Technical Study
+
+View the complete PySpark notebook including explicit schema ingestion, GMT-to-GMT+8 timestamp transformations, distributed Window queries, interactive 500 m Beijing Folium heatmap, and per-user mobility explorer.
+
+::: {.brief-cta-actions}
+[Open Full Technical Study →](index.html){.btn .btn-primary}
+[View Page Source (.qmd)](https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/bd_gps/index.qmd){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+:::
+:::
+
+## References

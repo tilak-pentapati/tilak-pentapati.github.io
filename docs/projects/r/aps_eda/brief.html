@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jay Tilak Pentapati">
+<meta name="dcterms.date" content="2023-11-28">
+<meta name="keywords" content="Annual Population Survey, occupational skill level, SOC 2020, residential mobility, cross-tabulation, chi-square test, post-stratification">
+<meta name="description" content="Exploratory survey analysis of the UK Annual Population Survey (APS 2021) examining the relationship between ONS occupational skill levels and residential address duration using cross-tabulation, hypothesis testing, and demographic post-stratification reweighting.">
+
+<title>Relationship between Standard Occupational Classification (SOC) and Address Duration in APS 2021 Survey – Jay Tilak Pentapati</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../favicon-iso.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-168a0324ff7a238321a97431c880757d.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-b14850139e038ac73abebfa6293ab03f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-20dd54d35d8f8cc1c0513a39a3affe46.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-b14850139e038ac73abebfa6293ab03f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Relationship between Standard Occupational Classification (SOC) and Address Duration in APS 2021 Survey – Jay Tilak Pentapati">
+<meta property="og:description" content="Exploratory survey analysis of the UK Annual Population Survey (APS 2021) examining the relationship between ONS occupational skill levels and residential address duration using cross-tabulation, hypothesis testing, and demographic post-stratification reweighting.">
+<meta property="og:image" content="https://tilak-pentapati.github.io/projects/r/aps_eda/aps_eda_im.svg">
+<meta property="og:site_name" content="Jay Tilak Pentapati">
+<meta name="twitter:title" content="Relationship between Standard Occupational Classification (SOC) and Address Duration in APS 2021 Survey – Jay Tilak Pentapati">
+<meta name="twitter:description" content="Exploratory survey analysis of the UK Annual Population Survey (APS 2021) examining the relationship between ONS occupational skill levels and residential address duration using cross-tabulation, hypothesis testing, and demographic post-stratification reweighting.">
+<meta name="twitter:image" content="https://tilak-pentapati.github.io/projects/r/aps_eda/aps_eda_im.svg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../../assets/logo/iso-mark-light.svg" alt="Isometric circle logo" class="navbar-logo light-content">
+    <img src="../../../assets/logo/iso-mark-dark.svg" alt="Isometric circle logo" class="navbar-logo dark-content">
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#research-scope-questions" id="toc-research-scope-questions" class="nav-link active" data-scroll-target="#research-scope-questions">1. Research Scope &amp; Questions</a></li>
+  <li><a href="#empirical-findings-charts-literature-justification" id="toc-empirical-findings-charts-literature-justification" class="nav-link" data-scroll-target="#empirical-findings-charts-literature-justification">2. Empirical Findings, Charts &amp; Literature Justification</a></li>
+  <li><a href="#methodological-implications-caveats" id="toc-methodological-implications-caveats" class="nav-link" data-scroll-target="#methodological-implications-caveats">3. Methodological Implications &amp; Caveats</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/aps_eda/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-code-links"><h2>Code Links</h2><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/aps_eda/index.qmd"><i class="bi bi-github"></i>Page source (.qmd)</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Relationship between Standard Occupational Classification (SOC) and Address Duration in APS 2021 Survey</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">R</div>
+    <div class="quarto-category">Social Survey Analysis</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Exploratory survey analysis of the UK Annual Population Survey (APS 2021) examining the relationship between ONS occupational skill levels and residential address duration using cross-tabulation, hypothesis testing, and demographic post-stratification reweighting.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p><a href="https://tilak-pentapati.github.io">Jay Tilak Pentapati</a> </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">November 28, 2023</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">October 24, 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+<div>
+  <div class="keywords">
+    <div class="block-title">Keywords</div>
+    <p>Annual Population Survey, occupational skill level, SOC 2020, residential mobility, cross-tabulation, chi-square test, post-stratification</p>
+  </div>
+</div>
+
+</header>
+
+
+<div class="brief-banner">
+<div>
+<p><span class="brief-badge">Technical Brief</span> Structured synthesis of survey design, bidirectional contingency inference, post-stratification reweighting, and subgroup moderation—plus an interactive Observable JS Bivariate &amp; Weighting Explorer in the full study.</p>
+</div>
+<p><a href="index.html" class="btn btn-primary btn-sm">Read Full Technical Study →</a></p>
+</div>
+<div class="brief-kpis" role="region" aria-label="Headline study metrics">
+<div class="brief-kpi">
+<p><span class="bk-num">108,964</span> <span class="bk-label">Complete employed cases from 249,997 APS 2021 respondents</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">53.5% → 42.9%</span> <span class="bk-label">10+ year address stability from L1 elementary to L4 professional</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">V = 0.0442</span> <span class="bk-label">Cramér’s V effect size (χ² = 637.8, df = 9, p &lt; 2.2 × 10⁻¹⁶)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">47.9% → 44.5%</span> <span class="bk-label">Overall 10+ year tenure share after age post-stratification (MYE)</span></p>
+</div>
+</div>
+<section id="research-scope-questions" class="level2">
+<h2 class="anchored" data-anchor-id="research-scope-questions">1. Research Scope &amp; Questions</h2>
+<p>Residential mobility in the United Kingdom is closely tied to labour-market geography, human capital, and life-course trajectories [2], [3]. Higher-skilled professionals typically operate within national or regional labour markets that reward inter-regional relocation and career-driven mobility—exemplified by Fielding’s “escalator region” model [2]—whereas elementary and routine occupations are more strongly anchored to local employment networks and longer residential tenure [3]. Evaluating this relationship in large-scale official household surveys requires separating <strong>statistical significance</strong> from <strong>substantive effect size</strong> [4] and correcting for <strong>differential demographic non-response</strong> [5], [6].</p>
+<p>Using the <strong>UK Annual Population Survey (APS) 2021</strong> teaching extract (<span class="math inline">N = 249{,}997</span> individual respondents across 60 variables; <span class="math inline">N = 108{,}964</span> complete cases with valid occupational classification and address duration) alongside <strong>ONS Mid-Year Population Estimates (<code>MYE_UK</code>)</strong>, this study classifies 28 <code>SOC_Sub_Major</code> groups into the four ordinal <strong>ONS SOC 2020</strong> skill tiers (<code>L1</code>–<code>L4</code>) [1] and evaluates four core empirical and methodological questions. The full technical study also provides an <strong><a href="index.html#interactive-bivariate-weighting-explorer">Interactive Observable JS Bivariate &amp; Weighting Explorer</a></strong> allowing readers to switch live between unweighted, age-post-stratified, and official ONS-calibrated estimates across individual age cohorts.</p>
+<div class="brief-rqs">
+<div class="brief-rq">
+<p><span class="rq-tag">RQ1 · Measurement &amp; Categorical Dispersion</span></p>
+<p>How does collapsing 28 nominal <code>SOC_Sub_Major</code> groups into four ordinal ONS skill levels (<code>L1</code>–<code>L4</code>) and 8 <code>Address_Duration</code> bands into four tenure intervals alter central tendency, sparsity, and categorical diversity (<code>SRDI</code>)?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ2 · Bivariate Gradient &amp; Effect Size</span></p>
+<p>Does residential address duration vary monotonically across occupational skill levels in both conditioning directions, and how does Pearson’s <span class="math inline">\chi^2</span> significance compare against Cramér’s <span class="math inline">V</span> effect size and 95% confidence intervals?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ3 · Non-Response Bias &amp; Post-Stratification</span></p>
+<p>How severely does differential age non-response distort unweighted APS tenure estimates, and how closely does single-margin age post-stratification (<code>MYE</code>) match official multi-dimensional ONS calibration (<code>Weight_APS</code>)?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ4 · Household Composition Moderation</span></p>
+<p>Does household size (<code>Hhold_Size</code> tertiles: <code>1–2</code>, <code>3</code>, and <code>4+</code> persons) confound or moderate the inverse association between occupational skill level and long-term residential stability?</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="empirical-findings-charts-literature-justification" class="level2">
+<h2 class="anchored" data-anchor-id="empirical-findings-charts-literature-justification">2. Empirical Findings, Charts &amp; Literature Justification</h2>
+<p>Click any figure below to inspect it full-screen. To interactively toggle weighting schemes (<strong>Unweighted APS</strong>, <strong>Age-reweighted MYE</strong>, and <strong>Official ONS <code>Weight_APS</code></strong>), flip the conditioning direction, or isolate single age cohorts, open the <a href="index.html#interactive-bivariate-weighting-explorer">Interactive Bivariate &amp; Weighting Explorer</a> in the Full Technical Study.</p>
+<section id="finding-1-monotonic-skillmobility-gradient-across-bidirectional-cross-tabulations-rq1-rq2" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-1-monotonic-skillmobility-gradient-across-bidirectional-cross-tabulations-rq1-rq2">Finding 1: Monotonic Skill–Mobility Gradient Across Bidirectional Cross-Tabulations (RQ1, RQ2)</h3>
+<p>Collapsing the 28 nominal <code>SOC_Sub_Major</code> classes into the four ordered <strong>ONS SOC 2020</strong> skill levels (<code>L1</code> elementary through <code>L4</code> professional/higher managerial) [1] yields an upper-middle median (<strong><code>L3</code></strong>) and high valid-case diversity (<strong><span class="math inline">\text{SRDI} = 82.99</span></strong>), reflecting balanced shares across <code>L2</code> (31.3%), <code>L3</code> (27.1%), and <code>L4</code> (32.9%) alongside a smaller <code>L1</code> base (8.7%). Retaining structurally inapplicable respondents (<code>54.77%</code> of raw rows—predominantly children under 16, retirees, and economically inactive adults) drops <code>SRDI</code> sharply to <strong>44.71</strong>. Similarly, aggregating the eight raw <code>Address_Duration</code> levels into four ordinal bands (<code>0–2</code>, <code>2–5</code>, <code>5–10</code>, and <code>10+</code> years; median <strong><code>10 years or longer</code></strong>, only <code>2.75%</code> missing) nearly doubles categorical balance (<strong><span class="math inline">\text{SRDI} = 32.81 \to 63.96</span></strong>), avoiding sparse short-duration cells in multi-way tables [4].</p>
+<p>Across <span class="math inline">N = 108{,}964</span> complete cases, conditioning address duration on skill level (<span class="math inline">P(\text{Duration} \mid \text{Skill})</span>) reveals a clean, monotonic decline in long-term stability: the proportion residing at the same address for <strong>10 years or longer</strong> falls from <strong>53.5%</strong> in <code>L1</code> and <strong>51.2%</strong> in <code>L2</code> to <strong>48.4%</strong> in <code>L3</code> and <strong>42.9%</strong> in <code>L4</code>—a <strong>10.6 percentage-point</strong> gap. Symmetrically, every shorter tenure band expands monotonically with skill level: recent movers (<code>0–2 Years</code>) rise from <strong>11.9%</strong> (<code>L1</code>) to <strong>14.7%</strong> (<code>L4</code>), <code>2–5 Years</code> from <strong>17.0%</strong> to <strong>21.3%</strong>, and <code>5–10 Years</code> from <strong>17.6%</strong> to <strong>21.1%</strong>. Transposing the conditioning direction (<span class="math inline">P(\text{Skill} \mid \text{Duration})</span>) [7] confirms asymmetric occupational sorting: <code>L4</code> professionals form the single largest group across all sub-decade bands (<strong>36.8%</strong> in <code>0–2 Years</code>, <strong>35.7%</strong> in <code>2–5 Years</code>, <strong>35.9%</strong> in <code>5–10 Years</code>, vs.&nbsp;<strong>32.9%</strong> overall), whereas <code>L2</code> workers overtake <code>L4</code> among settled <span class="math inline">10+</span> year residents (<strong>33.5%</strong> vs.&nbsp;<strong>29.4%</strong>). This mirrors UK migration literature linking graduate and professional careers to geographically mobile national labour markets and routine roles to locally anchored housing stability [2], [3].</p>
+<div class="bf-metrics">
+<p><span>L1 → L4 10+ yr tenure: 53.5% → 42.9%</span> <span>L1 → L4 recent movers (0–2 yr): 11.9% → 14.7%</span> <span>L4 share: 36.8% (0–2 yr) vs 29.4% (10+ yr)</span> <span>SRDI: 82.99 (SOC) · 32.81 → 63.96 (Duration)</span></p>
+</div>
+<p><a href="brief_figures/skill_by_address_duration.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="brief_figures/skill_by_address_duration.png" class="img-fluid" alt="100 percent stacked bar chart of residential address duration conditioned on ONS SOC 2020 occupational skill level (L1 through L4), showing 10-plus-year stability falling monotonically from 53.5 percent in L1 to 42.9 percent in L4."></a></p>
+<p><a href="brief_figures/address_duration_by_skill.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="brief_figures/address_duration_by_skill.png" class="img-fluid" alt="100 percent stacked bar chart of ONS SOC 2020 occupational skill composition within each residential address duration band, showing L4 professionals dominating sub-decade tenure bands (35.7 to 36.8 percent) while L2 leads the 10-plus-year cohort (33.5 percent)."></a></p>
+</section>
+<section id="finding-2-decisive-statistical-significance-vs.-modest-substantive-effect-size-rq2" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-2-decisive-statistical-significance-vs.-modest-substantive-effect-size-rq2">Finding 2: Decisive Statistical Significance vs.&nbsp;Modest Substantive Effect Size (RQ2)</h3>
+<p>Pearson’s Chi-Square test of independence on the <span class="math inline">4 \times 4</span> contingency table (<span class="math inline">N = 108{,}964</span>) decisively rejects population independence: <strong><span class="math inline">\chi^2 = 637.8</span>, <span class="math inline">df = 9</span>, <span class="math inline">p &lt; 2.2 \times 10^{-16}</span></strong>. Because R caps printed <span class="math inline">p</span>-values at IEEE 754 double-precision machine epsilon (<code>.Machine$double.eps</code> <span class="math inline">\approx 2.22 \times 10^{-16}</span>), the exact analytical tail probability is on the order of <strong><span class="math inline">10^{-131}</span></strong>, ruling out random sampling error as an explanation for the bivariate pattern.</p>
+<p>Crucially, however, methodological best practice in categorical data analysis warns against equating an extreme <span class="math inline">p</span>-value in a large sample with a “strong” association [4]. Because <span class="math inline">\chi^2</span> scales linearly with sample size <span class="math inline">N</span>, modest cell-level departures from independence produce enormous test statistics when <span class="math inline">N &gt; 100{,}000</span>. Standardising by sample size and table dimensionality (<span class="math inline">\min(r-1, c-1) = 3</span>) yields <strong>Cramér’s <span class="math inline">V = 0.0442</span></strong>—indicating a <strong>statistically rock-solid but substantively modest</strong> association. Occupational skill shifts residential stability meaningfully (+10.6 pp between <code>L4</code> and <code>L1</code> in the <code>10+</code> year tier), yet substantial within-group heterogeneity remains because age, housing tenure, and family life-course transitions also govern mobility [3]. Large subgroup bases (<span class="math inline">n \ge 9{,}486</span> per skill level; <span class="math inline">n \ge 14{,}305</span> per duration band) yield narrow, non-overlapping frequentist <strong>95% confidence intervals</strong> (<span class="math inline">\pm 0.4</span> to <span class="math inline">\pm 1.0</span> pp; e.g., <code>10+</code> year CIs of <strong>[52.5%–54.5%]</strong> for <code>L1</code> vs.&nbsp;<strong>[42.4%–43.4%]</strong> for <code>L4</code>), confirming high precision across all 32 bidirectional cell estimates.</p>
+<div class="bf-metrics">
+<p><span>Pearson χ² = 637.8 (df = 9)</span> <span>p &lt; 2.2 × 10⁻¹⁶ (exact ~10⁻¹³¹)</span> <span>Cramér’s V = 0.0442 (modest effect)</span> <span>95% CI precision: ±0.4 to ±1.0 pp</span></p>
+</div>
+</section>
+<section id="finding-3-differential-age-non-response-post-stratification-calibration-rq3" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-3-differential-age-non-response-post-stratification-calibration-rq3">Finding 3: Differential Age Non-Response &amp; Post-Stratification Calibration (RQ3)</h3>
+<p>Standard confidence intervals account solely for random sampling variance and leave <strong>non-random unit non-response</strong> uncorrected [5]. Benchmarking the full APS 2021 extract (<span class="math inline">N = 249{,}997</span>) against official UK Mid-Year Population Estimates (<code>MYE_UK</code>) across seven age bands exposes systematic demographic skew typical of household interview surveys [5]: younger mobile adults are markedly under-represented (<strong>12.30%</strong> APS vs.&nbsp;<strong>17.05%</strong> MYE for ages <code>16–29</code>; <strong>16.61%</strong> vs.&nbsp;<strong>19.93%</strong> for <code>30–44</code>), whereas older, settled cohorts are heavily over-represented (<strong>7.85%</strong> vs.&nbsp;<strong>5.00%</strong> for <code>65–69</code>; <strong>8.25%</strong> vs.&nbsp;<strong>4.99%</strong> for <code>70–74</code>). Grossing-up post-stratification weights (<span class="math inline">w_g = \text{MYE}_g / \text{APS}_g</span>) [6] therefore vary by more than a factor of two—from <strong>162.1</strong> (<code>70–74</code>) and <strong>170.8</strong> (<code>65–69</code>) up to <strong>321.8</strong> (<code>30–44</code>) and <strong>371.8</strong> (<code>16–29</code>).</p>
+<p>Applying age post-stratification (grossing the complete-case workforce to <strong>30.75 million</strong> UK workers) shifts nearly every cell of <code>SOC_Skill_Level ~ Address_Duration</code> by more than <span class="math inline">\pm 1</span> pp.&nbsp;Up-weighting younger cohorts reduces the overall <code>10+</code> year share by <strong>−3.4 pp</strong> (<strong>47.9% → 44.5%</strong>) and increases recent (<code>0–2 Years</code>) mobility by <strong>+1.30 to +1.85 pp</strong> across skill tiers, with the largest stability drop in <code>L4</code> (<strong>−3.96 pp</strong>, from <strong>42.9% → 38.96%</strong>) so that the <code>L1</code>–<code>L4</code> stability gap actually <em>widens</em> slightly from <strong>10.6 pp</strong> to <strong>12.20 pp</strong> (<code>51.16%</code> vs.&nbsp;<code>38.96%</code>). In contrast, the reverse table (<code>Address_Duration ~ SOC_Skill_Level</code>) moves by less than 0.8 pp per cell, proving that age strongly confounds marginal tenure durations while barely altering occupational composition within a given tenure band. Benchmarking against official multi-dimensional ONS weights (<code>Weight_APS</code>, calibrated simultaneously across age, sex, and local authority) shifts <code>10+</code> year shares down by a further <strong>2.3–3.6 pp</strong> (<code>L1</code>: <strong>47.52%</strong>, <code>L4</code>: <strong>36.63%</strong>, spread <strong>10.89 pp</strong>)—demonstrating that single-variable age post-stratification eliminates over half of total non-response distortion while remaining differences reflect regional and household-level calibration margins [5], [6]. Readers can inspect all three weighting schemes and filter individual age cohorts live in the <a href="index.html#interactive-bivariate-weighting-explorer">Interactive Bivariate &amp; Weighting Explorer</a>.</p>
+<div class="bf-metrics">
+<p><span>Weight range: 162.1 (70–74) → 371.8 (16–29)</span> <span>All-person 10+ yr: 47.9% → 44.5% (MYE)</span> <span>L4 10+ yr: 42.9% → 39.0% (MYE) → 36.6% (ONS)</span> <span>Weighted L1–L4 gap: 12.2 pp (MYE) / 10.9 pp (ONS)</span></p>
+</div>
+<p><a href="brief_figures/age_poststratification_weights.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="brief_figures/age_poststratification_weights.png" class="img-fluid" alt="Scatter plot of grossing-up age post-stratification weights (MYE population divided by APS sample count) across seven UK age groups, peaking at 371.8 for ages 16-29 and 321.8 for ages 30-44 versus 162.1 for ages 70-74."></a></p>
+</section>
+<section id="finding-4-persistence-of-the-skilltenure-gradient-across-household-sizes-rq4" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-4-persistence-of-the-skilltenure-gradient-across-household-sizes-rq4">Finding 4: Persistence of the Skill–Tenure Gradient Across Household Sizes (RQ4)</h3>
+<p>To test whether family structure confounds or moderates the occupational mobility gradient, the complete-case sample is stratified across tertiles of numeric household size (<code>Hhold_Size</code>, ranging from 1 to 12 persons): <strong><code>Low (1–2)</code></strong> (<span class="math inline">n = 48{,}180</span>), <strong><code>Medium (3)</code></strong> (<span class="math inline">n = 25{,}712</span>), and <strong><code>High (4+)</code></strong> (<span class="math inline">n = 35{,}072</span>). Correcting base R’s default left-open <code>cut()</code> boundary via <code>include.lowest = TRUE</code> is essential here: omitting it silently converts all <strong>11,427 single-person households</strong> (<code>Hhold_Size == 1</code>) to <code>NA</code>, biasing the <code>Low</code> stratum exclusively toward two-person households.</p>
+<p>With all <span class="math inline">N = 108{,}964</span> complete cases retained, the inverse skill–stability gradient persists intact within every household-size stratum: <code>L1</code> workers consistently register the highest <code>10+</code> year residence share and <code>L4</code> professionals the lowest across <code>Low (1–2)</code>, <code>Medium (3)</code>, and <code>High (4+)</code> households alike. Smaller (<code>1–2</code> person) households exhibit a visibly larger proportion of recent movers (<code>0–2 Years</code>)—most pronounced among <code>L4</code> professionals—consistent with young single and couple career-movers in flexible rental markets, whereas larger family households (<code>4+</code>) exhibit lower short-term turnover without erasing the underlying occupational skill gradient [3].</p>
+<div class="bf-metrics">
+<p><span>Retained N = 108,964 (incl.&nbsp;11,427 1-person HHs)</span> <span>Strata: Low 48,180 · Med 25,712 · High 35,072</span> <span>L1 &gt; L2 &gt; L3 &gt; L4 stability holds in all 3 strata</span></p>
+</div>
+<p><a href="brief_figures/household_size_moderation.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img src="brief_figures/household_size_moderation.png" class="img-fluid" alt="Faceted 100 percent stacked bar chart of residential address duration by ONS SOC 2020 skill level across three household-size tertiles (Low 1-2, Medium 3, High 4+ persons; N = 108,964), showing the inverse L1-to-L4 stability gradient persisting across every household stratum."></a></p>
+</section>
+<hr>
+</section>
+<section id="methodological-implications-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="methodological-implications-caveats">3. Methodological Implications &amp; Caveats</h2>
+<ul>
+<li><strong>Separate statistical significance from substantive magnitude in large surveys:</strong> With <span class="math inline">N &gt; 100{,}000</span>, minor departures from independence yield astronomical <span class="math inline">\chi^2</span> statistics and machine-epsilon <span class="math inline">p</span>-values. Pairing hypothesis tests with bounded effect-size measures (Cramér’s <span class="math inline">V</span>, percentage-point spreads, and confidence intervals) prevents overstating practical association strength [4].</li>
+<li><strong>Correct for age-linked non-response before reporting residential stability:</strong> Because younger, mobile adults are systematically under-enumerated in household surveys, unweighted APS estimates overstate <code>10+</code> year residence by <strong>3.4 pp</strong> relative to age post-stratification (and roughly <strong>5–6 pp</strong> relative to full multi-dimensional ONS <code>Weight_APS</code> calibration). Calibrated survey weights—and sensitivity checks across weighting margins—are indispensable for mobility inference [5], [6].</li>
+<li><strong>Target-population, complex-design, and cross-sectional caveats:</strong> Excluding <code>54.77%</code> structurally inapplicable respondents (<code>SOC_Sub_Major</code> <code>"Does not apply"</code>) restricts inference strictly to the classified UK workforce rather than all UK residents. Moreover, the analytical standard errors and Pearson’s <span class="math inline">\chi^2</span> assume simple random sampling; accounting for the APS’s stratified, clustered household design via Rao–Scott corrections or Taylor linearisation would modestly widen confidence intervals [4], [6]. Finally, cross-sectional address duration is right-censored and co-varies with age, housing tenure, and regional labour markets; multivariate ordinal or duration models controlling jointly for age, region, and tenure are required to isolate causal occupational effects.</li>
+</ul>
+<hr>
+<section id="explore-the-full-technical-study-interactive-explorer" class="level3 brief-cta">
+<h3 class="anchored" data-anchor-id="explore-the-full-technical-study-interactive-explorer">Explore the Full Technical Study &amp; Interactive Explorer</h3>
+<p>Launch the interactive <strong>Observable JS Bivariate &amp; Post-Stratification Weighting Explorer</strong>—switching dynamically between Unweighted APS, Age-reweighted MYE, and Official ONS <code>Weight_APS</code>, flipping conditioning axes, and isolating individual age bands—or read the complete technical notebook including formal derivations (<code>SRDI</code>, <span class="math inline">\chi^2</span>, Cramér’s <span class="math inline">V</span>, Wald CIs, post-stratification), full cross-tabulation and CI tables, transparent reproducibility audits (correcting Table 2 row-total binding, Table 4 CI bounds, and <code>cut()</code> boundary exclusion), and reproducible R code.</p>
+<div class="brief-cta-actions">
+<p><a href="index.html" class="btn btn-primary">Open Full Technical Study →</a> <a href="index.html#interactive-bivariate-weighting-explorer" class="btn btn-outline-primary">Interactive OJS Explorer →</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/aps_eda/index.qmd" class="btn btn-outline-secondary" target="_blank" rel="noopener">View Page Source (.qmd)</a></p>
+</div>
+</section>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>[1] Office for National Statistics, <em>Standard Occupational Classification (SOC) 2020 Volume 1: Structure and Descriptions of Unit Groups</em>. Newport, UK: Office for National Statistics, 2020 (updated 2023). Available: https://www.ons.gov.uk/methodology/classificationsandstandards/standardoccupationalclassificationsoc/soc2020/soc2020volume1structureanddescriptionsofunitgroups</p>
+<p>[2] A. J. Fielding, “Migration and social mobility: South East England as an escalator region,” <em>Regional Studies</em>, vol.&nbsp;26, no. 1, pp.&nbsp;1–15, 1992.</p>
+<p>[3] T. Champion, “Population movement within the UK,” in <em>Focus on People and Migration</em>, R. Chappell, Ed. Basingstoke, UK: Palgrave Macmillan / Office for National Statistics, 2005, pp.&nbsp;92–114.</p>
+<p>[4] A. Agresti, <em>Categorical Data Analysis</em>, 3rd ed.&nbsp;Hoboken, NJ, USA: John Wiley &amp; Sons, 2013.</p>
+<p>[5] R. M. Groves, “Nonresponse rates and nonresponse bias in household surveys,” <em>Public Opinion Quarterly</em>, vol.&nbsp;70, no. 5, pp.&nbsp;646–675, 2006.</p>
+<p>[6] G. Kalton and I. Flores-Cervantes, “Weighting methods,” <em>Journal of Official Statistics</em>, vol.&nbsp;19, no. 2, pp.&nbsp;81–97, 2003.</p>
+<p>[7] S. M. Ross, <em>Introduction to Probability and Statistics for Engineers and Scientists</em>, 4th ed.&nbsp;London, UK: Elsevier Academic Press, 2009.</p>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script>
+// Project cards in any listing (home "Featured work", Projects page) open in a new tab.
+document.addEventListener("click", function (e) {
+  const link = e.target.closest("a[href]");
+  if (link && link.closest(".quarto-listing")) {
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+  }
+});
+
+// Progressive UX enhancements for long technical project pages (zero freeze impact):
+// 1) Wrap bare wide tables in .table-responsive so narrow viewports never overflow.
+// 2) Add a subtle 2px reading progress bar at the top of the viewport.
+document.addEventListener("DOMContentLoaded", function () {
+  var main = document.querySelector("main.content");
+  if (main) {
+    main.querySelectorAll("table").forEach(function (tbl) {
+      if (tbl.closest(".table-responsive, .dt-container, .pagedtable-wrapper, .gt_table")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "table-responsive";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  if (document.getElementById("project-summary")) {
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var update = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+
+  // Replace Quarto's single dark-mode toggle icon with explicit Light / Dark
+  // buttons positioned at the far right of the navbar (right of the search icon).
+  var navContainer = document.querySelector("#quarto-header .navbar-container");
+  if (navContainer && !navContainer.querySelector(".theme-switcher")) {
+    var switcher = document.createElement("div");
+    switcher.className = "theme-switcher";
+    switcher.setAttribute("role", "group");
+    switcher.setAttribute("aria-label", "Color mode");
+
+    var btnLight = document.createElement("button");
+    btnLight.type = "button";
+    btnLight.className = "ts-btn";
+    btnLight.textContent = "Light";
+
+    var btnDark = document.createElement("button");
+    btnDark.type = "button";
+    btnDark.className = "ts-btn";
+    btnDark.textContent = "Dark";
+
+    switcher.appendChild(btnLight);
+    switcher.appendChild(btnDark);
+    navContainer.appendChild(switcher);
+
+    var syncThemeButtons = function () {
+      var dark = document.body.classList.contains("quarto-dark");
+      btnLight.classList.toggle("is-active", !dark);
+      btnDark.classList.toggle("is-active", dark);
+      btnLight.setAttribute("aria-pressed", String(!dark));
+      btnDark.setAttribute("aria-pressed", String(dark));
+    };
+
+    btnLight.addEventListener("click", function () {
+      if (document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+    btnDark.addEventListener("click", function () {
+      if (!document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+
+    new MutationObserver(syncThemeButtons).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+    syncThemeButtons();
+  }
+
+  // Ambient full-viewport background canvas:
+  //   - Dark mode: crisp snow-style / Grok-style drifting white particles
+  //   - Light mode: visible animated topographic elevation contours + warm corner sunlight
+  if (!document.getElementById("ambient-sky")) {
+    var canvas = document.createElement("canvas");
+    canvas.id = "ambient-sky";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(canvas, document.body.firstChild);
+
+    var ctx = canvas.getContext("2d");
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var W = 0, H = 0, dpr = 1;
+    var flakes = [], peaks = [];
+
+    var seed = 7331;
+    var rand = function () {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    var initScene = function () {
+      var areaFactor = Math.min(1.25, Math.max(0.5, (W * H) / (1280 * 800)));
+
+      // Dark mode: uniform snow-style white particles across 3 depth layers
+      var nFlakes = Math.round(145 * areaFactor);
+      flakes = [];
+      for (var i = 0; i < nFlakes; i++) {
+        var tier = rand();
+        var depth = tier < 0.55 ? (0.35 + rand() * 0.3) : (tier < 0.88 ? (0.65 + rand() * 0.35) : (1.0 + rand() * 0.45));
+        flakes.push({
+          x: rand() * W,
+          y: rand() * H,
+          r: 0.65 + depth * 1.45,
+          alpha: Math.min(0.95, 0.25 + depth * 0.52),
+          vy: 0.16 + depth * 0.48,
+          vxBase: (rand() - 0.5) * 0.14,
+          swayAmp: 0.12 + rand() * 0.26,
+          swaySpeed: 0.35 + rand() * 0.75,
+          phase: rand() * Math.PI * 2,
+          twinkleSpeed: 0.6 + rand() * 1.3
+        });
+      }
+
+      // Light mode: organic topographic elevation contour hills framing the viewport
+      var baseScale = Math.min(W, H);
+      peaks = [
+        { cx: 0.08, cy: 0.22, rings: 8, step: baseScale * 0.044, tint: "31,90,150",  p1: 0.4, p2: 1.9, p3: 0.7, spd: 0.14, a1: 0.16, a2: 0.10, a3: 0.05 },
+        { cx: 0.93, cy: 0.18, rings: 9, step: baseScale * 0.046, tint: "27,127,121", p1: 2.1, p2: 0.5, p3: 3.0, spd: 0.12, a1: 0.15, a2: 0.11, a3: 0.05 },
+        { cx: 0.88, cy: 0.84, rings: 8, step: baseScale * 0.048, tint: "31,90,150",  p1: 4.0, p2: 2.7, p3: 1.2, spd: 0.13, a1: 0.18, a2: 0.09, a3: 0.04 },
+        { cx: 0.12, cy: 0.86, rings: 7, step: baseScale * 0.045, tint: "27,127,121", p1: 1.3, p2: 4.2, p3: 2.4, spd: 0.15, a1: 0.14, a2: 0.12, a3: 0.05 },
+        { cx: 0.52, cy: 0.96, rings: 6, step: baseScale * 0.042, tint: "31,90,150",  p1: 3.2, p2: 1.1, p3: 4.5, spd: 0.11, a1: 0.17, a2: 0.08, a3: 0.04 }
+      ];
+    };
+
+    var resize = function () {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initScene();
+    };
+
+    var drawDark = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        if (!reducedMotion) {
+          f.y += f.vy;
+          f.x += f.vxBase + Math.sin(sec * f.swaySpeed + f.phase) * f.swayAmp;
+          if (f.y > H + 6) { f.y = -6; f.x = rand() * W; }
+          if (f.x > W + 6) f.x = -6;
+          if (f.x < -6) f.x = W + 6;
+        }
+        var tw = reducedMotion ? 1 : (0.78 + 0.22 * Math.sin(sec * f.twinkleSpeed + f.phase));
+        var a = f.alpha * tw;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
+        ctx.fill();
+        if (f.r > 1.9) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255," + (a * 0.12).toFixed(3) + ")";
+          ctx.fill();
+        }
+      }
+    };
+
+    var drawLight = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+      var t = reducedMotion ? 0 : sec;
+
+      // Subtle warm daylight wash from the upper-right sky
+      var sunX = W * 0.90;
+      var sunY = -H * 0.05;
+      var maxR = Math.hypot(W, H) * 0.72;
+      var wash = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, maxR);
+      wash.addColorStop(0, "rgba(255, 214, 112, 0.22)");
+      wash.addColorStop(0.35, "rgba(255, 232, 173, 0.10)");
+      wash.addColorStop(0.7, "rgba(186, 216, 245, 0.05)");
+      wash.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, W, H);
+
+      // Animated topographic elevation contour rings (with thicker index contours)
+      var steps = 84;
+      var twoPi = Math.PI * 2;
+      for (var p = 0; p < peaks.length; p++) {
+        var pk = peaks[p];
+        var ox = pk.cx * W + Math.cos(t * pk.spd + pk.p1) * 14;
+        var oy = pk.cy * H + Math.sin(t * pk.spd * 0.85 + pk.p2) * 12;
+
+        for (var k = 1; k <= pk.rings; k++) {
+          var baseR = k * pk.step;
+          var isIndex = (k % 3 === 0);
+          var fade = 1 - (k / (pk.rings + 2)) * 0.35;
+          var alpha = (isIndex ? 0.21 : 0.12) * fade;
+          ctx.beginPath();
+          for (var s = 0; s <= steps; s++) {
+            var th = (s / steps) * twoPi;
+            var deform =
+              1 +
+              pk.a1 * Math.cos(2 * th + pk.p1 + t * pk.spd * 0.7) +
+              pk.a2 * Math.sin(3 * th + pk.p2 - t * pk.spd * 0.55) +
+              pk.a3 * Math.cos(4 * th + pk.p3 + t * pk.spd * 0.45);
+            var rad = baseR * deform;
+            var x = ox + Math.cos(th) * rad;
+            var y = oy + Math.sin(th) * rad;
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = "rgba(" + pk.tint + "," + alpha.toFixed(3) + ")";
+          ctx.lineWidth = isIndex ? 1.35 : 0.85;
+          ctx.stroke();
+        }
+      }
+    };
+
+    var rafId = null;
+    var renderFrame = function (ts) {
+      if (document.body.classList.contains("quarto-dark")) {
+        drawDark(ts);
+      } else {
+        drawLight(ts);
+      }
+      if (!reducedMotion && !document.hidden) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      } else {
+        rafId = null;
+      }
+    };
+
+    var kick = function () {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    resize();
+    kick();
+    window.addEventListener("resize", function () {
+      resize();
+      if (reducedMotion) renderFrame(0);
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && !reducedMotion && rafId === null) kick();
+    });
+    new MutationObserver(function () {
+      if (reducedMotion) renderFrame(0);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+});
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tilak-pentapati\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2023–2026 Jay Tilak Pentapati</p>
+</div>   
+    <div class="nav-footer-center">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/aps_eda/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

@@ -1,5 +1,6 @@
 # Per-page metadata for this project (kept out of index.qmd so its
 # _freeze/ hash is unaffected). Read by assets/filters/summary-card.lua.
+brief: brief.html
 date-modified: 2026-10-24
 keywords: ["workplace population", "residential population", "population change", "Liverpool City Region", "census 2011", "raster analysis"]
 code-links:

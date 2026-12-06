@@ -1,0 +1,207 @@
+---
+title: "Exploring Various Datasets of Bay Area and Finding Useful Insights for Policymakers"
+description: "Spatial autocorrelation (Moran's I & LISA) and multivariate K-means geodemographic clustering of Airbnb listings and census indicators across San Francisco Bay Area ZIP codes."
+date: "2024-01-10"
+image: Bay_Airbnb.jpg
+categories: [R, Spatial Analysis, Airbnb]
+is_brief: true
+number-sections: false
+toc: true
+toc-depth: 2
+lightbox: true
+format:
+  html:
+    code-tools: false
+---
+
+::: {.brief-banner}
+<div>
+[Technical Brief]{.brief-badge} Structured synthesis of research questions, spatial autocorrelation diagnostics, geodemographic clustering, maps, and policy implications.
+</div>
+
+[Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
+:::
+
+::: {.brief-kpis role="region" aria-label="Headline study metrics"}
+::: {.brief-kpi}
+[13,561]{.bk-num}
+[Airbnb listings across 69 San Francisco, Oakland & San Mateo ZIP codes]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[0.396 / 0.233]{.bk-num}
+[Global Moran's *I* for median income & broadband use (p = 0.001)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[6 Clusters]{.bk-num}
+[Multivariate K-means typology across 8 housing, digital & utility variables]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[3 Leaflet Maps]{.bk-num}
+[Interactive multi-layer maps available in the Full Technical Study]{.bk-label}
+:::
+:::
+
+## 1. Research Scope & Questions
+
+Short-term rental (STR) platforms reshape urban housing markets unevenly across neighbourhoods, concentrating commercial visitor demand in transit-accessible and culturally dense districts while interacting with local income and infrastructure gradients [2], [3]. Integrating Inside Airbnb point listings for San Francisco, Oakland, and San Mateo [10] with American Community Survey (ACS 2016–2020) socio-economic and digital-connectivity estimates (`B19013_001E`, `B28005_011E`) [9], California light-duty vehicle registrations (2020) [11], and NREL commercial electricity utility rates (2020) [12], this study constructs a unified ZIP Code Tabulation Area (ZCTA) spatial dataset projected to NAD83 / California Zone 3 (`EPSG:2227`). Using exploratory choropleth mapping, Queen-contiguity spatial weights, Monte Carlo global Moran's *I* [6], Local Indicators of Spatial Association (LISA) [1], and multivariate *k*-means geodemographic clustering [4], [5], the analysis addresses four research questions:
+
+::: {.brief-rqs}
+::: {.brief-rq}
+[RQ1 · Short-Term Rental Geography]{.rq-tag}
+
+How are Airbnb listing volumes and nightly mean prices distributed across San Francisco, Oakland, and San Mateo ZIP codes, and do high-volume clusters coincide with **high-price outliers**?
+:::
+
+::: {.brief-rq}
+[RQ2 · Socio-Economic & Digital Structure]{.rq-tag}
+
+How do **median household income** and **working-age broadband connectivity** vary across the wider nine-county Bay Area ZCTA landscape, and how do those baselines align with STR market intensity?
+:::
+
+::: {.brief-rq}
+[RQ3 · Global & Local Spatial Autocorrelation]{.rq-tag}
+
+Are Bay Area household income and broadband subscriptions significantly **spatially clustered** at the regional scale (Moran's *I*), and where do local high–high, low–low, or outlier pockets emerge under LISA diagnostics?
+:::
+
+::: {.brief-rq}
+[RQ4 · Multivariate Geodemographic Typology]{.rq-tag}
+
+Can integrating STR activity, census socio-economics, vehicle stock, and commercial electricity rates partition Bay Area ZIP codes into **actionable neighbourhood typologies** for urban policy targeting?
+:::
+:::
+
+---
+
+## 2. Empirical Findings, Maps & Literature Justification
+
+Click any map below to inspect it full-screen. The [Full Technical Study](index.html) pairs these figures with **three interactive multi-layer Leaflet maps** (with radio-button layer toggles and ZIP-level hover tooltips) so readers can inspect individual ZIP codes directly.
+
+::: {.brief-finding}
+### Finding 1: Core-City Listing Concentration vs. Financial-District Price Outliers (RQ1)
+
+Spatially joining **13,561** priced Airbnb listings onto ZCTA polygons across **69 active ZIP codes** reveals pronounced right-skewness in both supply and pricing. Listing counts range from **1 to 794** per ZIP (median **172**, IQR **71–257**, SD **162.5**), while mean nightly prices span **\$74 to \$1,818** (median **\$204**, IQR **\$154–\$283**, SD **\$297.9**). Rather than aligning uniformly, listing volume and price separate geographically—echoing urban STR geography showing that visitor volume clusters in walkable mixed-use residential cores whereas top-decile rates reflect commercial downtown and luxury enclaves [2], [3].
+
+Volume peaks in inner San Francisco residential–cultural corridors: four ZIP codes exceed 500 listings (`94110` Mission/Bernal Heights with **794** listings at mean **\$210**, `94102` Civic Center/Tenderloin with **700** at **\$584**, `94109` Nob Hill/Polk with **610** at **\$254**, and `94117` Haight/Hayes Valley with **513** at **\$225**), whereas Oakland ZIP codes sustain substantial supply at notably lower nightly averages (**\$119–\$223**). By contrast, extreme mean prices (> **\$1,000**/night) isolate compact downtown San Francisco commercial ZIPs (`94104` at **\$1,818** across 13 listings, `94108` at **\$1,618** across 348 listings, and `94111` at **\$1,223** across 45 listings) alongside affluent Peninsula pockets such as `94065` (**\$642**). In the [Full Technical Study](index.html), **Interactive Map 1** lets you toggle between listing count and mean price layers across all 69 ZIP codes.
+
+::: {.bf-metrics}
+[13,561 listings · 69 active ZIPs]{}
+[Count: median 172 · max 794 (94110)]{}
+[Price: median \$204 · max \$1,818 (94104)]{}
+[4 SF ZIPs exceed 500 listings]{}
+:::
+
+![](brief_figures/airbnb_count_price_zip.png){fig-alt="Side-by-side choropleth maps of Airbnb listing counts and mean nightly prices per ZIP code across San Francisco, Oakland, and San Mateo."}
+:::
+
+::: {.brief-finding}
+### Finding 2: Divergent Regional Income & Broadband Connectivity Baselines (RQ2)
+
+Across the broader Bay Area ZCTA framework, ACS 2016–2020 socio-economic indicators exhibit wide dispersion that motivates Fisher–Jenks natural-breaks classification [8], [9]. Median household income spans **\$40,813 to \$250,001** (top-coded; median **\$111,037**, mean **\$122,296**, SD **\$45,357**), while working-age adults (18–64) with a computer and broadband internet subscription range from **0 to 59,638** per ZIP (median **16,235**, mean **17,830**, SD **12,766**).
+
+Comparing the two regional surfaces exposes a structural metropolitan split. San Mateo County and the Silicon Valley corridor concentrate the highest household incomes (**\$151,940–\$250,001**), yet moderate per-ZIP working-age broadband counts due to lower-density suburban morphology. Conversely, central San Francisco and East Bay urban ZIP codes pair medium-to-high household incomes with dense working-age broadband populations (> **14,000–35,000+** residents per ZIP). Overlaying Airbnb prices against broadband connectivity across the 69 common ZIP codes confirms that high-volume STR corridors sit overwhelmingly within ZIPs exceeding **5,500** working-age broadband subscribers—consistent with digital-platform adoption concentrating in dense, connected urban housing markets [2], [3].
+
+::: {.bf-metrics}
+[Median HH Income: \$40.8k–\$250.0k (med \$111.0k)]{}
+[Broadband (18–64): med 16,235 · max 59,638]{}
+[Classification: 5-class Fisher–Jenks]{}
+[High STR volume aligned with >5,500 broadband users]{}
+:::
+
+![](brief_figures/acs_income_broadband_bayarea.png){fig-alt="Side-by-side Fisher-Jenks choropleth maps of ACS 2016-2020 Median Household Income and Broadband Internet Subscriptions (ages 18-64) across Bay Area ZIP codes."}
+:::
+
+::: {.brief-finding}
+### Finding 3: Significant Global Spatial Autocorrelation vs. Exploratory Local LISA Structure (RQ3)
+
+To test formally whether neighbourhood socio-economic geography deviates from spatial randomness, row-standardised Queen-contiguity spatial weights matrices were constructed after removing island isolates (**178** contiguous ZIPs for income; **184** for broadband). One-sided Monte Carlo permutation tests (`1,000` simulations) of global Moran's *I* [6] confirm statistically significant positive spatial autocorrelation for both variables: **Median Household Income** exhibits strong regional clustering ($I = 0.396$, rank `1001/1001`, $p = 0.000999$), and **Broadband Internet Use** exhibits moderate-to-mild positive clustering ($I = 0.233$, rank `1001/1001`, $p = 0.000999$).
+
+Decomposing global clustering locally via two-sided permutation LISA (`localmoran_perm`, 1,000 permutations) [1] highlights an important scale nuance: under strict conventional thresholds ($\alpha \le 0.10$), local cluster quadrants did not clear significance across polygons, so the local threshold was relaxed to $p < 0.20$ for exploratory diagnosis. At that exploratory threshold, **Median Household Income** delineates **11 High–High** ZIPs anchored across Silicon Valley/Peninsula (`94022`, `94024`, `94025`, `94028`, `94062`, `94304`) and Tri-Valley (`94506`, `94526`, `94528`, `94588`), **11 Low–Low** ZIPs spanning East/West Oakland (`94601`, `94603`, `94605`, `94606`, `94607`, `94608`), Richmond (`94801`), and northern Solano County, plus isolated spatial outliers (`94502` High–Low; `94063` and `94595` Low–High). **Broadband Use** identifies **5 High–High** ZIPs (southwestern San Francisco `94131`/`94132` and southern Alameda `94538`/`94545`/`94555`) and **6 Low–Low** coastal/rural Marin ZIPs (`94930`, `94933`, `94938`, `94946`, `94963`, `94973`). Readers can inspect every ZIP's LISA quadrant and underlying ACS value in **Interactive Map 2** of the [Full Technical Study](index.html).
+
+::: {.bf-metrics}
+[Income Moran's I = 0.396 (p = 0.000999)]{}
+[Broadband Moran's I = 0.233 (p = 0.000999)]{}
+[Income LISA (p < 0.20): 11 HH · 11 LL · 3 outliers]{}
+[Broadband LISA (p < 0.20): 5 HH · 6 LL · 2 outliers]{}
+:::
+
+![](brief_figures/lisa_clusters_income_broadband.png){fig-alt="Side-by-side LISA spatial cluster maps for Median Household Income (178 ZIPs) and Broadband Internet Use (184 ZIPs) across the San Francisco Bay Area."}
+:::
+
+::: {.brief-finding}
+### Finding 4: Six-Cluster Multivariate Geodemographic Typology for Policy Targeting (RQ4)
+
+Following the geodemographic area-classification tradition of synthesising heterogeneous urban indicators into interpretable neighbourhood profiles [4], [5], the study assembles an **8-variable multivariate vector** across **67 complete-case ZIP codes** combining four Airbnb metrics (listing count, mean nightly price, mean reviews, mean minimum nights), two ACS indicators (median household income, broadband users), 2020 light-duty vehicle counts, and combined commercial electricity rates (averaging IOU and non-IOU utility tariffs). Partitioning via *k*-means (`k = 6`, `iter.max = 1000`) resolves six distinct urban profiles:
+
+| Cluster | ZIPs | Airbnb Count | Mean Price | Min Nights | Median HH Income | Broadband Users | Light-Duty Vehicles | Comm. Rate (\$/kWh) | Functional Profile |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---|
+| **1** | 1 | 279 | \$180 | 6.1 | \$106,352 | 42,383 | 126,455 | \$0.098 | Extreme vehicle-fleet outlier (`94080`, South SF) |
+| **2** | 16 | 197 | \$278 | 15.0 | \$171,774 | 17,882 | 19,992 | \$0.092 | Affluent residential & established STR corridors |
+| **3** | 4 | 48 | \$328 | 14.4 | \$242,918 | 6,848 | 10,437 | \$0.132 | Ultra-affluent, low-volume enclaves (Atherton, Portola Valley, Rincon Hill) |
+| **4** | 13 | 180 | \$439 | 15.4 | \$57,687 | 15,400 | 14,126 | \$0.102 | Lower-income & downtown commercial core (highest mean price via SF core outliers) |
+| **5** | 16 | 202 | \$307 | 13.6 | \$128,580 | 20,916 | 21,416 | \$0.098 | Upper-middle urban & suburban mixed-use neighbourhoods |
+| **6** | 17 | 257 | \$174 | 14.3 | \$96,414 | 26,327 | 25,233 | \$0.115 | High-volume, value-priced tourist & dense commuter belts |
+
+This multivariate separation isolates policy-relevant contrasts invisible to single-variable maps: **Cluster 6** (`94109`, `94103`, `94112`, `94609`, `94014`) absorbs the highest sustained STR volume (**257** mean listings/ZIP) at moderate prices (**\$174**) alongside high broadband and vehicle counts, whereas **Cluster 4** pairs the lowest mean household income (**\$57,687**) with the highest average nightly rate (**\$439**)—a rent-gap tension between commercial downtown hospitality (`94102`, `94108`) and lower-income East Bay/Bayview residential zones (`94601`, `94606`, `94607`, `94124`) highlighted in STR gentrification studies [2], [3]. **Interactive Map 3** in the [Full Technical Study](index.html) lets you switch seamlessly across the 6-cluster typology, light-duty vehicle counts, and commercial electricity rates with full ZIP-level hover readouts.
+
+::: {.bf-metrics}
+[67 complete-case ZIPs · 8 variables · k = 6]{}
+[Cluster 6: 257 mean listings @ \$174 (n = 17)]{}
+[Cluster 4: \$57.7k income vs \$439 mean rate (n = 13)]{}
+[Cluster 3: \$242.9k income · 48 listings (n = 4)]{}
+:::
+
+![](brief_figures/geodemographic_clusters_bayarea.png){fig-alt="Three-panel map of the 6-cluster K-means geodemographic typology, light-duty vehicle counts per ZIP, and commercial electricity rates per ZIP across San Francisco, Oakland, and San Mateo."}
+:::
+
+---
+
+## 3. Policy Implications & Methodological Caveats
+
+- **Differentiated STR regulation & affordable-housing protection:** High-volume, moderate-income corridors (**Cluster 6** and inner-city **Cluster 5** ZIPs such as `94110`, `94109`, and `94103`) warrant targeted short-term rental registration enforcement and housing-preservation monitoring, whereas lower-income **Cluster 4** East Bay ZIPs benefit from community economic investment and digital-inclusion infrastructure rather than blanket tourism restrictions [2], [3].
+- **Transit & fleet-electrification targeting:** Vehicle-heavy corridors—most notably `94080` (**Cluster 1**, 126,455 registered light-duty vehicles, reflecting commercial fleet and airport-adjacent registrations) alongside high-vehicle **Cluster 6** commuter ZIPs—identify priority zones for public-transit expansion and commercial EV charging infrastructure paired with local commercial tariff analysis (\$0.073–\$0.178/kWh).
+- **Feature-scaling sensitivity in *k*-means clustering:** In the current R pipeline, *k*-means is fitted on **unstandardised** raw features (`kmeans(overlay_listings_zip_NoGeo, centers = 6)`). Because Euclidean distance weights variables by variance, large-scale variables (`Median_HhI` and `No_of_Light_Duty_Vehicles`) dominate centroid separation—producing the singleton South San Francisco outlier (**Cluster 1**) and income-stratified bands (**Clusters 2–6**). Best-practice geodemographic workflows apply z-score or range standardisation plus silhouette/elbow selection of $k$ prior to clustering [4], [5].
+- **Local inference, denominator effects & MAUP:** Because local LISA quadrants required relaxing the cutoff to $p < 0.20$, local clusters should be treated as exploratory diagnostics rather than FDR-confirmed hotspots [1]. In addition, `B28005_011E` measures absolute working-age broadband headcount rather than a per-capita rate (conflating connectivity with ZIP population size), ZCTA aggregation introduces Modifiable Areal Unit Problem (MAUP) sensitivity [7], and cross-sectional pairing of dynamic Inside Airbnb snapshots with 2016–2020 ACS and 2020 state/utility records omits longitudinal market shifts.
+
+---
+
+::: {.brief-cta}
+### Explore the Full Technical Study & Interactive Leaflet Maps
+
+Open the complete R analysis to explore **three interactive multi-layer Leaflet maps** (Airbnb count vs. mean price, LISA clusters for income vs. broadband, and the 6-cluster geodemographic typology with vehicles and electricity rates), full spatial-weights setup, `spdep` Monte Carlo outputs, and reproducible `tidycensus`/`sf`/`tmap` code.
+
+::: {.brief-cta-actions}
+[Open Full Technical Study →](index.html){.btn .btn-primary}
+[View Page Source (.qmd)](https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/airbnb_sf/index.qmd){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+[Project Directory](https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/r/airbnb_sf){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+:::
+:::
+
+## References
+
+[1] L. Anselin, "Local indicators of spatial association—LISA," *Geographical Analysis*, vol. 27, no. 2, pp. 93–115, Apr. 1995.
+
+[2] D. Wachsmuth and A. Weisler, "Airbnb and the rent gap: Gentrification through the sharing economy," *Environment and Planning A: Economy and Space*, vol. 50, no. 6, pp. 1147–1170, Sep. 2018.
+
+[3] K. Barron, E. Kung, and D. Proserpio, "The effect of home-sharing on house prices and rents: Evidence from Airbnb," *Marketing Science*, vol. 40, no. 1, pp. 23–47, Jan.–Feb. 2021.
+
+[4] A. D. Singleton and S. E. Spielman, "The past, present, and future of geodemographic research in the United States and United Kingdom," *The Professional Geographer*, vol. 66, no. 4, pp. 558–567, Oct. 2014.
+
+[5] L. Kaufman and P. J. Rousseeuw, *Finding Groups in Data: An Introduction to Cluster Analysis*. New York, NY, USA: John Wiley & Sons, 1990.
+
+[6] P. A. P. Moran, "Notes on continuous stochastic phenomena," *Biometrika*, vol. 37, no. 1/2, pp. 17–23, Jun. 1950.
+
+[7] S. Openshaw, *The Modifiable Areal Unit Problem* (Concepts and Techniques in Modern Geography, no. 38). Norwich, U.K.: Geo Books, 1984.
+
+[8] G. F. Jenks and F. C. Caspall, "Error on choroplethic maps: Definition, measurement, reduction," *Annals of the Association of American Geographers*, vol. 61, no. 2, pp. 217–244, Jun. 1971.
+
+[9] U.S. Census Bureau, "American Community Survey 5-Year Data (2016–2020)—Tables B19013 and B28005, ZIP Code Tabulation Areas (ZCTAs)," U.S. Department of Commerce, Washington, DC, USA, 2021.
+
+[10] Inside Airbnb, "San Francisco, Oakland, and San Mateo Listings Data," Inside Airbnb, 2023. [Online]. Available: https://insideairbnb.com/
+
+[11] California Open Data Portal, "Vehicle Fuel Type Count by ZIP Code (2020)," State of California, 2023. [Online]. Available: https://data.ca.gov/dataset/vehicle-fuel-type-count-by-zip-code
+
+[12] National Renewable Energy Laboratory (NREL), "U.S. Electric Utility Companies and Rates: Look-up by Zipcode (2020)," Data.gov, 2022. [Online]. Available: https://catalog.data.gov/dataset/u-s-electric-utility-companies-and-rates-look-up-by-zipcode-2020

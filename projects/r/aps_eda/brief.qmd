@@ -1,0 +1,188 @@
+---
+title: "Relationship between Standard Occupational Classification (SOC) and Address Duration in APS 2021 Survey"
+description: "Exploratory survey analysis of the UK Annual Population Survey (APS 2021) examining the relationship between ONS occupational skill levels and residential address duration using cross-tabulation, hypothesis testing, and demographic post-stratification reweighting."
+date: "2023-11-28"
+image: aps_eda_im.svg
+categories: [R, Social Survey Analysis]
+is_brief: true
+number-sections: false
+toc: true
+toc-depth: 2
+lightbox: true
+format:
+  html:
+    code-tools: false
+---
+
+::: {.brief-banner}
+<div>
+[Technical Brief]{.brief-badge} Structured synthesis of survey design, bidirectional contingency inference, post-stratification reweighting, and subgroup moderation—plus an interactive Observable JS Bivariate & Weighting Explorer in the full study.
+</div>
+
+[Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
+:::
+
+::: {.brief-kpis role="region" aria-label="Headline study metrics"}
+::: {.brief-kpi}
+[108,964]{.bk-num}
+[Complete employed cases from 249,997 APS 2021 respondents]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[53.5% → 42.9%]{.bk-num}
+[10+ year address stability from L1 elementary to L4 professional]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[V = 0.0442]{.bk-num}
+[Cramér's V effect size (χ² = 637.8, df = 9, p < 2.2 × 10⁻¹⁶)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[47.9% → 44.5%]{.bk-num}
+[Overall 10+ year tenure share after age post-stratification (MYE)]{.bk-label}
+:::
+:::
+
+## 1. Research Scope & Questions
+
+Residential mobility in the United Kingdom is closely tied to labour-market geography, human capital, and life-course trajectories [2], [3]. Higher-skilled professionals typically operate within national or regional labour markets that reward inter-regional relocation and career-driven mobility—exemplified by Fielding's "escalator region" model [2]—whereas elementary and routine occupations are more strongly anchored to local employment networks and longer residential tenure [3]. Evaluating this relationship in large-scale official household surveys requires separating **statistical significance** from **substantive effect size** [4] and correcting for **differential demographic non-response** [5], [6].
+
+Using the **UK Annual Population Survey (APS) 2021** teaching extract ($N = 249{,}997$ individual respondents across 60 variables; $N = 108{,}964$ complete cases with valid occupational classification and address duration) alongside **ONS Mid-Year Population Estimates (`MYE_UK`)**, this study classifies 28 `SOC_Sub_Major` groups into the four ordinal **ONS SOC 2020** skill tiers (`L1`–`L4`) [1] and evaluates four core empirical and methodological questions. The full technical study also provides an **[Interactive Observable JS Bivariate & Weighting Explorer](index.html#interactive-bivariate-weighting-explorer)** allowing readers to switch live between unweighted, age-post-stratified, and official ONS-calibrated estimates across individual age cohorts.
+
+::: {.brief-rqs}
+::: {.brief-rq}
+[RQ1 · Measurement & Categorical Dispersion]{.rq-tag}
+
+How does collapsing 28 nominal `SOC_Sub_Major` groups into four ordinal ONS skill levels (`L1`–`L4`) and 8 `Address_Duration` bands into four tenure intervals alter central tendency, sparsity, and categorical diversity (`SRDI`)?
+:::
+
+::: {.brief-rq}
+[RQ2 · Bivariate Gradient & Effect Size]{.rq-tag}
+
+Does residential address duration vary monotonically across occupational skill levels in both conditioning directions, and how does Pearson's $\chi^2$ significance compare against Cramér's $V$ effect size and 95% confidence intervals?
+:::
+
+::: {.brief-rq}
+[RQ3 · Non-Response Bias & Post-Stratification]{.rq-tag}
+
+How severely does differential age non-response distort unweighted APS tenure estimates, and how closely does single-margin age post-stratification (`MYE`) match official multi-dimensional ONS calibration (`Weight_APS`)?
+:::
+
+::: {.brief-rq}
+[RQ4 · Household Composition Moderation]{.rq-tag}
+
+Does household size (`Hhold_Size` tertiles: `1–2`, `3`, and `4+` persons) confound or moderate the inverse association between occupational skill level and long-term residential stability?
+:::
+:::
+
+---
+
+## 2. Empirical Findings, Charts & Literature Justification
+
+Click any figure below to inspect it full-screen. To interactively toggle weighting schemes (**Unweighted APS**, **Age-reweighted MYE**, and **Official ONS `Weight_APS`**), flip the conditioning direction, or isolate single age cohorts, open the [Interactive Bivariate & Weighting Explorer](index.html#interactive-bivariate-weighting-explorer) in the Full Technical Study.
+
+::: {.brief-finding}
+### Finding 1: Monotonic Skill–Mobility Gradient Across Bidirectional Cross-Tabulations (RQ1, RQ2)
+
+Collapsing the 28 nominal `SOC_Sub_Major` classes into the four ordered **ONS SOC 2020** skill levels (`L1` elementary through `L4` professional/higher managerial) [1] yields an upper-middle median (**`L3`**) and high valid-case diversity (**$\text{SRDI} = 82.99$**), reflecting balanced shares across `L2` (31.3%), `L3` (27.1%), and `L4` (32.9%) alongside a smaller `L1` base (8.7%). Retaining structurally inapplicable respondents (`54.77%` of raw rows—predominantly children under 16, retirees, and economically inactive adults) drops `SRDI` sharply to **44.71**. Similarly, aggregating the eight raw `Address_Duration` levels into four ordinal bands (`0–2`, `2–5`, `5–10`, and `10+` years; median **`10 years or longer`**, only `2.75%` missing) nearly doubles categorical balance (**$\text{SRDI} = 32.81 \to 63.96$**), avoiding sparse short-duration cells in multi-way tables [4].
+
+Across $N = 108{,}964$ complete cases, conditioning address duration on skill level ($P(\text{Duration} \mid \text{Skill})$) reveals a clean, monotonic decline in long-term stability: the proportion residing at the same address for **10 years or longer** falls from **53.5%** in `L1` and **51.2%** in `L2` to **48.4%** in `L3` and **42.9%** in `L4`—a **10.6 percentage-point** gap. Symmetrically, every shorter tenure band expands monotonically with skill level: recent movers (`0–2 Years`) rise from **11.9%** (`L1`) to **14.7%** (`L4`), `2–5 Years` from **17.0%** to **21.3%**, and `5–10 Years` from **17.6%** to **21.1%**. Transposing the conditioning direction ($P(\text{Skill} \mid \text{Duration})$) [7] confirms asymmetric occupational sorting: `L4` professionals form the single largest group across all sub-decade bands (**36.8%** in `0–2 Years`, **35.7%** in `2–5 Years`, **35.9%** in `5–10 Years`, vs. **32.9%** overall), whereas `L2` workers overtake `L4` among settled $10+$ year residents (**33.5%** vs. **29.4%**). This mirrors UK migration literature linking graduate and professional careers to geographically mobile national labour markets and routine roles to locally anchored housing stability [2], [3].
+
+::: {.bf-metrics}
+[L1 → L4 10+ yr tenure: 53.5% → 42.9%]{}
+[L1 → L4 recent movers (0–2 yr): 11.9% → 14.7%]{}
+[L4 share: 36.8% (0–2 yr) vs 29.4% (10+ yr)]{}
+[SRDI: 82.99 (SOC) · 32.81 → 63.96 (Duration)]{}
+:::
+
+![](brief_figures/skill_by_address_duration.png){fig-alt="100 percent stacked bar chart of residential address duration conditioned on ONS SOC 2020 occupational skill level (L1 through L4), showing 10-plus-year stability falling monotonically from 53.5 percent in L1 to 42.9 percent in L4."}
+
+![](brief_figures/address_duration_by_skill.png){fig-alt="100 percent stacked bar chart of ONS SOC 2020 occupational skill composition within each residential address duration band, showing L4 professionals dominating sub-decade tenure bands (35.7 to 36.8 percent) while L2 leads the 10-plus-year cohort (33.5 percent)."}
+:::
+
+::: {.brief-finding}
+### Finding 2: Decisive Statistical Significance vs. Modest Substantive Effect Size (RQ2)
+
+Pearson's Chi-Square test of independence on the $4 \times 4$ contingency table ($N = 108{,}964$) decisively rejects population independence: **$\chi^2 = 637.8$, $df = 9$, $p < 2.2 \times 10^{-16}$**. Because R caps printed $p$-values at IEEE 754 double-precision machine epsilon (`.Machine$double.eps` $\approx 2.22 \times 10^{-16}$), the exact analytical tail probability is on the order of **$10^{-131}$**, ruling out random sampling error as an explanation for the bivariate pattern.
+
+Crucially, however, methodological best practice in categorical data analysis warns against equating an extreme $p$-value in a large sample with a "strong" association [4]. Because $\chi^2$ scales linearly with sample size $N$, modest cell-level departures from independence produce enormous test statistics when $N > 100{,}000$. Standardising by sample size and table dimensionality ($\min(r-1, c-1) = 3$) yields **Cramér's $V = 0.0442$**—indicating a **statistically rock-solid but substantively modest** association. Occupational skill shifts residential stability meaningfully (+10.6 pp between `L4` and `L1` in the `10+` year tier), yet substantial within-group heterogeneity remains because age, housing tenure, and family life-course transitions also govern mobility [3]. Large subgroup bases ($n \ge 9{,}486$ per skill level; $n \ge 14{,}305$ per duration band) yield narrow, non-overlapping frequentist **95% confidence intervals** ($\pm 0.4$ to $\pm 1.0$ pp; e.g., `10+` year CIs of **[52.5%–54.5%]** for `L1` vs. **[42.4%–43.4%]** for `L4`), confirming high precision across all 32 bidirectional cell estimates.
+
+::: {.bf-metrics}
+[Pearson χ² = 637.8 (df = 9)]{}
+[p < 2.2 × 10⁻¹⁶ (exact ~10⁻¹³¹)]{}
+[Cramér's V = 0.0442 (modest effect)]{}
+[95% CI precision: ±0.4 to ±1.0 pp]{}
+:::
+:::
+
+::: {.brief-finding}
+### Finding 3: Differential Age Non-Response & Post-Stratification Calibration (RQ3)
+
+Standard confidence intervals account solely for random sampling variance and leave **non-random unit non-response** uncorrected [5]. Benchmarking the full APS 2021 extract ($N = 249{,}997$) against official UK Mid-Year Population Estimates (`MYE_UK`) across seven age bands exposes systematic demographic skew typical of household interview surveys [5]: younger mobile adults are markedly under-represented (**12.30%** APS vs. **17.05%** MYE for ages `16–29`; **16.61%** vs. **19.93%** for `30–44`), whereas older, settled cohorts are heavily over-represented (**7.85%** vs. **5.00%** for `65–69`; **8.25%** vs. **4.99%** for `70–74`). Grossing-up post-stratification weights ($w_g = \text{MYE}_g / \text{APS}_g$) [6] therefore vary by more than a factor of two—from **162.1** (`70–74`) and **170.8** (`65–69`) up to **321.8** (`30–44`) and **371.8** (`16–29`).
+
+Applying age post-stratification (grossing the complete-case workforce to **30.75 million** UK workers) shifts nearly every cell of `SOC_Skill_Level ~ Address_Duration` by more than $\pm 1$ pp. Up-weighting younger cohorts reduces the overall `10+` year share by **−3.4 pp** (**47.9% → 44.5%**) and increases recent (`0–2 Years`) mobility by **+1.30 to +1.85 pp** across skill tiers, with the largest stability drop in `L4` (**−3.96 pp**, from **42.9% → 38.96%**) so that the `L1`–`L4` stability gap actually *widens* slightly from **10.6 pp** to **12.20 pp** (`51.16%` vs. `38.96%`). In contrast, the reverse table (`Address_Duration ~ SOC_Skill_Level`) moves by less than 0.8 pp per cell, proving that age strongly confounds marginal tenure durations while barely altering occupational composition within a given tenure band. Benchmarking against official multi-dimensional ONS weights (`Weight_APS`, calibrated simultaneously across age, sex, and local authority) shifts `10+` year shares down by a further **2.3–3.6 pp** (`L1`: **47.52%**, `L4`: **36.63%**, spread **10.89 pp**)—demonstrating that single-variable age post-stratification eliminates over half of total non-response distortion while remaining differences reflect regional and household-level calibration margins [5], [6]. Readers can inspect all three weighting schemes and filter individual age cohorts live in the [Interactive Bivariate & Weighting Explorer](index.html#interactive-bivariate-weighting-explorer).
+
+::: {.bf-metrics}
+[Weight range: 162.1 (70–74) → 371.8 (16–29)]{}
+[All-person 10+ yr: 47.9% → 44.5% (MYE)]{}
+[L4 10+ yr: 42.9% → 39.0% (MYE) → 36.6% (ONS)]{}
+[Weighted L1–L4 gap: 12.2 pp (MYE) / 10.9 pp (ONS)]{}
+:::
+
+![](brief_figures/age_poststratification_weights.png){fig-alt="Scatter plot of grossing-up age post-stratification weights (MYE population divided by APS sample count) across seven UK age groups, peaking at 371.8 for ages 16-29 and 321.8 for ages 30-44 versus 162.1 for ages 70-74."}
+:::
+
+::: {.brief-finding}
+### Finding 4: Persistence of the Skill–Tenure Gradient Across Household Sizes (RQ4)
+
+To test whether family structure confounds or moderates the occupational mobility gradient, the complete-case sample is stratified across tertiles of numeric household size (`Hhold_Size`, ranging from 1 to 12 persons): **`Low (1–2)`** ($n = 48{,}180$), **`Medium (3)`** ($n = 25{,}712$), and **`High (4+)`** ($n = 35{,}072$). Correcting base R's default left-open `cut()` boundary via `include.lowest = TRUE` is essential here: omitting it silently converts all **11,427 single-person households** (`Hhold_Size == 1`) to `NA`, biasing the `Low` stratum exclusively toward two-person households.
+
+With all $N = 108{,}964$ complete cases retained, the inverse skill–stability gradient persists intact within every household-size stratum: `L1` workers consistently register the highest `10+` year residence share and `L4` professionals the lowest across `Low (1–2)`, `Medium (3)`, and `High (4+)` households alike. Smaller (`1–2` person) households exhibit a visibly larger proportion of recent movers (`0–2 Years`)—most pronounced among `L4` professionals—consistent with young single and couple career-movers in flexible rental markets, whereas larger family households (`4+`) exhibit lower short-term turnover without erasing the underlying occupational skill gradient [3].
+
+::: {.bf-metrics}
+[Retained N = 108,964 (incl. 11,427 1-person HHs)]{}
+[Strata: Low 48,180 · Med 25,712 · High 35,072]{}
+[L1 > L2 > L3 > L4 stability holds in all 3 strata]{}
+:::
+
+![](brief_figures/household_size_moderation.png){fig-alt="Faceted 100 percent stacked bar chart of residential address duration by ONS SOC 2020 skill level across three household-size tertiles (Low 1-2, Medium 3, High 4+ persons; N = 108,964), showing the inverse L1-to-L4 stability gradient persisting across every household stratum."}
+:::
+
+---
+
+## 3. Methodological Implications & Caveats
+
+- **Separate statistical significance from substantive magnitude in large surveys:** With $N > 100{,}000$, minor departures from independence yield astronomical $\chi^2$ statistics and machine-epsilon $p$-values. Pairing hypothesis tests with bounded effect-size measures (Cramér's $V$, percentage-point spreads, and confidence intervals) prevents overstating practical association strength [4].
+- **Correct for age-linked non-response before reporting residential stability:** Because younger, mobile adults are systematically under-enumerated in household surveys, unweighted APS estimates overstate `10+` year residence by **3.4 pp** relative to age post-stratification (and roughly **5–6 pp** relative to full multi-dimensional ONS `Weight_APS` calibration). Calibrated survey weights—and sensitivity checks across weighting margins—are indispensable for mobility inference [5], [6].
+- **Target-population, complex-design, and cross-sectional caveats:** Excluding `54.77%` structurally inapplicable respondents (`SOC_Sub_Major` `"Does not apply"`) restricts inference strictly to the classified UK workforce rather than all UK residents. Moreover, the analytical standard errors and Pearson's $\chi^2$ assume simple random sampling; accounting for the APS's stratified, clustered household design via Rao–Scott corrections or Taylor linearisation would modestly widen confidence intervals [4], [6]. Finally, cross-sectional address duration is right-censored and co-varies with age, housing tenure, and regional labour markets; multivariate ordinal or duration models controlling jointly for age, region, and tenure are required to isolate causal occupational effects.
+
+---
+
+::: {.brief-cta}
+### Explore the Full Technical Study & Interactive Explorer
+
+Launch the interactive **Observable JS Bivariate & Post-Stratification Weighting Explorer**—switching dynamically between Unweighted APS, Age-reweighted MYE, and Official ONS `Weight_APS`, flipping conditioning axes, and isolating individual age bands—or read the complete technical notebook including formal derivations (`SRDI`, $\chi^2$, Cramér's $V$, Wald CIs, post-stratification), full cross-tabulation and CI tables, transparent reproducibility audits (correcting Table 2 row-total binding, Table 4 CI bounds, and `cut()` boundary exclusion), and reproducible R code.
+
+::: {.brief-cta-actions}
+[Open Full Technical Study →](index.html){.btn .btn-primary}
+[Interactive OJS Explorer →](index.html#interactive-bivariate-weighting-explorer){.btn .btn-outline-primary}
+[View Page Source (.qmd)](https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/aps_eda/index.qmd){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+:::
+:::
+
+## References
+
+[1] Office for National Statistics, *Standard Occupational Classification (SOC) 2020 Volume 1: Structure and Descriptions of Unit Groups*. Newport, UK: Office for National Statistics, 2020 (updated 2023). Available: https://www.ons.gov.uk/methodology/classificationsandstandards/standardoccupationalclassificationsoc/soc2020/soc2020volume1structureanddescriptionsofunitgroups
+
+[2] A. J. Fielding, "Migration and social mobility: South East England as an escalator region," *Regional Studies*, vol. 26, no. 1, pp. 1–15, 1992.
+
+[3] T. Champion, "Population movement within the UK," in *Focus on People and Migration*, R. Chappell, Ed. Basingstoke, UK: Palgrave Macmillan / Office for National Statistics, 2005, pp. 92–114.
+
+[4] A. Agresti, *Categorical Data Analysis*, 3rd ed. Hoboken, NJ, USA: John Wiley & Sons, 2013.
+
+[5] R. M. Groves, "Nonresponse rates and nonresponse bias in household surveys," *Public Opinion Quarterly*, vol. 70, no. 5, pp. 646–675, 2006.
+
+[6] G. Kalton and I. Flores-Cervantes, "Weighting methods," *Journal of Official Statistics*, vol. 19, no. 2, pp. 81–97, 2003.
+
+[7] S. M. Ross, *Introduction to Probability and Statistics for Engineers and Scientists*, 4th ed. London, UK: Elsevier Academic Press, 2009.

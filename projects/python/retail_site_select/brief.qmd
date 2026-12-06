@@ -1,0 +1,193 @@
+---
+title: "Retail Site Selection & Catchment Analysis for a New C-Store with Click & Collect in Liverpool"
+description: "Multi-criteria GIS site selection and network catchment modelling in Python to identify the optimal location for a new Marks & Spencer convenience store and Click & Collect facility in Liverpool."
+date: "2023-12-15"
+image: retail_site.svg
+categories: [Python, Spatial Analysis, Retail Analytics, Network Analysis]
+is_brief: true
+number-sections: false
+toc: true
+toc-depth: 2
+lightbox: true
+format:
+  html:
+    code-tools: false
+---
+
+::: {.brief-banner}
+<div>
+[Technical Brief]{.brief-badge} Structured synthesis of site-selection criteria, spatial demand–supply evidence, network catchment maps, and strategic recommendations.
+</div>
+
+[Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
+:::
+
+::: {.brief-kpis role="region" aria-label="Headline study metrics"}
+::: {.brief-kpi}
+[298 LSOAs]{.bk-num}
+[Liverpool demand surface screened across 4 socio-digital layers]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[68 + 2]{.bk-num}
+[Existing C-stores (500 m) & C&C supermarkets (1,500 m) mapped]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[56.63 ha]{.bk-num}
+[500 m road-network catchment (−27.9% vs. ideal Euclidean circle)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[3.6–6.9 km]{.bk-num}
+[Separation from M&S's 3 existing stores (zero cannibalisation)]{.bk-label}
+:::
+:::
+
+## 1. Research Scope & Questions
+
+The expansion of omnichannel grocery retailing and hybrid **Click & Collect (C&C)** fulfilment has fundamentally altered urban store-network planning in the United Kingdom [1], [2]. As planning restrictions curtailed out-of-town superstore expansion and household shopping shifted toward frequent top-up missions, major UK grocers expanded neighbourhood **convenience stores (`c-stores`)** capable of serving both walk-in convenience demand and commuter parcel/grocery collection [2], [3]. Selecting an optimal site for a premium C-store with C&C therefore requires reconciling **neighbourhood digital-shopping propensity**, **purchasing power**, **daytime commuter footfall**, **small-household density**, **internal cannibalisation risk**, and **real street-network accessibility** [1], [4].
+
+This study implements a reproducible, three-stage GIS multi-criteria decision analysis (GIS-MCDA) [5] and road-network catchment evaluation in Python across **Liverpool (`E08000012`, 298 Lower Layer Super Output Areas)** to identify the optimal location for a new **Marks & Spencer (M&S)** convenience store equipped with Click & Collect. Integrating 17 harmonised British National Grid (`EPSG:27700`) spatial layers—including CDRC Internet User Classification (`IUC 2018`) [6], [7], English Indices of Deprivation (`IMD 2019`) [8], BRES daytime workplace population (`2020`) [9], Census 2011 household composition (`QS406EW`), Geolytix foodstore retail points (`2023`) [10], and an 18,171-link road network—the study addresses four core research questions:
+
+::: {.brief-rqs}
+::: {.brief-rq}
+[RQ1 · Digital Demand & Affluence Coupling]{.rq-tag}
+
+How is **online grocery shopping propensity** (`IUC 2018`) distributed across Liverpool's 298 LSOAs, and where does high digital uptake coincide with **low deprivation / high affluence** (`IMD 2019`) capable of sustaining premium M&S convenience expenditure?
+:::
+
+::: {.brief-rq}
+[RQ2 · Commuter Footfall & Cannibalisation]{.rq-tag}
+
+Where do **workplace/daytime population corridors** (`BRES 2020`) intersect high-propensity residential zones outside the catchments of M&S's **3 existing Liverpool stores** and **2 competing C&C supermarkets**?
+:::
+
+::: {.brief-rq}
+[RQ3 · Small-Household Top-Up Markets]{.rq-tag}
+
+How does the spatial distribution of **1- and 2-person households** (`Census 2011 QS406EW`) refine candidate convenience sub-markets across Liverpool's retail centre hierarchy?
+:::
+
+::: {.brief-rq}
+[RQ4 · Euclidean vs. Network Catchment Validity]{.rq-tag}
+
+How substantially do **500 m and 1,500 m road-network drive-distance service areas** diverge from isotropic Euclidean buffers, and does an uncontested optimal site emerge once true street connectivity is enforced?
+:::
+:::
+
+---
+
+## 2. Empirical Findings, Maps & Literature Justification
+
+Click any map below to inspect it full-screen.
+
+::: {.brief-finding}
+### Finding 1: Sharp Spatial Polarisation of Online Grocery Propensity & Affluence (RQ1)
+
+Geodemographic profiling via the CDRC **2018 Internet User Classification (`IUC 2018`)**—built using machine-learning small-area estimation over British Population Survey transactions, Ofcom broadband metrics, and Census demographics [6], [7]—reveals a pronounced digital divide across Liverpool's 298 LSOAs. Ranking the ten IUC groups by their *Buy Groceries Online* propensity $z$-score yields a strongly skewed distribution: **191 LSOAs (64.1%)** fall into the *Very Low Prevalence* tier (*Youthful Urban Fringe* $z = -0.45$, *Passive and Uncommitted Users* $z = -0.45$, and *e-Withdrawn* $z = -1.60$), while only **61 LSOAs (20.5%)** qualify as *High Prevalence* (*e-Cultural Creators* $z = +1.60$, *e-Professionals* $z = +1.40$, *e-Veterans* $z = +0.90$, and *e-Rational Utilitarians* $z = +0.65$), alongside **38 Moderate** (`12.8%`) and **8 Low** (`2.7%`) LSOAs.
+
+Overlaying the hatched `IUC 2018` surface onto **English `IMD 2019` Rank** (`1` = most deprived, `32,844` = least deprived in England) [8] exposes tight spatial co-location between socio-economic advantage and online grocery engagement, echoing national evidence on the geodemographics of digital retail participation and e-commerce grocery channels [3], [7]. Severely deprived LSOAs (`Rank 10–1,416`) dominate north Liverpool (*Kirkdale*, *Everton*, *Walton*) and outer estates (*Speke*), overlapping almost exclusively with *Very Low* online grocery prevalence. Conversely, the joint **High Online Grocery + More Affluent (`Rank 15,000–31,562`)** target market concentrates in a contiguous south-central suburban belt spanning **Allerton Road**, **Smithdown Road**, **Childwall**, **Wavertree**, and **Woolton**, together with the **Liverpool City Centre Waterfront** and a secondary pocket north of **Old Swan**.
+
+::: {.bf-metrics}
+[High online grocery: 61 / 298 LSOAs (20.5%)]{}
+[Very Low online grocery: 191 LSOAs (64.1%)]{}
+[Affluent band: IMD Rank 15,000–31,562]{}
+[Primary demand belt: South-Central & Waterfront]{}
+:::
+
+![](brief_figures/iuc_imd_demand.png){fig-alt="Choropleth map of Liverpool LSOAs showing IMD 2019 deprivation tiers overlaid with diagonal hatching for IUC 2018 online grocery shopping prevalence and the 10 Liverpool retail centres."}
+:::
+
+::: {.brief-finding}
+### Finding 2: Daytime Footfall, Existing Supply Saturation & Cannibalisation Boundaries (RQ2)
+
+Convenience and Click & Collect formats depend heavily on **trip-chaining along commuter routes and employment nodes** rather than solely on evening residential density [1], [2]. Mapping **BRES 2020 Daytime / Workplace Population** (`Total_Work`, ranging from `0` to `31,200` workers per LSOA) [9] alongside the complete **Geolytix 2023 supply layer** (**68 existing C-stores** with 500 m buffers and **2 supermarkets with dedicated C&C facilities**—**Tesco Allerton Road `L18 6HF`** and **Sainsbury's Woolton `L25 5QA`**—with 1,500 m buffers) [10] highlights two structural constraints consistent with multi-channel retail location theory [1], [11]:
+
+1. **CBD saturation and internal M&S cannibalisation:** Marks & Spencer already operates **3 Liverpool stores** (`Central Liverpool L1 1JD`, `Fincham / East Prescot Rd L12 2AP`, and `Speke L24 1YD`). Liverpool City Centre exhibits the city's highest workplace density, yet its dense overlap of competing fascias (*Tesco Express*, *Co-op*, *Sainsbury's Local*) and M&S's flagship `L1 1JD` store creates acute cannibalisation risk [1].
+2. **Suburban C&C competition vs. unserved arterial gaps:** Within Liverpool's affluent southern demand belt, the **1,500 m fixed buffers** of Tesco Allerton Road and Sainsbury's Woolton cover most of Allerton and Woolton, yet an intermediate arterial corridor along **Queens Drive (`A5058`) / Childwall / Wavertree** combines moderate-to-high daytime employment footfall with high digital-shopping prevalence outside existing M&S catchments.
+
+::: {.bf-metrics}
+[Existing supply: 68 C-stores · 2 C&C supermarkets]{}
+[M&S footprint: 3 existing stores (L1, L12, L24)]{}
+[Daytime pop range: 0–31,200 workers / LSOA]{}
+[Competing C&C buffers: 1,500 m (Tesco & Sainsbury's)]{}
+:::
+
+![](brief_figures/daytime_catchments.png){fig-alt="Map of Liverpool 2020 BRES daytime workplace population overlaid with high online grocery prevalence hatching, 68 existing convenience stores with 500 m buffers, 3 existing Marks and Spencer stores, and 2 competing Click and Collect supermarkets with 1,500 m buffers."}
+:::
+
+::: {.brief-finding}
+### Finding 3: Small-Household Density Differentiates Urban vs. Suburban Convenience Niches (RQ3)
+
+Retail segmentation studies of the UK convenience sector demonstrate that **1- and 2-person households**—encompassing young professionals, couples, students, and older empty-nesters—exhibit markedly higher per-capita patronage of convenience top-up stores and parcel/grocery collection points than larger family households tied to weekly bulk supermarket trips [2], [11]. Mapping **`Hh_1 + Hh_2`** from Census 2011 Table `QS406EW` across Liverpool (`Low: 218–388`, `Moderate: 388–650`, `High: 650–1,108` small households per LSOA) confirms dense concentrations around the **City Centre**, **Smithdown Road / Wavertree**, and **Aigburth / Allerton** corridors.
+
+Crucially, cross-referencing `Hh_1_2` with `IUC 2018` and existing C-store buffers reveals that while inner-city student and waterfront LSOAs carry the absolute highest small-household counts (`650–1,108`), they are already heavily saturated by overlapping 500 m C-store catchments and adjacent to M&S `L1 1JD`. By contrast, the **Childwall / Wavertree / North Allerton** fringe pairs steady moderate small-household density (`242–424` 1–2 person households per immediate LSOA) with top-decile affluence and *e-Veterans* / *e-Professionals* digital demand—matching the suburban affluent convenience profile identified in UK retail centre typologies and catchment hierarchies [2], [4], [11].
+
+::: {.bf-metrics}
+[1–2 person households: 218–1,108 / LSOA]{}
+[Immediate optimal LSOAs: 242–424 small HHs each]{}
+[Inner-city high-HH zones: Saturated by C-store clusters]{}
+[Suburban Childwall–Wavertree: High affluence + C&C gap]{}
+:::
+
+![](brief_figures/small_household_demand.png){fig-alt="Map of Census 2011 1- and 2-person household density across Liverpool LSOAs overlaid with high online grocery prevalence, existing 68 convenience store 500 m buffers, 3 Marks and Spencer stores, and 2 competing Click and Collect supermarkets."}
+:::
+
+::: {.brief-finding}
+### Finding 4: Optimal M&S Site Validation & Road-Network Catchment Contraction (RQ4)
+
+Synthesising all demand, supply, and cannibalisation filters isolates an optimal new **Marks & Spencer C-Store + C&C site (`Location 69`)** at British National Grid **`E: 340,650.3, N: 388,487.1`** (`53.390° N, 2.894° W`) on the **Childwall / Wavertree / North Allerton** border near the Queens Drive (`A5058`) / Childwall Valley Road arterial junction. Evaluation of the full **69 × 298 store-to-LSOA distance matrix (`20,562` origin–destination pairs)** and **18,171-link road-network service areas** yields three decisive spatial validations:
+
+1. **Zero internal cannibalisation:** The selected site sits **3.6 km** south of M&S Fincham (`L12 2AP`), **5.8 km** east of M&S Central Liverpool (`L1 1JD`), and **6.9 km** north-west of M&S Speke (`L24 1YD`).
+2. **Road-network contraction opens an uncontested C&C gap:** Consistent with GIS accessibility literature showing that circular buffers systematically overstate true catchment reach across irregular suburban street grids and physical barriers [12], replacing isotropic circular buffers with **road-network drive-distance service areas** causes the 1,500 m catchments of **Tesco Allerton Road** and **Sainsbury's Woolton** to contract sharply around railway corridors, parks, and cul-de-sacs—leaving the new M&S site cleanly outside both competing C&C drive catchments.
+3. **Smaller geometric footprint, stronger targeted residential capture:** For the optimal M&S site, the **500 m road-network service area** spans **56.63 ha (`566,250 m²`)**, a **27.9% reduction** relative to an idealised 500 m Euclidean circle (`78.54 ha` / `785,398 m²`; **−26.7%** vs. the polygonised `77.25 ha` fixed buffer). Yet because the network polygon elongates anisotropically along arterial roads, it intersects **7 affluent *e-Veterans* LSOAs** (`Liverpool 047D, 036C, 047C, 041A, 041E, 041D, 047E` vs. `6` under fixed buffering), capturing **11,167 residents** (vs. `9,517`) with an exceptional mean `IMD 2019` rank of **26,721** (including `Liverpool 047C` at rank `31,562`, the single least-deprived LSOA in Liverpool).
+
+::: {.bf-metrics}
+[Optimal BNG: E 340,650.3, N 388,487.1]{}
+[500 m Network vs. Circle: 56.63 ha vs. 78.54 ha (−27.9%)]{}
+[Network catchment: 7 e-Veterans LSOAs · 11,167 pop]{}
+[Catchment mean IMD 2019 rank: 26,721 / 32,844]{}
+:::
+
+![](brief_figures/optimal_site_network.png){fig-alt="Map comparing 500 m convenience store and 1,500 m Click and Collect supermarket Euclidean fixed buffers against contracted road-network drive-distance catchments across Liverpool, highlighting the optimal new Marks and Spencer site on the Childwall and Wavertree border."}
+:::
+
+---
+
+## 3. Strategic Implications & Methodological Caveats
+
+- **Deploy road-network catchments before site commitment:** Relying on circular Euclidean buffers overstates local 500 m accessibility by **~27–28%** and falsely implies competitive overlap with Tesco Allerton Road and Sainsbury's Woolton. Network routing is essential in suburban UK cities fragmented by parks, rail lines, and ring roads [12].
+- **Validate weighting robustness via multi-criteria sensitivity:** Because deterministic GIS-MCDA rankings depend on stakeholder priorities across digital uptake, affluence, daytime footfall, and household structure [5], the full technical study includes an interactive Observable JS sensitivity explorer confirming that Childwall / Wavertree LSOAs remain top-ranked across balanced omnichannel weightings once cannibalisation and C&C exclusion filters are active.
+- **Probabilistic spatial interaction & data-vintage caveats:** Deterministic service-area buffers treat catchment boundaries as hard cut-offs rather than continuous distance-decay probabilities; a commercial investment case should extend this screening stage with a calibrated **Huff / spatial interaction model** [1], [13] incorporating store floorspace attractiveness, parking/locker capacity, and real-time peak congestion. Finally, LSOA-level aggregation is subject to the **modifiable areal unit problem (MAUP)** [14], and pairing `IUC 2018` and `Census 2011` household counts with `Geolytix 2023` retail points motivates refreshing socio-demographic inputs with **Census 2021** and updated post-pandemic IUC releases prior to lease acquisition.
+
+---
+
+::: {.brief-cta}
+### Explore the Full Technical Study
+
+View the complete technical workflow including the Mermaid three-stage architecture diagram, shapefile inventory, interactive Folium catchment map, full 69 × 298 store-to-LSOA distance analysis, Observable JS multi-criteria weight sensitivity explorer, and reproducible Python code.
+
+::: {.brief-cta-actions}
+[Open Full Technical Study →](index.html){.btn .btn-primary}
+[View Page Source (.qmd)](https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/retail_site_select/index.qmd){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+[Project Repository](https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/retail_site_select){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+:::
+:::
+
+## References
+
+1. M. Birkin, G. P. Clarke, and M. Clarke, *Retail Location Planning in an Era of Multi-Channel Growth*. London, UK: Routledge, 2017.
+2. N. A. Hood, G. Clarke, and M. Clarke, "Segmenting the growing UK convenience store market for retail location planning," *The International Review of Retail, Distribution and Consumer Research*, vol. 26, no. 2, pp. 113–136, 2016.
+3. N. A. Hood, R. Urquhart, A. Newing, and A. Heppenstall, "Sociodemographic and spatial disaggregation of e-commerce channel use in the grocery market in Great Britain," *Journal of Retailing and Consumer Services*, vol. 55, p. 102076, 2020.
+4. L. Dolega, J. Reynolds, A. Singleton, and M. Pavlis, "Beyond retail: New ways of classifying UK shopping and consumption spaces," *Environment and Planning B: Urban Analytics and City Science*, vol. 48, no. 1, pp. 132–150, 2021.
+5. J. Malczewski, "GIS-based multicriteria decision analysis: A survey of the literature," *International Journal of Geographical Information Science*, vol. 20, no. 7, pp. 703–726, 2006.
+6. A. Alexiou and A. Singleton, *Indicators of Internet Use and Engagement: 2018 Internet User Classification (IUC) User Guide*. Liverpool, UK: Consumer Data Research Centre (CDRC), University of Liverpool, 2018.
+7. A. Singleton, A. Alexiou, and R. Savani, "Mapping the geodemographics of digital inequality in Great Britain: An integration of machine learning into small area estimation," *Computers, Environment and Urban Systems*, vol. 82, p. 101486, 2020.
+8. Ministry of Housing, Communities and Local Government (MHCLG), *The English Indices of Deprivation 2019 (IoD2019)*. London, UK: HM Government, 2019.
+9. Office for National Statistics (ONS), *Business Register and Employment Survey (BRES) 2020 — Workplace Population Estimates*. Nomis Official Census and Labour Market Statistics, 2020.
+10. Geolytix, *Retail Points (Foodstores) Open Data — August 2023*. London, UK: Geolytix, 2023. [Online]. Available: https://geolytix.com/
+11. L. Dolega, M. Pavlis, and A. Singleton, "Estimating attractiveness, hierarchy and catchment area extents for a national set of retail centre agglomerations," *Journal of Retailing and Consumer Services*, vol. 28, pp. 78–90, 2016.
+12. L. N. Oliver, N. Schuurman, and A. W. Hall, "Comparing circular and network buffers to examine the influence of land use on walking for leisure and errands," *International Journal of Health Geographics*, vol. 6, no. 41, 2007.
+13. D. L. Huff, "Defining and estimating a trading area," *Journal of Marketing*, vol. 28, no. 3, pp. 34–38, 1964.
+14. S. Openshaw, *The Modifiable Areal Unit Problem*. Norwich, UK: Geo Books, 1984.

@@ -1,0 +1,174 @@
+---
+title: "Clinical Stroke Prediction & Risk Stratification: Machine Learning Pipeline in R"
+description: "End-to-end clinical machine learning pipeline in R: exploratory data analysis, SMOTE resampling with themis/tidymodels, multi-model evaluation, and live interactive decision tool."
+date: "2023-12-30"
+image: strokePM.svg
+categories: [R, Machine Learning, Healthcare Analytics, Data Preprocessing]
+bibliography: references.bib
+is_brief: true
+number-sections: false
+toc: true
+toc-depth: 2
+lightbox: true
+format:
+  html:
+    code-tools: false
+---
+
+::: {.brief-banner}
+<div>
+[Technical Brief]{.brief-badge} Structured synthesis of clinical risk stratification objectives, imbalanced-learning evidence, model diagnostics, and interactive browser-side decision scoring.
+</div>
+
+[Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
+:::
+
+::: {.brief-kpis role="region" aria-label="Headline study metrics"}
+::: {.brief-kpi}
+[5,109]{.bk-num}
+[Patient encounters analysed across 12 clinical & lifestyle dimensions (19.5:1 skew)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[0.817]{.bk-num}
+[Held-out test AUC-ROC for SMOTE logistic regression (vs. 0.791 RF / 0.788 XGBoost)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[71.4% / 78.4%]{.bk-num}
+[Test sensitivity / specificity at Youden's *J* threshold (*p*\* = 0.44)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[≈ 1e-15]{.bk-num}
+[Max |Δ| between in-browser OJS risk calculator and R's `predict()`]{.bk-label}
+:::
+:::
+
+## 1. Research Scope & Questions
+
+Stroke is the second leading cause of mortality globally—accounting for roughly **11% of total deaths** worldwide (over 6.6 million deaths annually) and a major share of chronic disability-adjusted life years [@who2020stroke; @feigin2021global; @boehme2017stroke]—yet up to **80% of premature strokes are preventable** through early risk stratification and targeted management of modifiable vascular factors [@goldstein2011primary; @wolf1991probability]. While classical tools such as the Framingham Stroke Risk Profile rely on fixed linear hazard specifications [@d1994stroke], machine learning pipelines trained on routine Electronic Health Record (EHR) encounters can evaluate non-linear risk interactions alongside interpretable probabilistic scoring [@kuhn2013applied; @steyerberg2010assessing]. Using the **Healthcare Dataset Stroke Data** ($N = 5,110$ raw records; $N = 5,109$ analytic cohort after removing one singleton gender record), this study builds an end-to-end reproducible `tidymodels` pipeline in R addressing four core questions:
+
+::: {.brief-rqs}
+::: {.brief-rq}
+[RQ1 · Missingness & Imbalance]{.rq-tag}
+
+How should skewed anthropometric missingness (`bmi`) and EHR documentation omissions (`smoking_status = "Unknown"`) be handled without inducing selection bias, and how does a **19.5:1** rare-event skew distort standard classifiers?
+:::
+
+::: {.brief-rq}
+[RQ2 · Clinical Risk Stratification]{.rq-tag}
+
+Which vascular comorbidities, metabolic thresholds, and demographic profiles drive empirical stroke incidence, and do guideline-derived composite features (`glucose_tier`, `cv_triad`) isolate high-risk strata?
+:::
+
+::: {.brief-rq}
+[RQ3 · Resampling & Model Architecture]{.rq-tag}
+
+Does embedding **SMOTE** inside a leak-free `tidymodels` preprocessing recipe resolve the accuracy paradox, and how does interpretable **logistic regression** compare against **Random Forest** (`ranger`) and **XGBoost** out of sample?
+:::
+
+::: {.brief-rq}
+[RQ4 · Threshold Calibration & Bedside Translation]{.rq-tag}
+
+What operating cut-off optimises sensitivity versus specificity under asymmetric clinical error costs, and can the fitted workflow be deployed as a zero-runtime **in-browser OJS clinical risk calculator** faithful to R?
+:::
+:::
+
+---
+
+## 2. Empirical Findings, Figures & Literature Justification
+
+Click any figure below to inspect it full-screen.
+
+::: {.brief-finding}
+### Finding 1: Severe Class Imbalance, Informative EHR Missingness & the Accuracy Paradox (RQ1)
+
+Across the cleaned analytic cohort ($N = 5,109$ patients after dropping the administrative `id` key and one isolated `gender == "Other"` row that breaks stratified resampling), the target endpoint exhibits an extreme **19.5:1 class imbalance**: **4,860 stroke-free records (95.1%)** against only **249 confirmed stroke cases (4.9%)**. Grounded in Little and Rubin's missing-data taxonomy [@little2019statistical], preprocessing separates anthropometric missingness from documentation omission. Exactly **201 `bmi` entries (3.93%)** are missing, encompassing **40 confirmed stroke cases (16% of all positive events)**; listwise deletion would severely bias minority-class estimation. Because BMI is positively skewed ($\text{Skewness} > 1.0$), missing entries are imputed via the **conditional median stratified by biological sex and age decile** (complementing broader multiple-imputation frameworks [@sterne2009multiple; @vanbuuren2011mice]). Conversely, **1,544 `smoking_status` entries (30.22%)** are recorded as `"Unknown"`: consistent with EHR informatics evidence on **informative missingness** [@groenwold2020informative], retaining `"Unknown"` as an explicit factor level preserves nearly a third of the cohort and surfaces a low-risk pediatric and young-adult care pattern (**3.0%** stroke incidence).
+
+Under this 4.9% base rate, raw classification accuracy is actively misleading [@he2009learning; @kuhn2013applied]. On the held-out test set ($N = 1,021$), an unweighted baseline logistic regression evaluated at the default $p = 0.50$ cut-off achieves **95.2% accuracy** and **1.000 specificity** while posting **0.0% sensitivity**—failing to flag a single stroke event despite the clinical cost of a false negative vastly exceeding that of a false positive ($C_{\text{FN}} \gg C_{\text{FP}}$).
+
+::: {.bf-metrics}
+[19.5:1 skew (4,860 No vs 249 Yes)]{}
+[201 missing BMI (40 stroke cases retained)]{}
+[30.2% "Unknown" smoking kept as signal]{}
+[Baseline GLM @ p = 0.50: 0.0% sensitivity]{}
+:::
+
+![](brief_figures/class_imbalance.png){fig-alt="Bar chart showing severe 19.5 to 1 class imbalance in the clinical stroke dataset with 4,860 negative cases (95.1 percent) and 249 positive stroke cases (4.9 percent)."}
+:::
+
+::: {.brief-finding}
+### Finding 2: Vascular Comorbidities, Metabolic Catalysts & Guideline-Derived Risk Strata (RQ2)
+
+Bivariate profiling confirms sharp epidemiological separation across modifiable and non-modifiable vascular determinants [@boehme2017stroke; @goldstein2011primary]. Empirical stroke incidence rises from **4.0%** in normotensive patients to **13.3%** in hypertensive patients (**3.3×** relative risk), and from **4.2%** without cardiac history to **17.0%** among patients with preexisting heart disease (**4.0×** relative risk). Across lifestyle and demographic subgroups, former smokers record the highest crude incidence (**7.9%**, compared with **5.3%** in current smokers, **4.8%** in never-smokers, and **3.0%** in `"Unknown"`), while self-employed adults (**7.9%**) sharply exceed children (**0.3%**). Pairwise correlations among continuous biomarkers remain modest ($r < 0.35$: age–BMI $r = 0.33$, age–glucose $r = 0.24$, glucose–BMI $r = 0.17$), indicating non-redundant predictive variance alongside a distinct hyperglycemic upper peak among stroke cases.
+
+Translating clinical practice guidelines [@ada2023standards; @boehme2017stroke] into engineered features—**`glucose_tier`** (ADA normal $< 100$, prediabetes $100\text{–}125$, diabetes $\ge 126\text{ mg/dL}$), **`bmi_tier`** (WHO thresholds), and **`cv_triad`** (concurrent hypertension, heart disease, and age $\ge 60$)—concentrates clinical risk cleanly. Patients flagged as `High_Risk` under **`cv_triad`** exhibit a **21.8%** empirical stroke rate (12 of 55 patients) versus **4.7%** in `Standard` patients (237 of 5,054), a **4.6×** enrichment in crude risk.
+
+::: {.bf-metrics}
+[Hypertension: 13.3% vs 4.0% (3.3× RR)]{}
+[Heart disease: 17.0% vs 4.2% (4.0× RR)]{}
+[CV triad High_Risk: 21.8% vs 4.7% (4.6× RR)]{}
+[Numeric collinearity: r < 0.35]{}
+:::
+
+![](brief_figures/subgroup_incidence.png){fig-alt="Four-panel horizontal bar chart of empirical stroke incidence rates across hypertension, preexisting heart disease, smoking history, and work type subgroups."}
+:::
+
+::: {.brief-finding}
+### Finding 3: SMOTE-Balanced Logistic Regression Outperforms Tree Ensembles & Youden Calibration (RQ3 & RQ4)
+
+Using an 80/20 stratified train–test split (`rsample`, `seed = 42`, with 5-fold stratified cross-validation folds on training), synthetic minority over-sampling (**SMOTE** [@chawla2002smote]) is embedded strictly inside the `tidymodels` preprocessing recipe (`step_dummy` → `step_zv` → `step_normalize` → `themis::step_smote(over_ratio = 0.50)`), synthesising minority-class observations to a **1:2** ratio without contaminating the held-out test set ($N = 1,021$). Four candidate architectures are benchmarked on identical splits: unweighted baseline GLM (M1), SMOTE-balanced logistic regression (M2), SMOTE Random Forest (`ranger`, 400 trees, M3), and SMOTE XGBoost (150 trees, depth 3, $\eta = 0.05$, M4).
+
+On the held-out cohort, **SMOTE-balanced Logistic Regression (M2)** delivers the strongest overall discrimination (**AUC-ROC = 0.817**), matching the baseline GLM's ranking capacity while lifting $p = 0.50$ sensitivity from **0.0% to 65.3%** (specificity **81.4%**, balanced accuracy **0.734**, $F_1 = 0.244$). Both non-linear ensembles trail in out-of-sample discrimination and default-threshold sensitivity—**SMOTE Random Forest** reaches **AUC = 0.791** (sensitivity **0.163**, balanced accuracy **0.562**) and **SMOTE XGBoost** reaches **AUC = 0.788** (sensitivity **0.306**, balanced accuracy **0.605**)—while a threshold-shifted baseline GLM ($p = 0.10$) attains lower sensitivity (**0.571**) and balanced accuracy (**0.703**) than M2. Optimising the M2 decision cut-off via **Youden's *J* statistic** [@fawcett2006introduction] ($J = \max_p[\text{Sensitivity}(p) + \text{Specificity}(p) - 1]$) identifies **$p^* = 0.44$**, achieving **71.4% sensitivity** and **78.4% specificity**—capturing roughly 7 in every 10 strokes while preserving bedside-auditable odds ratios [@steyerberg2010assessing].
+
+::: {.bf-metrics}
+[SMOTE GLM AUC = 0.817 (vs 0.791 RF / 0.788 XGB)]{}
+[Sensitivity @ p = 0.50: 0.0% → 65.3%]{}
+[Youden p* = 0.44: 71.4% sens / 78.4% spec]{}
+[Balanced accuracy: 0.500 → 0.734]{}
+:::
+
+![](brief_figures/roc_model_comparison.png){fig-alt="Comparative Receiver Operating Characteristic (ROC) curves on the held-out test cohort showing Baseline GLM and SMOTE GLM at AUC 0.82 ahead of SMOTE Random Forest (AUC 0.79) and SMOTE XGBoost (AUC 0.79)."}
+:::
+
+::: {.brief-finding}
+### Finding 4: Predictor Hierarchy & Live In-Browser OJS Clinical Risk Calculator (RQ2 & RQ4)
+
+Feature importance across model families converges on a clear clinical hierarchy consistent with Global Burden of Disease epidemiology [@feigin2021global] and Framingham risk models [@wolf1991probability; @d1994stroke]. In the `ranger` Random Forest ensemble (Gini impurity reduction), **`age`** overwhelmingly dominates tree splitting criteria, followed by **`avg_glucose_level`** and **`bmi`**, ahead of urban residence, employment type, smoking history, diabetic glucose tier, hypertension, and heart disease. Standardized log-odds coefficients from the fitted SMOTE GLM confirm **`age` (+2.0627)** as the primary non-modifiable driver, reinforced by **`avg_glucose_level` (+0.1721)**, **`hypertension_Yes` (+0.1062)**, **`heart_disease_Yes` (+0.0694)**, and active or former smoking (**+0.0601** / **+0.0542**) relative to protective never-smoking (**−0.0882**).
+
+To translate the fitted M2 workflow into an interactive decision-support demonstration without shipping a heavy WebAssembly/Shinylive runtime, the [Full Technical Study](index.html) embeds a **live in-browser Observable JS (OJS) clinical risk calculator**. During rendering, R exports the exact `tidymodels` recipe metadata (dummy-coding map, training means and standard deviations for all 16 model-matrix columns), GLM intercept (`−2.1542`) and coefficients, and the Youden threshold ($p^* = 0.44$) via `ojs_define()`. Client-side OJS reconstructs `bake()` and `predict()` exactly—updating the patient risk score, three triage risk bands (`< 20%`, `20%–44%`, `≥ 44%`), and a per-feature log-odds contribution bar chart in real time—and runs a live verification check across 150 held-out test patients confirming **`max |Δ| ≈ 1e-15`** against R's native `predict()`.
+
+::: {.bf-metrics}
+[Leading predictors: age (+2.06 SD) & glucose (+0.17 SD)]{}
+[16 model-matrix columns exported via ojs_define()]{}
+[Browser vs R faithfulness: max |Δ| ≈ 1e-15 (n = 150)]{}
+[Zero-runtime OJS calculator + live log-odds chart]{}
+:::
+
+![](brief_figures/variable_importance.png){fig-alt="Horizontal bar chart of top ten predictors ranked by Random Forest Gini impurity reduction, showing age, average glucose level, and BMI as the leading clinical predictors."}
+:::
+
+---
+
+## 3. Clinical Translation & Methodological Caveats
+
+- **Prioritise sensitivity and explainability in rare-event screening:** Under a 4.9% event rate, unweighted models at $p = 0.50$ collapse to zero sensitivity despite >95% accuracy. Combining recipe-scoped SMOTE with Youden's *J* calibration recovers 71.4% sensitivity, and logistic regression outperforms tree ensembles while retaining transparent, clinician-auditable log-odds [@fawcett2006introduction; @steyerberg2010assessing].
+- **Interpret SMOTE outputs as rank-order scores, not calibrated probabilities:** Oversampling from a 19.5:1 to a 2:1 class ratio shifts the logistic intercept, so model outputs rank relative patient risk rather than estimating true absolute event probability; clinical deployment requires post-hoc probability recalibration and external temporal/geographic validation [@steyerberg2010assessing; @kuhn2013applied].
+- **Dataset limitations & non-clinical demonstration scope:** The cohort derives from a public, de-identified Kaggle dataset ($N = 5,109$) lacking systolic blood pressure measurements, lipid panels, atrial fibrillation diagnoses, and longitudinal time-to-event follow-up. Both the pipeline and the interactive OJS calculator are strictly methodological demonstrations and must not be used for clinical diagnosis, triage, or treatment.
+
+---
+
+::: {.brief-cta}
+### Explore the Full Technical Study & Interactive Risk Calculator
+
+Open the complete reproducible R (`tidymodels` / `themis`) pipeline—including missingness audits, continuous biomarker distributions, full multi-model evaluation and standardised coefficient tables, and the **live in-browser OJS clinical risk calculator** (`max |Δ| ≈ 1e-15` vs. R).
+
+::: {.brief-cta-actions}
+[Open Full Technical Study & Calculator →](index.html){.btn .btn-primary}
+[View Page Source (.qmd)](https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/StrokePredictionModel/index.qmd){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+[Project Directory](https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/r/StrokePredictionModel){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+:::
+:::
+
+## References

@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jay Tilak Pentapati">
+<meta name="dcterms.date" content="2024-05-16">
+<meta name="keywords" content="COVID-19, multilevel modelling, geographically weighted regression, spatio-temporal modelling, Fixed Rank Kriging, negative binomial, England">
+<meta name="description" content="Empirical investigation of England’s Alpha variant wave revealing how household overcrowding, ethnic diversity and health vulnerability drove local infection risk and south-to-north space-time viral diffusion.">
+
+<title>Multilevel, Geographically Weighted and Spatio-Temporal Modelling of COVID-19 in England – Jay Tilak Pentapati</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../favicon-iso.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-168a0324ff7a238321a97431c880757d.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-b14850139e038ac73abebfa6293ab03f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-20dd54d35d8f8cc1c0513a39a3affe46.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-b14850139e038ac73abebfa6293ab03f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Multilevel, Geographically Weighted and Spatio-Temporal Modelling of COVID-19 in England – Jay Tilak Pentapati">
+<meta property="og:description" content="Empirical investigation of England’s Alpha variant wave revealing how household overcrowding, ethnic diversity and health vulnerability drove local infection risk and south-to-north space-time viral diffusion.">
+<meta property="og:image" content="https://tilak-pentapati.github.io/projects/r/stm_covid/stm_map.svg">
+<meta property="og:site_name" content="Jay Tilak Pentapati">
+<meta name="twitter:title" content="Multilevel, Geographically Weighted and Spatio-Temporal Modelling of COVID-19 in England – Jay Tilak Pentapati">
+<meta name="twitter:description" content="Empirical investigation of England’s Alpha variant wave revealing how household overcrowding, ethnic diversity and health vulnerability drove local infection risk and south-to-north space-time viral diffusion.">
+<meta name="twitter:image" content="https://tilak-pentapati.github.io/projects/r/stm_covid/stm_map.svg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../../assets/logo/iso-mark-light.svg" alt="Isometric circle logo" class="navbar-logo light-content">
+    <img src="../../../assets/logo/iso-mark-dark.svg" alt="Isometric circle logo" class="navbar-logo dark-content">
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#research-scope-questions" id="toc-research-scope-questions" class="nav-link active" data-scroll-target="#research-scope-questions">1. Research Scope &amp; Questions</a></li>
+  <li><a href="#empirical-findings-maps-literature-justification" id="toc-empirical-findings-maps-literature-justification" class="nav-link" data-scroll-target="#empirical-findings-maps-literature-justification">2. Empirical Findings, Maps &amp; Literature Justification</a></li>
+  <li><a href="#public-health-implications-methodological-caveats" id="toc-public-health-implications-methodological-caveats" class="nav-link" data-scroll-target="#public-health-implications-methodological-caveats">3. Public-Health Implications &amp; Methodological Caveats</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/stm_covid/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-code-links"><h2>Code Links</h2><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/stm_covid/index.qmd"><i class="bi bi-github"></i>Page source (.qmd)</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Multilevel, Geographically Weighted and Spatio-Temporal Modelling of COVID-19 in England</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">R</div>
+    <div class="quarto-category">Spatial Modelling</div>
+    <div class="quarto-category">Multilevel Modelling</div>
+    <div class="quarto-category">GWR</div>
+    <div class="quarto-category">Spatio-Temporal Analysis</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Empirical investigation of England’s Alpha variant wave revealing how household overcrowding, ethnic diversity and health vulnerability drove local infection risk and south-to-north space-time viral diffusion.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p><a href="https://tilak-pentapati.github.io">Jay Tilak Pentapati</a> </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">May 16, 2024</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">October 24, 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+<div>
+  <div class="keywords">
+    <div class="block-title">Keywords</div>
+    <p>COVID-19, multilevel modelling, geographically weighted regression, spatio-temporal modelling, Fixed Rank Kriging, negative binomial, England</p>
+  </div>
+</div>
+
+</header>
+
+
+<div class="brief-banner">
+<div>
+<p><span class="brief-badge">Technical Brief</span> Structured synthesis of multilevel, geographically weighted, and spatio-temporal evidence from England’s Alpha variant wave.</p>
+</div>
+<p><a href="index.html" class="btn btn-primary btn-sm">Read Full Technical Study →</a></p>
+</div>
+<div class="brief-kpis" role="region" aria-label="Headline study metrics">
+<div class="brief-kpi">
+<p><span class="bk-num">149 × 60</span> <span class="bk-label">Upper-tier local authorities tracked daily across 9 regions (8,940 space-time observations)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">57.7%</span> <span class="bk-label">Unconditional Wave-3 infection variance explained between regions (VPC)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">0.50 → 0.92</span> <span class="bk-label">Cross-sectional explanatory power (global OLS R² → Adaptive GWR quasi-global R²)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">171,098 → 9,261</span> <span class="bk-label">Space-time residual deviance drop (Poisson → Negative Binomial + interactions)</span></p>
+</div>
+</div>
+<section id="research-scope-questions" class="level2">
+<h2 class="anchored" data-anchor-id="research-scope-questions">1. Research Scope &amp; Questions</h2>
+<p>England’s third COVID-19 wave (<code>01 December 2020</code> – <code>29 January 2021</code>), driven by the emergence of the Alpha (<code>B.1.1.7</code>) variant, unfolded with pronounced geographic asymmetry across urban cores, suburban hinterlands, and peripheral counties. Relying on global, non-spatial regressions risks conflating regional epidemic timing with local socio-demographic composition, underestimating standard errors under hierarchical nesting, and obscuring spatially varying structural drivers <span class="citation" data-cites="gelman2006data Fotheringham_et_al_2002_book"><a href="#ref-gelman2006data" role="doc-biblioref">[1]</a>, <a href="#ref-Fotheringham_et_al_2002_book" role="doc-biblioref">[2]</a></span>.</p>
+<p>This study combines official daily COVID-19 case counts with Census compositional indicators—household overcrowding (<code>crowded_hou</code>), residents aged 65+ (<code>elderly</code>), non-white ethnic minority share (<code>ethnic</code>), and limiting long-term illness (<code>lt_illness</code>) <span class="citation" data-cites="patias2021"><a href="#ref-patias2021" role="doc-biblioref">[3]</a></span>—across all <strong>149 Upper Tier Local Authority Districts (UTLADs)</strong> nested within England’s <strong>9 Government Office Regions</strong> (projected in British National Grid, <code>EPSG:27700</code>). Moving progressively from cross-sectional multilevel models (<code>lme4</code>) to fixed- and adaptive-bandwidth Geographically Weighted Regression (<code>spgwr</code>) and Fixed Rank Kriging (<code>FRK</code>) space-time count GLMs (<code>MASS::glm.nb</code>, <code>spacetime::STIDF</code>), the investigation addresses four core research questions:</p>
+<div class="brief-rqs">
+<div class="brief-rq">
+<p><span class="rq-tag">RQ1 · Hierarchical Variance &amp; Composition</span></p>
+<p>How much of England’s Wave-3 COVID-19 infection disparity reflects <strong>between-region macro differences</strong> versus <strong>within-region local variation</strong>, and how much of that regional gap is explained by demographic and housing composition?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ2 · Regional Heterogeneity in Vulnerability Slopes</span></p>
+<p>Does the association between chronic health vulnerability (<code>lt_illness</code>) and local infection risk operate uniformly across England, or do <strong>regional slopes</strong> steepen in the hardest-hit regions?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ3 · Continuous Spatial Non-Stationarity</span></p>
+<p>When discrete regional boundaries are relaxed via <strong>Geographically Weighted Regression (GWR)</strong>, do predictor magnitudes, signs, and statistical significance shift locally across space, and how do fixed versus adaptive kernels compare?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ4 · Space-Time Diffusion &amp; Overdispersed Count Dynamics</span></p>
+<p>How did the Alpha wave propagate across space and time over the 60-day daily panel, and how effectively do <strong>FRK spatial basis functions</strong> combined with Negative Binomial space-time interactions capture overdispersion and directional spread?</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="empirical-findings-maps-literature-justification" class="level2">
+<h2 class="anchored" data-anchor-id="empirical-findings-maps-literature-justification">2. Empirical Findings, Maps &amp; Literature Justification</h2>
+<p>Click any map or figure below to inspect it full-screen.</p>
+<section id="finding-1-macro-regional-clustering-dominates-wave-3-risk-before-and-after-compositional-adjustment-rq1" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-1-macro-regional-clustering-dominates-wave-3-risk-before-and-after-compositional-adjustment-rq1">Finding 1: Macro-Regional Clustering Dominates Wave-3 Risk Before and After Compositional Adjustment (RQ1)</h3>
+<p>Across the 60-day Wave-3 window, cumulative infection risk (<code>covid19_r</code>) averaged <strong>37.1 cases per 1,000 residents</strong> (<span class="math inline">\text{SD} = 17.2</span>, median <code>33.0</code>, range <code>10–91</code>), peaking in east London, Essex, and Kent while remaining low across the South West and Yorkshire. Standard OLS treats UTLADs as independent and ignores administrative clustering <span class="citation" data-cites="gelman2006data"><a href="#ref-gelman2006data" role="doc-biblioref">[1]</a></span>. Fitting a two-level REML null varying-intercept model (<code>m1_mlm</code>) partitions total variance into between-region variance <span class="math inline">\sigma^2_{u0} = \mathbf{157.65}</span> (<span class="math inline">\text{SD} = 12.56</span>) and within-region UTLAD variance <span class="math inline">\sigma^2_e = \mathbf{115.80}</span> (<span class="math inline">\text{SD} = 10.76</span>), yielding an unconditional <strong>Variance Partition Coefficient (VPC) of 57.7%</strong>. Over half of all spatial variation in Wave-3 burden lay between the 9 Government Office Regions, with unconditional regional intercepts ranging from <strong>+23.91</strong> (<em>London</em>) and <strong>+12.08</strong> (<em>East of England</em>) down to <strong>−12.27</strong> (<em>South West</em>) and <strong>−13.92</strong> (<em>Yorkshire and The Humber</em>).</p>
+<p>Adding the four compositional covariates in <code>m2_mlm</code> significantly improves model fit (ML AIC drops from <strong>1,163.6</strong> to <strong>1,135.1</strong>, <span class="math inline">\chi^2(4) = 36.54, p = 2.2 \times 10^{-7}</span>), cutting between-region variance by <strong>18.3%</strong> (to <code>128.80</code>) and within-region variance by <strong>19.7%</strong> (to <code>93.04</code>). Limiting long-term illness (<span class="math inline">\hat{\beta} = +126.99, t = 2.90</span>, 95% CI <code>[35.1, 212.3]</code>), overcrowded housing (<span class="math inline">+94.04</span>), and ethnic minority share (<span class="math inline">+22.00</span>) raise infection risk, while elderly share (<span class="math inline">-55.80</span>) is protective—consistent with shielding and lower workplace mobility among older cohorts. Controlling for composition shrinks London’s regional residual from <strong>+23.91</strong> to <strong>+17.15</strong>, yet the conditional <strong>VPC remains 58.1%</strong>, confirming that regional timing of the Alpha surge exerted a powerful contextual effect beyond local demographics.</p>
+<div class="bf-metrics">
+<p><span>Wave-3 mean: 37.1 / 1,000 (range 10–91)</span> <span>Null VPC: 57.7% · Conditional VPC: 58.1%</span> <span>London residual: +23.91 → +17.15</span> <span>LRT m1 → m2: χ²(4) = 36.5, p &lt; 10⁻⁶</span></p>
+</div>
+<p><a href="brief_figures/wave3_covid_risk_map.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="brief_figures/wave3_covid_risk_map.png" class="img-fluid" alt="Choropleth map of Wave-3 cumulative COVID-19 cases per 1,000 residents across 149 English UTLADs and 9 regions (December 2020 to January 2021), showing an intense hotspot across London, Essex, and Kent."></a></p>
+</section>
+<section id="finding-2-regional-baseline-differences-steepening-health-vulnerability-slopes-rq2" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-2-regional-baseline-differences-steepening-health-vulnerability-slopes-rq2">Finding 2: Regional Baseline Differences &amp; Steepening Health-Vulnerability Slopes (RQ2)</h3>
+<p>Relaxing the constant-slope assumption via mean-centered predictors <span class="citation" data-cites="bristol2020 gelman2006data"><a href="#ref-gelman2006data" role="doc-biblioref">[1]</a>, <a href="#ref-bristol2020" role="doc-biblioref">[4]</a></span> demonstrates that allowing slopes to vary <em>without</em> varying regional intercepts (<code>m3_mlm</code>) severely misspecifies the hierarchy (<strong>AIC = 1,180.8</strong>, deviance <strong>1,166.8</strong>). Conversely, specifying both varying regional intercepts and varying regional slopes for long-term illness (<code>m4_mlm</code>) yields the best-fitting multilevel model (<strong>AIC = 1,130.8</strong>, deviance <strong>1,112.8</strong>; LRT vs.&nbsp;<code>m3_mlm</code>: <span class="math inline">\chi^2(2) = 53.94, p = 1.9 \times 10^{-12}</span>), trimming Level-1 residual variance further to <code>82.5</code> (<span class="math inline">\text{SD} = 9.08</span>).</p>
+<p>Across England, the average fixed slope for <code>z_lt_illness</code> is strongly positive (<span class="math inline">\hat{\beta}_4 = \mathbf{+137.12}</span>, ~1.37 additional cases per 1,000 per percentage point of chronic illness), paired with a strong positive intercept–slope correlation (<strong><span class="math inline">r = +0.87</span></strong>). Total regional slopes range sharply from <strong>+506.0</strong> in <em>London</em>, <strong>+189.5</strong> in <em>East of England</em>, <strong>+160.5</strong> in <em>South East</em>, <strong>+135.3</strong> in <em>West Midlands</em>, and <strong>+122.5</strong> in <em>North West</em> down to near-zero in the <em>South West</em> (<strong>+0.08</strong>) and <em>Yorkshire and The Humber</em> (<strong>−4.70</strong>). Where regional Alpha prevalence was highest, pre-existing chronic health deprivation amplified local infection risk far more steeply—underscoring the compounding effect of structural health inequalities during epidemic surges <span class="citation" data-cites="patias2021"><a href="#ref-patias2021" role="doc-biblioref">[3]</a></span>.</p>
+<div class="bf-metrics">
+<p><span>m4_mlm AIC: 1,130.8 vs m3_mlm 1,180.8</span> <span>Intercept–slope correlation: r = +0.87</span> <span>Fixed LT illness slope: +137.12</span> <span>Regional slope range: −4.7 (YH) to +506.0 (London)</span></p>
+</div>
+<p><a href="brief_figures/regional_varying_slopes.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="brief_figures/regional_varying_slopes.png" class="img-fluid" alt="Faceted scatterplots with linear regression fits across all nine English regions comparing Wave-3 COVID-19 infection risk per 1,000 residents against long-term illness percentage, illustrating steeper positive slopes in London, West Midlands, and North West."></a></p>
+</section>
+<section id="finding-3-pronounced-spatial-non-stationarity-superiority-of-adaptive-kernel-gwr-rq3" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-3-pronounced-spatial-non-stationarity-superiority-of-adaptive-kernel-gwr-rq3">Finding 3: Pronounced Spatial Non-Stationarity &amp; Superiority of Adaptive-Kernel GWR (RQ3)</h3>
+<p>Global OLS (<code>ols_gwr</code>) passes global multicollinearity diagnostics (all VIFs <code>&lt; 10</code>: <code>crowded_hou</code> 7.87, <code>ethnic</code> 9.22, <code>elderly</code> 3.25, <code>lt_illness</code> 1.57 <span class="citation" data-cites="belsley2005regression"><a href="#ref-belsley2005regression" role="doc-biblioref">[5]</a></span>), yet explains only <strong>49.7%</strong> of variance (<span class="math inline">\text{RSS} = 21,952.7</span>, <span class="math inline">\text{AIC} = 1,178.8</span>) and leaves strongly clustered spatial residuals. Crucially, global OLS masks the effect of long-term illness entirely (<span class="math inline">\hat{\beta} = -62.4, p = 0.112</span>).</p>
+<p>Allowing local parameters to vary continuously via Gaussian GWR <span class="citation" data-cites="brunsdon1998geographically Fotheringham_et_al_2002_book comber2022"><a href="#ref-Fotheringham_et_al_2002_book" role="doc-biblioref">[2]</a>, <a href="#ref-brunsdon1998geographically" role="doc-biblioref">[6]</a>, <a href="#ref-comber2022" role="doc-biblioref">[7]</a></span> dramatically improves fit. Because English UTLADs span tiny compact London boroughs alongside vast rural shire counties, an <strong>adaptive spatial kernel</strong> (<code>adapt = 0.030</code>, ~4 nearest UTLADs) outperforms a <strong>fixed distance kernel</strong> (<code>46.4 km</code>), raising quasi-global <span class="math inline">R^2</span> from <strong>0.846</strong> to <strong>0.925</strong> (median local <span class="math inline">R^2 = \mathbf{0.825}</span>, range <code>0.382–0.977</code>), cutting RSS to <strong>3,291.6</strong>, and lowering AIC from <strong>1,027.5</strong> to <strong>940.2</strong> (<span class="math inline">\text{AIC}_c = 1,071.8</span>). Local <span class="math inline">t</span>-tests (<span class="math inline">|t| &gt; 2</span> <span class="citation" data-cites="lu2014gwmodel"><a href="#ref-lu2014gwmodel" role="doc-biblioref">[8]</a></span>) uncover dramatic sign reversals and geographic regimes:</p>
+<ul>
+<li><strong>Long-term illness (<code>lt_illness</code>):</strong> Reverses from globally negative to <strong>significantly positive in 67 UTLADs</strong> (median <code>+176.2</code>, range <code>−125.6</code> to <code>+888.4</code>, spanning the North West, West Midlands, Yorkshire, London, and South East), with only <strong>3</strong> significantly negative UTLADs.</li>
+<li><strong>Non-white ethnic share (<code>ethnic</code>):</strong> <strong>56 UTLADs significantly positive</strong> (0 negative; median <code>+53.1</code>), concentrated across the Midlands, South West, South East, and London.</li>
+<li><strong>Elderly 65+ (<code>elderly</code>):</strong> <strong>18 UTLADs significantly negative</strong> (0 positive; median <code>−74.5</code>), concentrated in Lancashire/Merseyside, Essex, and Kent.</li>
+<li><strong>Overcrowded housing (<code>crowded_hou</code>):</strong> <strong>11 UTLADs significantly positive</strong> (East of England, Lincolnshire, inner London) versus <strong>17 significantly negative</strong> in northern England—highlighting local collinearity between overcrowding and ethnicity/deprivation <span class="citation" data-cites="wheeler2005multicollinearity"><a href="#ref-wheeler2005multicollinearity" role="doc-biblioref">[9]</a></span>.</li>
+</ul>
+<p><em>In the Full Technical Study, readers can inspect every UTLAD interactively via the <strong>4-layer Adaptive GWR Leaflet map</strong>, switching radio layers across all four predictors to read exact local <span class="math inline">\hat{\beta}</span>, <span class="math inline">t</span>-statistics, and Local <span class="math inline">R^2</span>.</em></p>
+<div class="bf-metrics">
+<p><span>Quasi-global R²: 0.497 (OLS) → 0.925 (Adaptive GWR)</span> <span>Adaptive AIC: 940.2 vs Fixed 1,027.5</span> <span>Sig. positive UTLADs: LT illness 67 · Ethnic 56</span> <span>Sig. negative UTLADs: Elderly 18 (0 positive)</span></p>
+</div>
+<p><a href="brief_figures/gwr_local_significance.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="brief_figures/gwr_local_significance.png" class="img-fluid" alt="Four-panel map of local t-statistic significance (|t| > 2) from Adaptive GWR across English UTLADs for overcrowded housing, elderly 65+, non-white ethnic share, and long-term illness."></a></p>
+</section>
+<section id="finding-4-south-to-north-viral-diffusion-overdispersion-frk-negative-binomial-glms-rq4" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-4-south-to-north-viral-diffusion-overdispersion-frk-negative-binomial-glms-rq4">Finding 4: South-to-North Viral Diffusion, Overdispersion &amp; FRK Negative Binomial GLMs (RQ4)</h3>
+<p>Reshaping the 60-day daily panel into a formal <code>spacetime::STIDF</code> object (<strong>8,940 UTLAD-day observations</strong>) <span class="citation" data-cites="pebesma2012spacetime wikle2019spatio"><a href="#ref-pebesma2012spacetime" role="doc-biblioref">[10]</a>, <a href="#ref-wikle2019spatio" role="doc-biblioref">[11]</a></span> exposes strong daily persistence (<strong>first-order temporal autocorrelation <span class="math inline">r_{t, t-1} = \mathbf{0.781}</span></strong>), a clear 7-day weekly testing/reporting cycle, and a pronounced geographic wave. Weekly incidence surged first in London, Essex, and Kent during Weeks 1–5 (with populous boroughs such as Newham, Redbridge, Enfield, and Medway exceeding 300 daily cases per 100,000 around late December / early January) before propagating northward and westward into the Midlands and North West (Liverpool, Sefton, Wirral, Sandwell) in Weeks 5–7 and receding under national lockdown in Weeks 8–9.</p>
+<p>To model daily count rates (<code>n_covid19_r</code>) while capturing continuous spatial autocorrelation, 9 Gaussian radial basis functions (<code>B1</code>–<code>B9</code>) are generated via <strong>Fixed Rank Kriging</strong> (<code>FRK::auto_basis(nres = 1)</code>) <span class="citation" data-cites="cressie2008fixed zammit2017frk"><a href="#ref-cressie2008fixed" role="doc-biblioref">[12]</a>, <a href="#ref-zammit2017frk" role="doc-biblioref">[13]</a></span> and embedded in progressive trend-surface GLMs. A standard Poisson GLM (<code>poisson_m1</code>) suffers from severe overdispersion (<strong><span class="math inline">\text{Deviance}/\text{df} = 19.17</span></strong>, residual deviance <strong>171,098</strong>, AIC <strong>222,129.5</strong>). Switching to a <strong>Negative Binomial GLM (<code>nb_m1</code>, <span class="math inline">\theta = 3.52</span>)</strong> collapses residual deviance to <strong>9,294.9</strong> (AIC <strong>84,817.1</strong>). Adding pairwise space-time interactions (<code>(long + lat + time_index)^2</code>) in <strong><code>nb_m2</code></strong> (<span class="math inline">\theta = 3.70</span>) further improves fit (<strong>residual deviance = 9,260.8</strong>, <strong>AIC = 84,355.7</strong>, lifting observed–predicted correlation from <code>r = 0.51</code> to <code>r = 0.56</code>). Both <strong><code>long:time_index</code></strong> (<span class="math inline">\hat{\beta} = -0.0078, z = -24.91, p &lt; 0.001</span>) and <strong><code>lat:time_index</code></strong> (<span class="math inline">\hat{\beta} = -0.00084, z = -2.87, p = 0.004</span>) alongside <strong><code>long:lat</code></strong> (<span class="math inline">+0.369, p &lt; 0.001</span>) are highly significant, formally capturing the directional westward and northward rebalancing of the Alpha wave away from its South-East origin. Global partial effects confirm elevated risk for <code>lt_illness</code> (<span class="math inline">+5.78, p &lt; 0.001</span>) and <code>ethnic</code> (<span class="math inline">+0.82, p &lt; 0.001</span>) and lower risk for <code>elderly</code> (<span class="math inline">-2.04, p &lt; 0.001</span>).</p>
+<p><em>In the Full Technical Study, readers can scrub through Weeks 1–9 interactively via the <strong>Observable JS Wave-3 Weekly Diffusion Explorer</strong>, featuring a week slider, regional filter, live South-vs-North KPI panel, latitude-by-incidence scatter plot with linear regression trend, and ranked top-15 UTLAD bar chart.</em></p>
+<div class="bf-metrics">
+<p><span>Temporal autocorrelation: r(t, t−1) = 0.781</span> <span>Poisson overdispersion: Deviance/df = 19.17</span> <span>NB + interactions deviance: 9,260.8 (AIC 84,356)</span> <span>Space-time terms: long:time z = −24.9 · lat:time z = −2.9</span></p>
+</div>
+<p><a href="brief_figures/wave3_weekly_diffusion_maps.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img src="brief_figures/wave3_weekly_diffusion_maps.png" class="img-fluid" alt="Nine-panel small-multiple choropleth map series (Weeks W1 to W9, December 2020 to January 2021) illustrating the emergence of Wave-3 COVID-19 in London and the South East, northward diffusion into the Midlands and North West, and post-lockdown decline."></a></p>
+</section>
+<hr>
+</section>
+<section id="public-health-implications-methodological-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="public-health-implications-methodological-caveats">3. Public-Health Implications &amp; Methodological Caveats</h2>
+<ul>
+<li><strong>Combine rapid regional containment with locally targeted vulnerability support:</strong> Because <strong>57.7%–58.1%</strong> of cross-sectional variance resides between regions while local vulnerability slopes vary widely (especially for chronic health deprivation and ethnic minority exposure), uniform national thresholds under-protect high-risk communities inside surging regions.</li>
+<li><strong>Avoid global-average inference and unadjusted Poisson counts in spatial epidemiology:</strong> Global OLS hid the positive risk gradient of long-term illness (which is significantly positive in <strong>67 of 149 UTLADs</strong> under Adaptive GWR), and standard Poisson count models severely understated uncertainty (<span class="math inline">\text{Deviance}/\text{df} = 19.2</span>), underscoring the necessity of local kernels and Negative Binomial / basis-function specifications <span class="citation" data-cites="comber2022 wikle2019spatio"><a href="#ref-comber2022" role="doc-biblioref">[7]</a>, <a href="#ref-wikle2019spatio" role="doc-biblioref">[11]</a></span>.</li>
+<li><strong>Ecological, scale, and collinearity caveats:</strong> All inferences reflect <em>area-level</em> associations across UTLADs rather than individual clinical risk and are subject to ecological fallacy and the Modifiable Areal Unit Problem (MAUP) <span class="citation" data-cites="robinson1950ecological openshaw1981modifiable fotheringham1991modifiable"><a href="#ref-robinson1950ecological" role="doc-biblioref">[14]</a>, <a href="#ref-openshaw1981modifiable" role="doc-biblioref">[15]</a>, <a href="#ref-fotheringham1991modifiable" role="doc-biblioref">[16]</a></span>. In addition, local predictor collinearity—particularly between overcrowded housing and ethnic minority share in dense urban cores—can destabilise individual GWR or space-time partial slopes (<code>crowded_hou</code> flips negative in <code>nb_m1</code>/<code>nb_m2</code> once FRK basis functions and ethnicity are included) and warrants caution in causal attribution <span class="citation" data-cites="wheeler2005multicollinearity"><a href="#ref-wheeler2005multicollinearity" role="doc-biblioref">[9]</a></span>.</li>
+</ul>
+<hr>
+<section id="explore-the-full-technical-study-interactive-tools" class="level3 brief-cta">
+<h3 class="anchored" data-anchor-id="explore-the-full-technical-study-interactive-tools">Explore the Full Technical Study &amp; Interactive Tools</h3>
+<p>Open the complete technical study to interact with both embedded exploratory tools—the <strong>4-layer Adaptive GWR Leaflet map</strong> (inspecting local <span class="math inline">\hat{\beta}</span>, <span class="math inline">t</span>-statistics, and Local <span class="math inline">R^2</span> across all 149 UTLADs) and the <strong>Observable JS Wave-3 Weekly Diffusion Explorer</strong> (scrubbing Weeks 1–9 with live South-vs-North metrics and latitude diffusion plots)—alongside full <code>lme4</code>, <code>spgwr</code>, <code>FRK</code>, and <code>MASS::glm.nb</code> diagnostics, Hovmöller heatmaps, time-series decompositions, and reproducible R code.</p>
+<div class="brief-cta-actions">
+<p><a href="index.html" class="btn btn-primary">Open Full Technical Study →</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/stm_covid/index.qmd" class="btn btn-outline-secondary" target="_blank" rel="noopener">View Page Source (.qmd)</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/r/stm_covid" class="btn btn-outline-secondary" target="_blank" rel="noopener">Project Directory</a></p>
+</div>
+</section>
+</section>
+<section id="references" class="level2">
+
+
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-gelman2006data" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">A. Gelman and J. Hill, <em>Data analysis using regression and multilevel/hierarchical models</em>. Cambridge University Press, 2006.</div>
+</div>
+<div id="ref-Fotheringham_et_al_2002_book" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">S. Fotheringham, C. Brunsdon, and M. Charlton, <em>Geographically weighted regression</em>. John Wiley &amp; Sons, 2002.</div>
+</div>
+<div id="ref-patias2021" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">N. Patias, F. Rowe, and D. Arribas-Bel, <span>“Trajectories of neighbourhood inequality in britain: Unpacking inter<span>-</span>regional socioeconomic imbalances, 1971<span>-</span>2011,”</span> <em>The Geographical Journal</em>, vol. 188, no. 2, pp. 150–165, Dec. 2021, doi: <a href="https://doi.org/10.1111/geoj.12420">10.1111/geoj.12420</a>.</div>
+</div>
+<div id="ref-bristol2020" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline">C. for Multilevel Modelling, <span>“Introduction to multilevel modelling.”</span> Accessed: Feb. 11, 2020. [Online]. Available: <a href="http://www.bristol.ac.uk/cmm/learning/online-course/course-topics.html#m04">http://www.bristol.ac.uk/cmm/learning/online-course/course-topics.html#m04</a></div>
+</div>
+<div id="ref-belsley2005regression" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">D. A. Belsley, E. Kuh, and R. E. Welsch, <em>Regression diagnostics: Identifying influential data and sources of collinearity</em>, vol. 571. John Wiley &amp; Sons, 2005.</div>
+</div>
+<div id="ref-brunsdon1998geographically" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[6] </div><div class="csl-right-inline">C. Brunsdon, S. Fotheringham, and M. Charlton, <span>“Geographically weighted regression,”</span> <em>Journal of the Royal Statistical Society: Series D (The Statistician)</em>, vol. 47, no. 3, pp. 431–443, 1998.</div>
+</div>
+<div id="ref-comber2022" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[7] </div><div class="csl-right-inline">A. Comber <em>et al.</em>, <span>“A route map for successful applications of geographically weighted regression,”</span> <em>Geographical Analysis</em>, vol. 55, no. 1, pp. 155–178, Jan. 2022, doi: <a href="https://doi.org/10.1111/gean.12316">10.1111/gean.12316</a>.</div>
+</div>
+<div id="ref-lu2014gwmodel" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[8] </div><div class="csl-right-inline">B. Lu, P. Harris, M. Charlton, and C. Brunsdon, <span>“The GWmodel r package: Further topics for exploring spatial heterogeneity using geographically weighted models,”</span> <em>Geo-spatial Information Science</em>, vol. 17, no. 2, pp. 85–101, 2014.</div>
+</div>
+<div id="ref-wheeler2005multicollinearity" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[9] </div><div class="csl-right-inline">D. Wheeler and M. Tiefelsdorf, <span>“Multicollinearity and correlation among local regression coefficients in geographically weighted regression,”</span> <em>Journal of Geographical Systems</em>, vol. 7, no. 2, pp. 161–187, 2005.</div>
+</div>
+<div id="ref-pebesma2012spacetime" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[10] </div><div class="csl-right-inline"><span class="nocase">E. Pebesma <em>et al.</em></span>, <span>“Spacetime: Spatio-temporal data in r,”</span> <em>Journal of statistical software</em>, vol. 51, no. 7, pp. 1–30, 2012.</div>
+</div>
+<div id="ref-wikle2019spatio" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[11] </div><div class="csl-right-inline">C. K. Wikle, A. Zammit-Mangion, and N. Cressie, <em>Spatio-temporal statistics with r</em>. CRC Press, 2019.</div>
+</div>
+<div id="ref-cressie2008fixed" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[12] </div><div class="csl-right-inline">N. Cressie and G. Johannesson, <span>“Fixed rank kriging for very large spatial data sets,”</span> <em>Journal of the Royal Statistical Society: Series B (Statistical Methodology)</em>, vol. 70, no. 1, pp. 209–226, 2008.</div>
+</div>
+<div id="ref-zammit2017frk" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[13] </div><div class="csl-right-inline">A. Zammit-Mangion and N. Cressie, <span>“FRK: An r package for spatial and spatio-temporal prediction with large datasets,”</span> <em>arXiv preprint arXiv:1705.08105</em>, 2017.</div>
+</div>
+<div id="ref-robinson1950ecological" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[14] </div><div class="csl-right-inline">W. Robinson, <span>“Ecological correlations and individual behavior,”</span> <em>American Sociological Review</em>, vol. 15, no. 195, pp. 351–57, 1950.</div>
+</div>
+<div id="ref-openshaw1981modifiable" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[15] </div><div class="csl-right-inline">S. Openshaw, <span>“The modifiable areal unit problem,”</span> <em>Quantitative geography: A British view</em>, pp. 60–69, 1981.</div>
+</div>
+<div id="ref-fotheringham1991modifiable" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[16] </div><div class="csl-right-inline">A. S. Fotheringham and D. W. Wong, <span>“The modifiable areal unit problem in multivariate statistical analysis,”</span> <em>Environment and planning A</em>, vol. 23, no. 7, pp. 1025–1044, 1991.</div>
+</div>
+</div></section></div></main> <!-- /main -->
+<script>
+// Project cards in any listing (home "Featured work", Projects page) open in a new tab.
+document.addEventListener("click", function (e) {
+  const link = e.target.closest("a[href]");
+  if (link && link.closest(".quarto-listing")) {
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+  }
+});
+
+// Progressive UX enhancements for long technical project pages (zero freeze impact):
+// 1) Wrap bare wide tables in .table-responsive so narrow viewports never overflow.
+// 2) Add a subtle 2px reading progress bar at the top of the viewport.
+document.addEventListener("DOMContentLoaded", function () {
+  var main = document.querySelector("main.content");
+  if (main) {
+    main.querySelectorAll("table").forEach(function (tbl) {
+      if (tbl.closest(".table-responsive, .dt-container, .pagedtable-wrapper, .gt_table")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "table-responsive";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  if (document.getElementById("project-summary")) {
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var update = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+
+  // Replace Quarto's single dark-mode toggle icon with explicit Light / Dark
+  // buttons positioned at the far right of the navbar (right of the search icon).
+  var navContainer = document.querySelector("#quarto-header .navbar-container");
+  if (navContainer && !navContainer.querySelector(".theme-switcher")) {
+    var switcher = document.createElement("div");
+    switcher.className = "theme-switcher";
+    switcher.setAttribute("role", "group");
+    switcher.setAttribute("aria-label", "Color mode");
+
+    var btnLight = document.createElement("button");
+    btnLight.type = "button";
+    btnLight.className = "ts-btn";
+    btnLight.textContent = "Light";
+
+    var btnDark = document.createElement("button");
+    btnDark.type = "button";
+    btnDark.className = "ts-btn";
+    btnDark.textContent = "Dark";
+
+    switcher.appendChild(btnLight);
+    switcher.appendChild(btnDark);
+    navContainer.appendChild(switcher);
+
+    var syncThemeButtons = function () {
+      var dark = document.body.classList.contains("quarto-dark");
+      btnLight.classList.toggle("is-active", !dark);
+      btnDark.classList.toggle("is-active", dark);
+      btnLight.setAttribute("aria-pressed", String(!dark));
+      btnDark.setAttribute("aria-pressed", String(dark));
+    };
+
+    btnLight.addEventListener("click", function () {
+      if (document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+    btnDark.addEventListener("click", function () {
+      if (!document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+
+    new MutationObserver(syncThemeButtons).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+    syncThemeButtons();
+  }
+
+  // Ambient full-viewport background canvas:
+  //   - Dark mode: crisp snow-style / Grok-style drifting white particles
+  //   - Light mode: visible animated topographic elevation contours + warm corner sunlight
+  if (!document.getElementById("ambient-sky")) {
+    var canvas = document.createElement("canvas");
+    canvas.id = "ambient-sky";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(canvas, document.body.firstChild);
+
+    var ctx = canvas.getContext("2d");
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var W = 0, H = 0, dpr = 1;
+    var flakes = [], peaks = [];
+
+    var seed = 7331;
+    var rand = function () {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    var initScene = function () {
+      var areaFactor = Math.min(1.25, Math.max(0.5, (W * H) / (1280 * 800)));
+
+      // Dark mode: uniform snow-style white particles across 3 depth layers
+      var nFlakes = Math.round(145 * areaFactor);
+      flakes = [];
+      for (var i = 0; i < nFlakes; i++) {
+        var tier = rand();
+        var depth = tier < 0.55 ? (0.35 + rand() * 0.3) : (tier < 0.88 ? (0.65 + rand() * 0.35) : (1.0 + rand() * 0.45));
+        flakes.push({
+          x: rand() * W,
+          y: rand() * H,
+          r: 0.65 + depth * 1.45,
+          alpha: Math.min(0.95, 0.25 + depth * 0.52),
+          vy: 0.16 + depth * 0.48,
+          vxBase: (rand() - 0.5) * 0.14,
+          swayAmp: 0.12 + rand() * 0.26,
+          swaySpeed: 0.35 + rand() * 0.75,
+          phase: rand() * Math.PI * 2,
+          twinkleSpeed: 0.6 + rand() * 1.3
+        });
+      }
+
+      // Light mode: organic topographic elevation contour hills framing the viewport
+      var baseScale = Math.min(W, H);
+      peaks = [
+        { cx: 0.08, cy: 0.22, rings: 8, step: baseScale * 0.044, tint: "31,90,150",  p1: 0.4, p2: 1.9, p3: 0.7, spd: 0.14, a1: 0.16, a2: 0.10, a3: 0.05 },
+        { cx: 0.93, cy: 0.18, rings: 9, step: baseScale * 0.046, tint: "27,127,121", p1: 2.1, p2: 0.5, p3: 3.0, spd: 0.12, a1: 0.15, a2: 0.11, a3: 0.05 },
+        { cx: 0.88, cy: 0.84, rings: 8, step: baseScale * 0.048, tint: "31,90,150",  p1: 4.0, p2: 2.7, p3: 1.2, spd: 0.13, a1: 0.18, a2: 0.09, a3: 0.04 },
+        { cx: 0.12, cy: 0.86, rings: 7, step: baseScale * 0.045, tint: "27,127,121", p1: 1.3, p2: 4.2, p3: 2.4, spd: 0.15, a1: 0.14, a2: 0.12, a3: 0.05 },
+        { cx: 0.52, cy: 0.96, rings: 6, step: baseScale * 0.042, tint: "31,90,150",  p1: 3.2, p2: 1.1, p3: 4.5, spd: 0.11, a1: 0.17, a2: 0.08, a3: 0.04 }
+      ];
+    };
+
+    var resize = function () {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initScene();
+    };
+
+    var drawDark = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        if (!reducedMotion) {
+          f.y += f.vy;
+          f.x += f.vxBase + Math.sin(sec * f.swaySpeed + f.phase) * f.swayAmp;
+          if (f.y > H + 6) { f.y = -6; f.x = rand() * W; }
+          if (f.x > W + 6) f.x = -6;
+          if (f.x < -6) f.x = W + 6;
+        }
+        var tw = reducedMotion ? 1 : (0.78 + 0.22 * Math.sin(sec * f.twinkleSpeed + f.phase));
+        var a = f.alpha * tw;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
+        ctx.fill();
+        if (f.r > 1.9) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255," + (a * 0.12).toFixed(3) + ")";
+          ctx.fill();
+        }
+      }
+    };
+
+    var drawLight = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+      var t = reducedMotion ? 0 : sec;
+
+      // Subtle warm daylight wash from the upper-right sky
+      var sunX = W * 0.90;
+      var sunY = -H * 0.05;
+      var maxR = Math.hypot(W, H) * 0.72;
+      var wash = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, maxR);
+      wash.addColorStop(0, "rgba(255, 214, 112, 0.22)");
+      wash.addColorStop(0.35, "rgba(255, 232, 173, 0.10)");
+      wash.addColorStop(0.7, "rgba(186, 216, 245, 0.05)");
+      wash.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, W, H);
+
+      // Animated topographic elevation contour rings (with thicker index contours)
+      var steps = 84;
+      var twoPi = Math.PI * 2;
+      for (var p = 0; p < peaks.length; p++) {
+        var pk = peaks[p];
+        var ox = pk.cx * W + Math.cos(t * pk.spd + pk.p1) * 14;
+        var oy = pk.cy * H + Math.sin(t * pk.spd * 0.85 + pk.p2) * 12;
+
+        for (var k = 1; k <= pk.rings; k++) {
+          var baseR = k * pk.step;
+          var isIndex = (k % 3 === 0);
+          var fade = 1 - (k / (pk.rings + 2)) * 0.35;
+          var alpha = (isIndex ? 0.21 : 0.12) * fade;
+          ctx.beginPath();
+          for (var s = 0; s <= steps; s++) {
+            var th = (s / steps) * twoPi;
+            var deform =
+              1 +
+              pk.a1 * Math.cos(2 * th + pk.p1 + t * pk.spd * 0.7) +
+              pk.a2 * Math.sin(3 * th + pk.p2 - t * pk.spd * 0.55) +
+              pk.a3 * Math.cos(4 * th + pk.p3 + t * pk.spd * 0.45);
+            var rad = baseR * deform;
+            var x = ox + Math.cos(th) * rad;
+            var y = oy + Math.sin(th) * rad;
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = "rgba(" + pk.tint + "," + alpha.toFixed(3) + ")";
+          ctx.lineWidth = isIndex ? 1.35 : 0.85;
+          ctx.stroke();
+        }
+      }
+    };
+
+    var rafId = null;
+    var renderFrame = function (ts) {
+      if (document.body.classList.contains("quarto-dark")) {
+        drawDark(ts);
+      } else {
+        drawLight(ts);
+      }
+      if (!reducedMotion && !document.hidden) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      } else {
+        rafId = null;
+      }
+    };
+
+    var kick = function () {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    resize();
+    kick();
+    window.addEventListener("resize", function () {
+      resize();
+      if (reducedMotion) renderFrame(0);
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && !reducedMotion && rafId === null) kick();
+    });
+    new MutationObserver(function () {
+      if (reducedMotion) renderFrame(0);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+});
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tilak-pentapati\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2023–2026 Jay Tilak Pentapati</p>
+</div>   
+    <div class="nav-footer-center">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/stm_covid/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

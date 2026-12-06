@@ -1,0 +1,187 @@
+---
+title: "Real-Time Orbital Tracking and Country-Level Satellite Density Analysis"
+description: "An automated geoinformatics workflow and interactive Folium web map evaluating global satellite distributions overhead through RESTful API ingestion, Skyfield astrodynamics and spatial polygon intersections."
+date: "2024-03-04"
+image: satellite.jpg
+categories: [Python, Spatial Analysis, Live data]
+is_brief: true
+number-sections: false
+toc: true
+toc-depth: 2
+lightbox: true
+format:
+  html:
+    code-tools: false
+---
+
+::: {.brief-banner}
+<div>
+[Technical Brief]{.brief-badge} Structured synthesis of astrodynamic propagation, spatial-join architecture, orbital density findings, and cartographic methodology. The full technical page is **Live · updated nightly** via GitHub Actions with fresh CelesTrak TLE data; metrics below reflect the frozen reference snapshot (2026-09-29 UTC).
+</div>
+
+[Read Full Technical Page →](index.html){.btn .btn-primary .btn-sm}
+:::
+
+::: {.brief-kpis role="region" aria-label="Headline study metrics"}
+::: {.brief-kpi}
+[15,977]{.bk-num}
+[Active satellites propagated from CelesTrak GP TLEs (95.0% LEO)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[256]{.bk-num}
+[National & territorial polygons evaluated across 6 four-hourly UTC epochs]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[4,160 (26.0%)]{.bk-num}
+[Mean active satellites directly overhead land polygons at any snapshot]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[14.5–69.1]{.bk-num}
+[Satellites per million km² across ≥100,000 km² states (4.7× range)]{.bk-label}
+:::
+:::
+
+## 1. Research Scope, Live Architecture & Analytical Questions
+
+Rapid deployment of Low Earth Orbit (LEO) mega-constellations has transformed the near-Earth orbital environment from a sparse catalog of institutional spacecraft into a dense, dynamically evolving spatial network of more than fifteen thousand active satellites [9], [10]. Quantifying how this orbital population distributes overhead across sovereign territories requires coupling astrodynamic orbit propagation with programmatic geospatial engineering.
+
+This project implements an end-to-end Python geoinformatics pipeline that ingests Two-Line Element (TLE) General Perturbations (GP) catalogues from CelesTrak [1] alongside world administrative polygons from OpenDataSoft's RESTful Explore API [5], propagates every active spacecraft across a 24-hour UTC cycle using SGP4/SDP4 perturbation theory [2], [3] via Skyfield [4], projects geocentric state vectors to WGS84 sub-satellite nadir points [6], resolves planar antimeridian discontinuities, and aggregates country-level satellite counts and equal-area densities (`EPSG:6933`). The full technical page runs **`Live · updated nightly`** through a scheduled GitHub Action—downloading the latest CelesTrak active feed (making a single request per build in compliance with CelesTrak's 2-hour refresh policy, with deterministic fallback to the committed TLE cache) and regenerating all maps, charts, and tables. Quantitative benchmarks reported below are verified from the frozen reference execution (**15,977** active satellites; TLE epochs `2026-08-31` to `2026-09-29 12:15 UTC`; propagated over `2026-09-29 UTC`).
+
+::: {.brief-rqs}
+::: {.brief-rq}
+[RQ1 · Astrodynamic Propagation & Land Share]{.rq-tag}
+
+How does the active orbital catalogue partition across LEO, MEO/HEO, and GEO regimes, and what share of spacecraft pass directly overhead national land polygons over a diurnal cycle?
+:::
+
+::: {.brief-rq}
+[RQ2 · Antimeridian Geometry & Spatial Joins]{.rq-tag}
+
+How do planar `±180°` coordinate discontinuities distort trans-antimeridian territories, and how can RESTful vector ingestion and point-in-polygon spatial joins yield a consistent country × time matrix?
+:::
+
+::: {.brief-rq}
+[RQ3 · Skewed Counts & Cartographic Classification]{.rq-tag}
+
+How skewed is the cross-national distribution of instantaneous overhead counts, and which univariate classification scheme best separates structural tiers without collapsing small states?
+:::
+
+::: {.brief-rq}
+[RQ4 · Area Normalisation & Inclination Caustics]{.rq-tag}
+
+Once territorial area is controlled in an equal-area projection (`EPSG:6933`), how do LEO mega-constellation turning latitudes and the equatorial geostationary belt shape spatial satellite density?
+:::
+:::
+
+---
+
+## 2. Technical Findings, Maps & Literature Justification
+
+Click any figure or map below to inspect it full-screen.
+
+::: {.brief-finding}
+### Finding 1: Active Catalogue Composition, SGP4/SDP4 Propagation & Diurnal Land Parity (RQ1)
+
+Each 3-line element set (satellite designator plus NORAD Line 1 and Line 2 orbital parameters: inclination, right ascension of the ascending node, eccentricity, argument of perigee, mean anomaly, mean motion, and epoch) is instantiated as a Skyfield `EarthSatellite` object [1], [4]. Skyfield delegates propagation to the standardized SGP4/SDP4 analytical perturbation models [2], [3]—applying SGP4 for near-Earth orbits (period $< 225\text{ min}$) and SDP4 with lunar–solar and tesseral-resonance terms for deep-space orbits—evaluated at six 4-hourly timestamps (`00:00`, `04:00`, `08:00`, `12:00`, `16:00`, `20:00 UTC`). Geocentric True Equator Mean Equinox (TEME) positions are converted to geodetic sub-satellite nadir coordinates $(\lambda, \phi)$ on the WGS84 reference ellipsoid (`wgs84.subpoint`) [6].
+
+In the frozen reference catalogue (**15,977** active spacecraft), **95.0%** (**15,178**) occupy Low Earth Orbit (mean motion $> 11.25\text{ rev/day}$), **3.7%** (**585**) occupy Geosynchronous/Geostationary Orbit ($0.9\text{–}1.1\text{ rev/day}$), and **1.3%** (**214**) occupy MEO/HEO regimes. Commercial LEO mega-constellations dominate the active population—Starlink alone represents **66.9%** (**10,686** satellites) and OneWeb **4.1%** (**651**)—concentrating **59.6%** (**9,524**) of all active satellites in mid-inclination LEO shells ($40^\circ\text{–}60^\circ$) and **28.2%** (**4,512**) in polar or sun-synchronous shells ($\ge 85^\circ$), consistent with documented post-2020 orbital congestion trends [9], [10]. Across the six diurnal snapshots, between **4,085** and **4,256** satellites (mean **4,159.5**, or **26.0%** of the catalogue) fall strictly inside the 256 national and territorial land polygons (`134.85 million km²`, or **26.4%** of Earth's `510.1 million km²` surface excluding continental Antarctica), demonstrating near-exact geometric parity with Earth's terrestrial footprint and tight temporal stationarity ($\pm 2.1\%$ across the UTC day).
+
+::: {.bf-metrics}
+[15,977 active satellites · 95.0% LEO]{}
+[59.6% in 40°–60° LEO · 3.7% GEO]{}
+[Starlink share: 66.9% (10,686)]{}
+[Land-overhead mean: 4,159.5 (26.0%)]{}
+:::
+:::
+
+::: {.brief-finding}
+### Finding 2: RESTful Vector Ingestion, Geometry Harmonisation & Antimeridian Remediation (RQ2)
+
+National boundaries are retrieved programmatically from OpenDataSoft's RESTful Explore v2.1 API [5] using a retry-backed HTTP session (`limit = 100` across paginated offsets covering all **256** administrative territories). Because API responses nest polygon geometries under non-standard `results[].geo_shape.geometry` fields and mix `Polygon` and `MultiPolygon` types, the workflow reconstructs a clean `EPSG:4326` `GeoDataFrame` and harmonises all boundaries via `ensure_multipolygon`. Each 4-hourly point layer (`15,977` Shapely `Point` geometries) is then intersected against the full-resolution country polygons via R-tree indexed spatial joins (`geopandas.sjoin(..., predicate='intersects')`), producing a unified `256 × 6` temporal satellite count matrix alongside a topology-preserving simplified layer (`0.05°` tolerance, `0.001°` precision grid) for fast web-map rendering.
+
+A core geospatial edge case arises along the `±180°` antimeridian (International Date Line): in standard Plate Carrée (`EPSG:4326`) coordinates, territories spanning `180° E`—most prominently eastern Russia's Chukotka Peninsula—split across opposite bounds of the 2D coordinate plane. Applying a targeted coordinate shift (`shift_geom`, mapping longitudes $\lambda < 0^\circ \mapsto \lambda + 360^\circ$ while preserving latitude) eliminates planar fragmentation and restores Russia's contiguous landmass in `[0°, 360°]` longitude space without altering underlying `EPSG:4326` point-in-polygon accuracy.
+
+::: {.bf-metrics}
+[256 territories · 134.85M km² total]{}
+[6 × 15,977 spatial joins (full-res)]{}
+[Antimeridian fix: λ < 0 → λ + 360°]{}
+[Web GeoJSON simplified to 0.05° (~5 km)]{}
+:::
+
+![](brief_figures/antimeridian_shift_russia.png){fig-alt="Side-by-side planar maps of the Russian Federation before and after applying the antimeridian longitude shift function, reuniting the Chukotka Peninsula across the 180-degree meridian."}
+:::
+
+::: {.brief-finding}
+### Finding 3: Heavy-Tailed Count Distribution & Optimal Jenks Classification (RQ3)
+
+Instantaneous overhead counts are sharply right-skewed across administrative territories. At the `2026-09-29T00:00:00Z` epoch (`4,086` land-overhead satellites), the median territory has just **2** satellites overhead (mean **15.96**), **100 of 256 territories (39.1%)** record zero overhead satellites at that instant (**65** remain at zero across all six snapshots—primarily micro-states and small island territories), whereas the upper tail reaches **397** over the Russian Federation. Across the 24-hour mean, just **six continental states**—Russia (**428.5**, range `380–465`), China (**355.8**, `329–382`), the United States (**349.0**, `302–386`), Canada (**314.7**, `277–353`), Brazil (**214.2**, `191–241`), and Australia (**212.3**, `192–247`)—account for **45.1%** (`1,874.5 / 4,159.5`) of all satellites directly above national land polygons (and the top ten account for **54.2%**).
+
+Evaluating four five-class univariate schemes (`mapclassify`) against the empirical kernel density confirms foundational cartographic classification theory [7], [8]. **Equal Interval** allocates three of its five bins to sparsely occupied tail gaps above `~80`, obscuring distinctions among 90% of countries; conversely, **Quantiles** packs three class breaks into the dense low-count mode (`0–18`) and merges mid-sized nations with continental giants into a single top quintile. **Fisher–Jenks** [8] and **Jenks Natural Breaks** [7] minimise within-class squared deviations, partitioning the `00:00 UTC` snapshot cleanly into five meaningful tiers: `0–11`, `11–41`, `41–117`, `117–247` (Brazil `220`, Australia `247`), and `247–397` (Russia `397`, China `344`, Canada `336`, United States `302`).
+
+::: {.bf-metrics}
+[00:00 UTC: median 2 · mean 16.0 · max 397]{}
+[100 / 256 territories = 0 at 00:00 UTC]{}
+[Top 6 states: 45.1% of land total]{}
+[Natural Breaks top class: 247–397]{}
+:::
+
+![](brief_figures/classification_schemes_kde.png){fig-alt="Kernel density and rug plots comparing Equal Interval, Quantiles, Fisher-Jenks, and Natural Breaks 5-class boundaries on the skewed country-level satellite count distribution at 2026-09-29T00:00:00Z."}
+
+![](brief_figures/global_satellites_choropleth_natural_breaks.png){fig-alt="Dual-panel global choropleth maps of satellites overhead per country at 2026-09-29T00:00:00Z, comparing a continuous Greens ramp against a 5-class Jenks Natural Breaks YlGnBu classification."}
+:::
+
+::: {.brief-finding}
+### Finding 4: Equal-Area Density & Orbital Mechanics Signatures—Mid-Latitude Caustics vs. Equatorial GEO Belt (RQ4)
+
+Because raw overhead counts scale primarily with territorial footprint, the workflow reprojects all country polygons to the World Cylindrical Equal-Area projection (`EPSG:6933`) to compute **24-hour mean satellites per million km²**. Filtering to the **109 states with area $\ge 100{,}000\text{ km}^2$** (mitigating small-area Poisson noise) reverses the raw-count hierarchy and uncovers a **4.7×** spatial density gradient (median **29.0**, mean **32.4**, range **14.5–69.1** satellites per million km²) governed directly by orbital inclination geometry [9], [10]:
+
+1. **Mid-latitude inclination caustics (`~40°–55° N/S`):** For an inclined circular orbit of inclination $i$, the analytical latitudinal dwell-time density follows $p(\phi) \propto (\sin^2 i - \sin^2 \phi)^{-1/2}$, peaking sharply at the turning latitudes $\phi = \pm i$ where meridional ground velocity vanishes ($\mathrm{d}\phi/\mathrm{d}t \to 0$) [9]. Because **59.6%** of active satellites inhabit $40^\circ\text{–}60^\circ$ LEO shells (led by Starlink's $43^\circ$ and $53^\circ\text{–}53.2^\circ$ shells), mid-latitude countries sit directly under orbital turning-point caustics: **Bulgaria (69.1)**, **Kyrgyzstan (57.6)**, **Poland (55.6)**, **DPRK (54.6)**, **Belarus (51.4)**, **Germany (50.9)**, **Greece (50.0)**, **Spain (49.4)**, **Uzbekistan (47.0)**, **United Kingdom (46.4)**, and southern-hemisphere **New Zealand (44.7)** satellites per million km².
+2. **Equatorial geostationary belt (`~0°`):** Equatorial nations record a secondary density peak driven by the **585** geosynchronous and geostationary spacecraft ($i \approx 0^\circ$) whose sub-satellite points remain fixed along the equator: **Uganda (61.3)**, **Gabon (56.3)**, **Ecuador (50.3)**, **Kenya (46.7)**, and **DR Congo (35.5)** satellites per million km².
+3. **High-latitude / Nordic trough (`> 55°–60° N`):** Poleward of the dominant $53^\circ$ LEO shells, overhead coverage drops abruptly to polar/sun-synchronous ($i \ge 85^\circ$) and high-inclination orbits. Consequently, **Norway (14.5)**, **Sweden (14.6)**, **Finland (15.9)**, and **Iceland (19.4)** occupy the lowest density tier—and Russia's vast sub-Arctic landmass pulls its area-normalised density down to **25.2** despite leading raw counts.
+
+::: {.bf-metrics}
+[109 states ≥100k km²: median 29.0 / M km²]{}
+[Mid-lat peak: Bulgaria 69.1 · Poland 55.6]{}
+[Equatorial GEO: Uganda 61.3 · Gabon 56.3]{}
+[Nordic trough: Norway 14.5 · Sweden 14.6]{}
+:::
+:::
+
+---
+
+## 3. Operational Caveats & Methodological Scope
+
+- **Nadir sub-satellite intersection vs. horizon visibility cone:** Point-in-polygon joins count spacecraft strictly at zenith ($90^\circ$ elevation) above a country's border rather than all satellites visible above the local horizon. A LEO spacecraft at `550 km` altitude with a $25^\circ$ elevation mask illuminates a footprint of `~1,000 km` radius, while a GEO satellite at `35,786 km` views roughly one-third of Earth's surface; nadir counts therefore measure vertical orbital congestion rather than instantaneous communications or sensing accessibility.
+- **TLE epoch freshness & SGP4 propagation error:** NORAD GP TLEs carry `~1–2 km` epoch uncertainty that grows with atmospheric drag and unannounced station-keeping manoeuvres [2]. The nightly CI rebuild limits propagation lead time to $\le 24\text{ hours}$ from the latest CelesTrak epoch, preventing multi-day secular drift.
+- **Temporal sampling & small-area variance:** Six 4-hourly snapshots (`240 min` interval) exceed typical LEO orbital periods (`~90–96 min`), yielding quasi-independent cross-sections of fast-moving LEO shells while GEO positions remain effectively static. For micro-states and small island territories ($< 100{,}000\text{ km}^2$), low expected counts inflate Poisson variance in area-normalised ratios; the interactive Observable JS chart enforces a `100,000 km²` threshold when viewing density.
+- **CRS distortion vs. equal-area metrics:** Static choropleths and spatial joins operate in unprojected WGS84 (`EPSG:4326`), where planar degree-to-kilometre scale varies with $\cos\phi$ (making linear scale bars approximate at mid-to-high latitudes). All territorial areas and per-million-km² densities are therefore computed strictly in equal-area `EPSG:6933`.
+
+---
+
+::: {.brief-cta}
+### Explore the Live Full Technical Page
+
+Open the full nightly-updated interactive analysis featuring the live CelesTrak feed status badge, end-to-end Python/Skyfield/GeoPandas workflow, interactive Folium choropleth with 24-hour popups, filterable Observable JS density and count explorer, and sortable country-by-epoch DataTables matrix.
+
+::: {.brief-cta-actions}
+[Open Full Technical Page →](index.html){.btn .btn-primary}
+[View Page Source (.qmd)](https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/satellites_overhead/index.qmd){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+[Project Directory](https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/satellites_overhead){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+:::
+:::
+
+## References
+
+1. T. S. Kelso, "CelesTrak: Current GP Element Sets," CelesTrak, 2024. [Online]. Available: <https://celestrak.org/NORAD/elements/>
+2. D. A. Vallado, P. Crawford, R. Hujsak, and T. S. Kelso, "Revisiting Spacetrack Report #3," in *Proc. AIAA/AAS Astrodynamics Specialist Conference and Exhibit*, Keystone, CO, USA, Aug. 2006, Paper AIAA 2006-6753.
+3. F. R. Hoots and R. L. Roehrich, "Models for Propagation of NORAD Element Sets," *Spacetrack Report No. 3*, Aerospace Defense Command, U.S. Air Force, Peterson AFB, CO, USA, Dec. 1980.
+4. B. Rhodes, "Skyfield: High precision research-grade positions for planets and Earth satellites generator," *Astrophysics Source Code Library*, record ascl:1907.024, Jul. 2019.
+5. R. T. Fielding, "Architectural Styles and the Design of Network-based Software Architectures," Ph.D. dissertation, Dept. of Information and Computer Science, Univ. of California, Irvine, CA, USA, 2000. [Online]. Available: <https://ics.uci.edu/~fielding/pubs/dissertation/top.htm>
+6. National Geospatial-Intelligence Agency (NGA), "Department of Defense World Geodetic System 1984: Its Definition and Relationships with Local Geodetic Systems," Standard NGA.STND.0036_1.0.0_WGS84, Jul. 2014.
+7. G. F. Jenks, "The data model concept in statistical mapping," *International Yearbook of Cartography*, vol. 7, pp. 186–190, 1967.
+8. W. D. Fisher, "On grouping for maximum homogeneity," *Journal of the American Statistical Association*, vol. 53, no. 284, pp. 789–798, Dec. 1958.
+9. J. C. McDowell, "The low Earth orbit satellite population and impacts of the SpaceX Starlink constellation," *The Astrophysical Journal Letters*, vol. 892, no. 2, Art. no. L36, Apr. 2020.
+10. A. C. Boley and M. Byers, "Satellite mega-constellations create risks in Low Earth Orbit, the atmosphere and on Earth," *Scientific Reports*, vol. 11, Art. no. 10642, May 2021.
