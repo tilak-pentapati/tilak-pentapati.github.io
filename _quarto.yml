@@ -24,7 +24,7 @@ website:
   search: true
   page-navigation: true
   back-to-top-navigation: true
-  reader-mode: true
+  reader-mode: false
   repo-url: https://github.com/tilak-pentapati/tilak-pentapati.github.io
   repo-branch: main
   repo-actions: [source, issue]
