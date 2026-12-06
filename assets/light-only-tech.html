@@ -1,0 +1,28 @@
+<script>
+// Full Technical Study pages (projects/<python|r>/<slug>/index.html) are
+// strictly Light-mode only. Enforce Light mode immediately before content
+// paints without modifying the reader's saved Dark preference in localStorage.
+(function () {
+  var isFullTechPath = /\/projects\/(?:python|r)\/[^/]+\/(?:index\.html)?$/i.test(window.location.pathname);
+  if (!isFullTechPath) return;
+
+  var enforceLightMode = function () {
+    document.querySelectorAll("link.quarto-color-scheme.quarto-color-alternate").forEach(function (el) {
+      el.rel = "disabled-stylesheet";
+      el.disabled = true;
+    });
+    document.querySelectorAll("link.quarto-color-scheme:not(.quarto-color-alternate)").forEach(function (el) {
+      if (el.rel !== "stylesheet") el.rel = "stylesheet";
+      el.disabled = false;
+    });
+    if (document.body) {
+      document.body.classList.remove("quarto-dark");
+      document.body.classList.add("quarto-light");
+    }
+  };
+
+  window.__forceLightOnlyTechPage = enforceLightMode;
+  enforceLightMode();
+  window.quartoToggleColorScheme = function () {};
+})();
+</script>

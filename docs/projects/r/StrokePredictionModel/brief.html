@@ -394,6 +394,34 @@ window.Quarto = {
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
+<script>
+// Full Technical Study pages (projects/<python|r>/<slug>/index.html) are
+// strictly Light-mode only. Enforce Light mode immediately before content
+// paints without modifying the reader's saved Dark preference in localStorage.
+(function () {
+  var isFullTechPath = /\/projects\/(?:python|r)\/[^/]+\/(?:index\.html)?$/i.test(window.location.pathname);
+  if (!isFullTechPath) return;
+
+  var enforceLightMode = function () {
+    document.querySelectorAll("link.quarto-color-scheme.quarto-color-alternate").forEach(function (el) {
+      el.rel = "disabled-stylesheet";
+      el.disabled = true;
+    });
+    document.querySelectorAll("link.quarto-color-scheme:not(.quarto-color-alternate)").forEach(function (el) {
+      if (el.rel !== "stylesheet") el.rel = "stylesheet";
+      el.disabled = false;
+    });
+    if (document.body) {
+      document.body.classList.remove("quarto-dark");
+      document.body.classList.add("quarto-light");
+    }
+  };
+
+  window.__forceLightOnlyTechPage = enforceLightMode;
+  enforceLightMode();
+  window.quartoToggleColorScheme = function () {};
+})();
+</script>
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -607,6 +635,37 @@ window.Quarto = {
 </div>
 </div></section></div></main> <!-- /main -->
 <script>
+// Full Technical Study pages (projects/<python|r>/<slug>/index.html) are
+// strictly Light-mode only with no dark-mode toggle. Never touch localStorage
+// so navigating back to a Technical Brief, Home, or Projects restores Dark mode.
+function isFullTechnicalPage() {
+  return Boolean(document.getElementById("project-summary")) ||
+    /\/projects\/(?:python|r)\/[^/]+\/(?:index\.html)?$/i.test(window.location.pathname);
+}
+
+function enforceLightOnlyMode() {
+  document.querySelectorAll("link.quarto-color-scheme.quarto-color-alternate").forEach(function (el) {
+    el.rel = "disabled-stylesheet";
+    el.disabled = true;
+  });
+  document.querySelectorAll("link.quarto-color-scheme:not(.quarto-color-alternate)").forEach(function (el) {
+    if (el.rel !== "stylesheet") el.rel = "stylesheet";
+    el.disabled = false;
+  });
+  if (document.body) {
+    document.body.classList.remove("quarto-dark");
+    document.body.classList.add("quarto-light");
+  }
+  document.querySelectorAll(".quarto-color-scheme-toggle, .theme-switcher").forEach(function (el) {
+    el.remove();
+  });
+  window.quartoToggleColorScheme = function () {};
+}
+
+if (isFullTechnicalPage()) {
+  enforceLightOnlyMode();
+}
+
 // Project cards in any listing (home "Featured work", Projects page) open in a new tab.
 document.addEventListener("click", function (e) {
   const link = e.target.closest("a[href]");
@@ -649,8 +708,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Replace Quarto's single dark-mode toggle icon with explicit Light / Dark
   // buttons positioned at the far right of the navbar (right of the search icon).
+  // Omit the switcher completely on Full Technical Study pages (Light-only).
+  var fullTech = isFullTechnicalPage();
+  if (fullTech) {
+    enforceLightOnlyMode();
+    window.addEventListener("pageshow", enforceLightOnlyMode);
+    new MutationObserver(function () {
+      if (document.body.classList.contains("quarto-dark")) {
+        enforceLightOnlyMode();
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+
   var navContainer = document.querySelector("#quarto-header .navbar-container");
-  if (navContainer && !navContainer.querySelector(".theme-switcher")) {
+  if (!fullTech && navContainer && !navContainer.querySelector(".theme-switcher")) {
     var switcher = document.createElement("div");
     switcher.className = "theme-switcher";
     switcher.setAttribute("role", "group");
@@ -842,7 +913,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     var rafId = null;
     var renderFrame = function (ts) {
-      if (document.body.classList.contains("quarto-dark")) {
+      if (!fullTech && document.body.classList.contains("quarto-dark")) {
         drawDark(ts);
       } else {
         drawLight(ts);
