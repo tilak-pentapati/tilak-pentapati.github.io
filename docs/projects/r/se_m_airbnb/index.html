@@ -529,7 +529,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="project-summary" class="eng-summary" role="note" aria-label="Project summary">
+<div id="project-summary" class="eng-summary" aria-label="Project summary" role="note">
 <div class="es-title">
 <i class="bi bi-clipboard-data" aria-hidden="true"></i>At a glance
 </div>
@@ -578,7 +578,7 @@ Stack
 Code
 </div>
 <div class="es-value">
-<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/se_m_airbnb/index.qmd" class="es-code-link" target="_blank" rel="noopener">Page source (.qmd)</a>
+<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/se_m_airbnb/index.qmd" class="es-code-link" rel="noopener" target="_blank">Page source (.qmd)</a>
 </div>
 </div>
 </div>
@@ -2105,9 +2105,9 @@ document.addEventListener("DOMContentLoaded", function () {
     syncThemeButtons();
   }
 
-  // Ambient full-viewport sky canvas:
-  //   - Dark mode: diagonal Milky Way nebula band + drifting/twinkling white stars
-  //   - Light mode: warm upper-right solar glow + slow volumetric sunbeams + sunlit motes
+  // Ambient full-viewport background canvas:
+  //   - Dark mode: crisp snow-style / Grok-style drifting white particles
+  //   - Light mode: visible animated topographic elevation contours + warm corner sunlight
   if (!document.getElementById("ambient-sky")) {
     var canvas = document.createElement("canvas");
     canvas.id = "ambient-sky";
@@ -2117,68 +2117,45 @@ document.addEventListener("DOMContentLoaded", function () {
     var ctx = canvas.getContext("2d");
     var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var W = 0, H = 0, dpr = 1;
-    var stars = [], motes = [], rays = [], shooter = null, nextShoot = 0;
+    var flakes = [], peaks = [];
 
-    // Seeded pseudo-random for consistent, balanced star distribution
-    var seed = 4219;
+    var seed = 7331;
     var rand = function () {
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
     };
 
-    var initParticles = function () {
-      var areaFactor = Math.min(1.2, Math.max(0.45, (W * H) / (1280 * 800)));
-      var nStars = Math.round(135 * areaFactor);
-      stars = [];
-      for (var i = 0; i < nStars; i++) {
-        // 65% of stars concentrate along the diagonal Milky Way band (bottom-left -> top-right)
-        var inBand = rand() < 0.65;
-        var x, y;
-        if (inBand) {
-          var t = rand();
-          var spread = (rand() + rand() + rand() - 1.5) * 0.24;
-          x = (t + spread * 0.5) * W;
-          y = ((1 - t) + spread) * H;
-        } else {
-          x = rand() * W;
-          y = rand() * H;
-        }
-        var depth = 0.35 + rand() * 0.95; // parallax layer
-        var tintRoll = rand();
-        var color = tintRoll < 0.72 ? "255,255,255" : (tintRoll < 0.88 ? "210,230,255" : "255,244,218");
-        stars.push({
-          x: ((x % W) + W) % W,
-          y: ((y % H) + H) % H,
-          r: (0.45 + Math.pow(rand(), 2.2) * 1.65) * (0.75 + depth * 0.35),
-          baseAlpha: 0.28 + rand() * 0.62,
-          twinkleSpeed: 0.4 + rand() * 1.4,
-          twinklePhase: rand() * Math.PI * 2,
-          vx: 0.045 * depth,
-          vy: -0.028 * depth,
-          color: color
-        });
-      }
+    var initScene = function () {
+      var areaFactor = Math.min(1.25, Math.max(0.5, (W * H) / (1280 * 800)));
 
-      var nMotes = Math.round(34 * areaFactor);
-      motes = [];
-      for (var j = 0; j < nMotes; j++) {
-        motes.push({
+      // Dark mode: uniform snow-style white particles across 3 depth layers
+      var nFlakes = Math.round(145 * areaFactor);
+      flakes = [];
+      for (var i = 0; i < nFlakes; i++) {
+        var tier = rand();
+        var depth = tier < 0.55 ? (0.35 + rand() * 0.3) : (tier < 0.88 ? (0.65 + rand() * 0.35) : (1.0 + rand() * 0.45));
+        flakes.push({
           x: rand() * W,
           y: rand() * H,
-          r: 1.2 + rand() * 2.8,
-          alpha: 0.08 + rand() * 0.16,
+          r: 0.65 + depth * 1.45,
+          alpha: Math.min(0.95, 0.25 + depth * 0.52),
+          vy: 0.16 + depth * 0.48,
+          vxBase: (rand() - 0.5) * 0.14,
+          swayAmp: 0.12 + rand() * 0.26,
+          swaySpeed: 0.35 + rand() * 0.75,
           phase: rand() * Math.PI * 2,
-          speed: 0.35 + rand() * 0.6,
-          vx: -0.09 - rand() * 0.12,
-          vy: 0.05 + rand() * 0.08
+          twinkleSpeed: 0.6 + rand() * 1.3
         });
       }
 
-      rays = [
-        { angle: 2.32, width: 0.14, alpha: 0.055, phase: 0.0, speed: 0.14 },
-        { angle: 2.48, width: 0.18, alpha: 0.048, phase: 1.7, speed: 0.11 },
-        { angle: 2.66, width: 0.13, alpha: 0.042, phase: 3.1, speed: 0.16 },
-        { angle: 2.84, width: 0.16, alpha: 0.036, phase: 4.5, speed: 0.12 }
+      // Light mode: organic topographic elevation contour hills framing the viewport
+      var baseScale = Math.min(W, H);
+      peaks = [
+        { cx: 0.08, cy: 0.22, rings: 8, step: baseScale * 0.044, tint: "31,90,150",  p1: 0.4, p2: 1.9, p3: 0.7, spd: 0.14, a1: 0.16, a2: 0.10, a3: 0.05 },
+        { cx: 0.93, cy: 0.18, rings: 9, step: baseScale * 0.046, tint: "27,127,121", p1: 2.1, p2: 0.5, p3: 3.0, spd: 0.12, a1: 0.15, a2: 0.11, a3: 0.05 },
+        { cx: 0.88, cy: 0.84, rings: 8, step: baseScale * 0.048, tint: "31,90,150",  p1: 4.0, p2: 2.7, p3: 1.2, spd: 0.13, a1: 0.18, a2: 0.09, a3: 0.04 },
+        { cx: 0.12, cy: 0.86, rings: 7, step: baseScale * 0.045, tint: "27,127,121", p1: 1.3, p2: 4.2, p3: 2.4, spd: 0.15, a1: 0.14, a2: 0.12, a3: 0.05 },
+        { cx: 0.52, cy: 0.96, rings: 6, step: baseScale * 0.042, tint: "31,90,150",  p1: 3.2, p2: 1.1, p3: 4.5, spd: 0.11, a1: 0.17, a2: 0.08, a3: 0.04 }
       ];
     };
 
@@ -2189,87 +2166,33 @@ document.addEventListener("DOMContentLoaded", function () {
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      initParticles();
+      initScene();
     };
 
     var drawDark = function (ts) {
       ctx.clearRect(0, 0, W, H);
       var sec = ts * 0.001;
 
-      // Subtle diagonal Milky Way galactic dust band (bottom-left to top-right)
-      ctx.save();
-      ctx.translate(W * 0.5, H * 0.5);
-      ctx.rotate(-Math.atan2(H, W));
-      var bandLen = Math.hypot(W, H) * 1.15;
-      var bandW = Math.min(W, H) * 0.42;
-      var mw = ctx.createLinearGradient(0, -bandW, 0, bandW);
-      mw.addColorStop(0, "rgba(127, 176, 232, 0)");
-      mw.addColorStop(0.32, "rgba(127, 176, 232, 0.035)");
-      mw.addColorStop(0.5, "rgba(218, 232, 250, 0.075)");
-      mw.addColorStop(0.68, "rgba(127, 176, 232, 0.035)");
-      mw.addColorStop(1, "rgba(127, 176, 232, 0)");
-      ctx.fillStyle = mw;
-      ctx.fillRect(-bandLen * 0.5, -bandW, bandLen, bandW * 2);
-      ctx.restore();
-
-      // Twinkling, gently drifting stars
-      for (var i = 0; i < stars.length; i++) {
-        var s = stars[i];
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
         if (!reducedMotion) {
-          s.x += s.vx;
-          s.y += s.vy;
-          if (s.x > W + 4) s.x = -4;
-          if (s.y < -4) s.y = H + 4;
+          f.y += f.vy;
+          f.x += f.vxBase + Math.sin(sec * f.swaySpeed + f.phase) * f.swayAmp;
+          if (f.y > H + 6) { f.y = -6; f.x = rand() * W; }
+          if (f.x > W + 6) f.x = -6;
+          if (f.x < -6) f.x = W + 6;
         }
-        var tw = reducedMotion ? 1 : (0.68 + 0.32 * Math.sin(sec * s.twinkleSpeed + s.twinklePhase));
-        var a = s.baseAlpha * tw;
+        var tw = reducedMotion ? 1 : (0.78 + 0.22 * Math.sin(sec * f.twinkleSpeed + f.phase));
+        var a = f.alpha * tw;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(" + s.color + "," + a.toFixed(3) + ")";
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
         ctx.fill();
-        // Soft halo on brighter stars
-        if (s.r > 1.45) {
+        if (f.r > 1.9) {
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r * 2.6, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(" + s.color + "," + (a * 0.14).toFixed(3) + ")";
+          ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255," + (a * 0.12).toFixed(3) + ")";
           ctx.fill();
-        }
-      }
-
-      // Rare, subtle shooting star every ~16-24s
-      if (!reducedMotion) {
-        if (!shooter && ts > nextShoot) {
-          nextShoot = ts + 16000 + Math.random() * 8000;
-          if (ts > 3000) {
-            shooter = {
-              x: W * (0.55 + Math.random() * 0.4),
-              y: H * (0.05 + Math.random() * 0.25),
-              vx: -5.5 - Math.random() * 2.5,
-              vy: 2.2 + Math.random() * 1.4,
-              life: 0,
-              maxLife: 42
-            };
-          }
-        }
-        if (shooter) {
-          shooter.x += shooter.vx;
-          shooter.y += shooter.vy;
-          shooter.life++;
-          var p = shooter.life / shooter.maxLife;
-          var sa = Math.sin(p * Math.PI) * 0.7;
-          var grad = ctx.createLinearGradient(
-            shooter.x, shooter.y,
-            shooter.x - shooter.vx * 11, shooter.y - shooter.vy * 11
-          );
-          grad.addColorStop(0, "rgba(255,255,255," + sa.toFixed(3) + ")");
-          grad.addColorStop(1, "rgba(180,215,255,0)");
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(shooter.x, shooter.y);
-          ctx.lineTo(shooter.x - shooter.vx * 11, shooter.y - shooter.vy * 11);
-          ctx.stroke();
-          if (shooter.life >= shooter.maxLife) shooter = null;
         }
       }
     };
@@ -2277,53 +2200,52 @@ document.addEventListener("DOMContentLoaded", function () {
     var drawLight = function (ts) {
       ctx.clearRect(0, 0, W, H);
       var sec = ts * 0.001;
-      var sunX = W * 0.92;
-      var sunY = -H * 0.04;
-      var maxR = Math.hypot(W, H) * 0.9;
+      var t = reducedMotion ? 0 : sec;
 
-      // Soft warm solar aura in upper-right corner
-      var aura = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, maxR * 0.72);
-      aura.addColorStop(0, "rgba(255, 224, 138, 0.28)");
-      aura.addColorStop(0.28, "rgba(255, 236, 179, 0.13)");
-      aura.addColorStop(0.58, "rgba(186, 220, 250, 0.055)");
-      aura.addColorStop(1, "rgba(255, 255, 255, 0)");
-      ctx.fillStyle = aura;
+      // Subtle warm daylight wash from the upper-right sky
+      var sunX = W * 0.90;
+      var sunY = -H * 0.05;
+      var maxR = Math.hypot(W, H) * 0.72;
+      var wash = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, maxR);
+      wash.addColorStop(0, "rgba(255, 214, 112, 0.22)");
+      wash.addColorStop(0.35, "rgba(255, 232, 173, 0.10)");
+      wash.addColorStop(0.7, "rgba(186, 216, 245, 0.05)");
+      wash.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = wash;
       ctx.fillRect(0, 0, W, H);
 
-      // Slow-breathing volumetric diagonal sunbeams from top-right
-      for (var r = 0; r < rays.length; r++) {
-        var ray = rays[r];
-        var sway = reducedMotion ? 0 : Math.sin(sec * ray.speed + ray.phase) * 0.035;
-        var pulse = reducedMotion ? 1 : (0.78 + 0.22 * Math.sin(sec * (ray.speed * 1.4) + ray.phase));
-        var a1 = ray.angle + sway - ray.width * 0.5;
-        var a2 = ray.angle + sway + ray.width * 0.5;
-        var rayGrad = ctx.createRadialGradient(sunX, sunY, 20, sunX, sunY, maxR);
-        rayGrad.addColorStop(0, "rgba(255, 212, 102, " + (ray.alpha * pulse).toFixed(4) + ")");
-        rayGrad.addColorStop(0.45, "rgba(255, 228, 150, " + (ray.alpha * 0.45 * pulse).toFixed(4) + ")");
-        rayGrad.addColorStop(1, "rgba(255, 245, 215, 0)");
-        ctx.fillStyle = rayGrad;
-        ctx.beginPath();
-        ctx.moveTo(sunX, sunY);
-        ctx.lineTo(sunX + Math.cos(a1) * maxR, sunY + Math.sin(a1) * maxR);
-        ctx.lineTo(sunX + Math.cos(a2) * maxR, sunY + Math.sin(a2) * maxR);
-        ctx.closePath();
-        ctx.fill();
-      }
+      // Animated topographic elevation contour rings (with thicker index contours)
+      var steps = 84;
+      var twoPi = Math.PI * 2;
+      for (var p = 0; p < peaks.length; p++) {
+        var pk = peaks[p];
+        var ox = pk.cx * W + Math.cos(t * pk.spd + pk.p1) * 14;
+        var oy = pk.cy * H + Math.sin(t * pk.spd * 0.85 + pk.p2) * 12;
 
-      // Delicate sunlit dust motes drifting along the light angle
-      for (var j = 0; j < motes.length; j++) {
-        var m = motes[j];
-        if (!reducedMotion) {
-          m.x += m.vx;
-          m.y += m.vy + Math.sin(sec * m.speed + m.phase) * 0.06;
-          if (m.x < -10) m.x = W + 10;
-          if (m.y > H + 10) m.y = -10;
+        for (var k = 1; k <= pk.rings; k++) {
+          var baseR = k * pk.step;
+          var isIndex = (k % 3 === 0);
+          var fade = 1 - (k / (pk.rings + 2)) * 0.35;
+          var alpha = (isIndex ? 0.21 : 0.12) * fade;
+          ctx.beginPath();
+          for (var s = 0; s <= steps; s++) {
+            var th = (s / steps) * twoPi;
+            var deform =
+              1 +
+              pk.a1 * Math.cos(2 * th + pk.p1 + t * pk.spd * 0.7) +
+              pk.a2 * Math.sin(3 * th + pk.p2 - t * pk.spd * 0.55) +
+              pk.a3 * Math.cos(4 * th + pk.p3 + t * pk.spd * 0.45);
+            var rad = baseR * deform;
+            var x = ox + Math.cos(th) * rad;
+            var y = oy + Math.sin(th) * rad;
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = "rgba(" + pk.tint + "," + alpha.toFixed(3) + ")";
+          ctx.lineWidth = isIndex ? 1.35 : 0.85;
+          ctx.stroke();
         }
-        var ma = m.alpha * (reducedMotion ? 1 : (0.65 + 0.35 * Math.sin(sec * m.speed + m.phase)));
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(245, 175, 45, " + ma.toFixed(3) + ")";
-        ctx.fill();
       }
     };
 
