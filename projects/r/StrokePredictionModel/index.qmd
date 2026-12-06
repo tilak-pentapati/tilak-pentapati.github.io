@@ -3,7 +3,7 @@ title: "Clinical Stroke Prediction & Risk Stratification: Machine Learning Pipel
 description: "End-to-end clinical machine learning pipeline in R: exploratory data analysis, SMOTE resampling with themis/tidymodels, multi-model evaluation, and live interactive decision tool."
 date: "2023-12-30"
 image: strokePM.svg
-categories: [R, Machine Learning, Healthcare Analytics, Data Preprocessing]
+categories: [R, Machine Learning, Healthcare Analytics]
 bibliography: references.bib
 nocite: |
   @vanbuuren2011mice

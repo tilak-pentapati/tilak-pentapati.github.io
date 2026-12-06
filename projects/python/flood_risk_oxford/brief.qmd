@@ -3,7 +3,7 @@ title: "Who Lives with Flood Risk in Oxford? Exposure, Climate Change and Social
 description: "A neighbourhood-scale study of flood exposure in Oxford using the Environment Agency's 2025 national flood risk assessment, 2 m LIDAR terrain, address and building data, Census 2021 and the Indices of Deprivation 2025: how many people live in areas at risk from rivers and surface water, how that changes by the 2050s, and whether exposure falls on the most socially vulnerable places."
 date: "2026-12-05"
 image: thumbnail.svg
-categories: [Python, Spatial Analysis, Flood Risk, Environmental Justice]
+categories: [Python, Spatial Analysis, Flood Risk]
 bibliography: references.bib
 is_brief: true
 number-sections: false
