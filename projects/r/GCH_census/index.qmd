@@ -820,6 +820,157 @@ $$\begin{aligned}
 &\quad + 0.0026(\text{Detached} \times \text{Owned})
 \end{aligned}$$
 
+### Interactive "What-If" District Predictor (Final Model `M2`)
+
+Because `M2` includes a quadratic `Detached` term and three pairwise interactions, changing one characteristic shifts the slopes of the others. Export the fitted coefficients, training ranges, and observed district distribution to Observable JS so readers can test hypothetical local authorities directly in the browser (bounded to observed Census 2021 ranges to prevent extrapolation).
+
+```{r}
+#| label: gch-ojs-export
+#| code-summary: "Export M2 coefficients, predictor bounds, district distribution, and verification sample to Observable JS"
+gch_coefs <- as.list(coef(M2))
+names(gch_coefs) <- c(
+  "intercept", "full_time", "detached", "detached2",
+  "no_ch", "owned", "det_noch", "noch_own", "det_own"
+)
+
+pred_vars <- c("Full_Time_Employee", "Detached", "No_Central_Heating", "Owned")
+gch_bounds <- lapply(pred_vars, function(v) {
+  x <- census_copy[[v]]
+  list(
+    min = round(min(x, na.rm = TRUE), 1),
+    max = round(max(x, na.rm = TRUE), 1),
+    med = round(median(x, na.rm = TRUE), 1)
+  )
+})
+names(gch_bounds) <- pred_vars
+
+# 20-district verification sample to confirm the browser formula matches R predict(M2)
+verify_idx <- seq(1, nrow(census_copy), length.out = 20) %>% round()
+gch_verify <- census_copy[verify_idx, ] %>%
+  transmute(
+    full_time = Full_Time_Employee,
+    detached = Detached,
+    no_ch = No_Central_Heating,
+    owned = Owned,
+    r_pred = as.numeric(predict(M2, newdata = census_copy[verify_idx, ]))
+  )
+
+gch_dist <- tibble(
+  gch = round(census_copy$Green_Central_Heating, 2),
+  detached = round(census_copy$Detached, 1)
+)
+
+ojs_define(
+  gch_coefs = gch_coefs,
+  gch_bounds = gch_bounds,
+  gch_verify = gch_verify,
+  gch_dist = gch_dist
+)
+```
+
+```{ojs}
+//| code-summary: "Observable JS: score M2, verify against R predictions, and build response curve"
+//| output: false
+gchScore = ({full_time, detached, no_ch, owned}) =>
+  gch_coefs.intercept +
+  gch_coefs.full_time * full_time +
+  gch_coefs.detached * detached +
+  gch_coefs.detached2 * detached * detached +
+  gch_coefs.no_ch * no_ch +
+  gch_coefs.owned * owned +
+  gch_coefs.det_noch * detached * no_ch +
+  gch_coefs.noch_own * no_ch * owned +
+  gch_coefs.det_own * detached * owned
+
+gchMaxErr = d3.max(transpose(gch_verify), d => Math.abs(gchScore(d) - d.r_pred))
+gchDistRows = transpose(gch_dist)
+gchPred = gchScore(gchInput)
+gchPctRank = d3.mean(gchDistRows, d => d.gch <= gchPred ? 1 : 0) * 100
+gchCurve = d3.range(gch_bounds.Detached.min, gch_bounds.Detached.max + 0.5, 1).map(det => ({
+  detached: det,
+  pred: gchScore({ ...gchInput, detached: det })
+}))
+```
+
+```{ojs}
+//| code-summary: "Observable JS: interactive district sliders"
+viewof gchInput = Inputs.form({
+  detached: Inputs.range([gch_bounds.Detached.min, gch_bounds.Detached.max], {
+    label: "Detached housing (%)", step: 0.5, value: gch_bounds.Detached.med
+  }),
+  owned: Inputs.range([gch_bounds.Owned.min, gch_bounds.Owned.max], {
+    label: "Owner-occupied (%)", step: 0.5, value: gch_bounds.Owned.med
+  }),
+  no_ch: Inputs.range([gch_bounds.No_Central_Heating.min, gch_bounds.No_Central_Heating.max], {
+    label: "No central heating (%)", step: 0.1, value: gch_bounds.No_Central_Heating.med
+  }),
+  full_time: Inputs.range([gch_bounds.Full_Time_Employee.min, gch_bounds.Full_Time_Employee.max], {
+    label: "Full-time employees (%)", step: 0.5, value: gch_bounds.Full_Time_Employee.med
+  })
+})
+```
+
+```{ojs}
+//| code-summary: "Observable JS: predicted Green Central Heating readout"
+html`<div class="card my-2" aria-live="polite">
+  <div class="card-body py-2 px-3">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.65rem;" class="small">
+      <div>
+        <div class="text-body-secondary">Predicted Green Central Heating</div>
+        <div class="fs-5 fw-bold text-primary">${gchPred.toFixed(2)}%</div>
+      </div>
+      <div>
+        <div class="text-body-secondary">Position vs. 331 England &amp; Wales LADs</div>
+        <div class="fw-semibold">${Math.round(gchPctRank)}th percentile</div>
+      </div>
+      <div>
+        <div class="text-body-secondary">In-browser port check vs. R</div>
+        <div class="fw-semibold">max |Δ| = ${gchMaxErr.toExponential(1)}</div>
+      </div>
+    </div>
+  </div>
+</div>`
+```
+
+```{ojs}
+//| code-summary: "Observable JS: quadratic Detached response curve at current Owned & Off-Grid settings"
+Plot.plot({
+  width: Math.min(width, 780),
+  height: 290,
+  marginLeft: 56,
+  marginBottom: 42,
+  style: { background: "transparent", color: "inherit" },
+  x: { label: "Detached housing (% of households)", domain: [gch_bounds.Detached.min, gch_bounds.Detached.max], grid: true },
+  y: { label: "Green Central Heating (%)", domain: [0, 14], grid: true },
+  marks: [
+    Plot.dot(gchDistRows, {
+      x: "detached",
+      y: "gch",
+      fill: "currentColor",
+      fillOpacity: 0.22,
+      r: 3
+    }),
+    Plot.lineY(gchCurve, {
+      x: "detached",
+      y: "pred",
+      stroke: "#1f5a96",
+      strokeWidth: 2.5
+    }),
+    Plot.dot([{ detached: gchInput.detached, pred: gchPred }], {
+      x: "detached",
+      y: "pred",
+      fill: "#f59f00",
+      stroke: "var(--bs-body-bg)",
+      strokeWidth: 2,
+      r: 6.5,
+      tip: true
+    })
+  ]
+})
+```
+
+Move **Owner-occupied (%)** and **No central heating (%)** to see the quadratic `Detached` curve tilt upward—reflecting the positive `Detached × Owned` and `Detached × No_Central_Heating` interactions in `M2`—against the background cloud of all 331 observed Census 2021 districts.
+
 ---
 
 ## Assessment of the Final Model

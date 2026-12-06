@@ -1043,6 +1043,181 @@ kable(
 )
 ```
 
+### Interactive Bivariate & Weighting Explorer
+
+Switch between weighting schemes (**Unweighted**, **Age-Reweighted MYE**, and **Official ONS `Weight_APS`**), flip the conditioning direction, or isolate a single age band to inspect how occupational skill level and residential duration interact across the $108,964$ complete cases.
+
+```{r}
+#| label: aps-ojs-export
+#| code-summary: "Aggregate APS 2021 counts across Skill Level, Address Duration, and Age Group for Observable JS"
+aps_ojs_tbl <- APScopy1 %>%
+  filter(
+    !is.na(SOC_Skill_Level_order_NA),
+    !is.na(Address_Duration_recode_NA),
+    !is.na(Age_Group)
+  ) %>%
+  group_by(
+    age = as.character(Age_Group),
+    skill = as.character(SOC_Skill_Level_order_NA),
+    duration = as.character(Address_Duration_recode_NA)
+  ) %>%
+  summarise(
+    unweighted = n(),
+    age_w = round(sum(Age_Count_Ratio, na.rm = TRUE), 1),
+    ons_w = round(sum(Weight_APS, na.rm = TRUE), 1),
+    .groups = "drop"
+  )
+
+ojs_define(aps_cells = aps_ojs_tbl)
+```
+
+```{ojs}
+//| code-summary: "Observable JS: aggregate filtered APS cells into conditional percentages"
+//| output: false
+apsRows = transpose(aps_cells)
+apsAges = ["All ages", ...Array.from(new Set(apsRows.map(d => d.age)))]
+apsSkillOrder = ["L1", "L2", "L3", "L4"]
+apsDurOrder = Array.from(new Set(apsRows.map(d => d.duration))).sort((a, b) => {
+  const rank = s => s.startsWith("0") ? 0 : s.startsWith("2") ? 1 : s.startsWith("5") ? 2 : 3;
+  return rank(a) - rank(b);
+})
+
+apsWeightKey = apsWeight === "Unweighted APS" ? "unweighted"
+  : apsWeight === "Age-reweighted (MYE)" ? "age_w" : "ons_w"
+
+apsFiltered = apsAge === "All ages" ? apsRows : apsRows.filter(d => d.age === apsAge)
+
+apsSummary = {
+  const bySkill = apsView === "Duration within Skill Level";
+  const groupKey = bySkill ? "skill" : "duration";
+  const partKey = bySkill ? "duration" : "skill";
+  const groupOrder = bySkill ? apsSkillOrder : apsDurOrder;
+  const partOrder = bySkill ? apsDurOrder : apsSkillOrder;
+
+  const totals = new Map();
+  const cells = new Map();
+  let grandTotal = 0;
+  let tenPlusTotal = 0;
+  let recentTotal = 0;
+  for (const r of apsFiltered) {
+    const w = r[apsWeightKey];
+    grandTotal += w;
+    if (r.duration.startsWith("10")) tenPlusTotal += w;
+    if (r.duration.startsWith("0")) recentTotal += w;
+    totals.set(r[groupKey], (totals.get(r[groupKey]) ?? 0) + w);
+    const k = r[groupKey] + "||" + r[partKey];
+    cells.set(k, (cells.get(k) ?? 0) + w);
+  }
+  const bars = [];
+  for (const g of groupOrder) {
+    const tot = totals.get(g) ?? 0;
+    if (!tot) continue;
+    let acc = 0;
+    for (const p of partOrder) {
+      const v = cells.get(g + "||" + p) ?? 0;
+      const pct = (v / tot) * 100;
+      bars.push({
+        group: g,
+        part: p,
+        pct,
+        x1: acc,
+        x2: acc + pct,
+        xmid: acc + pct / 2,
+        count: Math.round(v)
+      });
+      acc += pct;
+    }
+  }
+  return {
+    bars,
+    groupOrder,
+    partOrder,
+    grandTotal: Math.round(grandTotal),
+    tenPlusPct: grandTotal ? (tenPlusTotal / grandTotal) * 100 : 0,
+    recentPct: grandTotal ? (recentTotal / grandTotal) * 100 : 0
+  };
+}
+```
+
+```{ojs}
+//| code-summary: "Observable JS: weighting, conditioning view, and age-band controls"
+viewof apsWeight = Inputs.radio(
+  ["Unweighted APS", "Age-reweighted (MYE)", "Official ONS (Weight_APS)"],
+  { label: "Weighting", value: "Age-reweighted (MYE)" }
+)
+viewof apsView = Inputs.radio(
+  ["Duration within Skill Level", "Skill Level within Duration"],
+  { label: "Conditioning", value: "Duration within Skill Level" }
+)
+viewof apsAge = Inputs.select(apsAges, { label: "Age band", value: "All ages" })
+```
+
+```{ojs}
+//| code-summary: "Observable JS: live KPI card for selected weighting and age band"
+html`<div class="card my-2" aria-live="polite">
+  <div class="card-body py-2 px-3">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.65rem;" class="small">
+      <div>
+        <div class="text-body-secondary">Effective base (${apsAge})</div>
+        <div class="fw-semibold">${apsSummary.grandTotal.toLocaleString()}</div>
+      </div>
+      <div>
+        <div class="text-body-secondary">Settled (10+ years)</div>
+        <div class="fw-semibold text-primary">${apsSummary.tenPlusPct.toFixed(1)}%</div>
+      </div>
+      <div>
+        <div class="text-body-secondary">Recent movers (0–2 years)</div>
+        <div class="fw-semibold">${apsSummary.recentPct.toFixed(1)}%</div>
+      </div>
+    </div>
+  </div>
+</div>`
+```
+
+```{ojs}
+//| code-summary: "Observable JS: 100% stacked bar chart for APS bivariate association"
+Plot.plot({
+  width: Math.min(width, 780),
+  height: 270,
+  marginLeft: apsView === "Duration within Skill Level" ? 56 : 125,
+  marginBottom: 42,
+  style: { background: "transparent", color: "inherit" },
+  color: {
+    legend: true,
+    domain: apsSummary.partOrder,
+    range: ["#7fb0e8", "#4387c7", "#1f5a96", "#1b7f79"]
+  },
+  x: { label: "Share of group (%)", domain: [0, 100], grid: true },
+  y: { label: null, domain: apsSummary.groupOrder },
+  marks: [
+    Plot.barX(apsSummary.bars, {
+      x1: "x1",
+      x2: "x2",
+      y: "group",
+      fill: "part",
+      insetLeft: 0.5,
+      insetRight: 0.5,
+      channels: {
+        Category: "part",
+        "Share (%)": d => d.pct.toFixed(1) + "%",
+        Count: d => d.count.toLocaleString()
+      },
+      tip: true
+    }),
+    Plot.text(apsSummary.bars.filter(d => d.pct >= 9), {
+      x: "xmid",
+      y: "group",
+      text: d => d.pct.toFixed(1) + "%",
+      fill: "#ffffff",
+      fontSize: 11,
+      fontWeight: 600
+    })
+  ]
+})
+```
+
+Toggle between **Unweighted APS** and **Age-reweighted (MYE)** to watch the settled (`10+ years`) share drop from 47.9% to 44.5% overall—and filter by individual age band (e.g. `30-44` vs `45-64`) to see how much of the mobility gap persists even within the same age cohort.
+
 ### Interpretation of Weighting Results
 
 1. **Impact of Age Reweighting on Table 5 vs. Table 1:** In **Table 5**, most cells shift by more than $\pm 1$ percentage point relative to the unweighted **Table 1**. Specifically, because younger adults (`16-29` and `30-44`) were under-represented in the raw sample and receive the largest weights ($371.8$ and $321.8$), up-weighting younger cohorts increases the estimated proportion of recent movers (`0-2 Years` rises by $+1.3$ to $+1.9$ percentage points across skill levels, and `2-5 Years` rises by $+0.8$ to $+1.7$ percentage points) while reducing the proportion in the `10 years or longer` category by $-2.3$ to $-3.9$ percentage points (falling from $47.9\%$ to $44.5\%$ overall, and from $42.9\%$ to $38.96\%$ in `L4`).

@@ -509,6 +509,100 @@ Synthesising the demand and supply surfaces from Maps 1–5 identifies an unserv
 3. **Zero Internal Cannibalisation:** Situated **$3.6\text{ km}$ south of M&S Fincham (`L12 2AP`)**, **$5.8\text{ km}$ east of M&S Central Liverpool (`L1 1JD`)**, and **$6.9\text{ km}$ north-west of M&S Speke (`L24 1YD`)**.
 4. **Realistic Road-Network Catchment Gap:** While simple Euclidean circular buffers ($500\text{ m}$ for C-Stores and $1,500\text{ m}$ for Supermarkets) overestimate accessibility across railway lines, parks, and cul-de-sacs, computing **Road-Network Drive-Distance Buffers** along `RoadLiv.shp` ($18,171$ road links) reveals that the competing **Tesco Allerton Road** and **Sainsbury's Woolton** $1,500\text{ m}$ network service areas contract substantially, leaving our **new M&S site (`Location 69`, network service area $= 566,250\text{ m}^2$)** with an uncontested local catchment.
 
+::: {.panel-tabset}
+
+## Interactive
+
+```{python}
+#| code-summary: "Interactive Folium map of Liverpool catchments, existing stores, and the optimal M&S site"
+import folium
+import shapely
+
+def to_web_gdf(gdf, cols, tol_m=30):
+    sub = gdf[cols + ["geometry"]].copy()
+    sub["geometry"] = sub.geometry.simplify(tol_m, preserve_topology=True)
+    sub = sub.to_crs(4326)
+    sub["geometry"] = shapely.set_precision(sub.geometry.values, 0.0001)
+    return sub
+
+m_liv = folium.Map(
+    location=[53.405, -2.92],
+    zoom_start=12,
+    tiles="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attr="Tiles &copy; Esri"
+)
+
+# 1. High Online Grocery Shopping LSOAs
+high_iuc = to_web_gdf(
+    iuc_liv[iuc_liv["OnlineShop"] == 1].merge(imd_liv[["lsoa11cd", "lsoa11nm", "IMD_Rank"]], left_on="LSOA11_CD", right_on="lsoa11cd", how="left"),
+    ["lsoa11nm", "GRP_LABEL", "IMD_Rank"],
+    tol_m=40
+)
+fg_iuc = folium.FeatureGroup(name="High Online Grocery LSOAs (IUC)", show=True)
+folium.GeoJson(
+    high_iuc,
+    style_function=lambda _: {"fillColor": "#1f78b4", "color": "#1f78b4", "weight": 0.7, "fillOpacity": 0.22},
+    tooltip=folium.GeoJsonTooltip(fields=["lsoa11nm", "GRP_LABEL", "IMD_Rank"], aliases=["LSOA", "IUC Group", "IMD Rank"])
+).add_to(fg_iuc)
+fg_iuc.add_to(m_liv)
+
+# 2. Competing C&C Supermarket 1,500 m drive-distance catchments
+fg_sm = folium.FeatureGroup(name="Competing C&C Supermarkets (1.5 km drive)", show=True)
+folium.GeoJson(
+    to_web_gdf(dd1500_sm, [], tol_m=35),
+    style_function=lambda _: {"fillColor": "#fd8d3c", "color": "#b35806", "weight": 1.3, "fillOpacity": 0.28}
+).add_to(fg_sm)
+for _, r in sm_cc.to_crs(4326).iterrows():
+    pt = r.geometry.centroid
+    folium.CircleMarker(
+        [pt.y, pt.x], radius=7, color="#7f2704", fill=True, fill_color="#ff7f00", fill_opacity=0.95,
+        tooltip=f"{r['retailer']} C&C Supermarket ({r.get('postcode', '')})"
+    ).add_to(fg_sm)
+fg_sm.add_to(m_liv)
+
+# 3. Existing 68 C-Stores & 3 Existing M&S Stores
+fg_cs = folium.FeatureGroup(name="Existing C-Stores (68) & M&S (3)", show=True)
+for _, r in cstores_68.to_crs(4326).iterrows():
+    pt = r.geometry.centroid
+    is_ms = r["retailer"] == "Marks and Spencer"
+    folium.CircleMarker(
+        [pt.y, pt.x],
+        radius=7 if is_ms else 4,
+        color="#800026" if is_ms else "#4a4a4a",
+        fill=True,
+        fill_color="#e31a1c" if is_ms else "#fed976",
+        fill_opacity=0.95 if is_ms else 0.8,
+        tooltip=f"{r['fascia']} ({r['retailer']}) — {r.get('postcode', '')}"
+    ).add_to(fg_cs)
+fg_cs.add_to(m_liv)
+
+# 4. Optimal M&S Site + 500 m Euclidean vs. 500 m Road-Network Drive Catchment
+fg_opt = folium.FeatureGroup(name="Optimal M&S Site (500 m Fixed vs. Drive)", show=True)
+folium.GeoJson(
+    to_web_gdf(opt_fixed, [], tol_m=20),
+    style_function=lambda _: {"fillColor": "#7fb0e8", "color": "#1f5a96", "weight": 1.5, "dashArray": "5 4", "fillOpacity": 0.16},
+    tooltip="500 m Euclidean fixed buffer (78.5 ha)"
+).add_to(fg_opt)
+folium.GeoJson(
+    to_web_gdf(opt_drive, [], tol_m=20),
+    style_function=lambda _: {"fillColor": "#e31a1c", "color": "#99000d", "weight": 2.0, "fillOpacity": 0.30},
+    tooltip="500 m Road-Network drive catchment (56.6 ha)"
+).add_to(fg_opt)
+opt_wgs = cstores_69.iloc[[68]].to_crs(4326).geometry.centroid.iloc[0]
+folium.CircleMarker(
+    [opt_wgs.y, opt_wgs.x], radius=9, color="#ffffff", weight=2, fill=True, fill_color="#e31a1c", fill_opacity=1.0,
+    tooltip="Optimal New M&S C-Store + C&C Site (Childwall / Wavertree)"
+).add_to(fg_opt)
+fg_opt.add_to(m_liv)
+
+folium.LayerControl(collapsed=False).add_to(m_liv)
+m_liv
+```
+
+Toggle layers in the top-right control to inspect how the **500 m Road-Network Drive Catchment** (solid red, 56.6 ha) contracts relative to the **500 m Euclidean Buffer** (dashed blue, 78.5 ha), sitting outside existing M&S stores and competing Tesco/Sainsbury's Click & Collect drive catchments.
+
+## Static
+
 ```{python}
 fig, ax = plt.subplots(figsize=(10.5, 12.5), dpi=150)
 
@@ -563,6 +657,8 @@ fig.text(0.5, 0.003, "Source: CDRC IUC 2018; Geolytix Open Data, Supermarket Ret
 plt.tight_layout()
 plt.show()
 ```
+
+:::
 
 ---
 
@@ -627,6 +723,126 @@ catchment_comparison = pd.DataFrame({
 })
 catchment_comparison
 ```
+
+### Interactive Multi-Criteria Site Scoring & Sensitivity Explorer
+
+Test how sensitive the Liverpool candidate LSOA ranking is to strategic priorities. Adjust the four criterion weights below (each metric is min–max scaled $0\text{–}1$ across all 298 LSOAs) and toggle the **cannibalisation & supermarket exclusion** filter; LSOAs intersecting our selected **Optimal M&S 500 m drive catchment** are highlighted in amber.
+
+```{python}
+#| code-summary: "Export normalized 298-LSOA multi-criteria scoring matrix to Observable JS"
+ms_pts = ms_existing.geometry.centroid.values
+sm_pts = sm_cc.geometry.centroid.values
+
+dist_ms_min = np.array([min(l.distance(m) for m in ms_pts) for l in lsoa_pts])
+dist_sm_min = np.array([min(l.distance(s) for s in sm_pts) for l in lsoa_pts])
+
+opt_drive_codes = set(lsoas_drive["lsoa11cd"].unique())
+
+score_df = opt_distances[["LSOA11CD", "lsoa11nm", "GRP_LABEL", "OrdinalTes", "IMD_Rank", "WorkPop", "Hh_1_2"]].copy()
+score_df["dist_ms_km"] = (dist_ms_min / 1000.0).round(2)
+score_df["dist_sm_km"] = (dist_sm_min / 1000.0).round(2)
+score_df["in_opt_catchment"] = score_df["LSOA11CD"].isin(opt_drive_codes)
+
+# Min-max normalize (log1p for highly skewed workplace population)
+def norm01(s):
+    lo, hi = s.min(), s.max()
+    return ((s - lo) / (hi - lo)).round(4) if hi > lo else 0.0
+
+score_df["s_iuc"] = norm01(score_df["OrdinalTes"])
+score_df["s_imd"] = norm01(score_df["IMD_Rank"])
+score_df["s_work"] = norm01(np.log1p(score_df["WorkPop"].clip(lower=0)))
+score_df["s_hh"] = norm01(score_df["Hh_1_2"])
+
+ojs_define(lsoa_scores=score_df[[
+    "lsoa11nm", "GRP_LABEL", "IMD_Rank", "WorkPop", "Hh_1_2",
+    "dist_ms_km", "dist_sm_km", "in_opt_catchment",
+    "s_iuc", "s_imd", "s_work", "s_hh"
+]])
+```
+
+```{ojs}
+//| code-summary: "Observable JS: compute weighted composite score and rank candidate LSOAs"
+//| output: false
+retRows = transpose(lsoa_scores)
+retRanked = {
+  const wSum = retWeights.iuc + retWeights.imd + retWeights.work + retWeights.hh || 1;
+  return retRows
+    .filter(d => !retExcludeOverlap || (d.dist_ms_km >= 1.5 && d.dist_sm_km >= 1.2))
+    .map(d => ({
+      ...d,
+      score: ((retWeights.iuc * d.s_iuc + retWeights.imd * d.s_imd + retWeights.work * d.s_work + retWeights.hh * d.s_hh) / wSum) * 100
+    }))
+    .sort((a, b) => d3.descending(a.score, b.score));
+}
+retTop = retRanked.slice(0, 15)
+retBestOptRank = retRanked.findIndex(d => d.in_opt_catchment) + 1
+```
+
+```{ojs}
+//| code-summary: "Observable JS: criterion weight sliders and cannibalisation filter"
+viewof retWeights = Inputs.form({
+  iuc: Inputs.range([0, 5], { label: "Online grocery (IUC)", step: 0.5, value: 3.0 }),
+  imd: Inputs.range([0, 5], { label: "Affluence (IMD rank)", step: 0.5, value: 2.5 }),
+  work: Inputs.range([0, 5], { label: "Daytime footfall (BRES)", step: 0.5, value: 1.5 }),
+  hh: Inputs.range([0, 5], { label: "1–2 person households", step: 0.5, value: 1.5 })
+})
+viewof retExcludeOverlap = Inputs.toggle({
+  label: "Exclude cannibalisation / C&C overlap (≥ 1.5 km from M&S, ≥ 1.2 km from C&C supermarkets)",
+  value: true
+})
+```
+
+```{ojs}
+//| code-summary: "Observable JS: live candidate ranking summary card"
+html`<div class="card my-2" aria-live="polite">
+  <div class="card-body py-2 px-3">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.65rem;" class="small">
+      <div>
+        <div class="text-body-secondary">Eligible Liverpool LSOAs</div>
+        <div class="fw-semibold">${retRanked.length} / 298</div>
+      </div>
+      <div>
+        <div class="text-body-secondary">#1 Ranked LSOA</div>
+        <div class="fw-semibold">${retTop[0]?.lsoa11nm ?? "—"} (${retTop[0] ? retTop[0].score.toFixed(1) : "—"})</div>
+      </div>
+      <div>
+        <div class="text-body-secondary">Best rank inside Optimal M&amp;S catchment</div>
+        <div class="fw-semibold text-primary">${retBestOptRank > 0 ? "#" + retBestOptRank : "Filtered out"}</div>
+      </div>
+    </div>
+  </div>
+</div>`
+```
+
+```{ojs}
+//| code-summary: "Observable JS: top 15 candidate LSOAs bar chart"
+Plot.plot({
+  width: Math.min(width, 800),
+  height: 44 + 22 * retTop.length,
+  marginLeft: width < 576 ? 125 : 155,
+  style: { background: "transparent", color: "inherit" },
+  x: { label: "Composite suitability score (0–100) →", domain: [0, 100], grid: true },
+  y: { label: null, domain: retTop.map(d => d.lsoa11nm) },
+  marks: [
+    Plot.barX(retTop, {
+      x: "score",
+      y: "lsoa11nm",
+      fill: d => d.in_opt_catchment ? "#f59f00" : "#1f5a96",
+      channels: {
+        LSOA: "lsoa11nm",
+        "IUC Group": "GRP_LABEL",
+        "IMD Rank": "IMD_Rank",
+        "Nearest M&S (km)": "dist_ms_km",
+        "Score": d => d.score.toFixed(1)
+      },
+      tip: true
+    }),
+    Plot.ruleX([0])
+  ]
+})
+```
+
+Amber bars denote LSOAs inside our chosen **Optimal M&S 500 m drive-distance catchment** (Childwall / Wavertree); blue bars denote other eligible Liverpool LSOAs under your chosen weights.
 
 ---
 

@@ -112,8 +112,14 @@ structure = StructType([
     StructField("Time", StringType(), True)
 ])
 
-# Update this path to where data.txt is located in your websitev02 folder
-data = spark.read.csv("/Users/jay/Desktop/websiteV02/data/data_python/bd_gps/data.txt", header=True, schema=structure)
+# Resolve data.txt cleanly across project, site-root, and local paths
+csv_candidates = [
+    os.path.normpath(os.path.join(os.getcwd(), "../../../data/data_python/bd_gps/data.txt")),
+    os.path.normpath(os.path.join(os.getcwd(), "data/data_python/bd_gps/data.txt")),
+    "/Users/jay/Desktop/websiteV02/data/data_python/bd_gps/data.txt",
+]
+csv_path = next((p for p in csv_candidates if os.path.exists(p)), csv_candidates[0])
+data = spark.read.csv(csv_path, header=True, schema=structure)
 data.show(2)
 ```
 
@@ -332,6 +338,173 @@ max_speed_day = max_speed_day.filter(col("rank") == 1).select(
 
 max_speed_day.show()
 ```
+
+---
+
+## Part 8: Interactive Beijing Trajectory Heatmap & User Mobility Explorer
+
+Rather than shipping hundreds of thousands of raw GPS fixes to the browser, Spark aggregates all Beijing-area trajectory points onto a $0.005^\circ$ ($\approx 500\text{ m}$) spatial grid and exports per-user mobility summaries for interactive inspection.
+
+```{python}
+#| code-summary: "Pre-aggregate Beijing GPS grid and per-user mobility summaries in PySpark"
+import math
+import pandas as pd
+
+# 1. Pre-aggregate trajectory density onto a 0.005-degree (~500 m) grid over Beijing
+grid_beijing = (
+    data.filter(
+        (col("Latitude") >= 39.6) & (col("Latitude") <= 40.3) &
+        (col("Longitude") >= 116.0) & (col("Longitude") <= 116.8)
+    )
+    .withColumn("lat_bin", round(expr("floor(Latitude / 0.005) * 0.005 + 0.0025"), 4))
+    .withColumn("lon_bin", round(expr("floor(Longitude / 0.005) * 0.005 + 0.0025"), 4))
+    .groupBy("lat_bin", "lon_bin")
+    .agg(count("*").alias("points"))
+    .orderBy(col("points").desc())
+    .toPandas()
+)
+
+# 2. Compact per-user summary table across all 12 GeoLife users
+user_tot_dist = daily_distances.groupBy("UserID").agg(
+    _sum("DailyTotalDistancesPerUser").alias("TotalDistKm"),
+    count("ChinaDate").alias("ActiveDays")
+)
+user_summary_pdf = (
+    user_tot_dist
+    .join(max_distances, "UserID", "left")
+    .join(max_altitude_span, "UserID", "left")
+    .join(max_speeds, "UserID", "left")
+    .orderBy("UserID")
+    .toPandas()
+)
+user_summary_pdf["UserLabel"] = "User " + user_summary_pdf["UserID"].astype(str)
+for c in ["TotalDistKm", "MaxDistanceForEachUser", "MaxAltitudeSpan", "MaxSpeedKmHour"]:
+    user_summary_pdf[c] = user_summary_pdf[c].fillna(0).round(1)
+
+ojs_define(gps_users=user_summary_pdf[[
+    "UserID", "UserLabel", "ActiveDays", "TotalDistKm",
+    "MaxDistanceForEachUser", "MaxAltitudeSpan", "MaxSpeedKmHour"
+]])
+```
+
+::: {.panel-tabset}
+
+## Spatial Heatmap (Beijing)
+
+```{python}
+#| code-summary: "Interactive Folium heatmap of pre-aggregated 500 m GPS grid cells in Beijing"
+import folium
+from folium.plugins import HeatMap
+
+m_gps = folium.Map(
+    location=[39.96, 116.38],
+    zoom_start=11,
+    tiles="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attr="Tiles &copy; Esri"
+)
+
+heat_pts = [
+    [float(r.lat_bin), float(r.lon_bin), float(math.log1p(r.points))]
+    for r in grid_beijing.itertuples(index=False)
+]
+HeatMap(heat_pts, radius=14, blur=18, min_opacity=0.35, name="GPS Trajectory Density (log-scaled)").add_to(m_gps)
+
+fg_hot = folium.FeatureGroup(name="Top 15 Activity Hotspots (500 m cells)", show=True)
+for r in grid_beijing.head(15).itertuples(index=False):
+    folium.CircleMarker(
+        [float(r.lat_bin), float(r.lon_bin)],
+        radius=5,
+        color="#1f5a96",
+        fill=True,
+        fill_color="#f59f00",
+        fill_opacity=0.85,
+        tooltip=f"({r.lat_bin:.3f}°N, {r.lon_bin:.3f}°E): {int(r.points):,} GPS points"
+    ).add_to(fg_hot)
+fg_hot.add_to(m_gps)
+
+folium.LayerControl(collapsed=False).add_to(m_gps)
+m_gps
+```
+
+Log-scaled trajectory density aggregated across all 12 GeoLife users on a $500\text{ m}$ grid over Beijing; hover over any amber hotspot marker to inspect exact GPS fix counts.
+
+## User Mobility Explorer
+
+```{ojs}
+//| code-summary: "Observable JS: rank and compare GeoLife users across mobility metrics"
+//| output: false
+gpsRows = transpose(gps_users)
+gpsMetrics = new Map([
+  ["Total Distance (km)", "TotalDistKm"],
+  ["Peak Single-Day Distance (km)", "MaxDistanceForEachUser"],
+  ["Active Tracking Days", "ActiveDays"],
+  ["Max Daily Altitude Span (m)", "MaxAltitudeSpan"],
+  ["Peak Segment Speed (km/h)", "MaxSpeedKmHour"]
+])
+gpsKey = gpsMetrics.get(selGpsMetric)
+gpsSorted = [...gpsRows].sort((a, b) => d3.descending(a[gpsKey], b[gpsKey]))
+gpsTotalKm = d3.sum(gpsRows, d => d.TotalDistKm)
+```
+
+```{ojs}
+//| code-summary: "Observable JS: mobility metric selector"
+viewof selGpsMetric = Inputs.select(Array.from(gpsMetrics.keys()), {
+  label: "Compare metric",
+  value: "Total Distance (km)"
+})
+```
+
+```{ojs}
+//| code-summary: "Observable JS: live cohort summary card"
+html`<div class="card my-2" aria-live="polite">
+  <div class="card-body py-2 px-3">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.65rem;" class="small">
+      <div>
+        <div class="text-body-secondary">Cohort cumulative distance</div>
+        <div class="fw-semibold text-primary">${Math.round(gpsTotalKm).toLocaleString()} km</div>
+      </div>
+      <div>
+        <div class="text-body-secondary">Top user (${selGpsMetric})</div>
+        <div class="fw-semibold">${gpsSorted[0]?.UserLabel} (${gpsSorted[0]?.[gpsKey].toLocaleString()})</div>
+      </div>
+      <div>
+        <div class="text-body-secondary">Cohort median</div>
+        <div class="fw-semibold">${d3.median(gpsRows, d => d[gpsKey]).toFixed(1)}</div>
+      </div>
+    </div>
+  </div>
+</div>`
+```
+
+```{ojs}
+//| code-summary: "Observable JS: per-user mobility comparison bar chart"
+Plot.plot({
+  width: Math.min(width, 780),
+  height: 44 + 24 * gpsSorted.length,
+  marginLeft: 80,
+  style: { background: "transparent", color: "inherit" },
+  x: { label: selGpsMetric + " →", grid: true },
+  y: { label: null, domain: gpsSorted.map(d => d.UserLabel) },
+  marks: [
+    Plot.barX(gpsSorted, {
+      x: gpsKey,
+      y: "UserLabel",
+      fill: "#1f5a96",
+      channels: {
+        "Active Days": "ActiveDays",
+        "Total km": "TotalDistKm",
+        "Max Day km": "MaxDistanceForEachUser",
+        "Max Alt Span (m)": "MaxAltitudeSpan",
+        "Peak km/h": "MaxSpeedKmHour"
+      },
+      tip: true
+    }),
+    Plot.ruleX([0])
+  ]
+})
+```
+
+:::
 
 ---
 

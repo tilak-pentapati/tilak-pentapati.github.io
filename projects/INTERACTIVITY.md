@@ -279,14 +279,14 @@ pca.fit(returns_table)   # <2>
 
 Wide markdown tables: wrap them in `::: {.table-responsive}` … `:::`.
 
-## 8. Suggestions for the remaining projects
+## 8. Completed upgrades across the remaining projects (`site-upgrade-v1`)
 
-| Project | Suggested upgrade |
+| Project | Implemented upgrade |
 |---|---|
-| `r/GCH_census` (OLS, Green Central Heating) | OJS "what-if" predictor from `coef()` + model-matrix means (pattern 1); `tbl-` cross-refs for the 10 `kable` tables; wrap wide tables in `.table-responsive` (known 375 px overflow). |
-| `r/aps_eda` (SOC × address duration) | Plotly/ggplotly or OJS filter on the main bivariate plots; `.table-responsive` for the wide tables (known overflow). |
-| `r/se_m_airbnb` (Madrid point patterns, spatial econometrics) | `tmap_leaflet()` map of listings/intensity with radio layers (pattern 5) in an Interactive / Static tabset; `@eq-` labels on the SAR/SEM equations. |
-| `r/stm_covid` (multilevel, GWR, spatio-temporal) | Interactive GWR coefficient map, one radio layer per coefficient (pattern 5); OJS time slider over the weekly rates (pattern 1). |
-| `python/bd_gps` (GeoLife, PySpark) | Pre-aggregate trajectories to a small grid, then a folium/OJS heat map; never ship raw points (weight). |
-| `python/retail_site_select` (catchments) | Folium map with catchment and candidate-site layers (pattern 6); OJS sliders for the scoring weights so readers can re-rank sites. |
-| `python/stPopLCR` (population trends) | Map / Chart / Table tabset: choropleth by year, OJS line chart with a ward filter, `itables` of the trend table (patterns 2–3). |
+| `r/stm_covid` (multilevel, GWR, spatio-temporal) | Interactive 4-layer `tmap_leaflet()` Adaptive GWR coefficient map (`Interactive` / `Static` tabset); OJS Wave-3 weekly slider + Region filter + South→North latitude diffusion scatter & Top 15 bar chart. |
+| `r/GCH_census` (OLS, Green Central Heating) | OJS "what-if" district predictor from `coef(M2)` + observed bounds, with in-browser verification against R `predict(M2)` (`max |Δ| ≈ 8e-14`) and interactive quadratic `Detached` curve. |
+| `r/aps_eda` (SOC × address duration) | OJS bivariate & post-stratification explorer switching between Unweighted, Age-reweighted (MYE), and ONS `Weight_APS`, conditioning direction, and individual age bands. |
+| `r/se_m_airbnb` (Madrid point patterns, spatial econometrics) | Interactive 3-layer `tmap_leaflet()` Madrid hex map (desirability $\hat{\alpha}_r$, median USD price, listing density) in an `Interactive` / `Static` tabset; `@eq-` labels on spatial regimes & SLX equations. |
+| `python/retail_site_select` (catchments) | Interactive Folium map of Liverpool catchments & optimal M&S site (`Interactive` / `Static` tabset); OJS multi-criteria weight sliders & cannibalisation filter re-ranking all 298 LSOAs. |
+| `python/stPopLCR` (population trends) | `Map / Chart / Table` tabset: Folium 1 km PopChange & workplace clusters map, OJS district-filtered Top 15 LSOA chart, and `itables` searchable LSOA DataTable. |
+| `python/bd_gps` (GeoLife, PySpark) | Pre-aggregated 500 m Beijing trajectory grid → Folium log-scaled heatmap + hotspot markers; OJS multi-metric user mobility comparator across all 12 users. |
