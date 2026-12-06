@@ -140,9 +140,9 @@ function Pandoc(doc)
   end
   if doc.meta.brief ~= nil then
     title.content[1].content:insert(pandoc.Link(
-      { pandoc.Str("← Executive Brief") },
+      { pandoc.Str("← Technical Brief") },
       stringify(doc.meta.brief),
-      "Read the short plain-language summary with key maps and findings",
+      "Read the technical brief with key research questions, maps, and cited findings",
       pandoc.Attr("", { "es-brief-link" })
     ))
   end

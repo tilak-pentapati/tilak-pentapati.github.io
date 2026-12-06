@@ -30,7 +30,27 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -362,9 +382,10 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#what-this-project-investigates" id="toc-what-this-project-investigates" class="nav-link active" data-scroll-target="#what-this-project-investigates">1. What This Project Investigates</a></li>
-  <li><a href="#core-findings-maps-evidence" id="toc-core-findings-maps-evidence" class="nav-link" data-scroll-target="#core-findings-maps-evidence">2. Core Findings, Maps &amp; Evidence</a></li>
-  <li><a href="#policy-takeaways-caveats" id="toc-policy-takeaways-caveats" class="nav-link" data-scroll-target="#policy-takeaways-caveats">3. Policy Takeaways &amp; Caveats</a></li>
+  <li><a href="#research-scope-questions" id="toc-research-scope-questions" class="nav-link active" data-scroll-target="#research-scope-questions">1. Research Scope &amp; Questions</a></li>
+  <li><a href="#empirical-findings-maps-literature-justification" id="toc-empirical-findings-maps-literature-justification" class="nav-link" data-scroll-target="#empirical-findings-maps-literature-justification">2. Empirical Findings, Maps &amp; Literature Justification</a></li>
+  <li><a href="#policy-implications-methodological-caveats" id="toc-policy-implications-methodological-caveats" class="nav-link" data-scroll-target="#policy-implications-methodological-caveats">3. Policy Implications &amp; Methodological Caveats</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 <div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/energy_inequality/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-code-links"><h2>Code Links</h2><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/energy_inequality/index.qmd"><i class="bi bi-github"></i>Page source (.qmd)</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/energy_inequality"><i class="bi bi-code-square"></i>Data and analysis pipeline</a></li></ul></div></nav>
     </div>
@@ -428,117 +449,295 @@ window.Quarto = {
 
 <div class="brief-banner">
 <div>
-<p><span class="brief-badge">Executive Brief</span> Plain-language summary of research questions, maps, and key findings (3-min read).</p>
+<p><span class="brief-badge">Technical Brief</span> Structured synthesis of research questions, spatial-econometric evidence, maps, and empirical conclusions.</p>
 </div>
 <p><a href="index.html" class="btn btn-primary btn-sm">Read Full Technical Study →</a></p>
 </div>
 <div class="brief-kpis" role="region" aria-label="Headline study metrics">
 <div class="brief-kpi">
-<p><span class="bk-num">35,672</span> <span class="bk-label">Neighbourhoods (LSOAs) tracked across 15 years (2010–2024)</span></p>
+<p><span class="bk-num">35,672</span> <span class="bk-label">Harmonised 2021 LSOAs tracked over 15 years (2010–2024)</span></p>
 </div>
 <div class="brief-kpi">
-<p><span class="bk-num">75.7%</span> <span class="bk-label">Of total inequality sits <em>within</em> the same local authority</span></p>
+<p><span class="bk-num">75.7%</span> <span class="bk-label">Of total Theil T inequality lies <em>within</em> local authorities</span></p>
 </div>
 <div class="brief-kpi">
-<p><span class="bk-num">88–94%</span> <span class="bk-label">1-year probability of staying in the bottom or top quintile</span></p>
+<p><span class="bk-num">88.3–93.9%</span> <span class="bk-label">One-year diagonal staying probability in extreme quintiles</span></p>
 </div>
 <div class="brief-kpi">
-<p><span class="bk-num">80% → 95%</span> <span class="bk-label">Variance explained by housing &amp; heating (global → local MGWR)</span></p>
+<p><span class="bk-num">0.80 → 0.95</span> <span class="bk-label">Cross-sectional R² (global spatial models → local MGWR)</span></p>
 </div>
 </div>
-<section id="what-this-project-investigates" class="level2">
-<h2 class="anchored" data-anchor-id="what-this-project-investigates">1. What This Project Investigates</h2>
-<p>Household electricity bills vary dramatically across England and Wales, yet small-area energy studies have mostly relied on single-year snapshots. This study builds a balanced 15-year panel (2010–2024) of official meter-based domestic electricity consumption across every small neighbourhood (LSOA, ~1,000–3,000 residents) in England and Wales—spanning COVID-19 lockdowns, the 2022 energy-price crisis, and early heat-pump adoption.</p>
+<section id="research-scope-questions" class="level2">
+<h2 class="anchored" data-anchor-id="research-scope-questions">1. Research Scope &amp; Questions</h2>
+<p>Small-area evidence on domestic electricity consumption in Great Britain has largely remained cross-sectional, leaving open whether spatial energy disparities narrow, widen, or lock in over time <span class="citation" data-cites="walker2012fuel bouzarovski2017spatializing"><a href="#ref-walker2012fuel" role="doc-biblioref">[1]</a>, <a href="#ref-bouzarovski2017spatializing" role="doc-biblioref">[2]</a></span>. This study assembles a balanced 15-year panel (2010–2024) of official meter-based mean domestic electricity consumption per meter (<code>kWh/meter</code>) for all <strong>35,672 Lower Layer Super Output Areas (LSOAs)</strong> in England and Wales, harmonised onto Census 2021 boundaries via ONS exact-fit lookups <span class="citation" data-cites="desnz2025lsoa desnz2026subnational ons2023lsoalookup"><a href="#ref-desnz2025lsoa" role="doc-biblioref">[3]</a>, <a href="#ref-desnz2026subnational" role="doc-biblioref">[4]</a>, <a href="#ref-ons2023lsoalookup" role="doc-biblioref">[5]</a></span>. Combining exploratory spatial data analysis, decomposable inequality indices, spatial Markov chains, Phillips–Sul convergence tests, spatial econometrics, and multiscale geographically weighted regression (MGWR), the study addresses five core research questions:</p>
 <div class="brief-rqs">
 <div class="brief-rq">
-<p><span class="rq-tag">RQ1 · Spatial Structure</span></p>
-<p>Is domestic electricity consumption spatially clustered, and how much inequality lies <strong>within</strong> vs.&nbsp;<strong>between</strong> local authorities?</p>
+<p><span class="rq-tag">RQ1 · Spatial Structure &amp; Inequality</span></p>
+<p>To what extent is per-meter domestic electricity consumption spatially autocorrelated at the LSOA scale, and how does inequality decompose <strong>between regions</strong>, <strong>between local authorities</strong>, and <strong>within local authorities</strong>?</p>
 </div>
 <div class="brief-rq">
-<p><span class="rq-tag">RQ2 · Persistence &amp; Mobility</span></p>
-<p>Do neighbourhoods stay locked in the same rank over time, and does <strong>surrounding neighbourhood context</strong> shape movement?</p>
+<p><span class="rq-tag">RQ2 · Distribution Dynamics &amp; Mobility</span></p>
+<p>Do neighbourhoods maintain persistent relative positions over time, and are upward and downward transitions conditioned by <strong>surrounding neighbourhood context</strong>?</p>
 </div>
 <div class="brief-rq">
-<p><span class="rq-tag">RQ3 · Convergence Clubs</span></p>
-<p>Are places converging toward a national average, or sorting into <strong>separate long-run clubs</strong>?</p>
+<p><span class="rq-tag">RQ3 · Club Convergence</span></p>
+<p>Does small-area consumption exhibit national <span class="math inline">\sigma</span>- or <span class="math inline">\beta</span>-convergence, or do places stratify into <strong>spatially clustered convergence clubs</strong>?</p>
 </div>
 <div class="brief-rq">
-<p><span class="rq-tag">RQ4 · Local Drivers</span></p>
-<p>Do housing, heating fuel, tenure, and efficiency operate uniformly nationwide or at <strong>different spatial scales</strong>?</p>
+<p><span class="rq-tag">RQ4 · Multiscale Spatial Heterogeneity</span></p>
+<p>Do dwelling morphology, heating fuel, tenure, deprivation, and EPC efficiency operate uniformly across England and Wales, or at <strong>distinct spatial bandwidths</strong>?</p>
 </div>
 <div class="brief-rq">
-<p><span class="rq-tag">RQ5 · Shocks &amp; Electrification</span></p>
-<p>Did the 2020 lockdown and 2022 price crisis narrow or widen spatial gaps—and are <strong>heat pumps</strong> visible yet?</p>
+<p><span class="rq-tag">RQ5 · Macro Shocks &amp; Electrification</span></p>
+<p>How did the 2020 COVID-19 lockdown and 2022 energy-price crisis reshape spatial dispersion and rank mobility, and is early <strong>heat-pump electrification</strong> detectable in area trajectories?</p>
 </div>
 </div>
 <hr>
 </section>
-<section id="core-findings-maps-evidence" class="level2">
-<h2 class="anchored" data-anchor-id="core-findings-maps-evidence">2. Core Findings, Maps &amp; Evidence</h2>
-<p>Click any map or chart below to inspect it full-screen.</p>
-<section id="finding-1-the-geography-barely-moved-in-15-years-and-75-of-inequality-lies-inside-councils" class="level3 brief-finding">
-<h3 class="anchored" data-anchor-id="finding-1-the-geography-barely-moved-in-15-years-and-75-of-inequality-lies-inside-councils">Finding 1: The geography barely moved in 15 years — and 75% of inequality lies inside councils</h3>
-<p>Even though mean metered use fell by a fifth (from <strong>4,148</strong> to <strong>3,343 kWh/meter</strong> between 2010 and 2024), the spatial map in 2024 looks virtually identical to 2010. High-use clusters stay anchored in rural, off-gas-grid areas (Cornwall, Devon, Welsh uplands, Lincolnshire, Cumbria), while low-use clusters remain concentrated in inner London, Tyneside/Teesside, and the South Wales valleys. Decomposing the Theil index reveals that <strong>three quarters (75.7%) of all inequality is between neighbourhoods inside the same council</strong>—not between regions (&lt;9%).</p>
+<section id="empirical-findings-maps-literature-justification" class="level2">
+<h2 class="anchored" data-anchor-id="empirical-findings-maps-literature-justification">2. Empirical Findings, Maps &amp; Literature Justification</h2>
+<p>Click any map or figure below to inspect it full-screen.</p>
+<section id="finding-1-persistent-spatial-autocorrelation-dominance-of-within-authority-inequality-rq1" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-1-persistent-spatial-autocorrelation-dominance-of-within-authority-inequality-rq1">Finding 1: Persistent Spatial Autocorrelation &amp; Dominance of Within-Authority Inequality (RQ1)</h3>
+<p>Across all fifteen years, mean meter-weighted electricity consumption fell by <strong>19.4%</strong> (from <strong>4,148</strong> to <strong>3,343 kWh/meter</strong>), yet the spatial structure remained virtually invariant. Global Moran’s <em>I</em> <span class="citation" data-cites="moran1950notes"><a href="#ref-moran1950notes" role="doc-biblioref">[6]</a></span> under row-standardised queen contiguity sits stably at <strong>0.573–0.586</strong> every year (<span class="math inline">p = 0.001</span>, 999 conditional permutations; KNN-8 yields <span class="math inline">I \approx 0.40</span>). False-discovery-rate controlled LISA clusters <span class="citation" data-cites="anselin1995local caldasdecastro2006controlling"><a href="#ref-anselin1995local" role="doc-biblioref">[7]</a>, <a href="#ref-caldasdecastro2006controlling" role="doc-biblioref">[8]</a></span> identify stable high–high concentrations across rural, off-gas-grid territories (Cornwall, Devon, Welsh uplands, Cumbria, Lincolnshire, East Anglia) and low–low clusters in inner London, Tyneside/Teesside, and the South Wales valleys—consistent with documented rural off-grid heating burdens and urban flat/gas-grid morphologies <span class="citation" data-cites="roberts2015fuel bouzarovski2017spatializing"><a href="#ref-bouzarovski2017spatializing" role="doc-biblioref">[2]</a>, <a href="#ref-roberts2015fuel" role="doc-biblioref">[9]</a></span>.</p>
+<p>Exact additive three-level decomposition of the meter-weighted Theil <em>T</em> index <span class="citation" data-cites="theil1967economics shorrocks1980class"><a href="#ref-theil1967economics" role="doc-biblioref">[10]</a>, <a href="#ref-shorrocks1980class" role="doc-biblioref">[11]</a></span> demonstrates that <strong>72.6%–75.7%</strong> of total between-LSOA inequality lies <em>within</em> local authorities (rising over time), while between-region differences account for less than <strong>10%</strong> (8.5% in 2024). Complementing the energy-Gini literature <span class="citation" data-cites="jacobson2005letting"><a href="#ref-jacobson2005letting" role="doc-biblioref">[12]</a></span>, the spatial Gini decomposition <span class="citation" data-cites="rey2013spatial rey2025spatial"><a href="#ref-rey2013spatial" role="doc-biblioref">[13]</a>, <a href="#ref-rey2025spatial" role="doc-biblioref">[14]</a></span> confirms strong spatial polarisation (<span class="math inline">z = 101\text{–}116</span>, <span class="math inline">p = 0.001</span>): contiguous LSOAs differ by <strong>30% less</strong> than random pairs, and within-authority dispersion scales sharply with authority mean consumption (Spearman <span class="math inline">\rho = 0.68\text{–}0.75</span>, CV elasticity <span class="math inline">\approx 2.3\text{–}2.9</span>), reflecting internal polarisation between off-gas rural fringes and gas-heated market towns.</p>
 <div class="bf-metrics">
-<p><span>Moran’s I ≈ 0.58 every year (p = 0.001)</span> <span>Within-LAD inequality: 72.6% → 75.7%</span> <span>Mean use: 4,148 → 3,343 kWh (−19%)</span></p>
+<p><span>Moran’s I = 0.573–0.586 (p = 0.001)</span> <span>Within-LAD Theil share: 72.6% → 75.7%</span> <span>Spatial Gini polarisation: z &gt; 100</span> <span>Mean use: 4,148 → 3,343 kWh/meter</span></p>
 </div>
-<p><a href="figures/esda_map_fj_2015_2024.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="figures/esda_map_fj_2015_2024.png" class="img-fluid" alt="Side-by-side choropleth maps of relative domestic electricity consumption across England and Wales LSOAs in 2015 and 2024 showing nearly identical spatial clustering."></a></p>
-<p><a href="figures/ineq_theil_gini.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="figures/ineq_theil_gini.png" class="img-fluid" alt="Gini and Theil T inequality trends from 2010 to 2024 and nested Theil decomposition showing roughly 75 percent of inequality lies within local authorities."></a></p>
+<p><a href="figures/esda_map_fj_2015_2024.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="figures/esda_map_fj_2015_2024.png" class="img-fluid" alt="Side-by-side choropleth maps of relative domestic electricity consumption across England and Wales LSOAs in 2015 and 2024 using pooled Fisher-Jenks breaks."></a></p>
+<p><a href="figures/ineq_theil_gini.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="figures/ineq_theil_gini.png" class="img-fluid" alt="Gini and meter-weighted Theil T inequality series (2010-2024) and three-level nested Theil decomposition showing roughly 75 percent of inequality lies within local authorities."></a></p>
 </section>
-<section id="finding-2-neighbourhoods-rarely-change-rank-and-neighbours-cut-upward-mobility-in-half" class="level3 brief-finding">
-<h3 class="anchored" data-anchor-id="finding-2-neighbourhoods-rarely-change-rank-and-neighbours-cut-upward-mobility-in-half">Finding 2: Neighbourhoods rarely change rank — and neighbours cut upward mobility in half</h3>
-<p>Out of every 100 neighbourhoods in the lowest-use fifth (<code>Q1</code>), <strong>88</strong> are still there a year later; in the highest-use fifth (<code>Q5</code>), <strong>94</strong> stay put. Crossing from the bottom fifth to the top fifth takes an expected <strong>128 years</strong> (mean first-passage time). Spatial Markov chains prove that <strong>surroundings matter strongly</strong>: a low-use area surrounded by low-use neighbours has only an <strong>8.4%</strong> chance of moving up each year, versus <strong>18.5%</strong> when surrounded by high-use neighbours.</p>
+<section id="finding-2-high-distributional-persistence-spatial-conditioning-of-mobility-rq2" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-2-high-distributional-persistence-spatial-conditioning-of-mobility-rq2">Finding 2: High Distributional Persistence &amp; Spatial Conditioning of Mobility (RQ2)</h3>
+<p>Applying Quah’s distribution-dynamics framework <span class="citation" data-cites="quah1996twin quah1997empirics"><a href="#ref-quah1996twin" role="doc-biblioref">[15]</a>, <a href="#ref-quah1997empirics" role="doc-biblioref">[16]</a></span> over pooled relative-consumption quintiles (320,724 LSOA-year transitions across 2015–2024) reveals severe structural lock-in. Annual staying probabilities are <strong>0.883</strong> in the bottom quintile (<code>Q1</code>, sojourn time <strong>8.6 years</strong>) and <strong>0.939</strong> in the top quintile (<code>Q5</code>, sojourn time <strong>16.5 years</strong>), yielding an expected mean first-passage time of <strong>128 years</strong> from <code>Q1</code> to <code>Q5</code> (and <strong>230 years</strong> at LAD level). Formal Bickenbach–Bode tests <span class="citation" data-cites="bickenbach2003evaluating"><a href="#ref-bickenbach2003evaluating" role="doc-biblioref">[17]</a></span> reject time homogeneity (<span class="math inline">Q = 1,920</span>, <span class="math inline">p &lt; 10^{-10}</span>) as the Shorrocks mobility index <span class="citation" data-cites="shorrocks1978measurement"><a href="#ref-shorrocks1978measurement" role="doc-biblioref">[18]</a></span> jumped from <strong>0.208</strong> (2015–19) to a crisis peak of <strong>0.307</strong> (2021–22), while observed 5-year diagonals (<code>0.85</code> in <code>Q1</code>, <code>0.91</code> in <code>Q5</code>) exceed first-order <span class="math inline">P^5</span> predictions (<code>0.63</code>, <code>0.76</code>), indicating strong higher-order memory.</p>
+<p>Extending to Rey’s spatial Markov chains <span class="citation" data-cites="rey2001spatial"><a href="#ref-rey2001spatial" role="doc-biblioref">[19]</a></span> decisively rejects spatial independence (<span class="math inline">Q = 6,150</span>, <span class="math inline">\text{LR} = 5,715</span>, permutation <span class="math inline">p = 0.01</span> <span class="citation" data-cites="rey2016properties kang2018conditional"><a href="#ref-rey2016properties" role="doc-biblioref">[20]</a>, <a href="#ref-kang2018conditional" role="doc-biblioref">[21]</a></span>). An LSOA in <code>Q1</code> surrounded by <code>Q1</code> neighbours has only an <strong>8.4%</strong> annual probability of moving upward, compared with <strong>18.5%</strong> when surrounded by <code>Q5</code> neighbours; symmetrically, a <code>Q5</code> area surrounded by <code>Q5</code> neighbours drops downward with probability <strong>3.1%</strong> versus <strong>15.5%</strong> when bordered by <code>Q1</code> neighbours. LISA Markov chains and directional rose diagrams <span class="citation" data-cites="rey2011visualizing rey2016space"><a href="#ref-rey2011visualizing" role="doc-biblioref">[22]</a>, <a href="#ref-rey2016space" role="doc-biblioref">[23]</a></span> confirm that <strong>92.1%</strong> of LSOA-years retain their Moran quadrant and co-directional moves with neighbours significantly exceed random expectation (<span class="math inline">p \le 0.002</span>), consistent with sticky local housing stock and shared infrastructure networks.</p>
 <div class="bf-metrics">
-<p><span>Q1 staying prob: 88.3%</span> <span>Q5 staying prob: 93.9%</span> <span>Q1 → Q5 passage time: 128 years</span> <span>Spatial Markov Q = 6,150 (p &lt; 10⁻¹⁰)</span></p>
+<p><span>Q1 / Q5 staying prob: 0.883 / 0.939</span> <span>MFPT Q1 → Q5: 128 years</span> <span>Spatial Markov Q = 6,150 (p &lt; 10⁻¹⁰)</span> <span>Q1 upward move: 8.4% (low lag) vs 18.5% (high lag)</span></p>
 </div>
-<p><a href="figures/markov_spatial_lsoa_extremes.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="figures/markov_spatial_lsoa_extremes.png" class="img-fluid" alt="Spatial Markov transition probability heatmaps for England and Wales LSOAs comparing transitions when neighbours are in the lowest quintile versus the highest quintile."></a></p>
+<p><a href="figures/markov_spatial_lsoa_extremes.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="figures/markov_spatial_lsoa_extremes.png" class="img-fluid" alt="Spatial Markov transition probability matrices for England and Wales LSOAs conditioned on lowest-quintile versus highest-quintile spatial lag."></a></p>
 </section>
-<section id="finding-3-no-national-catching-up-places-split-into-spatially-clustered-clubs" class="level3 brief-finding">
-<h3 class="anchored" data-anchor-id="finding-3-no-national-catching-up-places-split-into-spatially-clustered-clubs">Finding 3: No national catching up — places split into spatially clustered clubs</h3>
-<p>Phillips–Sul convergence tests reject national convergence decisively at every scale (<strong>LAD log <em>t</em> = −52.2</strong>, <strong>LSOA log <em>t</em> = −94.6</strong>). Instead, local authorities sort into <strong>12 ordered clubs</strong> (and MSOAs into <strong>21 clubs</strong>) whose relative trajectories were largely fixed by 2010. Even though the clustering algorithm uses zero geography, the resulting clubs are strongly clustered on the map (<strong>Moran’s <em>I</em> = 0.41–0.55</strong>), profiled primarily by electric/off-gas heating, dwelling size, and affluence.</p>
+<section id="finding-3-rejection-of-national-convergence-spatially-clustered-convergence-clubs-rq3" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-3-rejection-of-national-convergence-spatially-clustered-convergence-clubs-rq3">Finding 3: Rejection of National Convergence &amp; Spatially Clustered Convergence Clubs (RQ3)</h3>
+<p>The Phillips–Sul log <em>t</em> convergence test <span class="citation" data-cites="phillips2007transition phillips2009economic"><a href="#ref-phillips2007transition" role="doc-biblioref">[24]</a>, <a href="#ref-phillips2009economic" role="doc-biblioref">[25]</a></span>—evaluated with Hodrick–Prescott smoothing (<span class="math inline">\lambda = 400</span>) and Newey–West HAC standard errors <span class="citation" data-cites="hodrick1997postwar newey1987simple"><a href="#ref-hodrick1997postwar" role="doc-biblioref">[26]</a>, <a href="#ref-newey1987simple" role="doc-biblioref">[27]</a></span>—decisively rejects global convergence at every geographic scale and time window (<strong>LAD 2010–24:</strong> <span class="math inline">\hat{b} = -1.08, t = -52.2</span>; <strong>pre-shock 2010–19:</strong> <span class="math inline">t = -30.9</span>; <strong>MSOA:</strong> <span class="math inline">t = -67.9</span>; <strong>LSOA:</strong> <span class="math inline">t = -94.6</span>). Cross-sectional dispersion simultaneously widened (<span class="math inline">\sigma</span>-divergence: LSOA CV rose from <strong>0.216</strong> in 2010 to <strong>0.246</strong> in 2024).</p>
+<p>Extending energy club-convergence analyses from provincial and urban scales <span class="citation" data-cites="herrerias2017residential tastan2023club"><a href="#ref-herrerias2017residential" role="doc-biblioref">[28]</a>, <a href="#ref-tastan2023club" role="doc-biblioref">[29]</a></span> down to neighbourhoods, the clustering algorithm partitions LADs into <strong>12 ordered clubs</strong> (and MSOAs into <strong>21 clubs</strong>) whose relative paths were largely fixed by 2010 (club rank Spearman <span class="math inline">\rho = 0.85\text{–}0.98</span> across windows and level/log specifications). Crucially, although clustering is strictly a-spatial, club membership exhibits strong geographic clustering (<strong>Moran’s <em>I</em> = 0.41–0.55</strong>; same-club neighbour link ratios <strong>1.23–1.65×</strong> random expectation, <span class="math inline">p \le 0.023</span>). Ordered-logit profiling <span class="citation" data-cites="mccullagh1980regression"><a href="#ref-mccullagh1980regression" role="doc-biblioref">[30]</a></span> shows club stratification is governed by <strong>electric heating</strong> (<span class="math inline">\text{OR} = 6.39</span> per SD at MSOA level), <strong>household size</strong> (<span class="math inline">3.13</span>), <strong>affluence</strong> (<span class="math inline">2.85</span>), <strong>detached dwellings</strong> (<span class="math inline">2.16</span>), and <strong>off-gas fuel</strong> (<span class="math inline">2.14</span>), whereas private renting (<span class="math inline">0.52</span>) and higher EPC efficiency (<span class="math inline">0.56</span>) characterise lower-consumption clubs.</p>
 <div class="bf-metrics">
-<p><span>National log t = −52.2 (rejected)</span> <span>12 LAD clubs / 21 MSOA clubs</span> <span>Club spatial Moran’s I = 0.55 (MSOA)</span> <span>Electric heating odds ratio: 6.4× per SD</span></p>
+<p><span>Global log t = −52.2 (LAD) / −94.6 (LSOA)</span> <span>12 LAD clubs · 21 MSOA clubs</span> <span>Club Moran’s I = 0.55 (MSOA, p = 0.001)</span> <span>Ordered-logit OR: electric heating 6.39×</span></p>
 </div>
-<p><a href="figures/clubs_map_msoa_full.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img src="figures/clubs_map_msoa_full.png" class="img-fluid" alt="Map of 21 Phillips-Sul domestic electricity convergence clubs across England and Wales MSOAs from 2010 to 2024."></a></p>
+<p><a href="figures/clubs_map_msoa_full.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img src="figures/clubs_map_msoa_full.png" class="img-fluid" alt="Geographic distribution of 21 Phillips-Sul domestic electricity convergence clubs across England and Wales MSOAs (2010-2024)."></a></p>
 </section>
-<section id="finding-4-housing-and-heating-explain-80-of-differences-operating-at-distinct-spatial-scales" class="level3 brief-finding">
-<h3 class="anchored" data-anchor-id="finding-4-housing-and-heating-explain-80-of-differences-operating-at-distinct-spatial-scales">Finding 4: Housing and heating explain ~80% of differences — operating at distinct spatial scales</h3>
-<p>Cross-sectional spatial econometric models explain <strong>~80%</strong> of between-neighbourhood variance, led by electric heating, off-gas heating, dwelling size, and household size. Allowing relationships to vary across space with <strong>Multiscale Geographically Weighted Regression (MGWR)</strong> raises <span class="math inline">R^2</span> to <strong>~0.95</strong> and reveals clear scale separation: age structure acts nationally, off-gas heating and social renting act regionally, while <strong>electric heating and EPC efficiency act locally</strong> (~250 nearest MSOAs). Meanwhile, areas with higher renewable (heat-pump) heating in 2021 have drifted steadily upward since 2010 (<strong>+1.3% per SD</strong>)—the clearest early footprint of heat electrification.</p>
+<section id="finding-4-housing-fuel-determinants-multiscale-heterogeneity-heat-electrification-rq4" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-4-housing-fuel-determinants-multiscale-heterogeneity-heat-electrification-rq4">Finding 4: Housing-Fuel Determinants, Multiscale Heterogeneity &amp; Heat Electrification (RQ4)</h3>
+<p>Across 35,662 LSOAs (2022–24 mean log kWh/meter), 17 VIF-screened covariates from Census 2021, EPC registers <span class="citation" data-cites="mhclg2025epc"><a href="#ref-mhclg2025epc" role="doc-biblioref">[31]</a></span>, IMD, and rural–urban classification explain <strong>~80%</strong> of cross-sectional variance—aligning with dwelling-level demand hierarchies where floor area, dwelling type, household size, and electric heating dominate <span class="citation" data-cites="wyatt2013dwelling huebner2015explaining huebner2016understanding"><a href="#ref-wyatt2013dwelling" role="doc-biblioref">[32]</a>, <a href="#ref-huebner2015explaining" role="doc-biblioref">[33]</a>, <a href="#ref-huebner2016understanding" role="doc-biblioref">[34]</a></span>. Robust Lagrange-multiplier diagnostics <span class="citation" data-cites="anselin1996simple"><a href="#ref-anselin1996simple" role="doc-biblioref">[35]</a></span> favour error-type spatial dependence (<span class="math inline">\text{RLM-error} \gg \text{RLM-lag}</span>), indicating omitted spatially smooth context rather than direct consumption spillovers; Kelejian–Prucha GMM SEM/SDEM estimation <span class="citation" data-cites="kelejian2010specification hallekvega2015slx"><a href="#ref-kelejian2010specification" role="doc-biblioref">[36]</a>, <a href="#ref-hallekvega2015slx" role="doc-biblioref">[37]</a></span> preserves predictor signs and magnitudes.</p>
+<p>Fitting Multiscale Geographically Weighted Regression (MGWR) across all 7,264 MSOAs <span class="citation" data-cites="fotheringham2017multiscale oshan2019mgwr comber2023route"><a href="#ref-fotheringham2017multiscale" role="doc-biblioref">[38]</a>, <a href="#ref-oshan2019mgwr" role="doc-biblioref">[39]</a>, <a href="#ref-comber2023route" role="doc-biblioref">[40]</a></span> raises <span class="math inline">R^2</span> to <strong>~0.95</strong> (reducing <span class="math inline">\text{AIC}_c</span> by 2,500–2,700 over global spatial models) and reveals distinct process scales: age structure acts <strong>nationally</strong>, off-gas heating and social renting act <strong>regionally</strong> (<span class="math inline">\approx 1,389</span> MSOAs), and <strong>electric heating</strong> (<span class="math inline">257</span> MSOAs, 100% significant) and <strong>EPC efficiency</strong> (<span class="math inline">241</span> MSOAs, negative where significant in 40% of MSOAs) act <strong>locally</strong>—echoing the empirical prebound/performance gap between rated EPC efficiency and metered demand <span class="citation" data-cites="sunikkablank2012introducing few2023overprediction feng2025examining"><a href="#ref-sunikkablank2012introducing" role="doc-biblioref">[41]</a>, <a href="#ref-few2023overprediction" role="doc-biblioref">[42]</a>, <a href="#ref-feng2025examining" role="doc-biblioref">[43]</a></span>. In 2010–24 change models, areas with higher 2021 <strong>renewable (heat-pump) heating</strong> drifted steadily upward relative to the national mean (<strong>+1.3% per SD</strong> at a national MGWR bandwidth), capturing early load additions from residential heat electrification <span class="citation" data-cites="love2017addition arvanitopoulos2025decarbonising"><a href="#ref-love2017addition" role="doc-biblioref">[44]</a>, <a href="#ref-arvanitopoulos2025decarbonising" role="doc-biblioref">[45]</a></span>.</p>
 <div class="bf-metrics">
-<p><span>Global R² ≈ 0.80 · MGWR R² ≈ 0.95</span> <span>Electric heating bandwidth: 257 MSOAs (100% sig.)</span> <span>Heat-pump areas: +1.3% per SD (2010–24)</span></p>
+<p><span>Global R² ≈ 0.80 · MGWR R² ≈ 0.95</span> <span>Electric heating bw = 257 MSOAs (100% sig.)</span> <span>EPC efficiency bw = 241 MSOAs (40% sig.)</span> <span>Heat-pump drift: +1.3% per SD (2010–24)</span></p>
 </div>
-<p><a href="figures/xs_mgwr_msoa_y2224_map_share_ch_electric.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5"><img src="figures/xs_mgwr_msoa_y2224_map_share_ch_electric.png" class="img-fluid" alt="MGWR local coefficient map of electric central heating share across England and Wales MSOAs for 2022-2024 showing positive, statistically significant effects everywhere with local intensity variation."></a></p>
+<p><a href="figures/xs_mgwr_msoa_y2224_map_share_ch_electric.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5"><img src="figures/xs_mgwr_msoa_y2224_map_share_ch_electric.png" class="img-fluid" alt="Multiscale GWR local coefficient map for electric central heating share across 7,264 England and Wales MSOAs (2022-2024, adaptive bisquare bandwidth = 257 MSOAs)."></a></p>
 </section>
-<section id="finding-5-covid-19-and-the-2022-price-crisis-shifted-everyone-together-deprived-areas-cut-least" class="level3 brief-finding">
-<h3 class="anchored" data-anchor-id="finding-5-covid-19-and-the-2022-price-crisis-shifted-everyone-together-deprived-areas-cut-least">Finding 5: COVID-19 and the 2022 price crisis shifted everyone together — deprived areas cut least</h3>
-<p>National electricity use rose <strong>+4.9%</strong> in the 2020 lockdown year and fell <strong>−8.8%</strong> in the 2022 price crisis, but Van Kerm mobility decomposition attributes <strong>71–82%</strong> of those moves to common national shifts rather than neighbourhoods swapping rank. During the 2022 price shock, the <strong>least deprived areas cut consumption by 10.0%</strong>, whereas the <strong>most deprived areas cut only 6.8%</strong>—consistent with poorer households already running near essential baselines with little discretionary load left to trim.</p>
+<section id="finding-5-macro-shocks-van-kerm-mobility-decomposition-regressive-compression-rq5" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-5-macro-shocks-van-kerm-mobility-decomposition-regressive-compression-rq5">Finding 5: Macro Shocks, Van Kerm Mobility Decomposition &amp; Regressive Compression (RQ5)</h3>
+<p>Both major disruptions—COVID-19 lockdowns (<strong>+4.9%</strong> E&amp;W meter-weighted mean in 2019→20) and the European energy-price crisis (<strong>−8.8%</strong> in 2021→22)—match national smart-meter evidence from the SERL observatory <span class="citation" data-cites="bahmanyar2020impact zapatawebborn2023impact zapatawebborn2024winter guan2023burden"><a href="#ref-bahmanyar2020impact" role="doc-biblioref">[46]</a>, <a href="#ref-zapatawebborn2023impact" role="doc-biblioref">[47]</a>, <a href="#ref-zapatawebborn2024winter" role="doc-biblioref">[48]</a>, <a href="#ref-guan2023burden" role="doc-biblioref">[49]</a></span>. Applying Van Kerm’s place-mobility decomposition <span class="citation" data-cites="vankerm2004what rey2023place"><a href="#ref-vankerm2004what" role="doc-biblioref">[50]</a>, <a href="#ref-rey2023place" role="doc-biblioref">[51]</a></span> reveals that <strong>71%–82%</strong> of total mobility during 2019–22 stemmed from common national level shifts rather than structural re-ranking; the brief Gini compression (<code>0.121 → 0.115</code> in 2022–23) fully reverted to <code>0.121</code> by 2024.</p>
+<p>Crucially, the 2021→22 reduction followed a monotonic social gradient: <strong>least-deprived LSOAs cut consumption by −10.0%</strong> (highest-consumption quintile <strong>−9.6%</strong>), whereas <strong>most-deprived LSOAs cut only −6.8%</strong> (lowest-consumption quintile <strong>−6.8%</strong>). In 2019→20 lockdowns, the gradient ran in reverse (<strong>+5.9%</strong> in least deprived vs.&nbsp;<strong>+3.5%</strong> in most deprived, reflecting remote-work concentration). Moreover, conditional on baseline level in spatial-error change models, electric-heated areas fell <em>less</em> than gas-heated peers (<strong>+1.8% per SD</strong>), reflecting rigid winter heating load. Consistent with energy-justice scholarship <span class="citation" data-cites="fawcett2024using zapatawebborn2024winter"><a href="#ref-zapatawebborn2024winter" role="doc-biblioref">[48]</a>, <a href="#ref-fawcett2024using" role="doc-biblioref">[52]</a></span>, smaller percentage cuts in deprived neighbourhoods signal constrained discretionary headroom and under-heating risk rather than superior efficiency.</p>
 <div class="bf-metrics">
-<p><span>2020 lockdown: +4.9% E&amp;W</span> <span>2022 crisis: −8.8% E&amp;W</span> <span>Least deprived cut: −10.0% vs.&nbsp;most deprived: −6.8%</span> <span>71–82% of shock mobility = common shift</span></p>
+<p><span>2019→20 shock: +4.9% (+5.9% least vs +3.5% most deprived)</span> <span>2021→22 crisis: −8.8% (−10.0% least vs −6.8% most deprived)</span> <span>Van Kerm common-shift share: 71–82%</span> <span>2024 Gini reverted to 0.121</span></p>
 </div>
-<p><a href="figures/ineq_shock_2022_by_group.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6"><img src="figures/ineq_shock_2022_by_group.png" class="img-fluid" alt="Bar charts comparing 2021 to 2022 domestic electricity consumption percentage changes across consumption quintiles and deprivation quintiles."></a></p>
+<p><a href="figures/ineq_shock_2022_by_group.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6"><img src="figures/ineq_shock_2022_by_group.png" class="img-fluid" alt="Bar charts comparing 2021-2022 percentage change in domestic electricity consumption per meter across consumption quintiles and IMD/WIMD deprivation quintiles."></a></p>
 </section>
 <hr>
 </section>
-<section id="policy-takeaways-caveats" class="level2">
-<h2 class="anchored" data-anchor-id="policy-takeaways-caveats">3. Policy Takeaways &amp; Caveats</h2>
+<section id="policy-implications-methodological-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="policy-implications-methodological-caveats">3. Policy Implications &amp; Methodological Caveats</h2>
 <ul>
-<li><strong>Target neighbourhoods, not whole councils:</strong> With <strong>75.7%</strong> of inequality inside local authorities, council-wide grants and retrofit schemes miss most local variation.</li>
-<li><strong>High use ≠ simple affluence, and low use ≠ efficiency:</strong> Rural off-gas areas show high electricity use driven by electric resistance heating, while low consumption in deprived areas during 2022 likely reflects rationing rather than insulation.</li>
-<li><strong>Ecological caveat:</strong> All results describe <em>neighbourhood averages per meter</em> (not individual households) on non-weather-corrected electricity data, and report spatial associations rather than causal estimates.</li>
+<li><strong>Sub-authority targeting is essential:</strong> Because <strong>75.7%</strong> of inequality resides <em>within</em> local authorities (and nearly a third within MSOAs), council-level allocation of retrofit subsidies or bill relief misses the dominant scale of geographic variation <span class="citation" data-cites="robinson2018getting robinson2019spatially"><a href="#ref-robinson2018getting" role="doc-biblioref">[53]</a>, <a href="#ref-robinson2019spatially" role="doc-biblioref">[54]</a></span>.</li>
+<li><strong>Distinguish structural electric heat from affluence and rationing:</strong> High metered electricity in rural off-gas clusters often reflects inefficient electric resistance heating rather than luxury consumption <span class="citation" data-cites="roberts2015fuel"><a href="#ref-roberts2015fuel" role="doc-biblioref">[9]</a></span>, while low and rigid consumption in deprived urban LSOAs reflects self-rationing and limited curtailment capacity <span class="citation" data-cites="fawcett2024using"><a href="#ref-fawcett2024using" role="doc-biblioref">[52]</a></span>.</li>
+<li><strong>Ecological &amp; measurement caveats:</strong> All estimates describe <em>zonal per-meter means</em>, not household welfare, and are subject to the modifiable areal unit problem (MAUP) <span class="citation" data-cites="openshaw1984modifiable fotheringham1991modifiable"><a href="#ref-openshaw1984modifiable" role="doc-biblioref">[55]</a>, <a href="#ref-fotheringham1991modifiable" role="doc-biblioref">[56]</a></span>. Unlike DESNZ gas statistics, domestic electricity is <strong>not weather-corrected</strong>, and Economy 7, second homes, and communal supplies can create multi-meter or non-resident distortions <span class="citation" data-cites="desnz2026subnational"><a href="#ref-desnz2026subnational" role="doc-biblioref">[4]</a></span>.</li>
 </ul>
 <hr>
 <section id="explore-the-full-technical-study" class="level3 brief-cta">
 <h3 class="anchored" data-anchor-id="explore-the-full-technical-study">Explore the Full Technical Study</h3>
-<p>Ready to dive into the complete academic write-up, mathematical formulations, robustness tests, sensitivity tables, spatial econometric diagnostics, and reproducible Python pipeline?</p>
+<p>View the complete 61-minute research monograph including formal mathematical specifications, full sensitivity and robustness tables (KNN-8, no-split-LSOA, gas comparison, Monte Carlo Phillips–Sul validation), spatial econometric diagnostics, and reproducible Python code.</p>
 <div class="brief-cta-actions">
-<p><a href="index.html" class="btn btn-primary">Open Full Technical Study (61-min read) →</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/energy_inequality/index.qmd" class="btn btn-outline-secondary" target="_blank" rel="noopener">View Page Source (.qmd)</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/energy_inequality" class="btn btn-outline-secondary" target="_blank" rel="noopener">Analysis Pipeline</a></p>
+<p><a href="index.html" class="btn btn-primary">Open Full Technical Study →</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/energy_inequality/index.qmd" class="btn btn-outline-secondary" target="_blank" rel="noopener">View Page Source (.qmd)</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/energy_inequality" class="btn btn-outline-secondary" target="_blank" rel="noopener">Analysis Pipeline</a></p>
 </div>
 </section>
+</section>
+<section id="references" class="level2">
+
+
 
 
 </section>
 
-<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-walker2012fuel" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">G. Walker and R. Day, <span>“Fuel poverty as injustice: Integrating distribution, recognition and procedure in the struggle for affordable warmth,”</span> <em>Energy Policy</em>, vol. 49, pp. 69–75, 2012, doi: <a href="https://doi.org/10.1016/j.enpol.2012.01.044">10.1016/j.enpol.2012.01.044</a>.</div>
+</div>
+<div id="ref-bouzarovski2017spatializing" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">S. Bouzarovski and N. Simcock, <span>“Spatializing energy justice,”</span> <em>Energy Policy</em>, vol. 107, pp. 640–648, 2017, doi: <a href="https://doi.org/10.1016/j.enpol.2017.03.064">10.1016/j.enpol.2017.03.064</a>.</div>
+</div>
+<div id="ref-desnz2025lsoa" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">Department for Energy Security and Net Zero, <span>“Lower and middle super output areas electricity consumption, 2010 to 2024.”</span> Accredited official statistics, GOV.UK, 2025. Available: <a href="https://www.gov.uk/government/statistics/lower-and-middle-super-output-areas-electricity-consumption">https://www.gov.uk/government/statistics/lower-and-middle-super-output-areas-electricity-consumption</a></div>
+</div>
+<div id="ref-desnz2026subnational" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline">Department for Energy Security and Net Zero, <span>“Subnational consumption statistics: Methodology and guidance booklet,”</span> <span>Department for Energy Security and Net Zero</span>, London, July 2026. Available: <a href="https://www.gov.uk/government/publications/regional-energy-data-guidance-note">https://www.gov.uk/government/publications/regional-energy-data-guidance-note</a></div>
+</div>
+<div id="ref-ons2023lsoalookup" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">Office for National Statistics, <span>“<span>LSOA</span> (2011) to <span>LSOA</span> (2021) to local authority district (2022) exact fit lookup for <span>EW</span> (<span>V3</span>).”</span> ONS Open Geography Portal, 2023. Available: <a href="https://www.data.gov.uk/dataset/03a52a27-36e7-4f33-a632-83282faea36f/lsoa-2011-to-lsoa-2021-to-local-authority-district-2022-exact-fit-lookup-for-ew-v3">https://www.data.gov.uk/dataset/03a52a27-36e7-4f33-a632-83282faea36f/lsoa-2011-to-lsoa-2021-to-local-authority-district-2022-exact-fit-lookup-for-ew-v3</a></div>
+</div>
+<div id="ref-moran1950notes" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[6] </div><div class="csl-right-inline">P. A. P. Moran, <span>“Notes on continuous stochastic phenomena,”</span> <em>Biometrika</em>, vol. 37, no. 1–2, pp. 17–23, 1950, doi: <a href="https://doi.org/10.1093/biomet/37.1-2.17">10.1093/biomet/37.1-2.17</a>.</div>
+</div>
+<div id="ref-anselin1995local" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[7] </div><div class="csl-right-inline">L. Anselin, <span>“Local indicators of spatial association—<span>LISA</span>,”</span> <em>Geographical Analysis</em>, vol. 27, no. 2, pp. 93–115, 1995, doi: <a href="https://doi.org/10.1111/j.1538-4632.1995.tb00338.x">10.1111/j.1538-4632.1995.tb00338.x</a>.</div>
+</div>
+<div id="ref-caldasdecastro2006controlling" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[8] </div><div class="csl-right-inline">M. Caldas de Castro and B. H. Singer, <span>“Controlling the false discovery rate: A new application to account for multiple and dependent tests in local statistics of spatial association,”</span> <em>Geographical Analysis</em>, vol. 38, no. 2, pp. 180–208, 2006, doi: <a href="https://doi.org/10.1111/j.0016-7363.2006.00682.x">10.1111/j.0016-7363.2006.00682.x</a>.</div>
+</div>
+<div id="ref-roberts2015fuel" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[9] </div><div class="csl-right-inline">D. Roberts, E. Vera-Toscano, and E. Phimister, <span>“Fuel poverty in the <span>UK</span>: Is there a difference between rural and urban areas?”</span> <em>Energy Policy</em>, vol. 87, pp. 216–223, 2015, doi: <a href="https://doi.org/10.1016/j.enpol.2015.08.034">10.1016/j.enpol.2015.08.034</a>.</div>
+</div>
+<div id="ref-theil1967economics" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[10] </div><div class="csl-right-inline">H. Theil, <em>Economics and information theory</em>. in Studies in mathematical and managerial economics, no. 7. Amsterdam: North-Holland, 1967.</div>
+</div>
+<div id="ref-shorrocks1980class" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[11] </div><div class="csl-right-inline">A. F. Shorrocks, <span>“The class of additively decomposable inequality measures,”</span> <em>Econometrica</em>, vol. 48, no. 3, p. 613, 1980, doi: <a href="https://doi.org/10.2307/1913126">10.2307/1913126</a>.</div>
+</div>
+<div id="ref-jacobson2005letting" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[12] </div><div class="csl-right-inline">A. Jacobson, A. D. Milman, and D. M. Kammen, <span>“Letting the (energy) <span>Gini</span> out of the bottle: Lorenz curves of cumulative electricity consumption and <span>Gini</span> coefficients as metrics of energy distribution and equity,”</span> <em>Energy Policy</em>, vol. 33, no. 14, pp. 1825–1832, 2005, doi: <a href="https://doi.org/10.1016/j.enpol.2004.02.017">10.1016/j.enpol.2004.02.017</a>.</div>
+</div>
+<div id="ref-rey2013spatial" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[13] </div><div class="csl-right-inline">S. J. Rey and R. J. Smith, <span>“A spatial decomposition of the <span>Gini</span> coefficient,”</span> <em>Letters in Spatial and Resource Sciences</em>, vol. 6, no. 2, pp. 55–70, 2013, doi: <a href="https://doi.org/10.1007/s12076-012-0086-z">10.1007/s12076-012-0086-z</a>.</div>
+</div>
+<div id="ref-rey2025spatial" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[14] </div><div class="csl-right-inline">S. Rey, <span>“Spatial inequality,”</span> <em>REGION</em>, vol. 12, no. 1, p. 19, 2025, doi: <a href="https://doi.org/10.18335/region.v12i1.563">10.18335/region.v12i1.563</a>.</div>
+</div>
+<div id="ref-quah1996twin" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[15] </div><div class="csl-right-inline">D. T. Quah, <span>“Twin peaks: Growth and convergence in models of distribution dynamics,”</span> <em>The Economic Journal</em>, vol. 106, no. 437, p. 1045, 1996, doi: <a href="https://doi.org/10.2307/2235377">10.2307/2235377</a>.</div>
+</div>
+<div id="ref-quah1997empirics" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[16] </div><div class="csl-right-inline">D. T. Quah, <span>“Empirics for growth and distribution: Stratification, polarization, and convergence clubs,”</span> <em>Journal of Economic Growth</em>, vol. 2, no. 1, pp. 27–59, 1997, doi: <a href="https://doi.org/10.1023/a:1009781613339">10.1023/a:1009781613339</a>.</div>
+</div>
+<div id="ref-bickenbach2003evaluating" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[17] </div><div class="csl-right-inline">F. Bickenbach and E. Bode, <span>“Evaluating the <span>Markov</span> property in studies of economic convergence,”</span> <em>International Regional Science Review</em>, vol. 26, no. 3, pp. 363–392, 2003, doi: <a href="https://doi.org/10.1177/0160017603253789">10.1177/0160017603253789</a>.</div>
+</div>
+<div id="ref-shorrocks1978measurement" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[18] </div><div class="csl-right-inline">A. F. Shorrocks, <span>“The measurement of mobility,”</span> <em>Econometrica</em>, vol. 46, no. 5, p. 1013, 1978, doi: <a href="https://doi.org/10.2307/1911433">10.2307/1911433</a>.</div>
+</div>
+<div id="ref-rey2001spatial" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[19] </div><div class="csl-right-inline">S. J. Rey, <span>“Spatial empirics for economic growth and convergence,”</span> <em>Geographical Analysis</em>, vol. 33, no. 3, pp. 195–214, 2001, doi: <a href="https://doi.org/10.1111/j.1538-4632.2001.tb00444.x">10.1111/j.1538-4632.2001.tb00444.x</a>.</div>
+</div>
+<div id="ref-rey2016properties" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[20] </div><div class="csl-right-inline">S. J. Rey, W. Kang, and L. Wolf, <span>“The properties of tests for spatial effects in discrete <span>Markov</span> chain models of regional income distribution dynamics,”</span> <em>Journal of Geographical Systems</em>, vol. 18, no. 4, pp. 377–398, 2016, doi: <a href="https://doi.org/10.1007/s10109-016-0234-x">10.1007/s10109-016-0234-x</a>.</div>
+</div>
+<div id="ref-kang2018conditional" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[21] </div><div class="csl-right-inline">W. Kang and S. J. Rey, <span>“Conditional and joint tests for spatial effects in discrete <span>Markov</span> chain models of regional income distribution dynamics,”</span> <em>The Annals of Regional Science</em>, vol. 61, no. 1, pp. 73–93, 2018, doi: <a href="https://doi.org/10.1007/s00168-017-0859-9">10.1007/s00168-017-0859-9</a>.</div>
+</div>
+<div id="ref-rey2011visualizing" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[22] </div><div class="csl-right-inline">S. J. Rey, A. T. Murray, and L. Anselin, <span>“Visualizing regional income distribution dynamics,”</span> <em>Letters in Spatial and Resource Sciences</em>, vol. 4, no. 1, pp. 81–90, 2011, doi: <a href="https://doi.org/10.1007/s12076-010-0048-2">10.1007/s12076-010-0048-2</a>.</div>
+</div>
+<div id="ref-rey2016space" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[23] </div><div class="csl-right-inline">S. J. Rey, <span>“Space–time patterns of rank concordance: Local indicators of mobility association with application to spatial income inequality dynamics,”</span> <em>Annals of the American Association of Geographers</em>, vol. 106, no. 4, pp. 788–803, 2016, doi: <a href="https://doi.org/10.1080/24694452.2016.1151336">10.1080/24694452.2016.1151336</a>.</div>
+</div>
+<div id="ref-phillips2007transition" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[24] </div><div class="csl-right-inline">P. C. B. Phillips and D. Sul, <span>“Transition modeling and econometric convergence tests,”</span> <em>Econometrica</em>, vol. 75, no. 6, pp. 1771–1855, 2007, doi: <a href="https://doi.org/10.1111/j.1468-0262.2007.00811.x">10.1111/j.1468-0262.2007.00811.x</a>.</div>
+</div>
+<div id="ref-phillips2009economic" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[25] </div><div class="csl-right-inline">P. C. B. Phillips and D. Sul, <span>“Economic transition and growth,”</span> <em>Journal of Applied Econometrics</em>, vol. 24, no. 7, pp. 1153–1185, 2009, doi: <a href="https://doi.org/10.1002/jae.1080">10.1002/jae.1080</a>.</div>
+</div>
+<div id="ref-hodrick1997postwar" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[26] </div><div class="csl-right-inline">R. J. Hodrick and E. C. Prescott, <span>“<span class="nocase">Postwar U.S. business cycles</span>: An empirical investigation,”</span> <em>Journal of Money, Credit and Banking</em>, vol. 29, no. 1, pp. 1–16, 1997, doi: <a href="https://doi.org/10.2307/2953682">10.2307/2953682</a>.</div>
+</div>
+<div id="ref-newey1987simple" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[27] </div><div class="csl-right-inline">W. K. Newey and K. D. West, <span>“A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix,”</span> <em>Econometrica</em>, vol. 55, no. 3, pp. 703–708, 1987, doi: <a href="https://doi.org/10.2307/1913610">10.2307/1913610</a>.</div>
+</div>
+<div id="ref-herrerias2017residential" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[28] </div><div class="csl-right-inline">M. J. Herrerias, C. Aller, and J. Ordóñez, <span>“Residential energy consumption: A convergence analysis across <span>Chinese</span> regions,”</span> <em>Energy Economics</em>, vol. 62, pp. 371–381, 2017, doi: <a href="https://doi.org/10.1016/j.eneco.2016.06.006">10.1016/j.eneco.2016.06.006</a>.</div>
+</div>
+<div id="ref-tastan2023club" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[29] </div><div class="csl-right-inline">H. Taştan and H. Yıldız, <span>“Club convergence analysis of city-level electricity consumption in <span>Turkey</span>,”</span> <em>Energy</em>, vol. 265, p. 126295, 2023, doi: <a href="https://doi.org/10.1016/j.energy.2022.126295">10.1016/j.energy.2022.126295</a>.</div>
+</div>
+<div id="ref-mccullagh1980regression" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[30] </div><div class="csl-right-inline">P. McCullagh, <span>“Regression models for ordinal data,”</span> <em>Journal of the Royal Statistical Society: Series B (Methodological)</em>, vol. 42, no. 2, pp. 109–127, 1980, doi: <a href="https://doi.org/10.1111/j.2517-6161.1980.tb01109.x">10.1111/j.2517-6161.1980.tb01109.x</a>.</div>
+</div>
+<div id="ref-mhclg2025epc" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[31] </div><div class="csl-right-inline">Ministry of Housing, Communities and Local Government, <span>“Get energy performance of buildings data.”</span> GOV.UK data service (Energy Performance Certificate register, England and Wales), 2025. Available: <a href="https://get-energy-performance-data.communities.gov.uk/">https://get-energy-performance-data.communities.gov.uk/</a></div>
+</div>
+<div id="ref-wyatt2013dwelling" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[32] </div><div class="csl-right-inline">P. Wyatt, <span>“A dwelling-level investigation into the physical and socio-economic drivers of domestic energy consumption in <span>England</span>,”</span> <em>Energy Policy</em>, vol. 60, pp. 540–549, 2013, doi: <a href="https://doi.org/10.1016/j.enpol.2013.05.037">10.1016/j.enpol.2013.05.037</a>.</div>
+</div>
+<div id="ref-huebner2015explaining" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[33] </div><div class="csl-right-inline">G. M. Huebner, I. Hamilton, Z. Chalabi, D. Shipworth, and T. Oreszczyn, <span>“Explaining domestic energy consumption – the comparative contribution of building factors, socio-demographics, behaviours and attitudes,”</span> <em>Applied Energy</em>, vol. 159, pp. 589–600, 2015, doi: <a href="https://doi.org/10.1016/j.apenergy.2015.09.028">10.1016/j.apenergy.2015.09.028</a>.</div>
+</div>
+<div id="ref-huebner2016understanding" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[34] </div><div class="csl-right-inline">G. Huebner, D. Shipworth, I. Hamilton, Z. Chalabi, and T. Oreszczyn, <span>“Understanding electricity consumption: A comparative contribution of building factors, socio-demographics, appliances, behaviours and attitudes,”</span> <em>Applied Energy</em>, vol. 177, pp. 692–702, 2016, doi: <a href="https://doi.org/10.1016/j.apenergy.2016.04.075">10.1016/j.apenergy.2016.04.075</a>.</div>
+</div>
+<div id="ref-anselin1996simple" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[35] </div><div class="csl-right-inline">L. Anselin, A. K. Bera, R. Florax, and M. J. Yoon, <span>“Simple diagnostic tests for spatial dependence,”</span> <em>Regional Science and Urban Economics</em>, vol. 26, no. 1, pp. 77–104, 1996, doi: <a href="https://doi.org/10.1016/0166-0462(95)02111-6">10.1016/0166-0462(95)02111-6</a>.</div>
+</div>
+<div id="ref-kelejian2010specification" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[36] </div><div class="csl-right-inline">H. H. Kelejian and I. R. Prucha, <span>“Specification and estimation of spatial autoregressive models with autoregressive and heteroskedastic disturbances,”</span> <em>Journal of Econometrics</em>, vol. 157, no. 1, pp. 53–67, 2010, doi: <a href="https://doi.org/10.1016/j.jeconom.2009.10.025">10.1016/j.jeconom.2009.10.025</a>.</div>
+</div>
+<div id="ref-hallekvega2015slx" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[37] </div><div class="csl-right-inline">S. Halleck Vega and J. P. Elhorst, <span>“The <span>SLX</span> model,”</span> <em>Journal of Regional Science</em>, vol. 55, no. 3, pp. 339–363, 2015, doi: <a href="https://doi.org/10.1111/jors.12188">10.1111/jors.12188</a>.</div>
+</div>
+<div id="ref-fotheringham2017multiscale" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[38] </div><div class="csl-right-inline">A. S. Fotheringham, W. Yang, and W. Kang, <span>“Multiscale geographically weighted regression (<span>MGWR</span>),”</span> <em>Annals of the American Association of Geographers</em>, vol. 107, no. 6, pp. 1247–1265, 2017, doi: <a href="https://doi.org/10.1080/24694452.2017.1352480">10.1080/24694452.2017.1352480</a>.</div>
+</div>
+<div id="ref-oshan2019mgwr" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[39] </div><div class="csl-right-inline">T. Oshan, Z. Li, W. Kang, L. Wolf, and A. Fotheringham, <span>“<span class="nocase">mgwr</span>: A <span>Python</span> implementation of multiscale geographically weighted regression for investigating process spatial heterogeneity and scale,”</span> <em>ISPRS International Journal of Geo-Information</em>, vol. 8, no. 6, p. 269, 2019, doi: <a href="https://doi.org/10.3390/ijgi8060269">10.3390/ijgi8060269</a>.</div>
+</div>
+<div id="ref-comber2023route" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[40] </div><div class="csl-right-inline">A. Comber <em>et al.</em>, <span>“A route map for successful applications of geographically weighted regression,”</span> <em>Geographical Analysis</em>, vol. 55, no. 1, pp. 155–178, 2023, doi: <a href="https://doi.org/10.1111/gean.12316">10.1111/gean.12316</a>.</div>
+</div>
+<div id="ref-sunikkablank2012introducing" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[41] </div><div class="csl-right-inline">M. Sunikka-Blank and R. Galvin, <span>“Introducing the prebound effect: The gap between performance and actual energy consumption,”</span> <em>Building Research &amp; Information</em>, vol. 40, no. 3, pp. 260–273, 2012, doi: <a href="https://doi.org/10.1080/09613218.2012.690952">10.1080/09613218.2012.690952</a>.</div>
+</div>
+<div id="ref-few2023overprediction" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[42] </div><div class="csl-right-inline">J. Few <em>et al.</em>, <span>“The over-prediction of energy use by <span>EPCs</span> in <span>Great Britain</span>: A comparison of <span>EPC</span>-modelled and metered primary energy use intensity,”</span> <em>Energy and Buildings</em>, vol. 288, p. 113024, 2023, doi: <a href="https://doi.org/10.1016/j.enbuild.2023.113024">10.1016/j.enbuild.2023.113024</a>.</div>
+</div>
+<div id="ref-feng2025examining" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[43] </div><div class="csl-right-inline">Y. Feng, Y. Miao, and E. Turner, <span>“Examining spatial variations in the relationship between domestic energy consumption and its driving factors using multiscale geographically weighted regression: A case study in <span>Nottingham</span>, <span>England</span>,”</span> <em>Energy, Sustainability and Society</em>, vol. 15, no. 1, 2025, doi: <a href="https://doi.org/10.1186/s13705-025-00523-1">10.1186/s13705-025-00523-1</a>.</div>
+</div>
+<div id="ref-love2017addition" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[44] </div><div class="csl-right-inline">J. Love <em>et al.</em>, <span>“The addition of heat pump electricity load profiles to <span>GB</span> electricity demand: Evidence from a heat pump field trial,”</span> <em>Applied Energy</em>, vol. 204, pp. 332–342, 2017, doi: <a href="https://doi.org/10.1016/j.apenergy.2017.07.026">10.1016/j.apenergy.2017.07.026</a>.</div>
+</div>
+<div id="ref-arvanitopoulos2025decarbonising" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[45] </div><div class="csl-right-inline">T. Arvanitopoulos, C. Wilson, and C. Morton, <span>“Decarbonising residential heating: Local conditions and spatial spillovers driving heat pump uptake,”</span> <em>Energy Policy</em>, vol. 206, p. 114787, 2025, doi: <a href="https://doi.org/10.1016/j.enpol.2025.114787">10.1016/j.enpol.2025.114787</a>.</div>
+</div>
+<div id="ref-bahmanyar2020impact" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[46] </div><div class="csl-right-inline">A. Bahmanyar, A. Estebsari, and D. Ernst, <span>“The impact of different <span>COVID-19</span> containment measures on electricity consumption in <span>Europe</span>,”</span> <em>Energy Research &amp; Social Science</em>, vol. 68, p. 101683, 2020, doi: <a href="https://doi.org/10.1016/j.erss.2020.101683">10.1016/j.erss.2020.101683</a>.</div>
+</div>
+<div id="ref-zapatawebborn2023impact" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[47] </div><div class="csl-right-inline">E. Zapata-Webborn <em>et al.</em>, <span>“The impact of <span>COVID-19</span> on household energy consumption in <span>England</span> and <span>Wales</span> from <span>April</span> 2020 to <span>March</span> 2022,”</span> <em>Energy and Buildings</em>, vol. 297, p. 113428, 2023, doi: <a href="https://doi.org/10.1016/j.enbuild.2023.113428">10.1016/j.enbuild.2023.113428</a>.</div>
+</div>
+<div id="ref-zapatawebborn2024winter" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[48] </div><div class="csl-right-inline">E. Zapata-Webborn <em>et al.</em>, <span>“Winter demand falls as fuel bills rise: Understanding the energy impacts of the cost-of-living crisis on <span>British</span> households,”</span> <em>Energy and Buildings</em>, vol. 305, p. 113869, 2024, doi: <a href="https://doi.org/10.1016/j.enbuild.2023.113869">10.1016/j.enbuild.2023.113869</a>.</div>
+</div>
+<div id="ref-guan2023burden" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[49] </div><div class="csl-right-inline">Y. Guan <em>et al.</em>, <span>“Burden of the global energy price crisis on households,”</span> <em>Nature Energy</em>, vol. 8, no. 3, pp. 304–316, 2023, doi: <a href="https://doi.org/10.1038/s41560-023-01209-8">10.1038/s41560-023-01209-8</a>.</div>
+</div>
+<div id="ref-vankerm2004what" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[50] </div><div class="csl-right-inline">P. Van Kerm, <span>“What lies behind income mobility? Reranking and distributional change in <span>Belgium</span>, <span>Western Germany</span> and the <span>USA</span>,”</span> <em>Economica</em>, vol. 71, no. 282, pp. 223–239, 2004, doi: <a href="https://doi.org/10.1111/j.0013-0427.2004.00367.x">10.1111/j.0013-0427.2004.00367.x</a>.</div>
+</div>
+<div id="ref-rey2023place" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[51] </div><div class="csl-right-inline">S. J. Rey and E. Casimiro Vieyra, <span>“Spatial inequality and place mobility in <span>Mexico</span>: 2000–2015,”</span> <em>Applied Geography</em>, vol. 152, p. 102871, 2023, doi: <a href="https://doi.org/10.1016/j.apgeog.2023.102871">10.1016/j.apgeog.2023.102871</a>.</div>
+</div>
+<div id="ref-fawcett2024using" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[52] </div><div class="csl-right-inline">T. Fawcett, J. Palmer, N. Terry, B. Boardman, and U. Narayan, <span>“Using smart energy meter data to design better policy: Prepayment meter customers, fuel poverty and policy targeting in <span>Great Britain</span>,”</span> <em>Energy Research &amp; Social Science</em>, vol. 116, p. 103666, 2024, doi: <a href="https://doi.org/10.1016/j.erss.2024.103666">10.1016/j.erss.2024.103666</a>.</div>
+</div>
+<div id="ref-robinson2018getting" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[53] </div><div class="csl-right-inline">C. Robinson, S. Bouzarovski, and S. Lindley, <span>“<span>‘Getting the measure of fuel poverty’</span>: The geography of fuel poverty indicators in <span>England</span>,”</span> <em>Energy Research &amp; Social Science</em>, vol. 36, pp. 79–93, 2018, doi: <a href="https://doi.org/10.1016/j.erss.2017.09.035">10.1016/j.erss.2017.09.035</a>.</div>
+</div>
+<div id="ref-robinson2019spatially" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[54] </div><div class="csl-right-inline">C. Robinson, S. Lindley, and S. Bouzarovski, <span>“The spatially varying components of vulnerability to energy poverty,”</span> <em>Annals of the American Association of Geographers</em>, vol. 109, no. 4, pp. 1188–1207, 2019, doi: <a href="https://doi.org/10.1080/24694452.2018.1562872">10.1080/24694452.2018.1562872</a>.</div>
+</div>
+<div id="ref-openshaw1984modifiable" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[55] </div><div class="csl-right-inline">S. Openshaw, <em>The modifiable areal unit problem</em>. in Concepts and techniques in modern geography, no. 38. Norwich: Geo Books, 1984.</div>
+</div>
+<div id="ref-fotheringham1991modifiable" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[56] </div><div class="csl-right-inline">A. S. Fotheringham and D. W. S. Wong, <span>“The modifiable areal unit problem in multivariate statistical analysis,”</span> <em>Environment and Planning A: Economy and Space</em>, vol. 23, no. 7, pp. 1025–1044, 1991, doi: <a href="https://doi.org/10.1068/a231025">10.1068/a231025</a>.</div>
+</div>
+</div></section></div></main> <!-- /main -->
 <script>
 // Project cards in any listing (home "Featured work", Projects page) open in a new tab.
 document.addEventListener("click", function (e) {
