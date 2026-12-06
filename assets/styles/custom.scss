@@ -66,6 +66,14 @@ a.quarto-color-scheme-toggle {
   }
 }
 
+@media (max-width: 991.98px) {
+  // Keep the collapsible dropdown below the top navbar row so the
+  // Search icon and Light/Dark switcher stay pinned at the top right.
+  .navbar-expand-lg .navbar-collapse {
+    order: 1001;
+  }
+}
+
 @media (max-width: 575.98px) {
   .theme-switcher {
     margin-left: 0.45rem;
