@@ -101,6 +101,8 @@ end
 
 function Pandoc(doc)
   if not quarto.doc.is_format("html") then return nil end
+  -- Executive brief pages render their own structured summary layout.
+  if doc.meta.is_brief == true then return nil end
   local summary = doc.meta.summary
   if summary == nil or pandoc.utils.type(summary) ~= "table" then return nil end
 
@@ -135,6 +137,14 @@ function Pandoc(doc)
   if summary.live ~= nil then
     title.content[1].content:insert(pandoc.Span({ pandoc.Str(stringify(summary.live)) },
       pandoc.Attr("", { "es-live" })))
+  end
+  if doc.meta.brief ~= nil then
+    title.content[1].content:insert(pandoc.Link(
+      { pandoc.Str("← Executive Brief") },
+      stringify(doc.meta.brief),
+      "Read the short plain-language summary with key maps and findings",
+      pandoc.Attr("", { "es-brief-link" })
+    ))
   end
 
   table.insert(rows, 1, title)

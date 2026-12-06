@@ -29,7 +29,7 @@ about:
 listing:
   id: featured
   contents:
-    - projects/python/energy_inequality/index.qmd
+    - projects/python/energy_inequality/brief.qmd
     - projects/r/stm_covid/index.qmd
     - projects/python/satellites_overhead/index.qmd
     - projects/r/StrokePredictionModel/index.qmd

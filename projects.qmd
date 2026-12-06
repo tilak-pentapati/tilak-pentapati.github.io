@@ -4,6 +4,8 @@ listing:
   contents: 
     - "projects/python/*/index.qmd"
     - "projects/r/*/index.qmd"
+    - "!projects/python/energy_inequality/index.qmd"
+    - "projects/python/energy_inequality/brief.qmd"
     - "projects/external.yml"
   type: grid
   fields: [image, date, title, reading-time, categories, description]
