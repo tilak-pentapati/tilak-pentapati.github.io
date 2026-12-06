@@ -401,7 +401,6 @@ div.csl-indent {
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations"><span class="header-section-number">6.2</span> Limitations</a></li>
   </ul></li>
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion"><span class="header-section-number">7</span> Conclusion</a></li>
-  <li><a href="#reproducibility" id="toc-reproducibility" class="nav-link" data-scroll-target="#reproducibility">Reproducibility</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/flood_risk_oxford/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-code-links"><h2>Code Links</h2><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/flood_risk_oxford/index.qmd"><i class="bi bi-github"></i>Page source (.qmd)</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/flood_risk_oxford"><i class="bi bi-code-square"></i>Data and analysis pipeline</a></li></ul></div></nav>
@@ -507,7 +506,7 @@ div.csl-indent {
 </div>
 </div>
 </div>
-<div id="project-summary" class="eng-summary" aria-label="Project summary" role="note">
+<div id="project-summary" class="eng-summary" role="note" aria-label="Project summary">
 <div class="es-title">
 <i class="bi bi-clipboard-data" aria-hidden="true"></i>At a glance<a href="brief.html" class="es-brief-link" title="Read the technical brief with key research questions, maps, and cited findings">← Technical Brief</a>
 </div>
@@ -556,15 +555,15 @@ Stack
 Code
 </div>
 <div class="es-value">
-<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/flood_risk_oxford/index.qmd" class="es-code-link" rel="noopener" target="_blank">Page source (.qmd)</a> <span class="es-sep">·</span> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/flood_risk_oxford" class="es-code-link" rel="noopener" target="_blank">Data and analysis pipeline</a>
+<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/flood_risk_oxford/index.qmd" class="es-code-link" target="_blank" rel="noopener">Page source (.qmd)</a> <span class="es-sep">·</span> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/flood_risk_oxford" class="es-code-link" target="_blank" rel="noopener">Data and analysis pipeline</a>
 </div>
 </div>
 </div>
 <div id="setup" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Setup: paths, cached results and table helper</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># All downloads and heavy processing live in prep/ and analysis/ (see the</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Reproducibility section); this page only reads the cached result tables.</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># All downloads and heavy processing live in prep/ and analysis/; this page</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># only reads the cached result tables.</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
@@ -1704,10 +1703,6 @@ Figure&nbsp;10: Left: local Moran clusters of exposure (FDR 5%). Right: bivariat
 <h2 data-number="7" class="anchored" data-anchor-id="conclusion"><span class="header-section-number">7</span> Conclusion</h2>
 <p>About one Oxford resident in eight lives in an area with a 1% or greater annual chance of flooding, from the Thames and Cherwell or from intense rain. The 2025 national maps are consistent with the terrain and with every recorded flood since 1977. By the 2050s, under central climate projections, exposure grows by more than a third, mostly through more frequent flooding of places that already flood. Flood exposure in Oxford is not concentrated in deprived or socially vulnerable neighbourhoods. The river floodplain is mainly home to better-off households, and the most deprived estates are on higher ground. But the most deprived areas’ exposure, mostly to surface water, grows fastest under climate change, and eight neighbourhoods already combine high exposure with high vulnerability. Policy should look beyond the Thames: surface-water risk in the south-east and north of the city is where flood risk and social disadvantage most clearly meet. Future work should add building heights and floor levels to separate exposure from likely internal flooding, use the property-level NaFRA2 counts once released for small areas, and test the higher climate allowances.</p>
 </section>
-<section id="reproducibility" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="reproducibility">Reproducibility</h2>
-<p>The full pipeline is in this project’s folder: <code>prep/00_fetch_raw.py</code> downloads every input through public APIs, <code>prep/01_build.py</code> builds the analysis layers (dissolved flood bands, dasymetric population, relative elevation model, census indicators), <code>analysis/a_analysis.py</code> writes the result tables used on this page and <code>analysis/c_page_figures.py</code> draws the figures. Raw and processed data (about 1 GB) are not stored in the repository.</p>
-</section>
 <section id="references" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="references">References</h2>
 <div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
@@ -2577,8 +2572,8 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
 <span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup</span></span>
 <span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-summary: "Setup: paths, cached results and table helper"</span></span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="co"># All downloads and heavy processing live in prep/ and analysis/ (see the</span></span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Reproducibility section); this page only reads the cached result tables.</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="co"># All downloads and heavy processing live in prep/ and analysis/; this page</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="co"># only reads the cached result tables.</span></span>
 <span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
 <span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
 <span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
@@ -2920,14 +2915,10 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb10-373"><a href="#cb10-373" aria-hidden="true" tabindex="-1"></a>About one Oxford resident in eight lives in an area with a 1% or greater annual chance of flooding, from the Thames and Cherwell or from intense rain. The 2025 national maps are consistent with the terrain and with every recorded flood since 1977. By the 2050s, under central climate projections, exposure grows by more than a third, mostly through more frequent flooding of places that already flood. Flood exposure in Oxford is not concentrated in deprived or socially vulnerable neighbourhoods. The river floodplain is mainly home to better-off households, and the most deprived estates are on higher ground. But the most deprived areas' exposure, mostly to surface water, grows fastest under climate change, and eight neighbourhoods already combine high exposure with high vulnerability. Policy should look beyond the Thames: surface-water risk in the south-east and north of the city is where flood risk and social disadvantage most clearly meet. Future work should add building heights and floor levels to separate exposure from likely internal flooding, use the property-level NaFRA2 counts once released for small areas, and test the higher climate allowances.</span>
 <span id="cb10-374"><a href="#cb10-374" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-375"><a href="#cb10-375" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-376"><a href="#cb10-376" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reproducibility {.unnumbered}</span></span>
+<span id="cb10-376"><a href="#cb10-376" aria-hidden="true" tabindex="-1"></a><span class="fu">## References {.unnumbered}</span></span>
 <span id="cb10-377"><a href="#cb10-377" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-378"><a href="#cb10-378" aria-hidden="true" tabindex="-1"></a>The full pipeline is in this project's folder: <span class="in">`prep/00_fetch_raw.py`</span> downloads every input through public APIs, <span class="in">`prep/01_build.py`</span> builds the analysis layers (dissolved flood bands, dasymetric population, relative elevation model, census indicators), <span class="in">`analysis/a_analysis.py`</span> writes the result tables used on this page and <span class="in">`analysis/c_page_figures.py`</span> draws the figures. Raw and processed data (about 1 GB) are not stored in the repository.</span>
-<span id="cb10-379"><a href="#cb10-379" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-380"><a href="#cb10-380" aria-hidden="true" tabindex="-1"></a><span class="fu">## References {.unnumbered}</span></span>
-<span id="cb10-381"><a href="#cb10-381" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-382"><a href="#cb10-382" aria-hidden="true" tabindex="-1"></a>::: {#refs}</span>
-<span id="cb10-383"><a href="#cb10-383" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb10-378"><a href="#cb10-378" aria-hidden="true" tabindex="-1"></a>::: {#refs}</span>
+<span id="cb10-379"><a href="#cb10-379" aria-hidden="true" tabindex="-1"></a>:::</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
