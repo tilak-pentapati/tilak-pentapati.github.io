@@ -65,4 +65,5 @@ format:
       light: [cosmo, assets/styles/site-navbar-colours.scss, brand, assets/styles/custom.scss]
       dark: [darkly, assets/styles/site-navbar-colours.scss, brand, assets/styles/custom.scss]
     embed-resources: false
+    include-before-body: assets/light-only-tech.html
     include-after-body: assets/listing-links.html
