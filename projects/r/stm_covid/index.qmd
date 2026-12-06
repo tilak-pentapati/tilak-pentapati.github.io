@@ -673,7 +673,8 @@ tmap_arrange(map_fb_r2, map_ab_r2, ncol = 2)
 
 Using the **Adaptive-Bandwidth GWR (`ab_gwr`)**, we extract the local parameter estimates ($\hat{\beta}_{ik}$) and their local standard errors, compute the local $t$-statistics ($t_{ik} = \hat{\beta}_{ik} / \text{SE}(\hat{\beta}_{ik})$), and classify coefficients with $|t_{ik}| > 2$ as statistically significant [@lu2014gwmodel].
 
-```{r fig_gwr_coefs, fig.width=11, fig.height=10, fig.cap="Figure 4.4: Multiple-Map Figure of Adaptive GWR Local Regression Coefficients across England for Overcrowded Housing, Elderly Share, Ethnic Minority Share, and Long-Term Illness."}
+```{r ch9_gwr_extract}
+#| code-summary: "Extract Adaptive GWR local coefficients, t-statistics, and interactive map helper"
 # Attach local coefficients from Adaptive GWR
 nsdf$amb_crowded <- ab_out$crowded_hou
 nsdf$amb_elderly <- ab_out$elderly
@@ -700,6 +701,91 @@ nsdf$sig_elderly <- classify_t(nsdf$t_elderly)
 nsdf$sig_ethnic <- classify_t(nsdf$t_ethnic)
 nsdf$sig_lt_ill <- classify_t(nsdf$t_lt_ill)
 
+# Simplify British National Grid polygons (1.4 km tolerance) and round WGS84 coords
+# to 4 decimal degrees (~11 m) to keep the multi-layer Leaflet HTML under 1.5 MB.
+web_layer <- function(x, ...) {
+  x <- x %>%
+    dplyr::select(...) %>%
+    st_simplify(preserveTopology = TRUE, dTolerance = 1400) %>%
+    st_transform(4326)
+  g <- st_geometry(x)
+  st_geometry(x) <- st_sfc(lapply(g, function(p)
+    structure(rapply(unclass(p), round, how = "replace", digits = 4), class = class(p))),
+    crs = st_crs(g))
+  x
+}
+
+web_basemap <- tm_basemap("Esri.WorldGrayCanvas", group.control = "none")
+web_view <- tm_view(set_view = c(-1.6, 52.8, 6), control.collapse = FALSE)
+```
+
+::: {.panel-tabset}
+
+## Interactive
+
+```{r fig_gwr_coefs_web}
+#| code-summary: "Interactive Leaflet map of Adaptive GWR local coefficients (one radio layer per predictor)"
+#| out-width: "100%"
+#| out-height: "520px"
+gwr_web <- nsdf %>%
+  mutate(
+    lbl_crowd = sprintf("%s (%s): β = %+.1f (t = %+.2f, Local R² = %.2f)",
+                        ctyua19nm, Region, amb_crowded, t_crowded, amb_localR2),
+    lbl_elderly = sprintf("%s (%s): β = %+.1f (t = %+.2f, Local R² = %.2f)",
+                          ctyua19nm, Region, amb_elderly, t_elderly, amb_localR2),
+    lbl_ethnic = sprintf("%s (%s): β = %+.1f (t = %+.2f, Local R² = %.2f)",
+                         ctyua19nm, Region, amb_ethnic, t_ethnic, amb_localR2),
+    lbl_lt = sprintf("%s (%s): β = %+.1f (t = %+.2f, Local R² = %.2f)",
+                     ctyua19nm, Region, amb_lt_ill, t_lt_ill, amb_localR2)
+  ) %>%
+  web_layer(amb_crowded, amb_elderly, amb_ethnic, amb_lt_ill,
+            lbl_crowd, lbl_elderly, lbl_ethnic, lbl_lt)
+
+m_gwr_web <- web_basemap +
+  tm_shape(gwr_web) +
+  tm_polygons(
+    fill = "amb_crowded",
+    fill.scale = tm_scale_continuous(midpoint = 0, values = "-brewer.rd_bu"),
+    fill.legend = tm_legend("β: Overcrowded housing"),
+    fill_alpha = 0.82, col = "white", lwd = 0.35,
+    id = "lbl_crowd", popup = FALSE,
+    group = "Overcrowded housing", group.control = "radio"
+  ) +
+  tm_polygons(
+    fill = "amb_elderly",
+    fill.scale = tm_scale_continuous(midpoint = 0, values = "-brewer.rd_bu"),
+    fill.legend = tm_legend("β: Elderly (65+)"),
+    fill_alpha = 0.82, col = "white", lwd = 0.35,
+    id = "lbl_elderly", popup = FALSE,
+    group = "Elderly (65+)", group.control = "radio"
+  ) +
+  tm_polygons(
+    fill = "amb_ethnic",
+    fill.scale = tm_scale_continuous(midpoint = 0, values = "-brewer.rd_bu"),
+    fill.legend = tm_legend("β: Non-white ethnic"),
+    fill_alpha = 0.82, col = "white", lwd = 0.35,
+    id = "lbl_ethnic", popup = FALSE,
+    group = "Non-white ethnic", group.control = "radio"
+  ) +
+  tm_polygons(
+    fill = "amb_lt_ill",
+    fill.scale = tm_scale_continuous(midpoint = 0, values = "-brewer.rd_bu"),
+    fill.legend = tm_legend("β: Long-term illness"),
+    fill_alpha = 0.82, col = "white", lwd = 0.35,
+    id = "lbl_lt", popup = FALSE,
+    group = "Long-term illness", group.control = "radio"
+  ) +
+  web_view
+
+m_gwr_lf <- tmap_leaflet(m_gwr_web, show = FALSE)
+m_gwr_lf
+```
+
+Use the layer selector (top left) to switch between the four Adaptive GWR local regression coefficients (blue = negative local slope, red = positive local slope); hover or tap any UTLAD to inspect its local $\hat{\beta}$, $t$-statistic, and Local $R^2$.
+
+## Static
+
+```{r fig_gwr_coefs, fig.width=11, fig.height=10, fig.cap="Figure 4.4: Multiple-Map Figure of Adaptive GWR Local Regression Coefficients across England for Overcrowded Housing, Elderly Share, Ethnic Minority Share, and Long-Term Illness."}
 # Create 4-panel map of local coefficients
 m_coef_crowd <- tm_shape(nsdf) +
   tm_fill("amb_crowded", title = "Coef: Crowded", palette = magma(256), style = "cont") +
@@ -723,6 +809,8 @@ m_coef_lt <- tm_shape(nsdf) +
 
 tmap_arrange(m_coef_crowd, m_coef_eld, m_coef_eth, m_coef_lt, ncol = 2, nrow = 2)
 ```
+
+:::
 
 ```{r fig_gwr_sig, fig.width=11, fig.height=10, fig.cap="Figure 4.5: Multiple-Map Figure of Local Statistical Significance (|t| > 2) for Adaptive GWR Coefficients across English UTLADs."}
 sig_pal <- c("Sig. Negative (t < -2)" = "#2b83ba",
@@ -854,16 +942,176 @@ We produce four complementary spatio-temporal visualisations to interrogate the 
 3. **Hovmöller Space-Time Heatmap**: Collapsing populous UTLADs (`Residents > 260,000`) onto the vertical axis against daily time (`date`) on the horizontal axis.
 4. **Empirical Spatial/Temporal Means, Time-Series Decomposition & Temporal Autocorrelation**: Decomposing the daily aggregate series (`frequency = 7`) into trend, weekly seasonal reporting cycles, and random noise.
 
-```{r fig_ch10_weekly_maps, fig.width=12, fig.height=9, fig.cap="Figure 5.1: Spatio-Temporal Evolution of Weekly New COVID-19 Cases per 100,000 Population across English UTLADs during Wave 3."}
+```{r ch10_weekly_prep}
+#| code-summary: "Aggregate weekly Wave-3 rates and export compact table to Observable JS"
 # Create ordered study week label (Week 1 to Week 9 of Wave 3)
 covid19_spt <- covid19_spt %>%
-  mutate(study_week = paste0("W", ceiling(time_index / 7)))
+  mutate(
+    week_num = as.integer(ceiling(time_index / 7)),
+    study_week = paste0("W", week_num)
+  )
 
 daycases_week <- covid19_spt %>%
-  group_by(study_week, ctyua19nm, ctyua19cd, Residents) %>%
+  group_by(week_num, study_week, ctyua19nm, ctyua19cd, Region, lat, Residents) %>%
   summarise(n_daycases = sum(daily_cases, na.rm = TRUE), .groups = "drop") %>%
   mutate(wn_covid19_r = (n_daycases / Residents) * 100000)
 
+week_dates <- covid_long %>%
+  mutate(week_num = as.integer(ceiling(time_index / 7))) %>%
+  group_by(week_num) %>%
+  summarise(
+    start = format(min(date), "%d %b %Y"),
+    end = format(max(date), "%d %b %Y"),
+    days = n_distinct(date),
+    .groups = "drop"
+  ) %>%
+  mutate(range_label = sprintf("Week %d (%s – %s%s)",
+                               week_num, start, end,
+                               ifelse(days < 7, paste0(", ", days, " days"), "")))
+
+weekly_ojs_df <- daycases_week %>%
+  st_drop_geometry() %>%
+  transmute(
+    week = week_num,
+    utla = ctyua19nm,
+    region = Region,
+    lat = round(lat, 2),
+    rate = round(wn_covid19_r, 1)
+  )
+
+ojs_define(
+  weekly_rates = weekly_ojs_df,
+  weekly_meta = week_dates
+)
+```
+
+::: {.panel-tabset}
+
+## Interactive weekly explorer
+
+```{ojs}
+//| code-summary: "Observable JS: prepare weekly rates and summary statistics"
+//| output: false
+wData = transpose(weekly_rates)
+wMeta = transpose(weekly_meta)
+wRegions = ["All England", ...Array.from(new Set(wData.map(d => d.region))).sort()]
+wMaxRate = d3.max(wData, d => d.rate)
+wCurrentMeta = wMeta.find(d => d.week_num === selWeek)
+wWeekAll = wData.filter(d => d.week === selWeek)
+wFiltered = selRegion === "All England" ? wWeekAll : wWeekAll.filter(d => d.region === selRegion)
+wTop = [...wFiltered].sort((a, b) => d3.descending(a.rate, b.rate)).slice(0, 15)
+wMedian = d3.median(wFiltered, d => d.rate)
+wPeak = wTop[0]
+wSouthMean = d3.mean(wWeekAll.filter(d => d.region === "London" || d.region === "South East" || d.region === "East of England"), d => d.rate)
+wNorthMean = d3.mean(wWeekAll.filter(d => d.region === "North West" || d.region === "North East" || d.region === "Yorkshire and The Humber"), d => d.rate)
+```
+
+```{ojs}
+//| code-summary: "Observable JS: week slider and region selector"
+viewof selWeek = Inputs.range([1, 9], {
+  step: 1,
+  value: 5,
+  label: "Wave-3 week"
+})
+viewof selRegion = Inputs.select(wRegions, {
+  label: "Region filter",
+  value: "All England"
+})
+```
+
+```{ojs}
+//| code-summary: "Observable JS: live weekly KPI summary card"
+html`<div class="card my-2" aria-live="polite">
+  <div class="card-body py-2 px-3">
+    <div class="fw-semibold mb-2">${wCurrentMeta.range_label}</div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:0.65rem;" class="small">
+      <div>
+        <div class="text-body-secondary">Median (${selRegion})</div>
+        <div class="fw-semibold">${Math.round(wMedian).toLocaleString()} / 100k</div>
+      </div>
+      <div>
+        <div class="text-body-secondary">Highest UTLAD</div>
+        <div class="fw-semibold">${wPeak.utla} (${Math.round(wPeak.rate).toLocaleString()})</div>
+      </div>
+      <div>
+        <div class="text-body-secondary">London / SE / East mean</div>
+        <div class="fw-semibold">${Math.round(wSouthMean).toLocaleString()} / 100k</div>
+      </div>
+      <div>
+        <div class="text-body-secondary">North (NW / NE / YH) mean</div>
+        <div class="fw-semibold">${Math.round(wNorthMean).toLocaleString()} / 100k</div>
+      </div>
+    </div>
+  </div>
+</div>`
+```
+
+```{ojs}
+//| code-summary: "Observable JS: south-to-north diffusion scatter plot by latitude"
+Plot.plot({
+  width: Math.min(width, 820),
+  height: 300,
+  marginLeft: 56,
+  marginBottom: 42,
+  style: { background: "transparent", color: "inherit" },
+  color: { legend: true, columns: width < 576 ? 2 : 3 },
+  x: { label: "Latitude (°N — South → North across England)", domain: [50.2, 55.4], grid: true },
+  y: { label: "Weekly new cases / 100k", domain: [0, Math.ceil(wMaxRate / 100) * 100], grid: true },
+  marks: [
+    Plot.ruleY([wMedian], { stroke: "currentColor", strokeOpacity: 0.35, strokeDasharray: "4,4" }),
+    Plot.dot(wFiltered, {
+      x: "lat",
+      y: "rate",
+      fill: "region",
+      r: 4.5,
+      fillOpacity: 0.85,
+      stroke: "var(--bs-body-bg)",
+      strokeWidth: 0.8,
+      channels: { UTLAD: "utla", Region: "region", "Cases / 100k": "rate", Latitude: "lat" },
+      tip: true
+    }),
+    Plot.linearRegressionY(wFiltered, {
+      x: "lat",
+      y: "rate",
+      stroke: "currentColor",
+      strokeOpacity: 0.65,
+      ci: 0
+    })
+  ]
+})
+```
+
+```{ojs}
+//| code-summary: "Observable JS: top 15 hardest-hit UTLADs for the selected week"
+Plot.plot({
+  width: Math.min(width, 820),
+  height: 44 + 22 * wTop.length,
+  marginLeft: width < 576 ? 135 : 175,
+  style: { background: "transparent", color: "inherit" },
+  x: { label: "Weekly new cases per 100,000 →", domain: [0, Math.ceil(wMaxRate / 100) * 100], grid: true },
+  y: {
+    label: null,
+    domain: wTop.map(d => d.utla),
+    tickFormat: d => d.length > 22 ? d.slice(0, 21) + "…" : d
+  },
+  marks: [
+    Plot.barX(wTop, {
+      x: "rate",
+      y: "utla",
+      fill: "#1f5a96",
+      channels: { Region: "region", "Cases / 100k": "rate" },
+      tip: true
+    }),
+    Plot.ruleX([0])
+  ]
+})
+```
+
+Drag the **Wave-3 week** slider from Week 1 (early December 2020) to Week 9 (late January 2021) to watch the Alpha surge build in London and the South East (~51°N) before tilting northward into the Midlands and North West (53–55°N), mirroring the significant `lat:time_index` interaction in `nb_m2`. Note that Week 9 covers the final four days of the 60-day window (26–29 January 2021).
+
+## Static weekly maps
+
+```{r fig_ch10_weekly_maps, fig.width=12, fig.height=9, fig.cap="Figure 5.1: Spatio-Temporal Evolution of Weekly New COVID-19 Cases per 100,000 Population across English UTLADs during Wave 3."}
 tm_shape(daycases_week) +
   tm_fill(
     "wn_covid19_r",
@@ -884,6 +1132,8 @@ tm_shape(daycases_week) +
     main.title.size = 1.1
   )
 ```
+
+:::
 
 ```{r fig_ch10_timeseries_highlight, fig.width=11, fig.height=7, fig.cap="Figure 5.2: Time-Series Trajectories of Cumulative Wave-3 COVID-19 Cases per 100,000 for Highest-Incidence UTLADs (> 5,200 per 100,000)."}
 ggplot(data = covid_long, mapping = aes(x = date, y = c_covid19_r, group = ctyua19nm)) +
