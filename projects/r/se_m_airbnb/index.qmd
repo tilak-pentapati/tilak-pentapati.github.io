@@ -547,7 +547,8 @@ cat("Spatial FE R-squared:", round(summary(m2)$r.squared, 4),
 
 We now extract the estimated neighbourhood fixed effects ($\hat{\alpha}_r$) and map them to visualise Madrid's **"Geography of Desirability"**.
 
-```{r fig_spatial_fe_map, fig.width=10, fig.height=6, fig.cap="Figure 3.2: Geography of Desirability in Madrid: Estimated Neighbourhood Fixed Effects (alpha_r) from Model m2."}
+```{r fig_spatial_fe_map_prep}
+#| code-summary: "Extract neighbourhood fixed effects and aggregate onto a lightweight Madrid hex grid for Leaflet"
 # Extract neighbourhood fixed-effect coefficients
 coef_df <- data.frame(
   term = names(m2$coefficients),
@@ -562,6 +563,90 @@ nei.fes <- coef_df %>%
   right_join(mad_abb, by = c("nei" = "neighbourhood")) %>%
   st_as_sf()
 
+# Build a compact hexagonal aggregation (~0.7 km cells) so Leaflet renders
+# listing density, median price, and desirability (alpha_r) smoothly in < 1 MB.
+mad_hex <- st_make_grid(nei.fes, cellsize = 0.007, square = FALSE) %>%
+  st_sf(hex_id = seq_along(.), geometry = .)
+
+hex_stats <- st_join(nei.fes, mad_hex, left = FALSE) %>%
+  st_drop_geometry() %>%
+  group_by(hex_id) %>%
+  summarise(
+    n_listings = n(),
+    median_price = round(median(price_usd, na.rm = TRUE), 0),
+    mean_fe = round(mean(coef, na.rm = TRUE), 3),
+    top_nei = names(sort(table(nei), decreasing = TRUE))[1],
+    .groups = "drop"
+  )
+
+mad_hex_web <- mad_hex %>%
+  inner_join(hex_stats, by = "hex_id") %>%
+  mutate(
+    lbl_cnt = sprintf("%s area: %s listings | median $%s/night",
+                      top_nei, formatC(n_listings, format = "d", big.mark = ","),
+                      formatC(median_price, format = "d", big.mark = ",")),
+    lbl_prc = sprintf("%s area: median $%s/night (%s listings)",
+                      top_nei, formatC(median_price, format = "d", big.mark = ","),
+                      formatC(n_listings, format = "d", big.mark = ",")),
+    lbl_fe = sprintf("%s area: α_r = %+.3f | median $%s/night",
+                     top_nei, ifelse(is.na(mean_fe), 0, mean_fe),
+                     formatC(median_price, format = "d", big.mark = ","))
+  )
+
+g_hex <- st_geometry(mad_hex_web)
+st_geometry(mad_hex_web) <- st_sfc(lapply(g_hex, function(p)
+  structure(rapply(unclass(p), round, how = "replace", digits = 4), class = class(p))),
+  crs = st_crs(g_hex))
+```
+
+::: {.panel-tabset}
+
+## Interactive
+
+```{r fig_spatial_fe_web}
+#| code-summary: "Interactive Leaflet hex map of Madrid listing density, median price, and fixed-effect desirability"
+#| out-width: "100%"
+#| out-height: "500px"
+mad_basemap <- tm_basemap("Esri.WorldGrayCanvas", group.control = "none")
+mad_view <- tm_view(set_view = c(-3.7038, 40.4168, 12), control.collapse = FALSE)
+
+m_mad_web <- mad_basemap +
+  tm_shape(mad_hex_web) +
+  tm_polygons(
+    fill = "mean_fe",
+    fill.scale = tm_scale_continuous(midpoint = 0, values = "-brewer.rd_bu"),
+    fill.legend = tm_legend("Desirability (α_r)"),
+    fill_alpha = 0.82, col = "white", lwd = 0.3,
+    id = "lbl_fe", popup = FALSE,
+    group = "Desirability (α_r)", group.control = "radio"
+  ) +
+  tm_polygons(
+    fill = "median_price",
+    fill.scale = tm_scale_intervals(style = "fisher", n = 5, values = "viridis"),
+    fill.legend = tm_legend("Median price (USD)"),
+    fill_alpha = 0.82, col = "white", lwd = 0.3,
+    id = "lbl_prc", popup = FALSE,
+    group = "Median price (USD)", group.control = "radio"
+  ) +
+  tm_polygons(
+    fill = "n_listings",
+    fill.scale = tm_scale_intervals(style = "fisher", n = 5, values = "matplotlib.magma"),
+    fill.legend = tm_legend("Listings per hex"),
+    fill_alpha = 0.82, col = "white", lwd = 0.3,
+    id = "lbl_cnt", popup = FALSE,
+    group = "Listing density", group.control = "radio"
+  ) +
+  mad_view
+
+m_mad_lf <- tmap_leaflet(m_mad_web, show = FALSE)
+m_mad_lf
+```
+
+Use the layer control (top left) to switch between neighbourhood desirability ($\hat{\alpha}_r$ from `m2`), median nightly price (USD), and listing intensity; hover or tap any hexagon for neighbourhood statistics.
+
+## Static
+
+```{r fig_spatial_fe_map, fig.width=10, fig.height=6, fig.cap="Figure 3.2: Geography of Desirability in Madrid: Estimated Neighbourhood Fixed Effects (alpha_r) from Model m2."}
 # Plot the geography of desirability
 ggplot(nei.fes, aes(color = coef)) +
   geom_sf(size = 0.6, alpha = 0.85) +
@@ -577,6 +662,8 @@ ggplot(nei.fes, aes(color = coef)) +
   )
 ```
 
+:::
+
 **Interpretation (`m2`):**
 Introducing neighbourhood fixed effects isolates *within-neighbourhood* variation, controlling for unobserved time-invariant spatial confounders (such as historic architecture, metro access, and prestige). The structural coefficients remain highly significant (`accommodates` = `r round(coef(m2)["accommodates"], 3)`, `bathrooms` = `r round(coef(m2)["bathrooms"], 3)`, `bedrooms` = `r round(coef(m2)["bedrooms"], 3)`, `beds` = `r round(coef(m2)["beds"], 3)`), and the mapped $\hat{\alpha}_r$ estimates (Figure 3.2) reveal a clear core-periphery and north-south gradient: central and wealthy northern neighbourhoods (*Recoletos*, *Castellana*, *Jerónimos*, *Sol*, *Goya*) command the highest baseline willingness-to-pay, whereas southern working-class neighbourhoods (*San Cristóbal*, *Amposta*, *Entrevías*, *Zofío*) have the lowest baseline intercepts.
 
@@ -586,7 +673,7 @@ Spatial fixed effects (`m2`) allow only the intercept ($\alpha_r$) to vary geogr
 
 $$
 \log(P_i) = \alpha_r + \beta_{r1} Acc_i + \beta_{r2} Bath_i + \beta_{r3} Bedr_i + \beta_{r4} Beds_i + \epsilon_{ri}
-$$
+$$ {#eq-spatial-regimes}
 
 ```{r ch6_m3}
 mad_abb$one <- 1
@@ -678,7 +765,7 @@ We motivate two complementary **Exogenous Spatial Lag (SLX)** models:
 1. **Spatial Lag of Bathrooms (`w_bathrooms`, Model `m4`)**: Following the course framework in Chapter 6, the number of bathrooms in a property serves as a proxy for housing size, build quality, and luxury status. The spatial lag $W \cdot \text{Bath}_i = \sum_j w_{ij} \text{Bath}_j$ measures the average number of bathrooms among the 50 nearest surrounding AirBnb listings. If a property is surrounded by large, high-end apartments, positive neighbourhood status externalities and local market comparables should raise its nightly price even holding its own structural characteristics constant:
    $$
    \log(P_i) = \alpha + \beta_1 Acc_i + \beta_2 Bath_i + \beta_3 Bedr_i + \beta_4 Beds_i + \beta_5 Bath_{\text{lag}-i} + \epsilon_i
-   $$
+   $$ {#eq-slx-lag}
 2. **Spatial Lag of Guest Capacity (`w_accommodates`) & Distance to El Retiro (`km_to_retiro`, Model `m5`)**: In Madrid, proximity to the city's premier green/cultural landmark (`km_to_retiro`) and the surrounding density of large tourist accommodations (`w_accommodates`) alongside `w_bathrooms` capture both local housing prestige and urban centrality externalities.
 
 ```{r ch6_slx_models}

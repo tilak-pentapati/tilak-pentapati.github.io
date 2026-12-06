@@ -647,6 +647,190 @@ dist_summary = dist_summary.sort_values("Residential_Pop_2011", ascending=False)
 dist_summary
 ```
 
+### Interactive LCR Explorer: Map, District Chart & Searchable Table
+
+Explore the 1991–2011 population-change grid, filter all 994 residential LSOAs by Local Authority District, or search and sort the full LSOA table below.
+
+```{python}
+#| code-summary: "Export LSOA residential records to Observable JS for the interactive district explorer"
+lcr_ojs_df = lcr_res[["lsoa11cd", "LADnm", "Pop2011", "Area_ha", "Density"]].copy()
+lcr_ojs_df["Pop2011"] = lcr_ojs_df["Pop2011"].round(0).astype(int)
+lcr_ojs_df["Area_ha"] = lcr_ojs_df["Area_ha"].round(1)
+lcr_ojs_df["Density"] = lcr_ojs_df["Density"].round(1)
+
+ojs_define(lcr_lsoas=lcr_ojs_df)
+```
+
+::: {.panel-tabset}
+
+## Map
+
+```{python}
+#| code-summary: "Interactive Folium map of 1991–2011 1 km population change and LCR district boundaries"
+import folium
+import shapely
+
+def prep_lcr_web(gdf, cols, tol_m=100, prec=0.0005):
+    sub = gdf[cols + ["geometry"]].copy()
+    if tol_m > 0:
+        sub["geometry"] = sub.geometry.simplify(tol_m, preserve_topology=True)
+    sub = sub.to_crs(4326)
+    sub["geometry"] = shapely.set_precision(sub.geometry.values, prec)
+    return sub
+
+m_lcr = folium.Map(
+    location=[53.43, -2.92],
+    zoom_start=10,
+    tiles="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attr="Tiles &copy; Esri"
+)
+
+# 1. 1991-2011 PopChange 1 km grid
+grid_web = prep_lcr_web(pop_grid, ["PopChange"], tol_m=0, prec=0.0005)
+grid_web["PopChange_r"] = grid_web["PopChange"].round(0).astype(int)
+q_breaks = np.quantile(grid_web["PopChange"], [0.20, 0.55, 0.72, 0.88])
+
+def chg_color(v):
+    if v <= q_breaks[0]: return "#d7191c"
+    if v <= q_breaks[1]: return "#fdae61"
+    if v <= q_breaks[2]: return "#ffffbf"
+    if v <= q_breaks[3]: return "#2b83ba"
+    return "#1a9641"
+
+fg_chg = folium.FeatureGroup(name="1991–2011 Pop Change (1 km grid)", show=True)
+folium.GeoJson(
+    grid_web[["PopChange_r", "geometry"]],
+    style_function=lambda f: {
+        "fillColor": chg_color(f["properties"]["PopChange_r"]),
+        "color": "#555555",
+        "weight": 0.35,
+        "fillOpacity": 0.68
+    },
+    tooltip=folium.GeoJsonTooltip(fields=["PopChange_r"], aliases=["1991–2011 Net Change"])
+).add_to(fg_chg)
+fg_chg.add_to(m_lcr)
+
+# 2. LCR District boundaries
+dist_web = prep_lcr_web(lcr_districts, [c for c in lcr_districts.columns if c != "geometry"][:1], tol_m=150, prec=0.0005)
+fg_dist = folium.FeatureGroup(name="LCR District Boundaries", show=True)
+folium.GeoJson(
+    dist_web,
+    style_function=lambda _: {"fillColor": "none", "color": "#1a1a1a", "weight": 1.8}
+).add_to(fg_dist)
+fg_dist.add_to(m_lcr)
+
+# 3. High-density workplace clusters (Density > 51 & WorkPop > 250)
+wp_hi_web = prep_lcr_web(lcr_wp[(lcr_wp["Density"] > 51) & (lcr_wp["WorkPop"] > 250)], ["WorkPop", "Density", "SocGrade"], tol_m=60, prec=0.0005)
+wp_hi_web["Density"] = wp_hi_web["Density"].round(1)
+fg_wp = folium.FeatureGroup(name="High-Density Workplace Clusters", show=False)
+folium.GeoJson(
+    wp_hi_web,
+    style_function=lambda _: {"fillColor": "#e31a1c", "color": "#800026", "weight": 0.8, "fillOpacity": 0.65},
+    tooltip=folium.GeoJsonTooltip(fields=["WorkPop", "Density", "SocGrade"], aliases=["Workers", "Workers/ha", "Social Grade"])
+).add_to(fg_wp)
+fg_wp.add_to(m_lcr)
+
+folium.LayerControl(collapsed=False).add_to(m_lcr)
+m_lcr
+```
+
+Hover over any $1\text{ km}$ cell to read its 1991–2011 net population change (red = decline, green/blue = growth), or toggle **High-Density Workplace Clusters** to overlay the primary employment hubs.
+
+## Chart
+
+```{ojs}
+//| code-summary: "Observable JS: filter LSOAs by district and rank top neighbourhoods"
+//| output: false
+lcrRows = transpose(lcr_lsoas)
+lcrDistricts = ["All LCR (6 districts)", ...Array.from(new Set(lcrRows.map(d => d.LADnm))).sort()]
+lcrSub = selLcrDist === "All LCR (6 districts)" ? lcrRows : lcrRows.filter(d => d.LADnm === selLcrDist)
+lcrMetricKey = selLcrMetric === "Density (persons/ha)" ? "Density" : "Pop2011"
+lcrTop = [...lcrSub].sort((a, b) => d3.descending(a[lcrMetricKey], b[lcrMetricKey])).slice(0, 15)
+lcrTotalPop = d3.sum(lcrSub, d => d.Pop2011)
+lcrMedDens = d3.median(lcrSub, d => d.Density)
+```
+
+```{ojs}
+//| code-summary: "Observable JS: district and metric controls"
+viewof selLcrDist = Inputs.select(lcrDistricts, { label: "District", value: "All LCR (6 districts)" })
+viewof selLcrMetric = Inputs.radio(["Density (persons/ha)", "2011 Population"], { label: "Rank by", value: "Density (persons/ha)" })
+```
+
+```{ojs}
+//| code-summary: "Observable JS: live district KPI readout"
+html`<div class="card my-2" aria-live="polite">
+  <div class="card-body py-2 px-3">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:0.65rem;" class="small">
+      <div>
+        <div class="text-body-secondary">LSOAs</div>
+        <div class="fw-semibold">${lcrSub.length.toLocaleString()}</div>
+      </div>
+      <div>
+        <div class="text-body-secondary">2011 Residents</div>
+        <div class="fw-semibold text-primary">${lcrTotalPop.toLocaleString()}</div>
+      </div>
+      <div>
+        <div class="text-body-secondary">Median Density</div>
+        <div class="fw-semibold">${lcrMedDens.toFixed(1)} / ha</div>
+      </div>
+      <div>
+        <div class="text-body-secondary">Highest LSOA</div>
+        <div class="fw-semibold">${lcrTop[0]?.lsoa11cd ?? "—"} (${lcrTop[0] ? lcrTop[0][lcrMetricKey].toLocaleString() : "—"})</div>
+      </div>
+    </div>
+  </div>
+</div>`
+```
+
+```{ojs}
+//| code-summary: "Observable JS: top 15 LSOAs horizontal bar chart"
+Plot.plot({
+  width: Math.min(width, 800),
+  height: 44 + 22 * lcrTop.length,
+  marginLeft: 110,
+  style: { background: "transparent", color: "inherit" },
+  x: { label: selLcrMetric + " →", grid: true },
+  y: { label: null, domain: lcrTop.map(d => d.lsoa11cd) },
+  marks: [
+    Plot.barX(lcrTop, {
+      x: lcrMetricKey,
+      y: "lsoa11cd",
+      fill: "#1b7f79",
+      channels: { District: "LADnm", "2011 Pop": "Pop2011", "Density (p/ha)": "Density", "Area (ha)": "Area_ha" },
+      tip: true
+    }),
+    Plot.ruleX([0])
+  ]
+})
+```
+
+## Table
+
+```{python}
+#| code-summary: "Searchable, sortable DataTable of all LCR residential LSOAs via itables"
+from itables import show
+
+lcr_tbl = lcr_ojs_df.rename(columns={
+    "lsoa11cd": "LSOA Code",
+    "LADnm": "District",
+    "Pop2011": "2011 Residents",
+    "Area_ha": "Area (ha)",
+    "Density": "Density (p/ha)"
+}).sort_values("Density (p/ha)", ascending=False)
+
+show(
+    lcr_tbl,
+    connected=True,
+    showIndex=False,
+    scrollX=True,
+    pageLength=10,
+    classes="display compact",
+    maxBytes=0
+)
+```
+
+:::
+
 ### Key Findings & Methodological Conclusions
 
 1. **Major Employment Hubs:** Daytime employment in the LCR is heavily anchored by major institutional and transport sites, including the **Port of Liverpool**, **Liverpool Docks**, **Liverpool John Lennon Airport**, **Liverpool John Moores University**, and major NHS hospitals (**Arrowe Park**, **Whiston**, **Aintree**, **Broadgreen**, **St Helens**, and **Halton General**).
