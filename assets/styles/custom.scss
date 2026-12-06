@@ -9,6 +9,40 @@ body { font-family: $font-family-sans-serif, system-ui, -apple-system, "Segoe UI
 h1, h2, h3, h4, h5, h6, .title { font-family: $headings-font-family, Georgia, serif; }
 code, pre, kbd, samp { font-family: $font-family-monospace, ui-monospace, Menlo, monospace; }
 
+// Ambient full-viewport sky canvas (Milky Way stars in dark mode, warm sunbeams in light mode).
+#ambient-sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#quarto-content,
+.nav-footer {
+  position: relative;
+  z-index: 1;
+}
+
+// Keep cards and navbar crisp while letting the ambient sky breathe subtly around edges.
+.navbar {
+  background-color: rgba($body-bg, 0.86) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.quarto-grid-item,
+.skill-card {
+  background-color: rgba($body-bg, 0.84) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+@media print {
+  #ambient-sky { display: none !important; }
+}
+
 // Compact navbar with the same height in light and dark (its colours come
 // from site-navbar-colours.scss).
 .navbar {
