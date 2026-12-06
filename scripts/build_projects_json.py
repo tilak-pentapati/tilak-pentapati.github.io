@@ -37,11 +37,13 @@ def site_projects():
         fm = front_matter(qmd)
         meta = read_yaml(qmd.parent / "_metadata.yml")
         summary = meta.get("summary", {})
+        brief = qmd.parent / "brief.qmd"
+        target = brief if brief.exists() else qmd
         yield {
             "id": qmd.parent.name,
             "title": fm["title"],
             "short_title": meta.get("short_title", fm["title"]),
-            "href": qmd.relative_to(ROOT).with_suffix(".html").as_posix(),
+            "href": target.relative_to(ROOT).with_suffix(".html").as_posix(),
             "external": False,
             "date": str(fm.get("date", "")),
             "blurb": summary.get("problem") or fm.get("description", ""),

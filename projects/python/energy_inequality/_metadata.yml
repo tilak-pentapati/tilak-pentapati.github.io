@@ -1,5 +1,6 @@
 # Per-page metadata for this project (kept out of index.qmd so its
 # _freeze/ hash is unaffected). Read by assets/filters/summary-card.lua.
+brief: brief.html
 date-modified: 2026-10-27
 keywords: ["energy inequality", "domestic electricity", "spatial Markov chains", "club convergence", "place mobility", "MGWR", "LSOA", "England and Wales"]
 code-links:

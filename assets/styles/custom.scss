@@ -249,6 +249,182 @@ a.quarto-color-scheme-toggle {
   .es-code-link {
     font-weight: 500;
   }
+
+  .es-brief-link {
+    margin-left: auto;
+    font-family: $font-family-sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.18rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid rgba($primary, 0.45);
+    background: rgba($primary, 0.1);
+    color: $primary;
+    text-decoration: none;
+    white-space: nowrap;
+    &:hover, &:focus-visible {
+      background: $primary;
+      color: $body-bg;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Executive Brief landing pages (projects/*/*/brief.qmd)
+// ---------------------------------------------------------------------------
+.brief-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.85rem 1.1rem;
+  margin: 0 0 1.6rem;
+  border: 1px solid rgba($primary, 0.28);
+  border-left: 4px solid $primary;
+  border-radius: $es-radius;
+  background: rgba($primary, 0.05);
+
+  p { margin: 0; font-size: 0.92rem; }
+}
+
+.brief-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  color: $primary;
+  border: 1px solid rgba($primary, 0.4);
+  background: rgba($primary, 0.1);
+  margin-right: 0.5rem;
+  vertical-align: 0.05rem;
+}
+
+.brief-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.8rem;
+}
+
+.brief-kpi {
+  padding: 0.85rem 0.95rem;
+  border: 1px solid rgba($body-color, 0.12);
+  border-radius: $es-radius;
+  background: rgba($body-bg, 0.86);
+  backdrop-filter: blur(4px);
+
+  p { margin: 0; }
+
+  .bk-num {
+    display: block;
+    font-family: $headings-font-family;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: $primary;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0.25rem;
+  }
+
+  .bk-label {
+    display: block;
+    font-size: 0.8rem;
+    color: $secondary;
+    line-height: 1.35;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .brief-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.brief-rqs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.75rem;
+  margin: 0.8rem 0 1.6rem;
+}
+
+.brief-rq {
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba($body-color, 0.12);
+  border-top: 3px solid $primary;
+  border-radius: $es-radius;
+  background: rgba($body-bg, 0.86);
+
+  p { margin: 0; font-size: 0.9rem; line-height: 1.48; }
+
+  .rq-tag {
+    display: inline-block;
+    font-family: $font-family-monospace;
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: $primary;
+    margin-bottom: 0.3rem;
+  }
+}
+
+.brief-finding {
+  padding: 1.15rem 1.25rem;
+  margin: 1.25rem 0;
+  border: 1px solid rgba($body-color, 0.12);
+  border-radius: $es-radius;
+  background: rgba($body-bg, 0.88);
+  backdrop-filter: blur(4px);
+
+  h3 {
+    margin-top: 0;
+    font-size: 1.15rem;
+  }
+
+  .bf-metrics {
+    p {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.5rem 0 0.9rem;
+    }
+
+    span {
+      font-family: $font-family-monospace;
+      font-size: 0.78rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba($primary, 0.32);
+      background: rgba($primary, 0.08);
+    }
+  }
+
+  img {
+    border-radius: 0.4rem;
+    border: 1px solid rgba($body-color, 0.08);
+    background: #ffffff;
+  }
+}
+
+.brief-cta {
+  padding: 1.35rem 1.5rem;
+  margin: 2rem 0 1rem;
+  border: 1px solid rgba($primary, 0.35);
+  border-left: 4px solid $primary;
+  border-radius: $es-radius;
+  background: rgba($primary, 0.06);
+
+  h3 { margin-top: 0; margin-bottom: 0.4rem; font-size: 1.18rem; }
+  p { margin-bottom: 0.9rem; font-size: 0.94rem; }
+
+  .brief-cta-actions p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin: 0;
+  }
 }
 
 // ---------------------------------------------------------------------------

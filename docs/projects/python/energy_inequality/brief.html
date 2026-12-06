@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jay Tilak Pentapati">
+<meta name="dcterms.date" content="2024-09-01">
+<meta name="keywords" content="energy inequality, domestic electricity, spatial Markov chains, club convergence, place mobility, MGWR, LSOA, England and Wales">
+<meta name="description" content="A neighbourhood-scale study of 35,672 LSOAs over fifteen years: spatial clustering, inequality decomposition, spatial Markov chains, place-mobility decomposition, Phillips–Sul convergence clubs and multiscale geographically weighted models of what drives domestic electricity use per meter.">
+
+<title>Spatial Inequality and Distribution Dynamics of Domestic Electricity Consumption in England and Wales, 2010–2024 – Jay Tilak Pentapati</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../favicon-iso.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-168a0324ff7a238321a97431c880757d.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-b14850139e038ac73abebfa6293ab03f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-20dd54d35d8f8cc1c0513a39a3affe46.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-b14850139e038ac73abebfa6293ab03f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Spatial Inequality and Distribution Dynamics of Domestic Electricity Consumption in England and Wales, 2010–2024 – Jay Tilak Pentapati">
+<meta property="og:description" content="A neighbourhood-scale study of 35,672 LSOAs over fifteen years: spatial clustering, inequality decomposition, spatial Markov chains, place-mobility decomposition, Phillips–Sul convergence clubs and multiscale geographically weighted models of what drives domestic electricity use per meter.">
+<meta property="og:image" content="https://tilak-pentapati.github.io/projects/python/energy_inequality/thumbnail.svg">
+<meta property="og:site_name" content="Jay Tilak Pentapati">
+<meta name="twitter:title" content="Spatial Inequality and Distribution Dynamics of Domestic Electricity Consumption in England and Wales, 2010–2024 – Jay Tilak Pentapati">
+<meta name="twitter:description" content="A neighbourhood-scale study of 35,672 LSOAs over fifteen years: spatial clustering, inequality decomposition, spatial Markov chains, place-mobility decomposition, Phillips–Sul convergence clubs and multiscale geographically weighted models of what drives domestic electricity use per meter.">
+<meta name="twitter:image" content="https://tilak-pentapati.github.io/projects/python/energy_inequality/thumbnail.svg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../../assets/logo/iso-mark-light.svg" alt="Isometric circle logo" class="navbar-logo light-content">
+    <img src="../../../assets/logo/iso-mark-dark.svg" alt="Isometric circle logo" class="navbar-logo dark-content">
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#what-this-project-investigates" id="toc-what-this-project-investigates" class="nav-link active" data-scroll-target="#what-this-project-investigates">1. What This Project Investigates</a></li>
+  <li><a href="#core-findings-maps-evidence" id="toc-core-findings-maps-evidence" class="nav-link" data-scroll-target="#core-findings-maps-evidence">2. Core Findings, Maps &amp; Evidence</a></li>
+  <li><a href="#policy-takeaways-caveats" id="toc-policy-takeaways-caveats" class="nav-link" data-scroll-target="#policy-takeaways-caveats">3. Policy Takeaways &amp; Caveats</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/energy_inequality/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-code-links"><h2>Code Links</h2><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/energy_inequality/index.qmd"><i class="bi bi-github"></i>Page source (.qmd)</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/energy_inequality"><i class="bi bi-code-square"></i>Data and analysis pipeline</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Spatial Inequality and Distribution Dynamics of Domestic Electricity Consumption in England and Wales, 2010–2024</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">Python</div>
+    <div class="quarto-category">Spatial Analysis</div>
+    <div class="quarto-category">Spatial Econometrics</div>
+    <div class="quarto-category">Energy</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    A neighbourhood-scale study of 35,672 LSOAs over fifteen years: spatial clustering, inequality decomposition, spatial Markov chains, place-mobility decomposition, Phillips–Sul convergence clubs and multiscale geographically weighted models of what drives domestic electricity use per meter.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p><a href="https://tilak-pentapati.github.io">Jay Tilak Pentapati</a> </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">September 1, 2024</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">October 27, 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+<div>
+  <div class="keywords">
+    <div class="block-title">Keywords</div>
+    <p>energy inequality, domestic electricity, spatial Markov chains, club convergence, place mobility, MGWR, LSOA, England and Wales</p>
+  </div>
+</div>
+
+</header>
+
+
+<div class="brief-banner">
+<div>
+<p><span class="brief-badge">Executive Brief</span> Plain-language summary of research questions, maps, and key findings (3-min read).</p>
+</div>
+<p><a href="index.html" class="btn btn-primary btn-sm">Read Full Technical Study →</a></p>
+</div>
+<div class="brief-kpis" role="region" aria-label="Headline study metrics">
+<div class="brief-kpi">
+<p><span class="bk-num">35,672</span> <span class="bk-label">Neighbourhoods (LSOAs) tracked across 15 years (2010–2024)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">75.7%</span> <span class="bk-label">Of total inequality sits <em>within</em> the same local authority</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">88–94%</span> <span class="bk-label">1-year probability of staying in the bottom or top quintile</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">80% → 95%</span> <span class="bk-label">Variance explained by housing &amp; heating (global → local MGWR)</span></p>
+</div>
+</div>
+<section id="what-this-project-investigates" class="level2">
+<h2 class="anchored" data-anchor-id="what-this-project-investigates">1. What This Project Investigates</h2>
+<p>Household electricity bills vary dramatically across England and Wales, yet small-area energy studies have mostly relied on single-year snapshots. This study builds a balanced 15-year panel (2010–2024) of official meter-based domestic electricity consumption across every small neighbourhood (LSOA, ~1,000–3,000 residents) in England and Wales—spanning COVID-19 lockdowns, the 2022 energy-price crisis, and early heat-pump adoption.</p>
+<div class="brief-rqs">
+<div class="brief-rq">
+<p><span class="rq-tag">RQ1 · Spatial Structure</span></p>
+<p>Is domestic electricity consumption spatially clustered, and how much inequality lies <strong>within</strong> vs.&nbsp;<strong>between</strong> local authorities?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ2 · Persistence &amp; Mobility</span></p>
+<p>Do neighbourhoods stay locked in the same rank over time, and does <strong>surrounding neighbourhood context</strong> shape movement?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ3 · Convergence Clubs</span></p>
+<p>Are places converging toward a national average, or sorting into <strong>separate long-run clubs</strong>?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ4 · Local Drivers</span></p>
+<p>Do housing, heating fuel, tenure, and efficiency operate uniformly nationwide or at <strong>different spatial scales</strong>?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ5 · Shocks &amp; Electrification</span></p>
+<p>Did the 2020 lockdown and 2022 price crisis narrow or widen spatial gaps—and are <strong>heat pumps</strong> visible yet?</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="core-findings-maps-evidence" class="level2">
+<h2 class="anchored" data-anchor-id="core-findings-maps-evidence">2. Core Findings, Maps &amp; Evidence</h2>
+<p>Click any map or chart below to inspect it full-screen.</p>
+<section id="finding-1-the-geography-barely-moved-in-15-years-and-75-of-inequality-lies-inside-councils" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-1-the-geography-barely-moved-in-15-years-and-75-of-inequality-lies-inside-councils">Finding 1: The geography barely moved in 15 years — and 75% of inequality lies inside councils</h3>
+<p>Even though mean metered use fell by a fifth (from <strong>4,148</strong> to <strong>3,343 kWh/meter</strong> between 2010 and 2024), the spatial map in 2024 looks virtually identical to 2010. High-use clusters stay anchored in rural, off-gas-grid areas (Cornwall, Devon, Welsh uplands, Lincolnshire, Cumbria), while low-use clusters remain concentrated in inner London, Tyneside/Teesside, and the South Wales valleys. Decomposing the Theil index reveals that <strong>three quarters (75.7%) of all inequality is between neighbourhoods inside the same council</strong>—not between regions (&lt;9%).</p>
+<div class="bf-metrics">
+<p><span>Moran’s I ≈ 0.58 every year (p = 0.001)</span> <span>Within-LAD inequality: 72.6% → 75.7%</span> <span>Mean use: 4,148 → 3,343 kWh (−19%)</span></p>
+</div>
+<p><a href="figures/esda_map_fj_2015_2024.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="figures/esda_map_fj_2015_2024.png" class="img-fluid" alt="Side-by-side choropleth maps of relative domestic electricity consumption across England and Wales LSOAs in 2015 and 2024 showing nearly identical spatial clustering."></a></p>
+<p><a href="figures/ineq_theil_gini.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="figures/ineq_theil_gini.png" class="img-fluid" alt="Gini and Theil T inequality trends from 2010 to 2024 and nested Theil decomposition showing roughly 75 percent of inequality lies within local authorities."></a></p>
+</section>
+<section id="finding-2-neighbourhoods-rarely-change-rank-and-neighbours-cut-upward-mobility-in-half" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-2-neighbourhoods-rarely-change-rank-and-neighbours-cut-upward-mobility-in-half">Finding 2: Neighbourhoods rarely change rank — and neighbours cut upward mobility in half</h3>
+<p>Out of every 100 neighbourhoods in the lowest-use fifth (<code>Q1</code>), <strong>88</strong> are still there a year later; in the highest-use fifth (<code>Q5</code>), <strong>94</strong> stay put. Crossing from the bottom fifth to the top fifth takes an expected <strong>128 years</strong> (mean first-passage time). Spatial Markov chains prove that <strong>surroundings matter strongly</strong>: a low-use area surrounded by low-use neighbours has only an <strong>8.4%</strong> chance of moving up each year, versus <strong>18.5%</strong> when surrounded by high-use neighbours.</p>
+<div class="bf-metrics">
+<p><span>Q1 staying prob: 88.3%</span> <span>Q5 staying prob: 93.9%</span> <span>Q1 → Q5 passage time: 128 years</span> <span>Spatial Markov Q = 6,150 (p &lt; 10⁻¹⁰)</span></p>
+</div>
+<p><a href="figures/markov_spatial_lsoa_extremes.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="figures/markov_spatial_lsoa_extremes.png" class="img-fluid" alt="Spatial Markov transition probability heatmaps for England and Wales LSOAs comparing transitions when neighbours are in the lowest quintile versus the highest quintile."></a></p>
+</section>
+<section id="finding-3-no-national-catching-up-places-split-into-spatially-clustered-clubs" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-3-no-national-catching-up-places-split-into-spatially-clustered-clubs">Finding 3: No national catching up — places split into spatially clustered clubs</h3>
+<p>Phillips–Sul convergence tests reject national convergence decisively at every scale (<strong>LAD log <em>t</em> = −52.2</strong>, <strong>LSOA log <em>t</em> = −94.6</strong>). Instead, local authorities sort into <strong>12 ordered clubs</strong> (and MSOAs into <strong>21 clubs</strong>) whose relative trajectories were largely fixed by 2010. Even though the clustering algorithm uses zero geography, the resulting clubs are strongly clustered on the map (<strong>Moran’s <em>I</em> = 0.41–0.55</strong>), profiled primarily by electric/off-gas heating, dwelling size, and affluence.</p>
+<div class="bf-metrics">
+<p><span>National log t = −52.2 (rejected)</span> <span>12 LAD clubs / 21 MSOA clubs</span> <span>Club spatial Moran’s I = 0.55 (MSOA)</span> <span>Electric heating odds ratio: 6.4× per SD</span></p>
+</div>
+<p><a href="figures/clubs_map_msoa_full.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img src="figures/clubs_map_msoa_full.png" class="img-fluid" alt="Map of 21 Phillips-Sul domestic electricity convergence clubs across England and Wales MSOAs from 2010 to 2024."></a></p>
+</section>
+<section id="finding-4-housing-and-heating-explain-80-of-differences-operating-at-distinct-spatial-scales" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-4-housing-and-heating-explain-80-of-differences-operating-at-distinct-spatial-scales">Finding 4: Housing and heating explain ~80% of differences — operating at distinct spatial scales</h3>
+<p>Cross-sectional spatial econometric models explain <strong>~80%</strong> of between-neighbourhood variance, led by electric heating, off-gas heating, dwelling size, and household size. Allowing relationships to vary across space with <strong>Multiscale Geographically Weighted Regression (MGWR)</strong> raises <span class="math inline">R^2</span> to <strong>~0.95</strong> and reveals clear scale separation: age structure acts nationally, off-gas heating and social renting act regionally, while <strong>electric heating and EPC efficiency act locally</strong> (~250 nearest MSOAs). Meanwhile, areas with higher renewable (heat-pump) heating in 2021 have drifted steadily upward since 2010 (<strong>+1.3% per SD</strong>)—the clearest early footprint of heat electrification.</p>
+<div class="bf-metrics">
+<p><span>Global R² ≈ 0.80 · MGWR R² ≈ 0.95</span> <span>Electric heating bandwidth: 257 MSOAs (100% sig.)</span> <span>Heat-pump areas: +1.3% per SD (2010–24)</span></p>
+</div>
+<p><a href="figures/xs_mgwr_msoa_y2224_map_share_ch_electric.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5"><img src="figures/xs_mgwr_msoa_y2224_map_share_ch_electric.png" class="img-fluid" alt="MGWR local coefficient map of electric central heating share across England and Wales MSOAs for 2022-2024 showing positive, statistically significant effects everywhere with local intensity variation."></a></p>
+</section>
+<section id="finding-5-covid-19-and-the-2022-price-crisis-shifted-everyone-together-deprived-areas-cut-least" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-5-covid-19-and-the-2022-price-crisis-shifted-everyone-together-deprived-areas-cut-least">Finding 5: COVID-19 and the 2022 price crisis shifted everyone together — deprived areas cut least</h3>
+<p>National electricity use rose <strong>+4.9%</strong> in the 2020 lockdown year and fell <strong>−8.8%</strong> in the 2022 price crisis, but Van Kerm mobility decomposition attributes <strong>71–82%</strong> of those moves to common national shifts rather than neighbourhoods swapping rank. During the 2022 price shock, the <strong>least deprived areas cut consumption by 10.0%</strong>, whereas the <strong>most deprived areas cut only 6.8%</strong>—consistent with poorer households already running near essential baselines with little discretionary load left to trim.</p>
+<div class="bf-metrics">
+<p><span>2020 lockdown: +4.9% E&amp;W</span> <span>2022 crisis: −8.8% E&amp;W</span> <span>Least deprived cut: −10.0% vs.&nbsp;most deprived: −6.8%</span> <span>71–82% of shock mobility = common shift</span></p>
+</div>
+<p><a href="figures/ineq_shock_2022_by_group.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6"><img src="figures/ineq_shock_2022_by_group.png" class="img-fluid" alt="Bar charts comparing 2021 to 2022 domestic electricity consumption percentage changes across consumption quintiles and deprivation quintiles."></a></p>
+</section>
+<hr>
+</section>
+<section id="policy-takeaways-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="policy-takeaways-caveats">3. Policy Takeaways &amp; Caveats</h2>
+<ul>
+<li><strong>Target neighbourhoods, not whole councils:</strong> With <strong>75.7%</strong> of inequality inside local authorities, council-wide grants and retrofit schemes miss most local variation.</li>
+<li><strong>High use ≠ simple affluence, and low use ≠ efficiency:</strong> Rural off-gas areas show high electricity use driven by electric resistance heating, while low consumption in deprived areas during 2022 likely reflects rationing rather than insulation.</li>
+<li><strong>Ecological caveat:</strong> All results describe <em>neighbourhood averages per meter</em> (not individual households) on non-weather-corrected electricity data, and report spatial associations rather than causal estimates.</li>
+</ul>
+<hr>
+<section id="explore-the-full-technical-study" class="level3 brief-cta">
+<h3 class="anchored" data-anchor-id="explore-the-full-technical-study">Explore the Full Technical Study</h3>
+<p>Ready to dive into the complete academic write-up, mathematical formulations, robustness tests, sensitivity tables, spatial econometric diagnostics, and reproducible Python pipeline?</p>
+<div class="brief-cta-actions">
+<p><a href="index.html" class="btn btn-primary">Open Full Technical Study (61-min read) →</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/energy_inequality/index.qmd" class="btn btn-outline-secondary" target="_blank" rel="noopener">View Page Source (.qmd)</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/energy_inequality" class="btn btn-outline-secondary" target="_blank" rel="noopener">Analysis Pipeline</a></p>
+</div>
+</section>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script>
+// Project cards in any listing (home "Featured work", Projects page) open in a new tab.
+document.addEventListener("click", function (e) {
+  const link = e.target.closest("a[href]");
+  if (link && link.closest(".quarto-listing")) {
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+  }
+});
+
+// Progressive UX enhancements for long technical project pages (zero freeze impact):
+// 1) Wrap bare wide tables in .table-responsive so narrow viewports never overflow.
+// 2) Add a subtle 2px reading progress bar at the top of the viewport.
+document.addEventListener("DOMContentLoaded", function () {
+  var main = document.querySelector("main.content");
+  if (main) {
+    main.querySelectorAll("table").forEach(function (tbl) {
+      if (tbl.closest(".table-responsive, .dt-container, .pagedtable-wrapper, .gt_table")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "table-responsive";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  if (document.getElementById("project-summary")) {
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var update = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+
+  // Replace Quarto's single dark-mode toggle icon with explicit Light / Dark
+  // buttons positioned at the far right of the navbar (right of the search icon).
+  var navContainer = document.querySelector("#quarto-header .navbar-container");
+  if (navContainer && !navContainer.querySelector(".theme-switcher")) {
+    var switcher = document.createElement("div");
+    switcher.className = "theme-switcher";
+    switcher.setAttribute("role", "group");
+    switcher.setAttribute("aria-label", "Color mode");
+
+    var btnLight = document.createElement("button");
+    btnLight.type = "button";
+    btnLight.className = "ts-btn";
+    btnLight.textContent = "Light";
+
+    var btnDark = document.createElement("button");
+    btnDark.type = "button";
+    btnDark.className = "ts-btn";
+    btnDark.textContent = "Dark";
+
+    switcher.appendChild(btnLight);
+    switcher.appendChild(btnDark);
+    navContainer.appendChild(switcher);
+
+    var syncThemeButtons = function () {
+      var dark = document.body.classList.contains("quarto-dark");
+      btnLight.classList.toggle("is-active", !dark);
+      btnDark.classList.toggle("is-active", dark);
+      btnLight.setAttribute("aria-pressed", String(!dark));
+      btnDark.setAttribute("aria-pressed", String(dark));
+    };
+
+    btnLight.addEventListener("click", function () {
+      if (document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+    btnDark.addEventListener("click", function () {
+      if (!document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+
+    new MutationObserver(syncThemeButtons).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+    syncThemeButtons();
+  }
+
+  // Ambient full-viewport background canvas:
+  //   - Dark mode: crisp snow-style / Grok-style drifting white particles
+  //   - Light mode: visible animated topographic elevation contours + warm corner sunlight
+  if (!document.getElementById("ambient-sky")) {
+    var canvas = document.createElement("canvas");
+    canvas.id = "ambient-sky";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(canvas, document.body.firstChild);
+
+    var ctx = canvas.getContext("2d");
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var W = 0, H = 0, dpr = 1;
+    var flakes = [], peaks = [];
+
+    var seed = 7331;
+    var rand = function () {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    var initScene = function () {
+      var areaFactor = Math.min(1.25, Math.max(0.5, (W * H) / (1280 * 800)));
+
+      // Dark mode: uniform snow-style white particles across 3 depth layers
+      var nFlakes = Math.round(145 * areaFactor);
+      flakes = [];
+      for (var i = 0; i < nFlakes; i++) {
+        var tier = rand();
+        var depth = tier < 0.55 ? (0.35 + rand() * 0.3) : (tier < 0.88 ? (0.65 + rand() * 0.35) : (1.0 + rand() * 0.45));
+        flakes.push({
+          x: rand() * W,
+          y: rand() * H,
+          r: 0.65 + depth * 1.45,
+          alpha: Math.min(0.95, 0.25 + depth * 0.52),
+          vy: 0.16 + depth * 0.48,
+          vxBase: (rand() - 0.5) * 0.14,
+          swayAmp: 0.12 + rand() * 0.26,
+          swaySpeed: 0.35 + rand() * 0.75,
+          phase: rand() * Math.PI * 2,
+          twinkleSpeed: 0.6 + rand() * 1.3
+        });
+      }
+
+      // Light mode: organic topographic elevation contour hills framing the viewport
+      var baseScale = Math.min(W, H);
+      peaks = [
+        { cx: 0.08, cy: 0.22, rings: 8, step: baseScale * 0.044, tint: "31,90,150",  p1: 0.4, p2: 1.9, p3: 0.7, spd: 0.14, a1: 0.16, a2: 0.10, a3: 0.05 },
+        { cx: 0.93, cy: 0.18, rings: 9, step: baseScale * 0.046, tint: "27,127,121", p1: 2.1, p2: 0.5, p3: 3.0, spd: 0.12, a1: 0.15, a2: 0.11, a3: 0.05 },
+        { cx: 0.88, cy: 0.84, rings: 8, step: baseScale * 0.048, tint: "31,90,150",  p1: 4.0, p2: 2.7, p3: 1.2, spd: 0.13, a1: 0.18, a2: 0.09, a3: 0.04 },
+        { cx: 0.12, cy: 0.86, rings: 7, step: baseScale * 0.045, tint: "27,127,121", p1: 1.3, p2: 4.2, p3: 2.4, spd: 0.15, a1: 0.14, a2: 0.12, a3: 0.05 },
+        { cx: 0.52, cy: 0.96, rings: 6, step: baseScale * 0.042, tint: "31,90,150",  p1: 3.2, p2: 1.1, p3: 4.5, spd: 0.11, a1: 0.17, a2: 0.08, a3: 0.04 }
+      ];
+    };
+
+    var resize = function () {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initScene();
+    };
+
+    var drawDark = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        if (!reducedMotion) {
+          f.y += f.vy;
+          f.x += f.vxBase + Math.sin(sec * f.swaySpeed + f.phase) * f.swayAmp;
+          if (f.y > H + 6) { f.y = -6; f.x = rand() * W; }
+          if (f.x > W + 6) f.x = -6;
+          if (f.x < -6) f.x = W + 6;
+        }
+        var tw = reducedMotion ? 1 : (0.78 + 0.22 * Math.sin(sec * f.twinkleSpeed + f.phase));
+        var a = f.alpha * tw;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
+        ctx.fill();
+        if (f.r > 1.9) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255," + (a * 0.12).toFixed(3) + ")";
+          ctx.fill();
+        }
+      }
+    };
+
+    var drawLight = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+      var t = reducedMotion ? 0 : sec;
+
+      // Subtle warm daylight wash from the upper-right sky
+      var sunX = W * 0.90;
+      var sunY = -H * 0.05;
+      var maxR = Math.hypot(W, H) * 0.72;
+      var wash = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, maxR);
+      wash.addColorStop(0, "rgba(255, 214, 112, 0.22)");
+      wash.addColorStop(0.35, "rgba(255, 232, 173, 0.10)");
+      wash.addColorStop(0.7, "rgba(186, 216, 245, 0.05)");
+      wash.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, W, H);
+
+      // Animated topographic elevation contour rings (with thicker index contours)
+      var steps = 84;
+      var twoPi = Math.PI * 2;
+      for (var p = 0; p < peaks.length; p++) {
+        var pk = peaks[p];
+        var ox = pk.cx * W + Math.cos(t * pk.spd + pk.p1) * 14;
+        var oy = pk.cy * H + Math.sin(t * pk.spd * 0.85 + pk.p2) * 12;
+
+        for (var k = 1; k <= pk.rings; k++) {
+          var baseR = k * pk.step;
+          var isIndex = (k % 3 === 0);
+          var fade = 1 - (k / (pk.rings + 2)) * 0.35;
+          var alpha = (isIndex ? 0.21 : 0.12) * fade;
+          ctx.beginPath();
+          for (var s = 0; s <= steps; s++) {
+            var th = (s / steps) * twoPi;
+            var deform =
+              1 +
+              pk.a1 * Math.cos(2 * th + pk.p1 + t * pk.spd * 0.7) +
+              pk.a2 * Math.sin(3 * th + pk.p2 - t * pk.spd * 0.55) +
+              pk.a3 * Math.cos(4 * th + pk.p3 + t * pk.spd * 0.45);
+            var rad = baseR * deform;
+            var x = ox + Math.cos(th) * rad;
+            var y = oy + Math.sin(th) * rad;
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = "rgba(" + pk.tint + "," + alpha.toFixed(3) + ")";
+          ctx.lineWidth = isIndex ? 1.35 : 0.85;
+          ctx.stroke();
+        }
+      }
+    };
+
+    var rafId = null;
+    var renderFrame = function (ts) {
+      if (document.body.classList.contains("quarto-dark")) {
+        drawDark(ts);
+      } else {
+        drawLight(ts);
+      }
+      if (!reducedMotion && !document.hidden) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      } else {
+        rafId = null;
+      }
+    };
+
+    var kick = function () {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    resize();
+    kick();
+    window.addEventListener("resize", function () {
+      resize();
+      if (reducedMotion) renderFrame(0);
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && !reducedMotion && rafId === null) kick();
+    });
+    new MutationObserver(function () {
+      if (reducedMotion) renderFrame(0);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+});
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tilak-pentapati\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2023–2026 Jay Tilak Pentapati</p>
+</div>   
+    <div class="nav-footer-center">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/energy_inequality/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
