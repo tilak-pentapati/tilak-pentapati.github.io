@@ -1,0 +1,446 @@
+---
+title: "S&P 500 Market Mode & Factor Analysis: Dimensionality Reduction with PCA"
+description: "High-dimensional time-series analysis and eigen-portfolio construction using PCA to isolate market-wide systemic risk, sector factors and idiosyncratic noise."
+date: "2023-12-30"
+image: pca_Mmode.svg
+categories: [Python, Big Data Analytics, Machine Learning, PCA]
+is_brief: true
+number-sections: false
+toc: true
+toc-depth: 2
+lightbox: true
+format:
+  html:
+    code-tools: false
+---
+
+::: {.brief-banner}
+<div>
+[Technical Brief]{.brief-badge} Structured synthesis of research questions, spectral-decomposition evidence, eigenportfolio structure, and empirical conclusions.
+</div>
+
+[Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
+:::
+
+::: {.brief-kpis role="region" aria-label="Headline study metrics"}
+::: {.brief-kpi}
+[744 × 486]{.bk-num}
+[Balanced daily-return panel (Jul 2014–Jun 2017; 486 equities)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[28.8% → 31.8%]{.bk-num}
+[Variance explained by PC1 Market Mode (raw → standardised)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[PC 4]{.bk-num}
+[Scree elbow separating macro & sector factors from noise]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[226 / 253]{.bk-num}
+[Components for 95% variance (raw vs. standardised PCA)]{.bk-label}
+:::
+:::
+
+## 1. Research Scope & Questions
+
+Estimating and interpreting the $N \times N$ covariance structure of broad equity markets poses a canonical high-dimensional statistical challenge whenever cross-sectional breadth $N$ is comparable to temporal depth $T$ [2], [10]. This study constructs a strictly balanced three-year panel (`2014-07-01` to `2017-06-30`) from S&P 500 daily closing prices: starting from **505** raw ticker symbols (reflecting dual-class shares and index turnover), continuous-coverage filtering removes **19** incomplete constituents (including 2015 corporate spin-offs and mergers such as `PYPL`, `HPE`, `FTV`, and `KHC`), and cross-sectional date alignment yields **745** common trading days across **486** active equities—producing a complete **$744 \times 486$** daily percentage-return matrix ($q = N/T = 0.653$) with zero imputation. Contrasting unnormalised (covariance-matrix) and `StandardScaler`-normalised (correlation-matrix) Principal Component Analysis (PCA) [8], the analysis addresses four core questions:
+
+::: {.brief-rqs}
+::: {.brief-rq}
+[RQ1 · Market Mode & Systemic Risk]{.rq-tag}
+
+What share of cross-sectional daily return variance is captured by the leading principal component ($\text{PC}_1$), and do its eigenvector weights behave as a market-wide collective mode?
+:::
+
+::: {.brief-rq}
+[RQ2 · Sector Eigenportfolios & Factor Cutoff]{.rq-tag}
+
+Where does the eigenvalue spectrum separate systematic macro-sector co-movement from idiosyncratic noise, and do sub-leading eigenvectors recover interpretable sector spreads?
+:::
+
+::: {.brief-rq}
+[RQ3 · Covariance vs. Correlation Scaling]{.rq-tag}
+
+How does equalising cross-sectional volatility via $Z$-score standardisation alter the leading factor share, scree inflection, and cumulative variance profile relative to raw covariance PCA?
+:::
+
+::: {.brief-rq}
+[RQ4 · Tail Dimensionality & Spectral Denoising]{.rq-tag}
+
+How many orthogonal components are required to reconstruct **95%** of daily return variance, and how does this threshold compare with the **Marchenko–Pastur** random-matrix noise edge?
+:::
+:::
+
+---
+
+## 2. Empirical Findings, Spectral Evidence & Literature Justification
+
+Interactive charts below are rendered directly from the study's verified spectral decomposition outputs; hover over any bar or marker for exact values.
+
+::: {.brief-finding}
+### Finding 1: Dominance of the Collective Market Mode & Limits of Naive Diversification (RQ1)
+
+Across the 486 continuously traded S&P 500 equities, a single orthogonal factor ($\text{PC}_1$) absorbs roughly one-third of all daily return variance. In unnormalised covariance PCA, the leading eigenvalue ($\lambda_1 = 0.0398$) explains **28.81%** of total market variance—**4.56×** larger than $\lambda_2$ ($0.0087$) and **14.24×** larger than $\lambda_4$ ($0.0028$). Under standardised correlation PCA (where trace $\sum_{i=1}^{486}\lambda_i = 486.65$), $\lambda_1$ reaches **154.84**, absorbing the variance equivalent of roughly **155 individual stocks** and lifting $\text{PC}_1$'s share to **31.82%** (**4.93×** $\lambda_2 = 31.39$).
+
+Inspecting the standardised $\text{PC}_1$ eigenportfolio confirms its collective structure: **all 486 out of 486 stock loadings share the exact same sign** (strictly positive, ranging from `0.0092` for gold miner `NEM` and `0.0114` for utility `LNT` up to `0.0655` for `PFG`, `0.0654` for `BLK`, and `0.0651` for `BRK.B`; median `0.0445`). Its inverse participation ratio $\text{IPR}_1 = \sum_{i=1}^{486} w_{1i}^4 = 0.00243$ corresponds to $N_{\text{eff}} = 1/\text{IPR}_1 = \mathbf{411.7}$ effective constituents (**84.7%** of the index). In line with the Capital Asset Pricing Model [1] and econophysics random-matrix studies [2], [3], $\text{PC}_1$ empirically isolates the Perron–Frobenius **Market Mode**: holding hundreds of equities diversifies firm-specific shocks, yet leaves nearly one-third of total variance exposed to a single undiversifiable macroeconomic factor [4].
+
+::: {.bf-metrics}
+[PC1 EVR: 28.81% (raw) → 31.82% (std)]{}
+[Std λ₁ = 154.84 (≈ 155 stocks)]{}
+[Same-sign PC1 loadings: 486 / 486]{}
+[Effective breadth 1/IPR₁ = 411.7 stocks (84.7%)]{}
+:::
+:::
+
+::: {.brief-finding}
+### Finding 2: Robust $\text{PC}_4$ Scree Elbow & Interpretable Sector Eigenportfolios (RQ2)
+
+Applying Cattell's scree criterion [5] reveals an invariant structural elbow at **$\text{PC}_4$** under both covariance and correlation decompositions. Together, the first four components capture **40.81%** of unnormalised variance (`28.81%`, `6.31%`, `3.66%`, `2.02%`) and **43.52%** of standardised variance (`31.82%`, `6.45%`, `3.30%`, `1.95%`), after which marginal explanatory power flattens steeply into a long tail.
+
+Unlike the delocalised market mode ($N_{\text{eff}} = 411.7$), sub-leading eigenvectors are sharply localised ($N_{\text{eff}} = 114.3$ for $\text{PC}_2$, $110.1$ for $\text{PC}_3$, and $190.4$ for $\text{PC}_4$) and behave as pure zero-net-beta long–short sector eigenportfolios—recovering Arbitrage Pricing Theory (APT) factor structure without any exogenous industry labels [4], [6], [7]:
+
+- **$\text{PC}_2$ (6.45% std / 6.31% raw — Rate-Sensitivity Spread):** Loads strongly positively on regulated **Utilities** (`ED +0.1392`, `CMS +0.1370`, `WEC +0.1362`, `XEL +0.1360`, `ES +0.1350`, `PNW +0.1335`, `SO +0.1301`, `DTE +0.1295`) against negative weights on rate-benefiting **Regional/Diversified Banks & Life Insurers** (`ZION −0.0864`, `BAC −0.0814`, `RF −0.0812`, `CMA −0.0812`, `SCHW −0.0762`, `LNC −0.0758`, `FITB −0.0747`, `MET −0.0735`).
+- **$\text{PC}_3$ (3.30% std / 3.66% raw — Crude-Oil & Commodity Regime):** Contrasts **Oil & Gas Drilling/E&P** producers (`HP +0.1472`, `DVN +0.1446`, `EOG +0.1410`, `MRO +0.1398`, `APA +0.1388`, `HES +0.1381`, `COP +0.1352`, `NBL +0.1348`) against fuel-sensitive **Airlines & Cruise Operators** alongside **Biotech/Healthcare** (`DAL −0.0735`, `HOLX −0.0725`, `ALK −0.0723`, `LUV −0.0702`, `REGN −0.0695`, `NCLH −0.0682`, `CCL −0.0681`), directly reflecting the 2014–2016 oil-price collapse.
+- **$\text{PC}_4$ (1.95% std / 2.02% raw — Financials vs. Healthcare Rotation):** Separates **Banks & Exchanges** (`MTB +0.1120`, `USB +0.1006`, `HBAN +0.0999`, `CME +0.0993`) from **Hospitals & Biopharma** (`HCA −0.1049`, `INCY −0.1014`, `IQV −0.0985`, `CNC −0.0974`, `ABBV −0.0966`).
+
+::: {.bf-metrics}
+[Scree elbow: PC 4 (raw & std)]{}
+[Top-4 cumulative: 40.81% (raw) / 43.52% (std)]{}
+[PC2: Utilities (+) vs Financials (−) · 6.45%]{}
+[PC3: Oil E&P (+) vs Airlines/Biotech (−) · 3.30%]{}
+:::
+
+```{ojs}
+//| echo: false
+//| output: false
+pc2Poles = [
+  {ticker: "ED",   group: "Utilities (+)",        pc2:  0.1392, pc1: 0.0188},
+  {ticker: "CMS",  group: "Utilities (+)",        pc2:  0.1370, pc1: 0.0288},
+  {ticker: "WEC",  group: "Utilities (+)",        pc2:  0.1362, pc1: 0.0268},
+  {ticker: "XEL",  group: "Utilities (+)",        pc2:  0.1360, pc1: 0.0279},
+  {ticker: "ES",   group: "Utilities (+)",        pc2:  0.1350, pc1: 0.0283},
+  {ticker: "PNW",  group: "Utilities (+)",        pc2:  0.1335, pc1: 0.0298},
+  {ticker: "SO",   group: "Utilities (+)",        pc2:  0.1301, pc1: 0.0239},
+  {ticker: "DTE",  group: "Utilities (+)",        pc2:  0.1295, pc1: 0.0321},
+  {ticker: "MET",  group: "Banks & Insurers (−)", pc2: -0.0735, pc1: 0.0561},
+  {ticker: "FITB", group: "Banks & Insurers (−)", pc2: -0.0747, pc1: 0.0558},
+  {ticker: "LNC",  group: "Banks & Insurers (−)", pc2: -0.0758, pc1: 0.0588},
+  {ticker: "SCHW", group: "Banks & Insurers (−)", pc2: -0.0762, pc1: 0.0572},
+  {ticker: "CMA",  group: "Banks & Insurers (−)", pc2: -0.0812, pc1: 0.0541},
+  {ticker: "RF",   group: "Banks & Insurers (−)", pc2: -0.0812, pc1: 0.0544},
+  {ticker: "BAC",  group: "Banks & Insurers (−)", pc2: -0.0814, pc1: 0.0568},
+  {ticker: "ZION", group: "Banks & Insurers (−)", pc2: -0.0864, pc1: 0.0545}
+]
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: Math.min(width, 760),
+  height: 410,
+  marginLeft: 56,
+  marginRight: 52,
+  marginTop: 20,
+  marginBottom: 44,
+  style: { background: "transparent", color: "inherit" },
+  color: {
+    legend: true,
+    domain: ["Utilities (+)", "Banks & Insurers (−)"],
+    range: ["#1f5a96", "#c95b3c"]
+  },
+  x: {
+    label: "Standardised PC2 eigenportfolio weight (w₂ᵢ) →",
+    grid: true,
+    domain: [-0.11, 0.17]
+  },
+  y: {
+    label: null,
+    domain: pc2Poles.map(d => d.ticker)
+  },
+  marks: [
+    Plot.barX(pc2Poles, {
+      x: "pc2",
+      y: "ticker",
+      fill: "group",
+      rx: 2,
+      channels: {
+        "Sector Pole": "group",
+        "PC2 Weight": d => (d.pc2 > 0 ? "+" : "") + d.pc2.toFixed(4),
+        "PC1 Market Weight": d => "+" + d.pc1.toFixed(4)
+      },
+      tip: true
+    }),
+    Plot.text(pc2Poles, {
+      x: "pc2",
+      y: "ticker",
+      text: d => (d.pc2 > 0 ? "+" : "") + d.pc2.toFixed(3),
+      dx: d => d.pc2 > 0 ? 5 : -5,
+      textAnchor: d => d.pc2 > 0 ? "start" : "end",
+      fontSize: 10.5,
+      fill: "currentColor",
+      fillOpacity: 0.85
+    }),
+    Plot.ruleX([0], { stroke: "currentColor", strokeOpacity: 0.65, strokeWidth: 1.2 })
+  ]
+})
+```
+
+*Extreme positive and negative equity loadings on standardised $\text{PC}_2$ (6.45% of variance, $N_{\text{eff}} = 114.3$). Without sector labels, PCA cleanly isolates the interest-rate duration spread between regulated utilities (top 8) and banks/insurers (bottom 8).*
+:::
+
+::: {.brief-finding}
+### Finding 3: Dual Spectral Shift Under Volatility Standardisation (RQ3)
+
+Standardising each return series to zero mean and unit variance ($\sigma_i = 1$) converts covariance-matrix PCA into **correlation-matrix PCA** [8], producing an asymmetric two-regime shift across the spectrum:
+
+1. **Stronger Leading Factor (+3.01 pp at $\text{PC}_1$):** In raw covariance PCA, high-volatility energy, airline, and biotech constituents inflate the trace ($\text{tr}(\Sigma) \approx 0.1381$) and skew variance share toward high-beta sub-sectors. Equalising variance removes volatility dominance and exposes the broad synchronous correlation of defensive blue-chip equities, raising $\text{PC}_1$'s share from **28.81% to 31.82%** and lifting top-4 cumulative variance from **40.81% to 43.52%**.
+2. **Wider Idiosyncratic Tail (+27 Components at 95%):** Because every constituent now contributes an identical $1/486$ share of total variance, firm-specific fluctuations of low-volatility stocks no longer vanish inside the trace. Consequently, the two cumulative curves cross just before $\text{PC}_{20}$ (**56.91%** standardised vs. **57.32%** raw), and reaching 95% cumulative variance expands from **226 PCs** (46.5% of features; 53.5% reduction) to **253 PCs** (52.1% of features; 47.9% reduction).
+
+| Spectral Metric | Unnormalised PCA (Covariance) | Standardised PCA (Correlation) | Shift (Std − Raw) |
+| :--- | :---: | :---: | :---: |
+| **Leading Eigenvalue ($\lambda_1$)** | $0.0398$ | $154.8400$ | Unit-variance scale ($\approx 155$ stocks) |
+| **$\text{PC}_1$ Explained Variance** | **28.81%** | **31.82%** | **+3.01 pp** |
+| **Top-4 Cumulative Variance** | **40.81%** | **43.52%** | **+2.71 pp** |
+| **Top-20 Cumulative Variance** | **57.32%** | **56.91%** | **−0.41 pp** (tail crossover) |
+| **Scree Elbow Point** | **PC 4** | **PC 4** | Invariant |
+| **Components for 95% Variance** | **226 PCs** (46.5%) | **253 PCs** (52.1%) | **+27 PCs** (+5.6 pp) |
+
+::: {.bf-metrics}
+[PC1 lift: +3.01 pp (28.81% → 31.82%)]{}
+[Cumulative crossover: ~PC 18–20]{}
+[95% threshold: 226 → 253 PCs (+27)]{}
+[Dimensionality cut at 95%: 53.5% vs 47.9%]{}
+:::
+
+```{ojs}
+//| echo: false
+//| output: false
+screeData = [
+  {k: 1, norm: 31.82, raw: 28.81},
+  {k: 2, norm: 6.45, raw: 6.31},
+  {k: 3, norm: 3.30, raw: 3.66},
+  {k: 4, norm: 1.95, raw: 2.02},
+  {k: 5, norm: 1.74, raw: 1.84},
+  {k: 6, norm: 1.42, raw: 1.56},
+  {k: 7, norm: 1.23, raw: 1.44},
+  {k: 8, norm: 1.09, raw: 1.33},
+  {k: 9, norm: 1.00, raw: 1.22},
+  {k: 10, norm: 0.90, raw: 1.17},
+  {k: 11, norm: 0.77, raw: 1.00},
+  {k: 12, norm: 0.72, raw: 0.94},
+  {k: 13, norm: 0.67, raw: 0.87},
+  {k: 14, norm: 0.65, raw: 0.82},
+  {k: 15, norm: 0.60, raw: 0.80},
+  {k: 16, norm: 0.55, raw: 0.77},
+  {k: 17, norm: 0.55, raw: 0.71},
+  {k: 18, norm: 0.51, raw: 0.69},
+  {k: 19, norm: 0.50, raw: 0.68},
+  {k: 20, norm: 0.49, raw: 0.64}
+]
+
+cumData = [
+  {k: 1, norm: 31.82, raw: 28.81},
+  {k: 2, norm: 38.27, raw: 35.12},
+  {k: 3, norm: 41.57, raw: 38.79},
+  {k: 4, norm: 43.52, raw: 40.81},
+  {k: 5, norm: 45.26, raw: 42.65},
+  {k: 6, norm: 46.68, raw: 44.21},
+  {k: 8, norm: 49.00, raw: 46.99},
+  {k: 10, norm: 50.91, raw: 49.38},
+  {k: 12, norm: 52.39, raw: 51.33},
+  {k: 15, norm: 54.31, raw: 53.83},
+  {k: 20, norm: 56.91, raw: 57.32},
+  {k: 30, norm: 61.13, raw: 62.76},
+  {k: 40, norm: 64.61, raw: 66.99},
+  {k: 50, norm: 67.64, raw: 70.50},
+  {k: 75, norm: 73.97, raw: 77.24},
+  {k: 100, norm: 78.96, raw: 82.22},
+  {k: 125, norm: 83.04, raw: 86.06},
+  {k: 150, norm: 86.40, raw: 89.11},
+  {k: 175, norm: 89.16, raw: 91.52},
+  {k: 200, norm: 91.45, raw: 93.45},
+  {k: 226, norm: 93.39, raw: 95.04},
+  {k: 253, norm: 95.02, raw: 96.34},
+  {k: 300, norm: 97.11, raw: 97.95},
+  {k: 350, norm: 98.56, raw: 99.01},
+  {k: 400, norm: 99.42, raw: 99.61},
+  {k: 450, norm: 99.87, raw: 99.92},
+  {k: 486, norm: 100.00, raw: 100.00}
+]
+
+screeLong = screeData.flatMap(d => [
+  {k: d.k, evr: d.norm, key: "norm", method: "Standardised (correlation PCA)"},
+  {k: d.k, evr: d.raw,  key: "raw",  method: "Raw returns (covariance PCA)"}
+])
+
+cumLong = cumData.flatMap(d => [
+  {k: d.k, cum: d.norm, key: "norm", method: "Standardised (correlation PCA)"},
+  {k: d.k, cum: d.raw,  key: "raw",  method: "Raw returns (covariance PCA)"}
+])
+```
+
+```{ojs}
+//| echo: false
+viewof spectralMode = Inputs.radio(
+  ["Scree Spectrum (PC 1–20)", "Cumulative Variance (PC 1–486)"],
+  { label: "Spectrum view", value: "Scree Spectrum (PC 1–20)" }
+)
+```
+
+```{ojs}
+//| echo: false
+spectralMode === "Scree Spectrum (PC 1–20)"
+  ? Plot.plot({
+      width: Math.min(width, 760),
+      height: 360,
+      marginLeft: 52,
+      marginRight: 24,
+      marginTop: 22,
+      marginBottom: 42,
+      style: { background: "transparent", color: "inherit" },
+      color: {
+        legend: true,
+        domain: ["Standardised (correlation PCA)", "Raw returns (covariance PCA)"],
+        range: ["#1f5a96", "#d97706"]
+      },
+      x: { label: "Principal component (k)", domain: [1, 20], ticks: 20, tickFormat: "d", grid: true },
+      y: { label: "Explained variance ratio (%)", domain: [0, 35], grid: true },
+      marks: [
+        Plot.ruleX([4], { stroke: "#c95b3c", strokeDasharray: "4,3", strokeWidth: 1.4 }),
+        Plot.ruleY([0.67], { stroke: "currentColor", strokeOpacity: 0.45, strokeDasharray: "2,3", strokeWidth: 1.1 }),
+        Plot.line(screeLong.filter(d => d.key === "norm"), {
+          x: "k", y: "evr", stroke: "method", strokeWidth: 2.2
+        }),
+        Plot.line(screeLong.filter(d => d.key === "raw"), {
+          x: "k", y: "evr", stroke: "method", strokeWidth: 2.0, strokeDasharray: "5,3"
+        }),
+        Plot.dot(screeLong, {
+          x: "k", y: "evr", fill: "method", r: 3.4,
+          channels: {
+            "Method": "method",
+            "Component": d => "PC " + d.k,
+            "Variance": d => d.evr.toFixed(2) + "%"
+          },
+          tip: true
+        }),
+        Plot.text([{x: 4.25, y: 24.5, t: "PC 4 scree elbow"}], {
+          x: "x", y: "y", text: "t", textAnchor: "start", fontSize: 11, fill: "#c95b3c", fontWeight: 600
+        }),
+        Plot.text([{x: 19.8, y: 2.1, t: "Marchenko–Pastur bound (0.67% · PC 12)"}], {
+          x: "x", y: "y", text: "t", textAnchor: "end", fontSize: 10.5, fill: "currentColor", fillOpacity: 0.75
+        })
+      ]
+    })
+  : Plot.plot({
+      width: Math.min(width, 760),
+      height: 360,
+      marginLeft: 52,
+      marginRight: 24,
+      marginTop: 22,
+      marginBottom: 42,
+      style: { background: "transparent", color: "inherit" },
+      color: {
+        legend: true,
+        domain: ["Standardised (correlation PCA)", "Raw returns (covariance PCA)"],
+        range: ["#1f5a96", "#d97706"]
+      },
+      x: { label: "Number of principal components (K)", domain: [0, 486], grid: true },
+      y: { label: "Cumulative variance explained (%)", domain: [0, 102], grid: true },
+      marks: [
+        Plot.ruleY([95], { stroke: "#c95b3c", strokeDasharray: "5,3", strokeWidth: 1.4 }),
+        Plot.ruleX([226], { stroke: "#d97706", strokeDasharray: "2,3", strokeWidth: 1.2 }),
+        Plot.ruleX([253], { stroke: "#1f5a96", strokeDasharray: "2,3", strokeWidth: 1.2 }),
+        Plot.line(cumLong.filter(d => d.key === "norm"), {
+          x: "k", y: "cum", stroke: "method", strokeWidth: 2.2
+        }),
+        Plot.line(cumLong.filter(d => d.key === "raw"), {
+          x: "k", y: "cum", stroke: "method", strokeWidth: 2.0, strokeDasharray: "5,3"
+        }),
+        Plot.dot(cumLong, {
+          x: "k", y: "cum", fill: "method", r: 2.8,
+          channels: {
+            "Method": "method",
+            "Components": d => d.k + " PCs",
+            "Cumulative": d => d.cum.toFixed(2) + "%"
+          },
+          tip: true
+        }),
+        Plot.text([{x: 482, y: 90.5, t: "95% variance threshold"}], {
+          x: "x", y: "y", text: "t", textAnchor: "end", fontSize: 10.5, fill: "#c95b3c", fontWeight: 600
+        }),
+        Plot.text([{x: 220, y: 52, t: "Raw: 226 PCs"}], {
+          x: "x", y: "y", text: "t", textAnchor: "end", fontSize: 10.5, fill: "#d97706", fontWeight: 600
+        }),
+        Plot.text([{x: 259, y: 66, t: "Std: 253 PCs"}], {
+          x: "x", y: "y", text: "t", textAnchor: "start", fontSize: 10.5, fill: "#1f5a96", fontWeight: 600
+        })
+      ]
+    })
+```
+
+*Spectral comparison of standardised (correlation) versus raw (covariance) PCA across the 486 S&P 500 equities. Toggle between the first 20 eigenvalues (marking the $\text{PC}_4$ elbow and Marchenko–Pastur noise bound) and full cumulative variance (highlighting the crossover near $\text{PC}_{20}$ and the 95% divergence at 226 vs. 253 PCs).*
+:::
+
+::: {.brief-finding}
+### Finding 4: High-Dimensional Noise Bulk & Random-Matrix Denoising (RQ4)
+
+Requiring **226–253 components** to hit 95% variance reflects an essential structural property of equity panels: beyond the top macro and sector factors, more than half of daily return variance is firm-specific idiosyncratic noise (earnings surprises, litigation, product announcements) that cannot be compressed linearly.
+
+Evaluating the standardised correlation spectrum against **Random Matrix Theory** makes this boundary quantitative. For an i.i.d. white-noise panel of dimensions $N = 486$ and $T = 744$ ($q = N/T = 0.653$), the Marchenko–Pastur distribution [9] predicts an eigenvalue bulk bounded strictly between $\lambda_- = (1 - \sqrt{q})^2 = 0.037$ and $\lambda_+ = (1 + \sqrt{q})^2 = \mathbf{3.270}$ (`0.67%` of total variance). Only **12 eigenvalues** ($\lambda_1 = 154.84$ down to $\lambda_{12} = 3.487$; cumulative variance **52.39%**) rise above the raw Marchenko–Pastur upper edge ($\lambda_{13} = 3.255 < 3.270$). Adjusting the residual noise variance for the dominant market mode ($\sigma_{\text{eff}}^2 = 1 - \lambda_1/N = 0.682$, giving $\lambda_+^{\text{eff}} = 2.229$, following Laloux et al. [2]) identifies **22** signal eigenvalues (**57.84%** of variance). Nearly **95% of all 486 eigenvalues**—including more than 230 components required to cross the 95% variance threshold—therefore reside inside the random-matrix noise bulk, confirming that aggressive low-rank truncation or shrinkage outperforms high-variance reconstruction for out-of-sample risk modelling [2], [3], [10], [11].
+
+::: {.bf-metrics}
+[Aspect ratio q = N/T = 0.653]{}
+[MP upper edge λ₊ = 3.270 (0.67% EVR)]{}
+[Signal PCs > λ₊: 12 PCs (52.39% variance)]{}
+[Market-adjusted signal PCs: 22 PCs (57.84%)]{}
+:::
+:::
+
+---
+
+## 3. Portfolio Implications & Methodological Caveats
+
+- **Orthogonal hedging supersedes naive stock count:** Because $\text{PC}_1$ alone carries **28.81%–31.82%** of variance across all 486 equities with uniformly signed weights, holding a large equity basket does not eliminate market risk; true market-neutral construction requires zeroing exposure to $\mathbf{v}_1$ ($\mathbf{w}^\top \mathbf{v}_1 = 0$) and monitoring residual tilts along $\text{PC}_2$–$\text{PC}_4$ (rate sensitivity, crude oil, and financial–healthcare rotations) [1], [4].
+- **Truncate or shrink the noise bulk before Markowitz optimisation:** At $q = N/T = 0.653$, empirical covariance matrices suffer severe estimation error in the smallest eigenvalues; keeping 226–253 PCs to hit 95% in-sample variance preserves sampling noise, whereas retaining only eigenvalues above the Marchenko–Pastur threshold ($\lambda > 3.27$, top 12–22 PCs) or applying Ledoit–Wolf shrinkage produces markedly better-conditioned out-of-sample risk estimates [2], [10], [11].
+- **Survivorship, stationarity, and linearity caveats:** Restricting the panel to constituents continuously active from `2014-07-01` to `2017-06-30` (excluding 19 spin-offs/mergers) introduces mild survivorship conditioning; static full-window PCA averages across regime shifts (including the 2015–2016 oil and global-growth volatility episodes), and linear Pearson covariances do not capture non-linear tail dependence or asymmetric crisis co-movement.
+
+---
+
+::: {.brief-cta}
+### Explore the Full Technical Study
+
+View the complete interactive analysis including the 6-stage data-alignment pipeline, mathematical formulations, interactive Plotly scree/cumulative/eigenportfolio-loading visualisations across $\text{PC}_1$–$\text{PC}_4$, and reproducible Python (`scikit-learn`) code.
+
+::: {.brief-cta-actions}
+[Open Full Technical Study →](index.html){.btn .btn-primary}
+[View Page Source (.qmd)](https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/SP500_comp/index.qmd){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+[Project Folder](https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/SP500_comp){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+:::
+:::
+
+## References
+
+[1] W. F. Sharpe, "Capital asset prices: A theory of market equilibrium under conditions of risk," *The Journal of Finance*, vol. 19, no. 3, pp. 425–442, 1964.
+
+[2] L. Laloux, P. Cizeau, J.-P. Bouchaud, and M. Potters, "Noise dressing of financial correlation matrices," *Physical Review Letters*, vol. 83, no. 7, pp. 1467–1470, 1999.
+
+[3] V. Plerou, P. Gopikrishnan, B. Rosenow, L. A. Nunes Amaral, T. Guhr, and H. E. Stanley, "Random matrix approach to cross correlations in financial data," *Physical Review E*, vol. 65, no. 6, 066126, 2002.
+
+[4] M. Avellaneda and J.-H. Lee, "Statistical arbitrage in the US equities market," *Quantitative Finance*, vol. 10, no. 7, pp. 761–782, 2010.
+
+[5] R. B. Cattell, "The scree test for the number of factors," *Multivariate Behavioral Research*, vol. 1, no. 2, pp. 245–276, 1966.
+
+[6] S. A. Ross, "The arbitrage theory of capital asset pricing," *Journal of Economic Theory*, vol. 13, no. 3, pp. 341–360, 1976.
+
+[7] G. Connor and R. A. Korajczyk, "Risk and return in an equilibrium APT: Application of a new test methodology," *Journal of Financial Economics*, vol. 21, no. 2, pp. 255–289, 1988.
+
+[8] I. T. Jolliffe, *Principal Component Analysis*, 2nd ed. New York, NY, USA: Springer, 2002.
+
+[9] V. A. Marčenko and L. A. Pastur, "Distribution of eigenvalues for some sets of random matrices," *Mathematics of the USSR-Sbornik*, vol. 1, no. 4, pp. 457–483, 1967.
+
+[10] O. Ledoit and M. Wolf, "Honey, I shrunk the sample covariance matrix," *The Journal of Portfolio Management*, vol. 30, no. 4, pp. 110–119, 2004.
+
+[11] M. Potters, J.-P. Bouchaud, and L. Laloux, "Financial applications of random matrix theory: Old laces and new pieces," *Acta Physica Polonica B*, vol. 36, no. 9, pp. 2767–2784, 2005.

@@ -1,0 +1,174 @@
+---
+title: "Point Pattern Analysis, Predictive Checks, and Spatial Econometrics of Madrid AirBnb Prices"
+description: "Spatial point pattern analysis, IDW price interpolation, and spatial econometric modelling of Madrid Airbnb listing prices."
+date: "2024-03-21"
+image: sem_air.svg
+categories: [R, Spatial Econometrics, Spatial Analysis, Airbnb]
+bibliography: references.bib
+is_brief: true
+number-sections: false
+toc: true
+toc-depth: 2
+lightbox: true
+format:
+  html:
+    code-tools: false
+---
+
+::: {.brief-banner}
+<div>
+[Technical Brief]{.brief-badge} Structured synthesis of research questions, point-pattern surfaces, simulation-based predictive checks, and spatial-econometric results.
+</div>
+
+[Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
+:::
+
+::: {.brief-kpis role="region" aria-label="Headline study metrics"}
+::: {.brief-kpi}
+[18,399]{.bk-num}
+[Geocoded Madrid AirBnb listings across 127 neighbourhoods (WGS 84)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[0.023 → 0.244]{.bk-num}
+[Baseline OLS R² jump from raw USD price to log-transformed price]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[−1,874 ΔAIC]{.bk-num}
+[Model fit gain from pooled OLS (m1) to spatial regimes (m3)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[+0.3205]{.bk-num}
+[SLX spatial lag effect of neighbours' bathrooms (k = 50, p < 2e−16)]{.bk-label}
+:::
+:::
+
+## 1. Research Scope & Questions
+
+Short-term rental markets in major European cities exhibit sharp spatial clustering alongside pronounced locational price gradients, making standard aspatial hedonic regressions prone to functional-form misspecification, omitted neighbourhood effects, and spatially correlated residuals [@anselin1988spatial; @reyABwolf]. Using a geocoded GeoPackage of **18,399 AirBnb listings** distributed across **127 neighbourhoods** in Madrid, Spain (`EPSG:4326`), this study integrates exploratory spatial point-pattern analysis, continuous surface interpolation, simulation-based predictive checking, and spatial econometric modelling in R (`sf`, `gstat`, `arm`, `spdep`, `spatialreg`, and `tmap`) [@lovelace2019; @bivand2013]. Four core research questions structure the investigation:
+
+::: {.brief-rqs}
+::: {.brief-rq}
+[RQ1 · Point Intensity & Price Surfaces]{.rq-tag}
+
+How are AirBnb listings spatially concentrated across Madrid, and how does an interpolated **continuous price surface** (IDW) diverge from pure **listing density** (KDE)?
+:::
+
+::: {.brief-rq}
+[RQ2 · Functional Form & Predictive Checks]{.rq-tag}
+
+Does a **log-linear specification** outperform raw-price OLS in capturing the empirical price-generating process under **250-draw simulation-based predictive checks**?
+:::
+
+::: {.brief-rq}
+[RQ3 · Spatial Heterogeneity]{.rq-tag}
+
+How strongly do baseline log-price premia (**neighbourhood fixed effects**) and structural attribute valuations (**spatial regimes**) vary across Madrid's 127 neighbourhoods?
+:::
+
+::: {.brief-rq}
+[RQ4 · Spatial Dependence & Spillovers]{.rq-tag}
+
+Do listing prices and OLS residuals exhibit significant **spatial autocorrelation**, and how much explanatory power comes from **exogenous spatial lags (SLX)** of surrounding housing stock and centrality?
+:::
+:::
+
+---
+
+## 2. Empirical Findings, Maps & Literature Justification
+
+Click any map or figure below to inspect it full-screen.
+
+::: {.brief-finding}
+### Finding 1: Monocentric Listing Intensity vs. Polycentric High-Price Corridors (RQ1)
+
+Raw nightly listing prices in Madrid are severely right-skewed (mean **\$118.98**, SD **\$363.01**, median **\$60.00**, IQR **\$66.00**, range **\$8.00–\$9,999.00**), while $\log(1 + P_i)$ compresses the extreme luxury tail into a near-symmetric distribution (mean **4.19**, SD **0.89**, median **4.11**). To diagnose spatial structure without overplotting across 18,399 point observations, two-dimensional square binning, hexagonal binning, and continuous **Kernel Density Estimation (KDE)** [@comber2015] reveal a strongly monocentric supply peak inside the historic `Centro` district (longitudes $-3.71^\circ$ to $-3.69^\circ$, latitudes $40.41^\circ$ to $40.43^\circ$: *Sol*, *Embajadores*, *Palacio*, *Cortes*, *Justicia*, *Universidad*), decaying steeply outward into *Chamberí*, *Salamanca*, *Arganzuela*, *Retiro*, and *Tetuán*.
+
+Separating *point intensity* from *attribute value*, **Inverse Distance Weighting (IDW)** interpolation over a $100 \times 100$ regular prediction grid (`nmax = 150` nearest neighbours) [@comber2015; @cressie2015statistics] demonstrates that price peaks do not simply mirror listing density. While raw-USD IDW is visually dominated by isolated luxury outliers, the log-price IDW surface exposes elevated price corridors stretching north-east across affluent residential districts (*Salamanca*, *Chamberí*, *Chamartín*) and the eastern convention/stadium perimeter (*San Blas-Canillejas*, near IFEMA and Wanda Metropolitano), contrasted against a persistent southern low-price belt (*Usera*, *Villaverde*, *Puente de Vallecas*, *Carabanchel*). Evaluated at a single point near El Retiro Park (`X = -3.6830, Y = 40.4153`), the local IDW estimator predicts **\$166.67/night**.
+
+::: {.bf-metrics}
+[Median / Mean price: \$60.00 / \$118.98]{}
+[KDE peak: Centro (−3.71° to −3.69°)]{}
+[IDW grid: 100 × 100 (nmax = 150)]{}
+[IDW near El Retiro: \$166.67/night]{}
+:::
+
+![](brief_figures/madrid_spatial_kde.png){fig-alt="Two-dimensional spatial Kernel Density Estimation contour map of 18,399 AirBnb locations in Madrid showing intense monocentric clustering in the Centro district."}
+:::
+
+::: {.brief-finding}
+### Finding 2: Log-Price Functional Form & Predictive Check Validation (RQ2)
+
+Comparing parallel OLS hedonic models of raw nightly price (`ba.price`) and log-transformed price (`ba.log_price`) on four structural attributes (`accommodates`, `bathrooms`, `bedrooms`, `beds`) underscores why linear-in-levels pricing fails on heavy-tailed housing markets. The raw-price regression explains just **2.28%** of variance ($R^2 = 0.0228$, residual SE **\$358.89**), with `bathrooms` statistically indistinguishable from zero ($p = 0.670$). Switching to $\log(1 + P_i)$ raises $R^2$ more than tenfold to **24.40%** ($R^2 = 0.2440$, Adj. $R^2 = 0.2438$, residual SE **0.7767**, $F_{4, 18394} = 1,484, p < 2.2 \times 10^{-16}$). Holding other structural features constant, each additional guest accommodated is associated with roughly **+22.0%** higher price ($\hat{\beta} = 0.2198$), each additional bedroom with **+12.3%** ($\hat{\beta} = 0.1228$), and each extra bed with **−6.1%** ($\hat{\beta} = -0.0606$, capturing denser shared/hostel layouts at fixed capacity and room count); `bathrooms` carries a small negative partial coefficient ($\hat{\beta} = -0.0443, p = 7.24 \times 10^{-6}$) once guest capacity and bedrooms are controlled.
+
+Formal **Predictive Performance Checks (PPC)** following Gelman and Hill [@gelman2006data]—drawing 250 simulated outcome vectors $\tilde{y} \sim \mathcal{N}(X\tilde{\beta}, \tilde{\sigma}^2)$ via `arm::sim()` to propagate both inferential ($\tilde{\beta}$) and predictive ($\tilde{\sigma}$) uncertainty—deliver a decisive visual test. In the raw-price model, the outlier-inflated residual standard deviation ($\hat{\sigma}$ = \$358.9) produces flat simulated densities that miss the empirical \$50–\$80 mode and assign substantial probability mass to **impossible negative prices**. In contrast, the 250 simulated log-price draws tightly envelope the observed empirical density in centre, dispersion, and symmetry, while guaranteeing strictly positive prices upon back-transformation ($\hat{P}_i = \exp(\widehat{\log P_i}) - 1$).
+
+::: {.bf-metrics}
+[Raw OLS R² = 0.0228 (RSE = \$358.89)]{}
+[Log OLS R² = 0.2440 (RSE = 0.7767)]{}
+[PPC: 250 arm::sim() draws]{}
+[Accommodates / Bedrooms: +22.0% / +12.3%]{}
+:::
+
+![](brief_figures/madrid_ppc_simulation.png){fig-alt="Side-by-side simulation-based predictive checks with 250 simulated draws comparing the raw USD price OLS model (which predicts negative prices) against the log-price OLS model (which tightly envelopes the empirical distribution)."}
+:::
+
+::: {.brief-finding}
+### Finding 3: Neighbourhood Desirability Premia & Sub-Market Spatial Regimes (RQ3)
+
+Introducing **neighbourhood fixed effects** (`m2`, allowing separate intercepts $\alpha_r$ across all 127 Madrid neighbourhoods while holding structural slopes constant) [@anselin1988spatial; @reyABwolf] cuts the residual sum of squares from **11,095.7** (`m1`) to **10,087.4** ($F_{126, 18268} = 15.18, p = 1.36 \times 10^{-298}$) and reduces AIC by **1,500.9 points** (`42,921.1 → 41,420.2`; note that the no-intercept `- 1` parameterisation yields an uncentred $R^2 = 0.9701$, corresponding to a centred variance-explained gain from **24.4%** to **31.3%**). Mapping $\hat{\alpha}_r$ reveals Madrid's **"Geography of Desirability"**: controlling for unit size, central historic and affluent northern/eastern neighbourhoods (*Recoletos*, *Castellana*, *Jerónimos*, *Sol*, *Goya*) command the highest baseline log-price premia, whereas southern working-class neighbourhoods (*San Cristóbal*, *Amposta*, *Entrevías*, *Zofío*) record the lowest intercepts. In the [Full Technical Study](index.html), this spatial pattern can be explored through an **interactive 3-layer Leaflet hex map** (~0.7 km hexagonal cells) with radio controls toggling **neighbourhood desirability ($\hat{\alpha}_r$)**, **Fisher-binned median nightly price (USD)**, and **listing density** with live hover tooltips.
+
+Relaxing constant slopes via **spatial regimes (`m3`)**—estimating neighbourhood-specific intercepts and slopes $\beta_{rk}$—further lowers RSS to **9,368.1** ($F_{494, 17774} = 2.76, p = 2.91 \times 10^{-78}$) and reduces AIC by another **373.2 points** to **41,047.0** (centred $R^2 \approx 36.2\%$; uncentred Adj. $R^2 = 0.9712$). While median regime slopes stay close to global OLS (`accommodates` = `0.2078`, `bedrooms` = `0.0977`), substantial cross-neighbourhood dispersion confirms distinct sub-market valuations—though estimating five parameters across 127 neighbourhoods consumes over 600 degrees of freedom and produces noisy or unidentifiable (`NA`) local slopes in sparse peripheral neighbourhoods, illustrating a classic bias–variance trade-off.
+
+::: {.bf-metrics}
+[m1 → m2: F = 15.18 (p = 1.4e−298), ΔAIC = −1,500.9]{}
+[m2 → m3: F = 2.76 (p = 2.9e−78), ΔAIC = −373.2]{}
+[Interactive 3-layer Leaflet hex map in Full Study]{}
+[127 neighbourhood regimes (>600 df)]{}
+:::
+
+![](brief_figures/madrid_neighbourhood_fe_map.png){fig-alt="Map of estimated neighbourhood fixed effects (alpha_r) across Madrid showing high baseline price premia in central, northern, and eastern neighbourhoods and lower premia in southern districts."}
+
+![](brief_figures/madrid_spatial_regimes_slopes.png){fig-alt="Four-panel histogram of neighbourhood-specific spatial regime slope estimates from model m3 for accommodates, bathrooms, bedrooms, and beds compared with global pooled OLS reference lines."}
+:::
+
+::: {.brief-finding}
+### Finding 4: Spatial Autocorrelation & Exogenous Spatial Lag (SLX) Spillovers (RQ4)
+
+Administrative neighbourhood dummies capture discrete boundary jumps, whereas **spatial dependence** operates continuously across nearby listings [@anselin2003spatial; @anselin2014modern; @gibbons2014spatial]. Constructing a row-standardised **$k = 50$ nearest-neighbour** spatial weights matrix $W$ across all 18,399 listings (`919,950` non-zero links, `0.27%` density), global **Moran's *I*** confirms highly significant positive spatial autocorrelation in both raw log prices ($I = 0.1085, p < 2.22 \times 10^{-16}$) and baseline `m1` OLS residuals ($I = 0.0995, p < 2.22 \times 10^{-16}$), confirming that structural covariates alone leave substantial spatial clustering unmodelled.
+
+Estimating **Exogenous Spatial Lag (SLX)** specifications demonstrates strong contextual spillovers from surrounding housing stock. In `m4`, adding the spatial lag of neighbours' bathroom count (`w_bathrooms`) yields a large, highly significant positive effect ($\hat{\beta} = +0.3205, SE = 0.0289, t = 11.08, p < 2 \times 10^{-16}$)—dwarfing the listing's own partial bathroom coefficient (`-0.0727`)—lifting Adjusted $R^2$ from `0.2438` to `0.2488` and lowering AIC by **120.4 points** (`42,921.1 → 42,800.7`). Extending to `m5` by adding neighbours' guest capacity (`w_accommodates` = `+0.0910`, $t = 7.59, p = 3.42 \times 10^{-14}$) and Euclidean distance to El Retiro Park (`km_to_retiro` = `+0.0156`, $t = 4.70, p = 2.57 \times 10^{-6}$, reflecting high-priced outer northern/eastern sub-markets once local housing prestige is held constant) further raises Adjusted $R^2$ to **`0.2512`** and lowers AIC to **`42,743.8`**. Applied out-of-sample, `m4` predicts a nightly rate of **\$84.35 USD** ($\widehat{\log(1+P)} = 4.4468$) for a 4-guest, 2-bedroom, 3-bed, 1-bathroom property embedded in a neighbourhood averaging 1.5 bathrooms per listing.
+
+::: {.bf-metrics}
+[Moran's I: 0.1085 (log price) · 0.0995 (m1 resid.)]{}
+[m4 w_bathrooms = +0.3205 (t = 11.08, ΔAIC = −120.4)]{}
+[m5 Adj. R² = 0.2512 · AIC = 42,743.8]{}
+[m4 out-of-sample forecast: \$84.35/night]{}
+:::
+:::
+
+---
+
+## 3. Methodological Implications & Caveats
+
+- **Spatial heterogeneity outperforms parsimonious SLX lags alone in AIC, but at high parameter cost:** Neighbourhood fixed effects (`m2`, AIC `41,420.2`) and spatial regimes (`m3`, AIC `41,047.0`) absorb far more unobserved locational variance than continuous $k = 50$ exogenous lags alone (`m5`, AIC `42,743.8`), while `m3` highlights over-parameterisation risks in low-count peripheral neighbourhoods. Regularised multilevel/hierarchical models or Geographically Weighted Regression (GWR) offer natural shrinkage compromises [@gelman2006data; @banerjee2014hierarchical; @Fotheringham_et_al_2002_book; @comber2022].
+- **Administrative zones & aggregation sensitivity:** Both neighbourhood fixed effects (`127` administrative polygons) and the ~0.7 km Leaflet hexagonal aggregation are subject to the **Modifiable Areal Unit Problem (MAUP)** and ecological interpretation limits [@openshaw1981modifiable; @fotheringham1991modifiable; @robinson1950ecological]; point-level $k$-nearest-neighbour weights mitigate boundary artifacts but remain sensitive to the choice of $k$ and isotropic Euclidean distance in WGS 84.
+- **Unmodelled listing attributes & endogenous spatial lags:** The present specifications isolate structural size (`accommodates`, `bathrooms`, `bedrooms`, `beds`), neighbourhood heterogeneity, and exogenous $WX$ lags (`SLX`). Extending to `room_type`, host amenities (`WiFi`, `Coffee`, `Gym`, `Parking`), and endogenous Spatial Autoregressive (`SAR`/`SDM`) or Spatial Error (`SEM`) models would account for residual pricing interdependence and remaining residual Moran's *I* [@anselin1988spatial; @anselin2014modern].
+
+---
+
+::: {.brief-cta}
+### Explore the Full Technical Study
+
+Open the complete R analysis to explore the **interactive 3-layer Leaflet Madrid hex map** (toggleable across neighbourhood desirability $\hat{\alpha}_r$, median nightly price, and listing density), full IDW raster comparisons, `anova` and AIC model tables, out-of-sample predictions, and reproducible spatial-econometric code.
+
+::: {.brief-cta-actions}
+[Open Full Technical Study →](index.html){.btn .btn-primary}
+[View Page Source (.qmd)](https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/se_m_airbnb/index.qmd){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+[Project Directory](https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/r/se_m_airbnb){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+:::
+:::
+
+## References

@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jay Tilak Pentapati">
+<meta name="dcterms.date" content="2023-11-21">
+<meta name="keywords" content="Apache Spark, PySpark, GPS trajectories, GeoLife, human mobility, geodesic distance, big data">
+<meta name="description" content="Distributed processing and spatiotemporal trajectory analysis of Microsoft GeoLife GPS logs using Apache Spark (PySpark).">
+
+<title>Big Data Trajectory Analysis: Microsoft GeoLife GPS Dataset – Jay Tilak Pentapati</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../favicon-iso.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-168a0324ff7a238321a97431c880757d.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-b14850139e038ac73abebfa6293ab03f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-20dd54d35d8f8cc1c0513a39a3affe46.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-b14850139e038ac73abebfa6293ab03f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script type="module" src="../../../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../../../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Big Data Trajectory Analysis: Microsoft GeoLife GPS Dataset – Jay Tilak Pentapati">
+<meta property="og:description" content="Distributed processing and spatiotemporal trajectory analysis of Microsoft GeoLife GPS logs using Apache Spark (PySpark).">
+<meta property="og:image" content="https://tilak-pentapati.github.io/projects/python/bd_gps/bd_gps.svg">
+<meta property="og:site_name" content="Jay Tilak Pentapati">
+<meta name="twitter:title" content="Big Data Trajectory Analysis: Microsoft GeoLife GPS Dataset – Jay Tilak Pentapati">
+<meta name="twitter:description" content="Distributed processing and spatiotemporal trajectory analysis of Microsoft GeoLife GPS logs using Apache Spark (PySpark).">
+<meta name="twitter:image" content="https://tilak-pentapati.github.io/projects/python/bd_gps/bd_gps.svg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../../assets/logo/iso-mark-light.svg" alt="Isometric circle logo" class="navbar-logo light-content">
+    <img src="../../../assets/logo/iso-mark-dark.svg" alt="Isometric circle logo" class="navbar-logo dark-content">
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#research-scope-analytical-questions" id="toc-research-scope-analytical-questions" class="nav-link active" data-scroll-target="#research-scope-analytical-questions">1. Research Scope &amp; Analytical Questions</a></li>
+  <li><a href="#empirical-findings-interactive-comparisons" id="toc-empirical-findings-interactive-comparisons" class="nav-link" data-scroll-target="#empirical-findings-interactive-comparisons">2. Empirical Findings &amp; Interactive Comparisons</a></li>
+  <li><a href="#architectural-insights-methodological-caveats" id="toc-architectural-insights-methodological-caveats" class="nav-link" data-scroll-target="#architectural-insights-methodological-caveats">3. Architectural Insights &amp; Methodological Caveats</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/bd_gps/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-code-links"><h2>Code Links</h2><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/bd_gps/index.qmd"><i class="bi bi-github"></i>Page source (.qmd)</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Big Data Trajectory Analysis: Microsoft GeoLife GPS Dataset</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">Python</div>
+    <div class="quarto-category">PySpark</div>
+    <div class="quarto-category">Big Data Analytics</div>
+    <div class="quarto-category">Spatial Analysis</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Distributed processing and spatiotemporal trajectory analysis of Microsoft GeoLife GPS logs using Apache Spark (PySpark).
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p><a href="https://tilak-pentapati.github.io">Jay Tilak Pentapati</a> </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">November 21, 2023</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">October 24, 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+<div>
+  <div class="keywords">
+    <div class="block-title">Keywords</div>
+    <p>Apache Spark, PySpark, GPS trajectories, GeoLife, human mobility, geodesic distance, big data</p>
+  </div>
+</div>
+
+</header>
+
+
+<div class="brief-banner">
+<div>
+<p><span class="brief-badge">Technical Brief</span> Structured synthesis of distributed trajectory architecture, PySpark spatiotemporal metrics, cohort mobility distributions, and empirical conclusions.</p>
+</div>
+<p><a href="index.html" class="btn btn-primary btn-sm">Read Full Technical Study →</a></p>
+</div>
+<div class="brief-kpis" role="region" aria-label="Headline study metrics">
+<div class="brief-kpi">
+<p><span class="bk-num">12 users</span> <span class="bk-label">GeoLife cohort (IDs 130–141) spanning 429 active user-days</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">73,712 km</span> <span class="bk-label">Cumulative ellipsoidal geodesic distance across all trajectories</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">78.0%</span> <span class="bk-label">Share of cohort distance logged by User 140 (57,523.8 km)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">4,086 pts</span> <span class="bk-label">Peak 500 m Beijing grid cell density (39.978°N, 116.332°E)</span></p>
+</div>
+</div>
+<section id="research-scope-analytical-questions" class="level2">
+<h2 class="anchored" data-anchor-id="research-scope-analytical-questions">1. Research Scope &amp; Analytical Questions</h2>
+<p>Raw GPS trajectory logs present recurring spatiotemporal big-data challenges: heterogeneous logging cadences, legacy timestamp formats, strict per-user temporal ordering across distributed partitions, and ellipsoidal distance computation at scale <span class="citation" data-cites="zheng2008understanding zheng2009mining zheng2010geolife"><a href="#ref-zheng2008understanding" role="doc-biblioref">[1]</a>, <a href="#ref-zheng2009mining" role="doc-biblioref">[2]</a>, <a href="#ref-zheng2010geolife" role="doc-biblioref">[3]</a></span>. Using <strong>Apache Spark (<code>PySpark</code>)</strong>, this study processes a 12-user cohort (<code>UserID</code> 130–141) from the <strong>Microsoft GeoLife GPS Trajectory Dataset</strong> <span class="citation" data-cites="geolife2011guide"><a href="#ref-geolife2011guide" role="doc-biblioref">[4]</a></span> through an explicit <code>StructType</code> ingestion schema, dual GMT-to-China Standard Time (<span class="math inline">\text{GMT}+8</span>) temporal alignment <span class="citation" data-cites="nelamali2019unix"><a href="#ref-nelamali2019unix" role="doc-biblioref">[5]</a></span>, partitioned Spark Window functions (<code>lag</code>, <code>first</code>, <code>row_number</code>), a registered <code>geopy.distance.geodesic</code> User-Defined Function (<code>distance_udf</code>), and a <span class="math inline">0.005^\circ</span> (<span class="math inline">\approx 500\text{ m}</span>) Beijing spatial-grid aggregation. The pipeline addresses four analytical questions:</p>
+<div class="brief-rqs">
+<div class="brief-rq">
+<p><span class="rq-tag">RQ1 · Temporal Alignment &amp; Logging Persistence</span></p>
+<p>Once legacy Delphi serial timestamps and GMT calendar strings are aligned to China Standard Time (<span class="math inline">\text{GMT}+8</span>), how skewed is user participation across <strong>active tracking days</strong> (<span class="math inline">\ge 5</span> fixes/day) and <strong>high-volume weeks</strong> (<span class="math inline">&gt; 100</span> fixes/week)?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ2 · Heavy-Tailed Geodesic Mobility</span></p>
+<p>How does <strong>cumulative and peak single-day ellipsoidal distance</strong> distribute across users, and is total mileage driven by observation duration or by <strong>long-haul inter-city corridors</strong>?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ3 · Spatial Reach, Beijing Concentration &amp; Elevation Spans</span></p>
+<p>How far south of Beijing do users travel, where do Beijing fixes concentrate on a <strong><span class="math inline">500\text{ m}</span> grid</strong>, and what do daily elevation spans reveal about both terrain traversal and <strong>raw GPS altitude anomalies</strong>?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ4 · Segment Velocities &amp; Sensor Diagnostics</span></p>
+<p>What peak point-to-point speeds emerge from lagged timestamp differencing, and how cleanly can <strong>plausible transport modes</strong> be separated from <strong>short-interval GPS fix-jump artifacts</strong>?</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="empirical-findings-interactive-comparisons" class="level2">
+<h2 class="anchored" data-anchor-id="empirical-findings-interactive-comparisons">2. Empirical Findings &amp; Interactive Comparisons</h2>
+<p>Hover over any point or bar in the interactive charts below to inspect full user-level metrics from the PySpark pipeline.</p>
+<div class="cell hidden">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="87" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 86;"><span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>gpsUsers <span class="op">=</span> [</span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>  { <span class="dt">id</span><span class="op">:</span> <span class="dv">130</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"User 130"</span><span class="op">,</span> <span class="dt">activeDays</span><span class="op">:</span> <span class="dv">21</span><span class="op">,</span> <span class="dt">totalKm</span><span class="op">:</span> <span class="fl">402.1</span><span class="op">,</span> <span class="dt">maxDayKm</span><span class="op">:</span> <span class="fl">58.0</span><span class="op">,</span> <span class="dt">maxDayDate</span><span class="op">:</span> <span class="st">"2009-09-12"</span><span class="op">,</span> <span class="dt">maxAltSpan</span><span class="op">:</span> <span class="fl">4208.7</span><span class="op">,</span> <span class="dt">maxSpeed</span><span class="op">:</span> <span class="fl">251.9</span><span class="op">,</span> <span class="dt">maxSpeedDate</span><span class="op">:</span> <span class="st">"2009-07-13"</span><span class="op">,</span> <span class="dt">minLat</span><span class="op">:</span> <span class="fl">39.7557</span><span class="op">,</span> <span class="dt">minLatDate</span><span class="op">:</span> <span class="st">"2009-07-13"</span><span class="op">,</span> <span class="dt">weeks100</span><span class="op">:</span> <span class="dv">6</span><span class="op">,</span> <span class="dt">regime</span><span class="op">:</span> <span class="st">"Beijing-only (≥ 39.7°N)"</span> }<span class="op">,</span></span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>  { <span class="dt">id</span><span class="op">:</span> <span class="dv">131</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"User 131"</span><span class="op">,</span> <span class="dt">activeDays</span><span class="op">:</span> <span class="dv">20</span><span class="op">,</span> <span class="dt">totalKm</span><span class="op">:</span> <span class="fl">967.6</span><span class="op">,</span> <span class="dt">maxDayKm</span><span class="op">:</span> <span class="fl">198.9</span><span class="op">,</span> <span class="dt">maxDayDate</span><span class="op">:</span> <span class="st">"2009-04-21"</span><span class="op">,</span> <span class="dt">maxAltSpan</span><span class="op">:</span> <span class="fl">0.0</span><span class="op">,</span> <span class="dt">maxSpeed</span><span class="op">:</span> <span class="fl">184.5</span><span class="op">,</span> <span class="dt">maxSpeedDate</span><span class="op">:</span> <span class="st">"2009-08-01"</span><span class="op">,</span> <span class="dt">minLat</span><span class="op">:</span> <span class="fl">39.7722</span><span class="op">,</span> <span class="dt">minLatDate</span><span class="op">:</span> <span class="st">"2009-04-22"</span><span class="op">,</span> <span class="dt">weeks100</span><span class="op">:</span> <span class="dv">9</span><span class="op">,</span> <span class="dt">regime</span><span class="op">:</span> <span class="st">"Beijing-only (≥ 39.7°N)"</span> }<span class="op">,</span></span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a>  { <span class="dt">id</span><span class="op">:</span> <span class="dv">132</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"User 132"</span><span class="op">,</span> <span class="dt">activeDays</span><span class="op">:</span> <span class="dv">6</span><span class="op">,</span> <span class="dt">totalKm</span><span class="op">:</span> <span class="fl">382.3</span><span class="op">,</span> <span class="dt">maxDayKm</span><span class="op">:</span> <span class="fl">209.4</span><span class="op">,</span> <span class="dt">maxDayDate</span><span class="op">:</span> <span class="st">"2010-05-01"</span><span class="op">,</span> <span class="dt">maxAltSpan</span><span class="op">:</span> <span class="fl">0.0</span><span class="op">,</span> <span class="dt">maxSpeed</span><span class="op">:</span> <span class="fl">138.9</span><span class="op">,</span> <span class="dt">maxSpeedDate</span><span class="op">:</span> <span class="st">"2010-05-01"</span><span class="op">,</span> <span class="dt">minLat</span><span class="op">:</span> <span class="fl">29.6424</span><span class="op">,</span> <span class="dt">minLatDate</span><span class="op">:</span> <span class="st">"2010-02-19"</span><span class="op">,</span> <span class="dt">weeks100</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">regime</span><span class="op">:</span> <span class="st">"Inter-city (&lt; 35°N)"</span> }<span class="op">,</span></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>  { <span class="dt">id</span><span class="op">:</span> <span class="dv">133</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"User 133"</span><span class="op">,</span> <span class="dt">activeDays</span><span class="op">:</span> <span class="dv">6</span><span class="op">,</span> <span class="dt">totalKm</span><span class="op">:</span> <span class="fl">3503.6</span><span class="op">,</span> <span class="dt">maxDayKm</span><span class="op">:</span> <span class="fl">1753.2</span><span class="op">,</span> <span class="dt">maxDayDate</span><span class="op">:</span> <span class="st">"2011-01-30"</span><span class="op">,</span> <span class="dt">maxAltSpan</span><span class="op">:</span> <span class="fl">739.7</span><span class="op">,</span> <span class="dt">maxSpeed</span><span class="op">:</span> <span class="fl">194.3</span><span class="op">,</span> <span class="dt">maxSpeedDate</span><span class="op">:</span> <span class="st">"2011-04-21"</span><span class="op">,</span> <span class="dt">minLat</span><span class="op">:</span> <span class="fl">24.5050</span><span class="op">,</span> <span class="dt">minLatDate</span><span class="op">:</span> <span class="st">"2011-01-30"</span><span class="op">,</span> <span class="dt">weeks100</span><span class="op">:</span> <span class="dv">4</span><span class="op">,</span> <span class="dt">regime</span><span class="op">:</span> <span class="st">"Inter-city (&lt; 35°N)"</span> }<span class="op">,</span></span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>  { <span class="dt">id</span><span class="op">:</span> <span class="dv">134</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"User 134"</span><span class="op">,</span> <span class="dt">activeDays</span><span class="op">:</span> <span class="dv">57</span><span class="op">,</span> <span class="dt">totalKm</span><span class="op">:</span> <span class="fl">4562.5</span><span class="op">,</span> <span class="dt">maxDayKm</span><span class="op">:</span> <span class="fl">1988.5</span><span class="op">,</span> <span class="dt">maxDayDate</span><span class="op">:</span> <span class="st">"2007-07-17"</span><span class="op">,</span> <span class="dt">maxAltSpan</span><span class="op">:</span> <span class="fl">531.5</span><span class="op">,</span> <span class="dt">maxSpeed</span><span class="op">:</span> <span class="fl">194.8</span><span class="op">,</span> <span class="dt">maxSpeedDate</span><span class="op">:</span> <span class="st">"2007-05-08"</span><span class="op">,</span> <span class="dt">minLat</span><span class="op">:</span> <span class="fl">22.3337</span><span class="op">,</span> <span class="dt">minLatDate</span><span class="op">:</span> <span class="st">"2007-07-17"</span><span class="op">,</span> <span class="dt">weeks100</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">regime</span><span class="op">:</span> <span class="st">"Inter-city (&lt; 35°N)"</span> }<span class="op">,</span></span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>  { <span class="dt">id</span><span class="op">:</span> <span class="dv">135</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"User 135"</span><span class="op">,</span> <span class="dt">activeDays</span><span class="op">:</span> <span class="dv">14</span><span class="op">,</span> <span class="dt">totalKm</span><span class="op">:</span> <span class="fl">2037.7</span><span class="op">,</span> <span class="dt">maxDayKm</span><span class="op">:</span> <span class="fl">1119.1</span><span class="op">,</span> <span class="dt">maxDayDate</span><span class="op">:</span> <span class="st">"2009-01-25"</span><span class="op">,</span> <span class="dt">maxAltSpan</span><span class="op">:</span> <span class="fl">1254.0</span><span class="op">,</span> <span class="dt">maxSpeed</span><span class="op">:</span> <span class="fl">163.4</span><span class="op">,</span> <span class="dt">maxSpeedDate</span><span class="op">:</span> <span class="st">"2009-01-25"</span><span class="op">,</span> <span class="dt">minLat</span><span class="op">:</span> <span class="fl">26.3889</span><span class="op">,</span> <span class="dt">minLatDate</span><span class="op">:</span> <span class="st">"2009-01-26"</span><span class="op">,</span> <span class="dt">weeks100</span><span class="op">:</span> <span class="dv">6</span><span class="op">,</span> <span class="dt">regime</span><span class="op">:</span> <span class="st">"Inter-city (&lt; 35°N)"</span> }<span class="op">,</span></span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>  { <span class="dt">id</span><span class="op">:</span> <span class="dv">136</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"User 136"</span><span class="op">,</span> <span class="dt">activeDays</span><span class="op">:</span> <span class="dv">12</span><span class="op">,</span> <span class="dt">totalKm</span><span class="op">:</span> <span class="fl">123.3</span><span class="op">,</span> <span class="dt">maxDayKm</span><span class="op">:</span> <span class="fl">44.6</span><span class="op">,</span> <span class="dt">maxDayDate</span><span class="op">:</span> <span class="st">"2008-05-30"</span><span class="op">,</span> <span class="dt">maxAltSpan</span><span class="op">:</span> <span class="fl">757.9</span><span class="op">,</span> <span class="dt">maxSpeed</span><span class="op">:</span> <span class="fl">42.3</span><span class="op">,</span> <span class="dt">maxSpeedDate</span><span class="op">:</span> <span class="st">"2008-05-11"</span><span class="op">,</span> <span class="dt">minLat</span><span class="op">:</span> <span class="fl">39.9029</span><span class="op">,</span> <span class="dt">minLatDate</span><span class="op">:</span> <span class="st">"2008-05-25"</span><span class="op">,</span> <span class="dt">weeks100</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">regime</span><span class="op">:</span> <span class="st">"Beijing-only (≥ 39.7°N)"</span> }<span class="op">,</span></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>  { <span class="dt">id</span><span class="op">:</span> <span class="dv">137</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"User 137"</span><span class="op">,</span> <span class="dt">activeDays</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">totalKm</span><span class="op">:</span> <span class="fl">1642.4</span><span class="op">,</span> <span class="dt">maxDayKm</span><span class="op">:</span> <span class="fl">1412.4</span><span class="op">,</span> <span class="dt">maxDayDate</span><span class="op">:</span> <span class="st">"2011-01-28"</span><span class="op">,</span> <span class="dt">maxAltSpan</span><span class="op">:</span> <span class="fl">1203.5</span><span class="op">,</span> <span class="dt">maxSpeed</span><span class="op">:</span> <span class="fl">124.0</span><span class="op">,</span> <span class="dt">maxSpeedDate</span><span class="op">:</span> <span class="st">"2011-01-28"</span><span class="op">,</span> <span class="dt">minLat</span><span class="op">:</span> <span class="fl">27.2879</span><span class="op">,</span> <span class="dt">minLatDate</span><span class="op">:</span> <span class="st">"2011-01-29"</span><span class="op">,</span> <span class="dt">weeks100</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">regime</span><span class="op">:</span> <span class="st">"Inter-city (&lt; 35°N)"</span> }<span class="op">,</span></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>  { <span class="dt">id</span><span class="op">:</span> <span class="dv">138</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"User 138"</span><span class="op">,</span> <span class="dt">activeDays</span><span class="op">:</span> <span class="dv">15</span><span class="op">,</span> <span class="dt">totalKm</span><span class="op">:</span> <span class="fl">173.4</span><span class="op">,</span> <span class="dt">maxDayKm</span><span class="op">:</span> <span class="fl">45.4</span><span class="op">,</span> <span class="dt">maxDayDate</span><span class="op">:</span> <span class="st">"2007-05-26"</span><span class="op">,</span> <span class="dt">maxAltSpan</span><span class="op">:</span> <span class="fl">849.7</span><span class="op">,</span> <span class="dt">maxSpeed</span><span class="op">:</span> <span class="fl">90.7</span><span class="op">,</span> <span class="dt">maxSpeedDate</span><span class="op">:</span> <span class="st">"2007-06-12"</span><span class="op">,</span> <span class="dt">minLat</span><span class="op">:</span> <span class="fl">39.9065</span><span class="op">,</span> <span class="dt">minLatDate</span><span class="op">:</span> <span class="st">"2007-05-25"</span><span class="op">,</span> <span class="dt">weeks100</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">regime</span><span class="op">:</span> <span class="st">"Beijing-only (≥ 39.7°N)"</span> }<span class="op">,</span></span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>  { <span class="dt">id</span><span class="op">:</span> <span class="dv">139</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"User 139"</span><span class="op">,</span> <span class="dt">activeDays</span><span class="op">:</span> <span class="dv">14</span><span class="op">,</span> <span class="dt">totalKm</span><span class="op">:</span> <span class="fl">2155.0</span><span class="op">,</span> <span class="dt">maxDayKm</span><span class="op">:</span> <span class="fl">917.2</span><span class="op">,</span> <span class="dt">maxDayDate</span><span class="op">:</span> <span class="st">"2007-09-07"</span><span class="op">,</span> <span class="dt">maxAltSpan</span><span class="op">:</span> <span class="fl">2221.1</span><span class="op">,</span> <span class="dt">maxSpeed</span><span class="op">:</span> <span class="fl">59.6</span><span class="op">,</span> <span class="dt">maxSpeedDate</span><span class="op">:</span> <span class="st">"2007-10-04"</span><span class="op">,</span> <span class="dt">minLat</span><span class="op">:</span> <span class="fl">34.2350</span><span class="op">,</span> <span class="dt">minLatDate</span><span class="op">:</span> <span class="st">"2007-09-05"</span><span class="op">,</span> <span class="dt">weeks100</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">regime</span><span class="op">:</span> <span class="st">"Inter-city (&lt; 35°N)"</span> }<span class="op">,</span></span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>  { <span class="dt">id</span><span class="op">:</span> <span class="dv">140</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"User 140"</span><span class="op">,</span> <span class="dt">activeDays</span><span class="op">:</span> <span class="dv">237</span><span class="op">,</span> <span class="dt">totalKm</span><span class="op">:</span> <span class="fl">57523.8</span><span class="op">,</span> <span class="dt">maxDayKm</span><span class="op">:</span> <span class="fl">11034.1</span><span class="op">,</span> <span class="dt">maxDayDate</span><span class="op">:</span> <span class="st">"2009-07-20"</span><span class="op">,</span> <span class="dt">maxAltSpan</span><span class="op">:</span> <span class="fl">54806.4</span><span class="op">,</span> <span class="dt">maxSpeed</span><span class="op">:</span> <span class="fl">904.2</span><span class="op">,</span> <span class="dt">maxSpeedDate</span><span class="op">:</span> <span class="st">"2009-01-14"</span><span class="op">,</span> <span class="dt">minLat</span><span class="op">:</span> <span class="fl">27.0947</span><span class="op">,</span> <span class="dt">minLatDate</span><span class="op">:</span> <span class="st">"2009-01-16"</span><span class="op">,</span> <span class="dt">weeks100</span><span class="op">:</span> <span class="dv">46</span><span class="op">,</span> <span class="dt">regime</span><span class="op">:</span> <span class="st">"Inter-city (&lt; 35°N)"</span> }<span class="op">,</span></span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>  { <span class="dt">id</span><span class="op">:</span> <span class="dv">141</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"User 141"</span><span class="op">,</span> <span class="dt">activeDays</span><span class="op">:</span> <span class="dv">25</span><span class="op">,</span> <span class="dt">totalKm</span><span class="op">:</span> <span class="fl">238.1</span><span class="op">,</span> <span class="dt">maxDayKm</span><span class="op">:</span> <span class="fl">32.4</span><span class="op">,</span> <span class="dt">maxDayDate</span><span class="op">:</span> <span class="st">"2011-10-22"</span><span class="op">,</span> <span class="dt">maxAltSpan</span><span class="op">:</span> <span class="fl">0.0</span><span class="op">,</span> <span class="dt">maxSpeed</span><span class="op">:</span> <span class="fl">550.3</span><span class="op">,</span> <span class="dt">maxSpeedDate</span><span class="op">:</span> <span class="st">"2011-09-17"</span><span class="op">,</span> <span class="dt">minLat</span><span class="op">:</span> <span class="fl">39.9147</span><span class="op">,</span> <span class="dt">minLatDate</span><span class="op">:</span> <span class="st">"2011-09-25"</span><span class="op">,</span> <span class="dt">weeks100</span><span class="op">:</span> <span class="dv">8</span><span class="op">,</span> <span class="dt">regime</span><span class="op">:</span> <span class="st">"Beijing-only (≥ 39.7°N)"</span> }</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>gpsByDist <span class="op">=</span> [<span class="op">...</span>gpsUsers]<span class="op">.</span><span class="fu">sort</span>((a<span class="op">,</span> b) <span class="kw">=&gt;</span> d3<span class="op">.</span><span class="fu">descending</span>(a<span class="op">.</span><span class="at">totalKm</span><span class="op">,</span> b<span class="op">.</span><span class="at">totalKm</span>))</span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>peakMetrics <span class="op">=</span> <span class="kw">new</span> <span class="bu">Map</span>([</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>  [<span class="st">"Peak Single-Day Distance (km)"</span><span class="op">,</span> {</span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a>    <span class="dt">key</span><span class="op">:</span> <span class="st">"maxDayKm"</span><span class="op">,</span></span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>    <span class="dt">scale</span><span class="op">:</span> <span class="st">"sqrt"</span><span class="op">,</span></span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a>    <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">12500</span>]<span class="op">,</span></span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a>    <span class="dt">xLabel</span><span class="op">:</span> <span class="st">"Peak single-day geodesic distance (km, √ scale) →"</span><span class="op">,</span></span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a>    <span class="dt">fmt</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span>d<span class="op">.</span><span class="at">maxDayKm</span><span class="op">.</span><span class="fu">toLocaleString</span>(<span class="st">"en-US"</span><span class="op">,</span> { <span class="dt">minimumFractionDigits</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">maximumFractionDigits</span><span class="op">:</span> <span class="dv">1</span> })<span class="sc">}</span><span class="vs"> km (</span><span class="sc">${</span>d<span class="op">.</span><span class="at">maxDayDate</span><span class="sc">}</span><span class="vs">)`</span></span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a>  }]<span class="op">,</span></span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a>  [<span class="st">"Max Daily Altitude Span (raw ft)"</span><span class="op">,</span> {</span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a>    <span class="dt">key</span><span class="op">:</span> <span class="st">"maxAltSpan"</span><span class="op">,</span></span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a>    <span class="dt">scale</span><span class="op">:</span> <span class="st">"sqrt"</span><span class="op">,</span></span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>    <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">62000</span>]<span class="op">,</span></span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a>    <span class="dt">xLabel</span><span class="op">:</span> <span class="st">"Max daily altitude span (raw GeoLife ft, √ scale) →"</span><span class="op">,</span></span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a>    <span class="dt">fmt</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">maxAltSpan</span> <span class="op">===</span> <span class="dv">0</span> <span class="op">?</span> <span class="st">"0.0 (unlogged)"</span> <span class="op">:</span> <span class="vs">`</span><span class="sc">${</span>d<span class="op">.</span><span class="at">maxAltSpan</span><span class="op">.</span><span class="fu">toLocaleString</span>(<span class="st">"en-US"</span><span class="op">,</span> { <span class="dt">minimumFractionDigits</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">maximumFractionDigits</span><span class="op">:</span> <span class="dv">1</span> })<span class="sc">}</span><span class="vs"> ft`</span></span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>  }]<span class="op">,</span></span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a>  [<span class="st">"Peak Segment Speed (km/h)"</span><span class="op">,</span> {</span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a>    <span class="dt">key</span><span class="op">:</span> <span class="st">"maxSpeed"</span><span class="op">,</span></span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a>    <span class="dt">scale</span><span class="op">:</span> <span class="st">"linear"</span><span class="op">,</span></span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a>    <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1080</span>]<span class="op">,</span></span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a>    <span class="dt">xLabel</span><span class="op">:</span> <span class="st">"Peak point-to-point speed (km/h) →"</span><span class="op">,</span></span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a>    <span class="dt">fmt</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span>d<span class="op">.</span><span class="at">maxSpeed</span><span class="op">.</span><span class="fu">toLocaleString</span>(<span class="st">"en-US"</span><span class="op">,</span> { <span class="dt">minimumFractionDigits</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">maximumFractionDigits</span><span class="op">:</span> <span class="dv">1</span> })<span class="sc">}</span><span class="vs"> km/h (</span><span class="sc">${</span>d<span class="op">.</span><span class="at">maxSpeedDate</span><span class="sc">}</span><span class="vs">)`</span></span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a>  }]</span>
+<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a>activePeakSpec <span class="op">=</span> peakMetrics<span class="op">.</span><span class="fu">get</span>(briefPeakMetric)</span>
+<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a>gpsByPeak <span class="op">=</span> [<span class="op">...</span>gpsUsers]<span class="op">.</span><span class="fu">sort</span>((a<span class="op">,</span> b) <span class="kw">=&gt;</span> d3<span class="op">.</span><span class="fu">descending</span>(a[activePeakSpec<span class="op">.</span><span class="at">key</span>]<span class="op">,</span> b[activePeakSpec<span class="op">.</span><span class="at">key</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-5" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<section id="finding-1-deterministic-gmt8-alignment-highly-skewed-logging-persistence-rq1" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-1-deterministic-gmt8-alignment-highly-skewed-logging-persistence-rq1">Finding 1: Deterministic GMT+8 Alignment &amp; Highly Skewed Logging Persistence (RQ1)</h3>
+<p>Raw GeoLife coordinates are standardised to four decimal places (<span class="math inline">\approx 11\text{ m}</span> at the equator), while legacy Delphi serial dates (days elapsed since <code>1899-12-30 00:00:00 GMT</code> <span class="citation" data-cites="geolife2011guide"><a href="#ref-geolife2011guide" role="doc-biblioref">[4]</a></span>) and concatenated calendar timestamps are shifted forward by <span class="math inline">+\frac{1}{3}\text{ day}</span> and <span class="math inline">+28,800\text{ s}</span> respectively to produce China Standard Time (<code>DelphiDateChina</code>, <code>ChinaTimestamp</code>, <code>ChinaDate</code>) <span class="citation" data-cites="nelamali2019unix"><a href="#ref-nelamali2019unix" role="doc-biblioref">[5]</a></span>. Properly aligning midnight boundaries is essential before daily and weekly grouping, as late-afternoon GMT logs roll into the following China calendar date.</p>
+<p>Across the 12-user sample, tracking spans <strong>429 active user-days</strong> (cohort median <strong>14.5 days</strong>, range <strong>2–237 days</strong>), but longitudinal continuity is heavily concentrated in a single participant. <strong>User 140</strong> logs <strong>235</strong> qualifying days with <span class="math inline">\ge 5</span> GPS points (out of 237 active days) and <strong>46</strong> high-volume calendar weeks exceeding 100 points—accounting for <strong>54.8%</strong> of all <strong>84</strong> qualifying user-weeks across the cohort (grouped by <code>UserID</code>, <code>Year</code>, and <code>WeekNo</code> so identical week numbers across years never collide). Persistence drops sharply thereafter: <strong>User 134</strong> logs <strong>41</strong> qualifying days (out of 57 active days, yet only <strong>1</strong> week <span class="math inline">&gt; 100</span> points, indicating sparse daily sampling), followed by <strong>User 141</strong> (<strong>25</strong> days, <strong>8</strong> weeks), <strong>User 130</strong> (<strong>21</strong> days, <strong>6</strong> weeks), and <strong>User 131</strong> (<strong>20</strong> days, <strong>9</strong> weeks). Two users (<strong>136</strong> and <strong>139</strong>) never exceed 100 fixes in any single week.</p>
+<div class="bf-metrics">
+<p><span>429 active user-days (median 14.5)</span> <span>Top consistency: User 140 (235 days ≥ 5 pts)</span> <span>84 weeks &gt; 100 pts (User 140: 46 / 54.8%)</span> <span>Timezone shift: +8 h (+1/3 Delphi day)</span></p>
+</div>
+</section>
+<section id="finding-2-heavy-tailed-geodesic-distance-dominated-by-inter-city-corridors-rq2" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-2-heavy-tailed-geodesic-distance-dominated-by-inter-city-corridors-rq2">Finding 2: Heavy-Tailed Geodesic Distance Dominated by Inter-City Corridors (RQ2)</h3>
+<p>Using a Spark Window partitioned by <code>UserID</code> and ordered chronologically by <code>ChinaTimestamp</code>, lagged coordinate pairs are evaluated via <code>geopy.distance.geodesic</code> (with initial <code>NULL</code> lags coalesced to zero-distance origins). Cumulative ellipsoidal travel across all 12 users reaches <strong>73,711.9 km</strong> (exact: <strong>73,711.85 km</strong>), yet the distribution is starkly heavy-tailed: the cohort median is just <strong>1,305.0 km</strong>, nearly <strong>44× lower</strong> than the top traveller. <strong>User 140</strong> alone contributes <strong>57,523.8 km</strong> (<strong>78.0%</strong> of total mileage), followed by <strong>User 134</strong> (<strong>4,562.5 km</strong>), <strong>User 133</strong> (<strong>3,503.6 km</strong>), <strong>User 139</strong> (<strong>2,155.0 km</strong>), <strong>User 135</strong> (<strong>2,037.7 km</strong>), and <strong>User 137</strong> (<strong>1,642.4 km</strong>).</p>
+<p>Crucially, aggregate distance decouples from tracking duration because inter-city trunk trips dwarf routine urban commuting—consistent with the heavy-tailed human-mobility structure documented in GeoLife <span class="citation" data-cites="zheng2008understanding zheng2010geolife"><a href="#ref-zheng2008understanding" role="doc-biblioref">[1]</a>, <a href="#ref-zheng2010geolife" role="doc-biblioref">[3]</a></span>. <strong>User 137</strong> accumulated <strong>1,642.4 km</strong> in only <strong>2 active days</strong> (including <strong>1,412.4 km</strong> on 2011-01-28), whereas Beijing-bound <strong>User 141</strong> logged <strong>25 active days</strong> yet only <strong>238.1 km</strong> (peak day <strong>32.4 km</strong>). Every user exceeding <strong>1,000 km</strong> cumulative distance belongs to the inter-city regime (<code>min lat &lt; 35°N</code>), whereas all five Beijing-only users remain below <strong>968 km</strong>.</p>
+<div class="bf-metrics">
+<p><span>Cumulative distance: 73,711.9 km</span> <span>User 140 share: 78.0% (57,523.8 km)</span> <span>Cohort median: 1,305.0 km</span> <span>2-day inter-city burst: 1,642.4 km (User 137)</span></p>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="162" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 161;"><span id="cb2-162"><a href="#cb2-162" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb2-163"><a href="#cb2-163" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(width<span class="op">,</span> <span class="dv">760</span>)<span class="op">,</span></span>
+<span id="cb2-164"><a href="#cb2-164" aria-hidden="true" tabindex="-1"></a>  <span class="dt">height</span><span class="op">:</span> <span class="dv">360</span><span class="op">,</span></span>
+<span id="cb2-165"><a href="#cb2-165" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">74</span><span class="op">,</span></span>
+<span id="cb2-166"><a href="#cb2-166" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginRight</span><span class="op">:</span> <span class="dv">160</span><span class="op">,</span></span>
+<span id="cb2-167"><a href="#cb2-167" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginTop</span><span class="op">:</span> <span class="dv">22</span><span class="op">,</span></span>
+<span id="cb2-168"><a href="#cb2-168" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginBottom</span><span class="op">:</span> <span class="dv">42</span><span class="op">,</span></span>
+<span id="cb2-169"><a href="#cb2-169" aria-hidden="true" tabindex="-1"></a>  <span class="dt">style</span><span class="op">:</span> { <span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"inherit"</span><span class="op">,</span> <span class="dt">fontSize</span><span class="op">:</span> <span class="st">"12px"</span> }<span class="op">,</span></span>
+<span id="cb2-170"><a href="#cb2-170" aria-hidden="true" tabindex="-1"></a>  <span class="dt">color</span><span class="op">:</span> {</span>
+<span id="cb2-171"><a href="#cb2-171" aria-hidden="true" tabindex="-1"></a>    <span class="dt">legend</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb2-172"><a href="#cb2-172" aria-hidden="true" tabindex="-1"></a>    <span class="dt">domain</span><span class="op">:</span> [<span class="st">"Inter-city (&lt; 35°N)"</span><span class="op">,</span> <span class="st">"Beijing-only (≥ 39.7°N)"</span>]<span class="op">,</span></span>
+<span id="cb2-173"><a href="#cb2-173" aria-hidden="true" tabindex="-1"></a>    <span class="dt">range</span><span class="op">:</span> [<span class="st">"#1f5a96"</span><span class="op">,</span> <span class="st">"#d97706"</span>]</span>
+<span id="cb2-174"><a href="#cb2-174" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb2-175"><a href="#cb2-175" aria-hidden="true" tabindex="-1"></a>  <span class="dt">r</span><span class="op">:</span> { <span class="dt">range</span><span class="op">:</span> [<span class="dv">4</span><span class="op">,</span> <span class="dv">11</span>] }<span class="op">,</span></span>
+<span id="cb2-176"><a href="#cb2-176" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {</span>
+<span id="cb2-177"><a href="#cb2-177" aria-hidden="true" tabindex="-1"></a>    <span class="dt">type</span><span class="op">:</span> <span class="st">"log"</span><span class="op">,</span></span>
+<span id="cb2-178"><a href="#cb2-178" aria-hidden="true" tabindex="-1"></a>    <span class="dt">domain</span><span class="op">:</span> [<span class="dv">100</span><span class="op">,</span> <span class="dv">100000</span>]<span class="op">,</span></span>
+<span id="cb2-179"><a href="#cb2-179" aria-hidden="true" tabindex="-1"></a>    <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb2-180"><a href="#cb2-180" aria-hidden="true" tabindex="-1"></a>    <span class="dt">label</span><span class="op">:</span> <span class="st">"Cumulative geodesic distance (km, log scale) →"</span><span class="op">,</span></span>
+<span id="cb2-181"><a href="#cb2-181" aria-hidden="true" tabindex="-1"></a>    <span class="dt">tickFormat</span><span class="op">:</span> d <span class="kw">=&gt;</span> d <span class="op">&gt;=</span> <span class="dv">1000</span> <span class="op">?</span> <span class="vs">`</span><span class="sc">${</span>d <span class="op">/</span> <span class="dv">1000</span><span class="sc">}</span><span class="vs">k`</span> <span class="op">:</span> <span class="vs">`</span><span class="sc">${</span>d<span class="sc">}</span><span class="vs">`</span></span>
+<span id="cb2-182"><a href="#cb2-182" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb2-183"><a href="#cb2-183" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span> {</span>
+<span id="cb2-184"><a href="#cb2-184" aria-hidden="true" tabindex="-1"></a>    <span class="dt">label</span><span class="op">:</span> <span class="kw">null</span><span class="op">,</span></span>
+<span id="cb2-185"><a href="#cb2-185" aria-hidden="true" tabindex="-1"></a>    <span class="dt">domain</span><span class="op">:</span> gpsByDist<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">label</span>)</span>
+<span id="cb2-186"><a href="#cb2-186" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb2-187"><a href="#cb2-187" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb2-188"><a href="#cb2-188" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>(gpsByDist<span class="op">,</span> {</span>
+<span id="cb2-189"><a href="#cb2-189" aria-hidden="true" tabindex="-1"></a>      <span class="dt">x1</span><span class="op">:</span> <span class="dv">100</span><span class="op">,</span></span>
+<span id="cb2-190"><a href="#cb2-190" aria-hidden="true" tabindex="-1"></a>      <span class="dt">x2</span><span class="op">:</span> <span class="st">"totalKm"</span><span class="op">,</span></span>
+<span id="cb2-191"><a href="#cb2-191" aria-hidden="true" tabindex="-1"></a>      <span class="dt">y</span><span class="op">:</span> <span class="st">"label"</span><span class="op">,</span></span>
+<span id="cb2-192"><a href="#cb2-192" aria-hidden="true" tabindex="-1"></a>      <span class="dt">stroke</span><span class="op">:</span> <span class="st">"regime"</span><span class="op">,</span></span>
+<span id="cb2-193"><a href="#cb2-193" aria-hidden="true" tabindex="-1"></a>      <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span></span>
+<span id="cb2-194"><a href="#cb2-194" aria-hidden="true" tabindex="-1"></a>      <span class="dt">strokeOpacity</span><span class="op">:</span> <span class="fl">0.55</span></span>
+<span id="cb2-195"><a href="#cb2-195" aria-hidden="true" tabindex="-1"></a>    })<span class="op">,</span></span>
+<span id="cb2-196"><a href="#cb2-196" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(gpsByDist<span class="op">,</span> {</span>
+<span id="cb2-197"><a href="#cb2-197" aria-hidden="true" tabindex="-1"></a>      <span class="dt">x</span><span class="op">:</span> <span class="st">"totalKm"</span><span class="op">,</span></span>
+<span id="cb2-198"><a href="#cb2-198" aria-hidden="true" tabindex="-1"></a>      <span class="dt">y</span><span class="op">:</span> <span class="st">"label"</span><span class="op">,</span></span>
+<span id="cb2-199"><a href="#cb2-199" aria-hidden="true" tabindex="-1"></a>      <span class="dt">r</span><span class="op">:</span> <span class="st">"activeDays"</span><span class="op">,</span></span>
+<span id="cb2-200"><a href="#cb2-200" aria-hidden="true" tabindex="-1"></a>      <span class="dt">fill</span><span class="op">:</span> <span class="st">"regime"</span><span class="op">,</span></span>
+<span id="cb2-201"><a href="#cb2-201" aria-hidden="true" tabindex="-1"></a>      <span class="dt">stroke</span><span class="op">:</span> <span class="st">"currentColor"</span><span class="op">,</span></span>
+<span id="cb2-202"><a href="#cb2-202" aria-hidden="true" tabindex="-1"></a>      <span class="dt">strokeOpacity</span><span class="op">:</span> <span class="fl">0.25</span><span class="op">,</span></span>
+<span id="cb2-203"><a href="#cb2-203" aria-hidden="true" tabindex="-1"></a>      <span class="dt">channels</span><span class="op">:</span> {</span>
+<span id="cb2-204"><a href="#cb2-204" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Spatial Regime"</span><span class="op">:</span> <span class="st">"regime"</span><span class="op">,</span></span>
+<span id="cb2-205"><a href="#cb2-205" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Total Distance (km)"</span><span class="op">:</span> <span class="st">"totalKm"</span><span class="op">,</span></span>
+<span id="cb2-206"><a href="#cb2-206" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Active Days"</span><span class="op">:</span> <span class="st">"activeDays"</span><span class="op">,</span></span>
+<span id="cb2-207"><a href="#cb2-207" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Weeks &gt; 100 pts"</span><span class="op">:</span> <span class="st">"weeks100"</span><span class="op">,</span></span>
+<span id="cb2-208"><a href="#cb2-208" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Southernmost Lat (°N)"</span><span class="op">:</span> <span class="st">"minLat"</span></span>
+<span id="cb2-209"><a href="#cb2-209" aria-hidden="true" tabindex="-1"></a>      }<span class="op">,</span></span>
+<span id="cb2-210"><a href="#cb2-210" aria-hidden="true" tabindex="-1"></a>      <span class="dt">tip</span><span class="op">:</span> <span class="kw">true</span></span>
+<span id="cb2-211"><a href="#cb2-211" aria-hidden="true" tabindex="-1"></a>    })<span class="op">,</span></span>
+<span id="cb2-212"><a href="#cb2-212" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">text</span>(gpsByDist<span class="op">,</span> {</span>
+<span id="cb2-213"><a href="#cb2-213" aria-hidden="true" tabindex="-1"></a>      <span class="dt">x</span><span class="op">:</span> <span class="st">"totalKm"</span><span class="op">,</span></span>
+<span id="cb2-214"><a href="#cb2-214" aria-hidden="true" tabindex="-1"></a>      <span class="dt">y</span><span class="op">:</span> <span class="st">"label"</span><span class="op">,</span></span>
+<span id="cb2-215"><a href="#cb2-215" aria-hidden="true" tabindex="-1"></a>      <span class="dt">text</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span>d<span class="op">.</span><span class="at">totalKm</span><span class="op">.</span><span class="fu">toLocaleString</span>(<span class="st">"en-US"</span><span class="op">,</span> { <span class="dt">minimumFractionDigits</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">maximumFractionDigits</span><span class="op">:</span> <span class="dv">1</span> })<span class="sc">}</span><span class="vs"> km · </span><span class="sc">${</span>d<span class="op">.</span><span class="at">activeDays</span><span class="sc">}</span><span class="vs">d`</span><span class="op">,</span></span>
+<span id="cb2-216"><a href="#cb2-216" aria-hidden="true" tabindex="-1"></a>      <span class="dt">dx</span><span class="op">:</span> <span class="dv">14</span><span class="op">,</span></span>
+<span id="cb2-217"><a href="#cb2-217" aria-hidden="true" tabindex="-1"></a>      <span class="dt">textAnchor</span><span class="op">:</span> <span class="st">"start"</span><span class="op">,</span></span>
+<span id="cb2-218"><a href="#cb2-218" aria-hidden="true" tabindex="-1"></a>      <span class="dt">fill</span><span class="op">:</span> <span class="st">"currentColor"</span><span class="op">,</span></span>
+<span id="cb2-219"><a href="#cb2-219" aria-hidden="true" tabindex="-1"></a>      <span class="dt">fontSize</span><span class="op">:</span> <span class="dv">11</span></span>
+<span id="cb2-220"><a href="#cb2-220" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb2-221"><a href="#cb2-221" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb2-222"><a href="#cb2-222" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-2" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<p><em>Per-user cumulative geodesic distance (log scale) ranked across all 12 GeoLife users; marker radius scales with active tracking days (<code>2–237 d</code>) and colour distinguishes inter-city travellers from Beijing-only trajectories.</em></p>
+</section>
+<section id="finding-3-bifurcated-spatial-reach-beijing-hotspots-elevation-extremes-rq3" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-3-bifurcated-spatial-reach-beijing-hotspots-elevation-extremes-rq3">Finding 3: Bifurcated Spatial Reach, Beijing Hotspots &amp; Elevation Extremes (RQ3)</h3>
+<p>Minimum-latitude extraction (with <code>first("ChinaDate")</code> over chronological windows resolving date ties) splits the cohort across a <strong>17.58°</strong> north–south span (<strong>22.3337°N</strong> to <strong>39.9147°N</strong>). Five users (<strong>130, 131, 136, 138, 141</strong>) stay exclusively within the Beijing metropolitan latitude band (<strong>39.7557°N–39.9147°N</strong>), whereas seven users travel deep into central and southern China—led by <strong>User 134</strong> (<strong>22.3337°N</strong>, 2007-07-17), <strong>User 133</strong> (<strong>24.505°N</strong>, 2011-01-30), <strong>User 135</strong> (<strong>26.3889°N</strong>, 2009-01-26), <strong>User 140</strong> (<strong>27.0947°N</strong>, 2009-01-16), <strong>User 137</strong> (<strong>27.2879°N</strong>, 2011-01-29), <strong>User 132</strong> (<strong>29.6424°N</strong>, 2010-02-19), and <strong>User 139</strong> (<strong>34.235°N</strong>, 2007-09-05). For four inter-city users (<strong>133, 134, 135, 137</strong>), peak single-day distance (<strong>1,119.1–1,988.5 km</strong>) lands on the exact date—or the day immediately preceding—their southernmost fix, confirming direct long-haul north–south journeys. Within Beijing (<code>39.6°–40.3°N</code>, <code>116.0°–116.8°E</code>), <span class="math inline">0.005^\circ</span> (<span class="math inline">\approx 500\text{ m}</span>) grid aggregation concentrates densely around Haidian District (the Zhongguancun / university / Microsoft Research Asia corridor <span class="citation" data-cites="zheng2009mining"><a href="#ref-zheng2009mining" role="doc-biblioref">[2]</a></span>), peaking at <strong>4,086 GPS points</strong> at <code>(39.978°N, 116.332°E)</code> and <strong>3,468 points</strong> at <code>(39.978°N, 116.328°E)</code>, with all top-15 hotspot cells exceeding <strong>807 points</strong>.</p>
+<p>Daily vertical elevation spans (<span class="math inline">\max(\text{Altitude}) - \min(\text{Altitude})</span>) reveal stark sensor heterogeneity alongside real travel. Three users (<strong>131, 132, 141</strong>) show <strong>0.0</strong> span (unlogged or constant altitude), eight users span <strong>531.5–4,208.7</strong> raw units (led by <strong>User 130</strong> at <strong>4,208.7</strong> and <strong>User 139</strong> at <strong>2,221.1</strong>), and <strong>User 140</strong> spikes to <strong>54,806.4</strong>. Because GeoLife stores altitude in raw feet and encodes invalid fixes with <code>-777</code> <span class="citation" data-cites="geolife2011guide"><a href="#ref-geolife2011guide" role="doc-biblioref">[4]</a></span>, unfiltered vertical spans combine airborne/topographic relief with unmasked GPS altitude-outlier excursions.</p>
+<div class="bf-metrics">
+<p><span>Southernmost reach: 22.3337°N (User 134)</span> <span>Spatial split: 7 inter-city · 5 Beijing-only</span> <span>Top 500 m cell: 4,086 pts (39.978°N, 116.332°E)</span> <span>Max daily altitude span: 54,806.4 raw ft</span></p>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="244" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 243;"><span id="cb3-244"><a href="#cb3-244" aria-hidden="true" tabindex="-1"></a>viewof briefPeakMetric <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>(<span class="bu">Array</span><span class="op">.</span><span class="fu">from</span>(peakMetrics<span class="op">.</span><span class="fu">keys</span>())<span class="op">,</span> {</span>
+<span id="cb3-245"><a href="#cb3-245" aria-hidden="true" tabindex="-1"></a>  <span class="dt">value</span><span class="op">:</span> <span class="st">"Peak Single-Day Distance (km)"</span><span class="op">,</span></span>
+<span id="cb3-246"><a href="#cb3-246" aria-hidden="true" tabindex="-1"></a>  <span class="dt">label</span><span class="op">:</span> <span class="st">"Compare extreme"</span></span>
+<span id="cb3-247"><a href="#cb3-247" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="252" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 251;"><span id="cb4-252"><a href="#cb4-252" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb4-253"><a href="#cb4-253" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(width<span class="op">,</span> <span class="dv">760</span>)<span class="op">,</span></span>
+<span id="cb4-254"><a href="#cb4-254" aria-hidden="true" tabindex="-1"></a>  <span class="dt">height</span><span class="op">:</span> <span class="dv">360</span><span class="op">,</span></span>
+<span id="cb4-255"><a href="#cb4-255" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">74</span><span class="op">,</span></span>
+<span id="cb4-256"><a href="#cb4-256" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginRight</span><span class="op">:</span> <span class="dv">180</span><span class="op">,</span></span>
+<span id="cb4-257"><a href="#cb4-257" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginTop</span><span class="op">:</span> <span class="dv">22</span><span class="op">,</span></span>
+<span id="cb4-258"><a href="#cb4-258" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginBottom</span><span class="op">:</span> <span class="dv">42</span><span class="op">,</span></span>
+<span id="cb4-259"><a href="#cb4-259" aria-hidden="true" tabindex="-1"></a>  <span class="dt">style</span><span class="op">:</span> { <span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"inherit"</span><span class="op">,</span> <span class="dt">fontSize</span><span class="op">:</span> <span class="st">"12px"</span> }<span class="op">,</span></span>
+<span id="cb4-260"><a href="#cb4-260" aria-hidden="true" tabindex="-1"></a>  <span class="dt">color</span><span class="op">:</span> {</span>
+<span id="cb4-261"><a href="#cb4-261" aria-hidden="true" tabindex="-1"></a>    <span class="dt">legend</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb4-262"><a href="#cb4-262" aria-hidden="true" tabindex="-1"></a>    <span class="dt">domain</span><span class="op">:</span> [<span class="st">"Inter-city (&lt; 35°N)"</span><span class="op">,</span> <span class="st">"Beijing-only (≥ 39.7°N)"</span>]<span class="op">,</span></span>
+<span id="cb4-263"><a href="#cb4-263" aria-hidden="true" tabindex="-1"></a>    <span class="dt">range</span><span class="op">:</span> [<span class="st">"#1f5a96"</span><span class="op">,</span> <span class="st">"#d97706"</span>]</span>
+<span id="cb4-264"><a href="#cb4-264" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb4-265"><a href="#cb4-265" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {</span>
+<span id="cb4-266"><a href="#cb4-266" aria-hidden="true" tabindex="-1"></a>    <span class="dt">type</span><span class="op">:</span> activePeakSpec<span class="op">.</span><span class="at">scale</span><span class="op">,</span></span>
+<span id="cb4-267"><a href="#cb4-267" aria-hidden="true" tabindex="-1"></a>    <span class="dt">domain</span><span class="op">:</span> activePeakSpec<span class="op">.</span><span class="at">domain</span><span class="op">,</span></span>
+<span id="cb4-268"><a href="#cb4-268" aria-hidden="true" tabindex="-1"></a>    <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb4-269"><a href="#cb4-269" aria-hidden="true" tabindex="-1"></a>    <span class="dt">label</span><span class="op">:</span> activePeakSpec<span class="op">.</span><span class="at">xLabel</span></span>
+<span id="cb4-270"><a href="#cb4-270" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb4-271"><a href="#cb4-271" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span> {</span>
+<span id="cb4-272"><a href="#cb4-272" aria-hidden="true" tabindex="-1"></a>    <span class="dt">label</span><span class="op">:</span> <span class="kw">null</span><span class="op">,</span></span>
+<span id="cb4-273"><a href="#cb4-273" aria-hidden="true" tabindex="-1"></a>    <span class="dt">domain</span><span class="op">:</span> gpsByPeak<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">label</span>)</span>
+<span id="cb4-274"><a href="#cb4-274" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb4-275"><a href="#cb4-275" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb4-276"><a href="#cb4-276" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">barX</span>(gpsByPeak<span class="op">,</span> {</span>
+<span id="cb4-277"><a href="#cb4-277" aria-hidden="true" tabindex="-1"></a>      <span class="dt">x</span><span class="op">:</span> activePeakSpec<span class="op">.</span><span class="at">key</span><span class="op">,</span></span>
+<span id="cb4-278"><a href="#cb4-278" aria-hidden="true" tabindex="-1"></a>      <span class="dt">y</span><span class="op">:</span> <span class="st">"label"</span><span class="op">,</span></span>
+<span id="cb4-279"><a href="#cb4-279" aria-hidden="true" tabindex="-1"></a>      <span class="dt">fill</span><span class="op">:</span> <span class="st">"regime"</span><span class="op">,</span></span>
+<span id="cb4-280"><a href="#cb4-280" aria-hidden="true" tabindex="-1"></a>      <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.85</span><span class="op">,</span></span>
+<span id="cb4-281"><a href="#cb4-281" aria-hidden="true" tabindex="-1"></a>      <span class="dt">channels</span><span class="op">:</span> {</span>
+<span id="cb4-282"><a href="#cb4-282" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Spatial Regime"</span><span class="op">:</span> <span class="st">"regime"</span><span class="op">,</span></span>
+<span id="cb4-283"><a href="#cb4-283" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Peak Day (km)"</span><span class="op">:</span> <span class="st">"maxDayKm"</span><span class="op">,</span></span>
+<span id="cb4-284"><a href="#cb4-284" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Peak Day Date"</span><span class="op">:</span> <span class="st">"maxDayDate"</span><span class="op">,</span></span>
+<span id="cb4-285"><a href="#cb4-285" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Max Alt Span (raw ft)"</span><span class="op">:</span> <span class="st">"maxAltSpan"</span><span class="op">,</span></span>
+<span id="cb4-286"><a href="#cb4-286" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Peak Speed (km/h)"</span><span class="op">:</span> <span class="st">"maxSpeed"</span><span class="op">,</span></span>
+<span id="cb4-287"><a href="#cb4-287" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Peak Speed Date"</span><span class="op">:</span> <span class="st">"maxSpeedDate"</span></span>
+<span id="cb4-288"><a href="#cb4-288" aria-hidden="true" tabindex="-1"></a>      }<span class="op">,</span></span>
+<span id="cb4-289"><a href="#cb4-289" aria-hidden="true" tabindex="-1"></a>      <span class="dt">tip</span><span class="op">:</span> <span class="kw">true</span></span>
+<span id="cb4-290"><a href="#cb4-290" aria-hidden="true" tabindex="-1"></a>    })<span class="op">,</span></span>
+<span id="cb4-291"><a href="#cb4-291" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">text</span>(gpsByPeak<span class="op">,</span> {</span>
+<span id="cb4-292"><a href="#cb4-292" aria-hidden="true" tabindex="-1"></a>      <span class="dt">x</span><span class="op">:</span> activePeakSpec<span class="op">.</span><span class="at">key</span><span class="op">,</span></span>
+<span id="cb4-293"><a href="#cb4-293" aria-hidden="true" tabindex="-1"></a>      <span class="dt">y</span><span class="op">:</span> <span class="st">"label"</span><span class="op">,</span></span>
+<span id="cb4-294"><a href="#cb4-294" aria-hidden="true" tabindex="-1"></a>      <span class="dt">text</span><span class="op">:</span> d <span class="kw">=&gt;</span> activePeakSpec<span class="op">.</span><span class="fu">fmt</span>(d)<span class="op">,</span></span>
+<span id="cb4-295"><a href="#cb4-295" aria-hidden="true" tabindex="-1"></a>      <span class="dt">dx</span><span class="op">:</span> <span class="dv">6</span><span class="op">,</span></span>
+<span id="cb4-296"><a href="#cb4-296" aria-hidden="true" tabindex="-1"></a>      <span class="dt">textAnchor</span><span class="op">:</span> <span class="st">"start"</span><span class="op">,</span></span>
+<span id="cb4-297"><a href="#cb4-297" aria-hidden="true" tabindex="-1"></a>      <span class="dt">fill</span><span class="op">:</span> <span class="st">"currentColor"</span><span class="op">,</span></span>
+<span id="cb4-298"><a href="#cb4-298" aria-hidden="true" tabindex="-1"></a>      <span class="dt">fontSize</span><span class="op">:</span> <span class="dv">11</span></span>
+<span id="cb4-299"><a href="#cb4-299" aria-hidden="true" tabindex="-1"></a>    })<span class="op">,</span></span>
+<span id="cb4-300"><a href="#cb4-300" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleX</span>([<span class="dv">0</span>])</span>
+<span id="cb4-301"><a href="#cb4-301" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb4-302"><a href="#cb4-302" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-4" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<p><em>Per-user extreme mobility comparison across Peak Single-Day Geodesic Distance, Max Daily Altitude Span (raw GeoLife feet; square-root scale anchors <code>0.0</code> unlogged users cleanly at zero), and Peak Segment Speed.</em></p>
+</section>
+<section id="finding-4-peak-segment-velocities-separating-transport-modes-from-gps-artifacts-rq4" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-4-peak-segment-velocities-separating-transport-modes-from-gps-artifacts-rq4">Finding 4: Peak Segment Velocities &amp; Separating Transport Modes from GPS Artifacts (RQ4)</h3>
+<p>Point-to-point velocities are computed by lagging <code>ChinaTimestamp</code> within each user partition (with an explicit <code>2001-01-15 00:00:00</code> null sentinel preventing division-by-zero errors) and applying <code>row_number()</code> ordered by <code>ChinaDate</code> to extract each user’s earliest peak-speed date. Cohort peak velocities span <strong>42.3 km/h</strong> (<strong>User 136</strong>, 2008-05-11) to <strong>904.2 km/h</strong> (<strong>User 140</strong>, 2009-01-14), with a cohort median of <strong>174.0 km/h</strong>.</p>
+<p>Cross-checking peak velocity against daily mileage and latitudinal extent cleanly separates physical transport modes from sensor glitches. Nine users fall within realistic ground-to-rail bands—urban surface speeds (<strong>42.3–90.7 km/h</strong> for Users <strong>136, 139, 138</strong>) and expressway or inter-city rail speeds (<strong>124.0–251.9 km/h</strong> for Users <strong>137, 132, 135, 131, 133, 134, 130</strong>)—while <strong>User 140</strong>’s <strong>904.2 km/h</strong> peak aligns with commercial jet cruise speed two days before reaching <code>27.0947°N</code>. In stark contrast, <strong>User 141</strong> records a <strong>550.3 km/h</strong> segment on 2011-09-17 despite never leaving Beijing (<code>min lat = 39.9147°N</code>) and logging a peak single-day distance of only <strong>32.4 km</strong>—a clear signature of a short-interval GPS multipath or cold-start fix jump. Jointly evaluating velocity, daily distance, and spatial extent thus provides an effective unsupervised quality-assurance filter for raw GPS streams <span class="citation" data-cites="zheng2008understanding zheng2010geolife"><a href="#ref-zheng2008understanding" role="doc-biblioref">[1]</a>, <a href="#ref-zheng2010geolife" role="doc-biblioref">[3]</a></span>.</p>
+<div class="bf-metrics">
+<p><span>Peak speed: 904.2 km/h (User 140, 2009-01-14)</span> <span>Cohort median peak speed: 174.0 km/h</span> <span>Beijing-only anomaly: 550.3 km/h (User 141)</span> <span>Lowest peak speed: 42.3 km/h (User 136)</span></p>
+</div>
+</section>
+<hr>
+</section>
+<section id="architectural-insights-methodological-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="architectural-insights-methodological-caveats">3. Architectural Insights &amp; Methodological Caveats</h2>
+<ul>
+<li><strong>Partitioned windowing &amp; server-side spatial aggregation:</strong> Enforcing an explicit <code>StructType</code> schema eliminates expensive full-scan type inference, while Spark Window specifications partitioned by <code>UserID</code> and ordered by <code>ChinaTimestamp</code> preserve strict per-user temporal causality without cross-user boundary bleed. Aggregating Beijing fixes onto a <span class="math inline">0.005^\circ</span> (<span class="math inline">\approx 500\text{ m}</span>) grid inside Spark avoids shipping raw point clouds to the browser.</li>
+<li><strong>Geodesic UDF accuracy vs.&nbsp;cluster serialization cost:</strong> Registering <code>geopy.distance.geodesic</code> as a Python UDF yields accurate WGS84 ellipsoidal distances, at the cost of JVM–Python row serialization overhead. Scaling this workflow across the full 182-user GeoLife archive <span class="citation" data-cites="geolife2011guide"><a href="#ref-geolife2011guide" role="doc-biblioref">[4]</a></span> would benefit from vectorized Apache Arrow Pandas UDFs or native Spark SQL / Apache Sedona spatial expressions.</li>
+<li><strong>Unfiltered raw sensor extremes:</strong> To stay faithful to the benchmark specification, the pipeline computes raw metrics without stripping <code>-777</code> invalid altitude sentinels <span class="citation" data-cites="geolife2011guide"><a href="#ref-geolife2011guide" role="doc-biblioref">[4]</a></span>, segmenting multi-day logging gaps into discrete trips, or applying velocity/Kalman outlier filters. Consequently, extreme vertical spans (<strong>54,806.4</strong> raw ft for User 140), zero-altitude logs (Users 131, 132, 141), and isolated speed spikes (<strong>550.3 km/h</strong> for Beijing-only User 141) should be interpreted jointly with daily mileage and spatial reach.</li>
+</ul>
+<hr>
+<section id="explore-the-full-technical-study" class="level3 brief-cta">
+<h3 class="anchored" data-anchor-id="explore-the-full-technical-study">Explore the Full Technical Study</h3>
+<p>View the complete PySpark notebook including explicit schema ingestion, GMT-to-GMT+8 timestamp transformations, distributed Window queries, interactive 500 m Beijing Folium heatmap, and per-user mobility explorer.</p>
+<div class="brief-cta-actions">
+<p><a href="index.html" class="btn btn-primary">Open Full Technical Study →</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/bd_gps/index.qmd" class="btn btn-outline-secondary" target="_blank" rel="noopener">View Page Source (.qmd)</a></p>
+</div>
+</section>
+</section>
+<section id="references" class="level2">
+
+
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-zheng2008understanding" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">Y. Zheng, Q. Li, Y. Chen, X. Xie, and W.-Y. Ma, <span>“Understanding mobility based on <span>GPS</span> data,”</span> in <em>Proceedings of the 10th international conference on ubiquitous computing (UbiComp 2008)</em>, Seoul, Korea: ACM, 2008, pp. 312–321. doi: <a href="https://doi.org/10.1145/1409635.1409677">10.1145/1409635.1409677</a>.</div>
+</div>
+<div id="ref-zheng2009mining" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">Y. Zheng, L. Zhang, X. Xie, and W.-Y. Ma, <span>“Mining interesting locations and travel sequences from <span>GPS</span> trajectories,”</span> in <em>Proceedings of the 18th international conference on world wide web (WWW 2009)</em>, Madrid, Spain: ACM, 2009, pp. 791–800. doi: <a href="https://doi.org/10.1145/1526709.1526816">10.1145/1526709.1526816</a>.</div>
+</div>
+<div id="ref-zheng2010geolife" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">Y. Zheng, X. Xie, and W.-Y. Ma, <span>“<span>GeoLife</span>: A collaborative social networking service among user, location and trajectory,”</span> <em>IEEE Data Engineering Bulletin</em>, vol. 33, no. 2, pp. 32–40, 2010.</div>
+</div>
+<div id="ref-geolife2011guide" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline">Microsoft Research Asia, <em><span>GeoLife</span> <span>GPS</span> trajectories user guide</em>, Version 1.2. 2011. Available: <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/User20Guide-1.2.pdf">https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/User20Guide-1.2.pdf</a></div>
+</div>
+<div id="ref-nelamali2019unix" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">N. Nelamali, <span>“Spark <span>SQL</span> – working with <span>Unix</span> timestamp.”</span> Spark By {Examples}, 2019. Available: <a href="https://sparkbyexamples.com/spark/spark-sql-unix-timestamp/">https://sparkbyexamples.com/spark/spark-sql-unix-timestamp/</a></div>
+</div>
+</div></section></div></main> <!-- /main -->
+<script>
+// Project cards in any listing (home "Featured work", Projects page) open in a new tab.
+document.addEventListener("click", function (e) {
+  const link = e.target.closest("a[href]");
+  if (link && link.closest(".quarto-listing")) {
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+  }
+});
+
+// Progressive UX enhancements for long technical project pages (zero freeze impact):
+// 1) Wrap bare wide tables in .table-responsive so narrow viewports never overflow.
+// 2) Add a subtle 2px reading progress bar at the top of the viewport.
+document.addEventListener("DOMContentLoaded", function () {
+  var main = document.querySelector("main.content");
+  if (main) {
+    main.querySelectorAll("table").forEach(function (tbl) {
+      if (tbl.closest(".table-responsive, .dt-container, .pagedtable-wrapper, .gt_table")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "table-responsive";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  if (document.getElementById("project-summary")) {
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var update = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+
+  // Replace Quarto's single dark-mode toggle icon with explicit Light / Dark
+  // buttons positioned at the far right of the navbar (right of the search icon).
+  var navContainer = document.querySelector("#quarto-header .navbar-container");
+  if (navContainer && !navContainer.querySelector(".theme-switcher")) {
+    var switcher = document.createElement("div");
+    switcher.className = "theme-switcher";
+    switcher.setAttribute("role", "group");
+    switcher.setAttribute("aria-label", "Color mode");
+
+    var btnLight = document.createElement("button");
+    btnLight.type = "button";
+    btnLight.className = "ts-btn";
+    btnLight.textContent = "Light";
+
+    var btnDark = document.createElement("button");
+    btnDark.type = "button";
+    btnDark.className = "ts-btn";
+    btnDark.textContent = "Dark";
+
+    switcher.appendChild(btnLight);
+    switcher.appendChild(btnDark);
+    navContainer.appendChild(switcher);
+
+    var syncThemeButtons = function () {
+      var dark = document.body.classList.contains("quarto-dark");
+      btnLight.classList.toggle("is-active", !dark);
+      btnDark.classList.toggle("is-active", dark);
+      btnLight.setAttribute("aria-pressed", String(!dark));
+      btnDark.setAttribute("aria-pressed", String(dark));
+    };
+
+    btnLight.addEventListener("click", function () {
+      if (document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+    btnDark.addEventListener("click", function () {
+      if (!document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+
+    new MutationObserver(syncThemeButtons).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+    syncThemeButtons();
+  }
+
+  // Ambient full-viewport background canvas:
+  //   - Dark mode: crisp snow-style / Grok-style drifting white particles
+  //   - Light mode: visible animated topographic elevation contours + warm corner sunlight
+  if (!document.getElementById("ambient-sky")) {
+    var canvas = document.createElement("canvas");
+    canvas.id = "ambient-sky";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(canvas, document.body.firstChild);
+
+    var ctx = canvas.getContext("2d");
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var W = 0, H = 0, dpr = 1;
+    var flakes = [], peaks = [];
+
+    var seed = 7331;
+    var rand = function () {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    var initScene = function () {
+      var areaFactor = Math.min(1.25, Math.max(0.5, (W * H) / (1280 * 800)));
+
+      // Dark mode: uniform snow-style white particles across 3 depth layers
+      var nFlakes = Math.round(145 * areaFactor);
+      flakes = [];
+      for (var i = 0; i < nFlakes; i++) {
+        var tier = rand();
+        var depth = tier < 0.55 ? (0.35 + rand() * 0.3) : (tier < 0.88 ? (0.65 + rand() * 0.35) : (1.0 + rand() * 0.45));
+        flakes.push({
+          x: rand() * W,
+          y: rand() * H,
+          r: 0.65 + depth * 1.45,
+          alpha: Math.min(0.95, 0.25 + depth * 0.52),
+          vy: 0.16 + depth * 0.48,
+          vxBase: (rand() - 0.5) * 0.14,
+          swayAmp: 0.12 + rand() * 0.26,
+          swaySpeed: 0.35 + rand() * 0.75,
+          phase: rand() * Math.PI * 2,
+          twinkleSpeed: 0.6 + rand() * 1.3
+        });
+      }
+
+      // Light mode: organic topographic elevation contour hills framing the viewport
+      var baseScale = Math.min(W, H);
+      peaks = [
+        { cx: 0.08, cy: 0.22, rings: 8, step: baseScale * 0.044, tint: "31,90,150",  p1: 0.4, p2: 1.9, p3: 0.7, spd: 0.14, a1: 0.16, a2: 0.10, a3: 0.05 },
+        { cx: 0.93, cy: 0.18, rings: 9, step: baseScale * 0.046, tint: "27,127,121", p1: 2.1, p2: 0.5, p3: 3.0, spd: 0.12, a1: 0.15, a2: 0.11, a3: 0.05 },
+        { cx: 0.88, cy: 0.84, rings: 8, step: baseScale * 0.048, tint: "31,90,150",  p1: 4.0, p2: 2.7, p3: 1.2, spd: 0.13, a1: 0.18, a2: 0.09, a3: 0.04 },
+        { cx: 0.12, cy: 0.86, rings: 7, step: baseScale * 0.045, tint: "27,127,121", p1: 1.3, p2: 4.2, p3: 2.4, spd: 0.15, a1: 0.14, a2: 0.12, a3: 0.05 },
+        { cx: 0.52, cy: 0.96, rings: 6, step: baseScale * 0.042, tint: "31,90,150",  p1: 3.2, p2: 1.1, p3: 4.5, spd: 0.11, a1: 0.17, a2: 0.08, a3: 0.04 }
+      ];
+    };
+
+    var resize = function () {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initScene();
+    };
+
+    var drawDark = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        if (!reducedMotion) {
+          f.y += f.vy;
+          f.x += f.vxBase + Math.sin(sec * f.swaySpeed + f.phase) * f.swayAmp;
+          if (f.y > H + 6) { f.y = -6; f.x = rand() * W; }
+          if (f.x > W + 6) f.x = -6;
+          if (f.x < -6) f.x = W + 6;
+        }
+        var tw = reducedMotion ? 1 : (0.78 + 0.22 * Math.sin(sec * f.twinkleSpeed + f.phase));
+        var a = f.alpha * tw;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
+        ctx.fill();
+        if (f.r > 1.9) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255," + (a * 0.12).toFixed(3) + ")";
+          ctx.fill();
+        }
+      }
+    };
+
+    var drawLight = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+      var t = reducedMotion ? 0 : sec;
+
+      // Subtle warm daylight wash from the upper-right sky
+      var sunX = W * 0.90;
+      var sunY = -H * 0.05;
+      var maxR = Math.hypot(W, H) * 0.72;
+      var wash = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, maxR);
+      wash.addColorStop(0, "rgba(255, 214, 112, 0.22)");
+      wash.addColorStop(0.35, "rgba(255, 232, 173, 0.10)");
+      wash.addColorStop(0.7, "rgba(186, 216, 245, 0.05)");
+      wash.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, W, H);
+
+      // Animated topographic elevation contour rings (with thicker index contours)
+      var steps = 84;
+      var twoPi = Math.PI * 2;
+      for (var p = 0; p < peaks.length; p++) {
+        var pk = peaks[p];
+        var ox = pk.cx * W + Math.cos(t * pk.spd + pk.p1) * 14;
+        var oy = pk.cy * H + Math.sin(t * pk.spd * 0.85 + pk.p2) * 12;
+
+        for (var k = 1; k <= pk.rings; k++) {
+          var baseR = k * pk.step;
+          var isIndex = (k % 3 === 0);
+          var fade = 1 - (k / (pk.rings + 2)) * 0.35;
+          var alpha = (isIndex ? 0.21 : 0.12) * fade;
+          ctx.beginPath();
+          for (var s = 0; s <= steps; s++) {
+            var th = (s / steps) * twoPi;
+            var deform =
+              1 +
+              pk.a1 * Math.cos(2 * th + pk.p1 + t * pk.spd * 0.7) +
+              pk.a2 * Math.sin(3 * th + pk.p2 - t * pk.spd * 0.55) +
+              pk.a3 * Math.cos(4 * th + pk.p3 + t * pk.spd * 0.45);
+            var rad = baseR * deform;
+            var x = ox + Math.cos(th) * rad;
+            var y = oy + Math.sin(th) * rad;
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = "rgba(" + pk.tint + "," + alpha.toFixed(3) + ")";
+          ctx.lineWidth = isIndex ? 1.35 : 0.85;
+          ctx.stroke();
+        }
+      }
+    };
+
+    var rafId = null;
+    var renderFrame = function (ts) {
+      if (document.body.classList.contains("quarto-dark")) {
+        drawDark(ts);
+      } else {
+        drawLight(ts);
+      }
+      if (!reducedMotion && !document.hidden) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      } else {
+        rafId = null;
+      }
+    };
+
+    var kick = function () {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    resize();
+    kick();
+    window.addEventListener("resize", function () {
+      resize();
+      if (reducedMotion) renderFrame(0);
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && !reducedMotion && rafId === null) kick();
+    });
+    new MutationObserver(function () {
+      if (reducedMotion) renderFrame(0);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+});
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Imdwc1VzZXJzID0gW1xuICB7IGlkOiAxMzAsIGxhYmVsOiBcIlVzZXIgMTMwXCIsIGFjdGl2ZURheXM6IDIxLCB0b3RhbEttOiA0MDIuMSwgbWF4RGF5S206IDU4LjAsIG1heERheURhdGU6IFwiMjAwOS0wOS0xMlwiLCBtYXhBbHRTcGFuOiA0MjA4LjcsIG1heFNwZWVkOiAyNTEuOSwgbWF4U3BlZWREYXRlOiBcIjIwMDktMDctMTNcIiwgbWluTGF0OiAzOS43NTU3LCBtaW5MYXREYXRlOiBcIjIwMDktMDctMTNcIiwgd2Vla3MxMDA6IDYsIHJlZ2ltZTogXCJCZWlqaW5nLW9ubHkgKOKJpSAzOS43wrBOKVwiIH0sXG4gIHsgaWQ6IDEzMSwgbGFiZWw6IFwiVXNlciAxMzFcIiwgYWN0aXZlRGF5czogMjAsIHRvdGFsS206IDk2Ny42LCBtYXhEYXlLbTogMTk4LjksIG1heERheURhdGU6IFwiMjAwOS0wNC0yMVwiLCBtYXhBbHRTcGFuOiAwLjAsIG1heFNwZWVkOiAxODQuNSwgbWF4U3BlZWREYXRlOiBcIjIwMDktMDgtMDFcIiwgbWluTGF0OiAzOS43NzIyLCBtaW5MYXREYXRlOiBcIjIwMDktMDQtMjJcIiwgd2Vla3MxMDA6IDksIHJlZ2ltZTogXCJCZWlqaW5nLW9ubHkgKOKJpSAzOS43wrBOKVwiIH0sXG4gIHsgaWQ6IDEzMiwgbGFiZWw6IFwiVXNlciAxMzJcIiwgYWN0aXZlRGF5czogNiwgdG90YWxLbTogMzgyLjMsIG1heERheUttOiAyMDkuNCwgbWF4RGF5RGF0ZTogXCIyMDEwLTA1LTAxXCIsIG1heEFsdFNwYW46IDAuMCwgbWF4U3BlZWQ6IDEzOC45LCBtYXhTcGVlZERhdGU6IFwiMjAxMC0wNS0wMVwiLCBtaW5MYXQ6IDI5LjY0MjQsIG1pbkxhdERhdGU6IFwiMjAxMC0wMi0xOVwiLCB3ZWVrczEwMDogMiwgcmVnaW1lOiBcIkludGVyLWNpdHkgKDwgMzXCsE4pXCIgfSxcbiAgeyBpZDogMTMzLCBsYWJlbDogXCJVc2VyIDEzM1wiLCBhY3RpdmVEYXlzOiA2LCB0b3RhbEttOiAzNTAzLjYsIG1heERheUttOiAxNzUzLjIsIG1heERheURhdGU6IFwiMjAxMS0wMS0zMFwiLCBtYXhBbHRTcGFuOiA3MzkuNywgbWF4U3BlZWQ6IDE5NC4zLCBtYXhTcGVlZERhdGU6IFwiMjAxMS0wNC0yMVwiLCBtaW5MYXQ6IDI0LjUwNTAsIG1pbkxhdERhdGU6IFwiMjAxMS0wMS0zMFwiLCB3ZWVrczEwMDogNCwgcmVnaW1lOiBcIkludGVyLWNpdHkgKDwgMzXCsE4pXCIgfSxcbiAgeyBpZDogMTM0LCBsYWJlbDogXCJVc2VyIDEzNFwiLCBhY3RpdmVEYXlzOiA1NywgdG90YWxLbTogNDU2Mi41LCBtYXhEYXlLbTogMTk4OC41LCBtYXhEYXlEYXRlOiBcIjIwMDctMDctMTdcIiwgbWF4QWx0U3BhbjogNTMxLjUsIG1heFNwZWVkOiAxOTQuOCwgbWF4U3BlZWREYXRlOiBcIjIwMDctMDUtMDhcIiwgbWluTGF0OiAyMi4zMzM3LCBtaW5MYXREYXRlOiBcIjIwMDctMDctMTdcIiwgd2Vla3MxMDA6IDEsIHJlZ2ltZTogXCJJbnRlci1jaXR5ICg8IDM1wrBOKVwiIH0sXG4gIHsgaWQ6IDEzNSwgbGFiZWw6IFwiVXNlciAxMzVcIiwgYWN0aXZlRGF5czogMTQsIHRvdGFsS206IDIwMzcuNywgbWF4RGF5S206IDExMTkuMSwgbWF4RGF5RGF0ZTogXCIyMDA5LTAxLTI1XCIsIG1heEFsdFNwYW46IDEyNTQuMCwgbWF4U3BlZWQ6IDE2My40LCBtYXhTcGVlZERhdGU6IFwiMjAwOS0wMS0yNVwiLCBtaW5MYXQ6IDI2LjM4ODksIG1pbkxhdERhdGU6IFwiMjAwOS0wMS0yNlwiLCB3ZWVrczEwMDogNiwgcmVnaW1lOiBcIkludGVyLWNpdHkgKDwgMzXCsE4pXCIgfSxcbiAgeyBpZDogMTM2LCBsYWJlbDogXCJVc2VyIDEzNlwiLCBhY3RpdmVEYXlzOiAxMiwgdG90YWxLbTogMTIzLjMsIG1heERheUttOiA0NC42LCBtYXhEYXlEYXRlOiBcIjIwMDgtMDUtMzBcIiwgbWF4QWx0U3BhbjogNzU3LjksIG1heFNwZWVkOiA0Mi4zLCBtYXhTcGVlZERhdGU6IFwiMjAwOC0wNS0xMVwiLCBtaW5MYXQ6IDM5LjkwMjksIG1pbkxhdERhdGU6IFwiMjAwOC0wNS0yNVwiLCB3ZWVrczEwMDogMCwgcmVnaW1lOiBcIkJlaWppbmctb25seSAo4omlIDM5LjfCsE4pXCIgfSxcbiAgeyBpZDogMTM3LCBsYWJlbDogXCJVc2VyIDEzN1wiLCBhY3RpdmVEYXlzOiAyLCB0b3RhbEttOiAxNjQyLjQsIG1heERheUttOiAxNDEyLjQsIG1heERheURhdGU6IFwiMjAxMS0wMS0yOFwiLCBtYXhBbHRTcGFuOiAxMjAzLjUsIG1heFNwZWVkOiAxMjQuMCwgbWF4U3BlZWREYXRlOiBcIjIwMTEtMDEtMjhcIiwgbWluTGF0OiAyNy4yODc5LCBtaW5MYXREYXRlOiBcIjIwMTEtMDEtMjlcIiwgd2Vla3MxMDA6IDEsIHJlZ2ltZTogXCJJbnRlci1jaXR5ICg8IDM1wrBOKVwiIH0sXG4gIHsgaWQ6IDEzOCwgbGFiZWw6IFwiVXNlciAxMzhcIiwgYWN0aXZlRGF5czogMTUsIHRvdGFsS206IDE3My40LCBtYXhEYXlLbTogNDUuNCwgbWF4RGF5RGF0ZTogXCIyMDA3LTA1LTI2XCIsIG1heEFsdFNwYW46IDg0OS43LCBtYXhTcGVlZDogOTAuNywgbWF4U3BlZWREYXRlOiBcIjIwMDctMDYtMTJcIiwgbWluTGF0OiAzOS45MDY1LCBtaW5MYXREYXRlOiBcIjIwMDctMDUtMjVcIiwgd2Vla3MxMDA6IDEsIHJlZ2ltZTogXCJCZWlqaW5nLW9ubHkgKOKJpSAzOS43wrBOKVwiIH0sXG4gIHsgaWQ6IDEzOSwgbGFiZWw6IFwiVXNlciAxMzlcIiwgYWN0aXZlRGF5czogMTQsIHRvdGFsS206IDIxNTUuMCwgbWF4RGF5S206IDkxNy4yLCBtYXhEYXlEYXRlOiBcIjIwMDctMDktMDdcIiwgbWF4QWx0U3BhbjogMjIyMS4xLCBtYXhTcGVlZDogNTkuNiwgbWF4U3BlZWREYXRlOiBcIjIwMDctMTAtMDRcIiwgbWluTGF0OiAzNC4yMzUwLCBtaW5MYXREYXRlOiBcIjIwMDctMDktMDVcIiwgd2Vla3MxMDA6IDAsIHJlZ2ltZTogXCJJbnRlci1jaXR5ICg8IDM1wrBOKVwiIH0sXG4gIHsgaWQ6IDE0MCwgbGFiZWw6IFwiVXNlciAxNDBcIiwgYWN0aXZlRGF5czogMjM3LCB0b3RhbEttOiA1NzUyMy44LCBtYXhEYXlLbTogMTEwMzQuMSwgbWF4RGF5RGF0ZTogXCIyMDA5LTA3LTIwXCIsIG1heEFsdFNwYW46IDU0ODA2LjQsIG1heFNwZWVkOiA5MDQuMiwgbWF4U3BlZWREYXRlOiBcIjIwMDktMDEtMTRcIiwgbWluTGF0OiAyNy4wOTQ3LCBtaW5MYXREYXRlOiBcIjIwMDktMDEtMTZcIiwgd2Vla3MxMDA6IDQ2LCByZWdpbWU6IFwiSW50ZXItY2l0eSAoPCAzNcKwTilcIiB9LFxuICB7IGlkOiAxNDEsIGxhYmVsOiBcIlVzZXIgMTQxXCIsIGFjdGl2ZURheXM6IDI1LCB0b3RhbEttOiAyMzguMSwgbWF4RGF5S206IDMyLjQsIG1heERheURhdGU6IFwiMjAxMS0xMC0yMlwiLCBtYXhBbHRTcGFuOiAwLjAsIG1heFNwZWVkOiA1NTAuMywgbWF4U3BlZWREYXRlOiBcIjIwMTEtMDktMTdcIiwgbWluTGF0OiAzOS45MTQ3LCBtaW5MYXREYXRlOiBcIjIwMTEtMDktMjVcIiwgd2Vla3MxMDA6IDgsIHJlZ2ltZTogXCJCZWlqaW5nLW9ubHkgKOKJpSAzOS43wrBOKVwiIH1cbl1cblxuZ3BzQnlEaXN0ID0gWy4uLmdwc1VzZXJzXS5zb3J0KChhLCBiKSA9PiBkMy5kZXNjZW5kaW5nKGEudG90YWxLbSwgYi50b3RhbEttKSlcblxucGVha01ldHJpY3MgPSBuZXcgTWFwKFtcbiAgW1wiUGVhayBTaW5nbGUtRGF5IERpc3RhbmNlIChrbSlcIiwge1xuICAgIGtleTogXCJtYXhEYXlLbVwiLFxuICAgIHNjYWxlOiBcInNxcnRcIixcbiAgICBkb21haW46IFswLCAxMjUwMF0sXG4gICAgeExhYmVsOiBcIlBlYWsgc2luZ2xlLWRheSBnZW9kZXNpYyBkaXN0YW5jZSAoa20sIOKImiBzY2FsZSkg4oaSXCIsXG4gICAgZm10OiBkID0+IGAke2QubWF4RGF5S20udG9Mb2NhbGVTdHJpbmcoXCJlbi1VU1wiLCB7IG1pbmltdW1GcmFjdGlvbkRpZ2l0czogMSwgbWF4aW11bUZyYWN0aW9uRGlnaXRzOiAxIH0pfSBrbSAoJHtkLm1heERheURhdGV9KWBcbiAgfV0sXG4gIFtcIk1heCBEYWlseSBBbHRpdHVkZSBTcGFuIChyYXcgZnQpXCIsIHtcbiAgICBrZXk6IFwibWF4QWx0U3BhblwiLFxuICAgIHNjYWxlOiBcInNxcnRcIixcbiAgICBkb21haW46IFswLCA2MjAwMF0sXG4gICAgeExhYmVsOiBcIk1heCBkYWlseSBhbHRpdHVkZSBzcGFuIChyYXcgR2VvTGlmZSBmdCwg4oiaIHNjYWxlKSDihpJcIixcbiAgICBmbXQ6IGQgPT4gZC5tYXhBbHRTcGFuID09PSAwID8gXCIwLjAgKHVubG9nZ2VkKVwiIDogYCR7ZC5tYXhBbHRTcGFuLnRvTG9jYWxlU3RyaW5nKFwiZW4tVVNcIiwgeyBtaW5pbXVtRnJhY3Rpb25EaWdpdHM6IDEsIG1heGltdW1GcmFjdGlvbkRpZ2l0czogMSB9KX0gZnRgXG4gIH1dLFxuICBbXCJQZWFrIFNlZ21lbnQgU3BlZWQgKGttL2gpXCIsIHtcbiAgICBrZXk6IFwibWF4U3BlZWRcIixcbiAgICBzY2FsZTogXCJsaW5lYXJcIixcbiAgICBkb21haW46IFswLCAxMDgwXSxcbiAgICB4TGFiZWw6IFwiUGVhayBwb2ludC10by1wb2ludCBzcGVlZCAoa20vaCkg4oaSXCIsXG4gICAgZm10OiBkID0+IGAke2QubWF4U3BlZWQudG9Mb2NhbGVTdHJpbmcoXCJlbi1VU1wiLCB7IG1pbmltdW1GcmFjdGlvbkRpZ2l0czogMSwgbWF4aW11bUZyYWN0aW9uRGlnaXRzOiAxIH0pfSBrbS9oICgke2QubWF4U3BlZWREYXRlfSlgXG4gIH1dXG5dKVxuXG5hY3RpdmVQZWFrU3BlYyA9IHBlYWtNZXRyaWNzLmdldChicmllZlBlYWtNZXRyaWMpXG5ncHNCeVBlYWsgPSBbLi4uZ3BzVXNlcnNdLnNvcnQoKGEsIGIpID0+IGQzLmRlc2NlbmRpbmcoYVthY3RpdmVQZWFrU3BlYy5rZXldLCBiW2FjdGl2ZVBlYWtTcGVjLmtleV0pKVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiUGxvdC5wbG90KHtcbiAgd2lkdGg6IE1hdGgubWluKHdpZHRoLCA3NjApLFxuICBoZWlnaHQ6IDM2MCxcbiAgbWFyZ2luTGVmdDogNzQsXG4gIG1hcmdpblJpZ2h0OiAxNjAsXG4gIG1hcmdpblRvcDogMjIsXG4gIG1hcmdpbkJvdHRvbTogNDIsXG4gIHN0eWxlOiB7IGJhY2tncm91bmQ6IFwidHJhbnNwYXJlbnRcIiwgY29sb3I6IFwiaW5oZXJpdFwiLCBmb250U2l6ZTogXCIxMnB4XCIgfSxcbiAgY29sb3I6IHtcbiAgICBsZWdlbmQ6IHRydWUsXG4gICAgZG9tYWluOiBbXCJJbnRlci1jaXR5ICg8IDM1wrBOKVwiLCBcIkJlaWppbmctb25seSAo4omlIDM5LjfCsE4pXCJdLFxuICAgIHJhbmdlOiBbXCIjMWY1YTk2XCIsIFwiI2Q5NzcwNlwiXVxuICB9LFxuICByOiB7IHJhbmdlOiBbNCwgMTFdIH0sXG4gIHg6IHtcbiAgICB0eXBlOiBcImxvZ1wiLFxuICAgIGRvbWFpbjogWzEwMCwgMTAwMDAwXSxcbiAgICBncmlkOiB0cnVlLFxuICAgIGxhYmVsOiBcIkN1bXVsYXRpdmUgZ2VvZGVzaWMgZGlzdGFuY2UgKGttLCBsb2cgc2NhbGUpIOKGklwiLFxuICAgIHRpY2tGb3JtYXQ6IGQgPT4gZCA+PSAxMDAwID8gYCR7ZCAvIDEwMDB9a2AgOiBgJHtkfWBcbiAgfSxcbiAgeToge1xuICAgIGxhYmVsOiBudWxsLFxuICAgIGRvbWFpbjogZ3BzQnlEaXN0Lm1hcChkID0+IGQubGFiZWwpXG4gIH0sXG4gIG1hcmtzOiBbXG4gICAgUGxvdC5ydWxlWShncHNCeURpc3QsIHtcbiAgICAgIHgxOiAxMDAsXG4gICAgICB4MjogXCJ0b3RhbEttXCIsXG4gICAgICB5OiBcImxhYmVsXCIsXG4gICAgICBzdHJva2U6IFwicmVnaW1lXCIsXG4gICAgICBzdHJva2VXaWR0aDogMixcbiAgICAgIHN0cm9rZU9wYWNpdHk6IDAuNTVcbiAgICB9KSxcbiAgICBQbG90LmRvdChncHNCeURpc3QsIHtcbiAgICAgIHg6IFwidG90YWxLbVwiLFxuICAgICAgeTogXCJsYWJlbFwiLFxuICAgICAgcjogXCJhY3RpdmVEYXlzXCIsXG4gICAgICBmaWxsOiBcInJlZ2ltZVwiLFxuICAgICAgc3Ryb2tlOiBcImN1cnJlbnRDb2xvclwiLFxuICAgICAgc3Ryb2tlT3BhY2l0eTogMC4yNSxcbiAgICAgIGNoYW5uZWxzOiB7XG4gICAgICAgIFwiU3BhdGlhbCBSZWdpbWVcIjogXCJyZWdpbWVcIixcbiAgICAgICAgXCJUb3RhbCBEaXN0YW5jZSAoa20pXCI6IFwidG90YWxLbVwiLFxuICAgICAgICBcIkFjdGl2ZSBEYXlzXCI6IFwiYWN0aXZlRGF5c1wiLFxuICAgICAgICBcIldlZWtzID4gMTAwIHB0c1wiOiBcIndlZWtzMTAwXCIsXG4gICAgICAgIFwiU291dGhlcm5tb3N0IExhdCAowrBOKVwiOiBcIm1pbkxhdFwiXG4gICAgICB9LFxuICAgICAgdGlwOiB0cnVlXG4gICAgfSksXG4gICAgUGxvdC50ZXh0KGdwc0J5RGlzdCwge1xuICAgICAgeDogXCJ0b3RhbEttXCIsXG4gICAgICB5OiBcImxhYmVsXCIsXG4gICAgICB0ZXh0OiBkID0+IGAke2QudG90YWxLbS50b0xvY2FsZVN0cmluZyhcImVuLVVTXCIsIHsgbWluaW11bUZyYWN0aW9uRGlnaXRzOiAxLCBtYXhpbXVtRnJhY3Rpb25EaWdpdHM6IDEgfSl9IGttIMK3ICR7ZC5hY3RpdmVEYXlzfWRgLFxuICAgICAgZHg6IDE0LFxuICAgICAgdGV4dEFuY2hvcjogXCJzdGFydFwiLFxuICAgICAgZmlsbDogXCJjdXJyZW50Q29sb3JcIixcbiAgICAgIGZvbnRTaXplOiAxMVxuICAgIH0pXG4gIF1cbn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTMiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJ2aWV3b2YgYnJpZWZQZWFrTWV0cmljID0gSW5wdXRzLnJhZGlvKEFycmF5LmZyb20ocGVha01ldHJpY3Mua2V5cygpKSwge1xuICB2YWx1ZTogXCJQZWFrIFNpbmdsZS1EYXkgRGlzdGFuY2UgKGttKVwiLFxuICBsYWJlbDogXCJDb21wYXJlIGV4dHJlbWVcIlxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIHdpZHRoOiBNYXRoLm1pbih3aWR0aCwgNzYwKSxcbiAgaGVpZ2h0OiAzNjAsXG4gIG1hcmdpbkxlZnQ6IDc0LFxuICBtYXJnaW5SaWdodDogMTgwLFxuICBtYXJnaW5Ub3A6IDIyLFxuICBtYXJnaW5Cb3R0b206IDQyLFxuICBzdHlsZTogeyBiYWNrZ3JvdW5kOiBcInRyYW5zcGFyZW50XCIsIGNvbG9yOiBcImluaGVyaXRcIiwgZm9udFNpemU6IFwiMTJweFwiIH0sXG4gIGNvbG9yOiB7XG4gICAgbGVnZW5kOiB0cnVlLFxuICAgIGRvbWFpbjogW1wiSW50ZXItY2l0eSAoPCAzNcKwTilcIiwgXCJCZWlqaW5nLW9ubHkgKOKJpSAzOS43wrBOKVwiXSxcbiAgICByYW5nZTogW1wiIzFmNWE5NlwiLCBcIiNkOTc3MDZcIl1cbiAgfSxcbiAgeDoge1xuICAgIHR5cGU6IGFjdGl2ZVBlYWtTcGVjLnNjYWxlLFxuICAgIGRvbWFpbjogYWN0aXZlUGVha1NwZWMuZG9tYWluLFxuICAgIGdyaWQ6IHRydWUsXG4gICAgbGFiZWw6IGFjdGl2ZVBlYWtTcGVjLnhMYWJlbFxuICB9LFxuICB5OiB7XG4gICAgbGFiZWw6IG51bGwsXG4gICAgZG9tYWluOiBncHNCeVBlYWsubWFwKGQgPT4gZC5sYWJlbClcbiAgfSxcbiAgbWFya3M6IFtcbiAgICBQbG90LmJhclgoZ3BzQnlQZWFrLCB7XG4gICAgICB4OiBhY3RpdmVQZWFrU3BlYy5rZXksXG4gICAgICB5OiBcImxhYmVsXCIsXG4gICAgICBmaWxsOiBcInJlZ2ltZVwiLFxuICAgICAgZmlsbE9wYWNpdHk6IDAuODUsXG4gICAgICBjaGFubmVsczoge1xuICAgICAgICBcIlNwYXRpYWwgUmVnaW1lXCI6IFwicmVnaW1lXCIsXG4gICAgICAgIFwiUGVhayBEYXkgKGttKVwiOiBcIm1heERheUttXCIsXG4gICAgICAgIFwiUGVhayBEYXkgRGF0ZVwiOiBcIm1heERheURhdGVcIixcbiAgICAgICAgXCJNYXggQWx0IFNwYW4gKHJhdyBmdClcIjogXCJtYXhBbHRTcGFuXCIsXG4gICAgICAgIFwiUGVhayBTcGVlZCAoa20vaClcIjogXCJtYXhTcGVlZFwiLFxuICAgICAgICBcIlBlYWsgU3BlZWQgRGF0ZVwiOiBcIm1heFNwZWVkRGF0ZVwiXG4gICAgICB9LFxuICAgICAgdGlwOiB0cnVlXG4gICAgfSksXG4gICAgUGxvdC50ZXh0KGdwc0J5UGVhaywge1xuICAgICAgeDogYWN0aXZlUGVha1NwZWMua2V5LFxuICAgICAgeTogXCJsYWJlbFwiLFxuICAgICAgdGV4dDogZCA9PiBhY3RpdmVQZWFrU3BlYy5mbXQoZCksXG4gICAgICBkeDogNixcbiAgICAgIHRleHRBbmNob3I6IFwic3RhcnRcIixcbiAgICAgIGZpbGw6IFwiY3VycmVudENvbG9yXCIsXG4gICAgICBmb250U2l6ZTogMTFcbiAgICB9KSxcbiAgICBQbG90LnJ1bGVYKFswXSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnYnJpZWZQZWFrTWV0cmljJykifV19
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../projects/python/bd_gps";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "../../..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tilak-pentapati\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2023–2026 Jay Tilak Pentapati</p>
+</div>   
+    <div class="nav-footer-center">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/bd_gps/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

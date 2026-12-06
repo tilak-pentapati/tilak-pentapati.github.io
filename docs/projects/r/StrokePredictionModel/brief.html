@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jay Tilak Pentapati">
+<meta name="dcterms.date" content="2023-12-30">
+<meta name="keywords" content="stroke prediction, clinical machine learning, class imbalance, SMOTE, tidymodels, ROC analysis, risk stratification">
+<meta name="description" content="End-to-end clinical machine learning pipeline in R: exploratory data analysis, SMOTE resampling with themis/tidymodels, multi-model evaluation, and live interactive decision tool.">
+
+<title>Clinical Stroke Prediction &amp; Risk Stratification: Machine Learning Pipeline in R – Jay Tilak Pentapati</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../favicon-iso.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-168a0324ff7a238321a97431c880757d.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-b14850139e038ac73abebfa6293ab03f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-20dd54d35d8f8cc1c0513a39a3affe46.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-b14850139e038ac73abebfa6293ab03f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script type="module" src="../../../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../../../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Clinical Stroke Prediction &amp; Risk Stratification: Machine Learning Pipeline in R – Jay Tilak Pentapati">
+<meta property="og:description" content="End-to-end clinical machine learning pipeline in R: exploratory data analysis, SMOTE resampling with themis/tidymodels, multi-model evaluation, and live interactive decision tool.">
+<meta property="og:image" content="https://tilak-pentapati.github.io/projects/r/StrokePredictionModel/strokePM.svg">
+<meta property="og:site_name" content="Jay Tilak Pentapati">
+<meta name="twitter:title" content="Clinical Stroke Prediction &amp; Risk Stratification: Machine Learning Pipeline in R – Jay Tilak Pentapati">
+<meta name="twitter:description" content="End-to-end clinical machine learning pipeline in R: exploratory data analysis, SMOTE resampling with themis/tidymodels, multi-model evaluation, and live interactive decision tool.">
+<meta name="twitter:image" content="https://tilak-pentapati.github.io/projects/r/StrokePredictionModel/strokePM.svg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../../assets/logo/iso-mark-light.svg" alt="Isometric circle logo" class="navbar-logo light-content">
+    <img src="../../../assets/logo/iso-mark-dark.svg" alt="Isometric circle logo" class="navbar-logo dark-content">
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#research-scope-questions" id="toc-research-scope-questions" class="nav-link active" data-scroll-target="#research-scope-questions">1. Research Scope &amp; Questions</a></li>
+  <li><a href="#empirical-findings-figures-literature-justification" id="toc-empirical-findings-figures-literature-justification" class="nav-link" data-scroll-target="#empirical-findings-figures-literature-justification">2. Empirical Findings, Figures &amp; Literature Justification</a></li>
+  <li><a href="#clinical-translation-methodological-caveats" id="toc-clinical-translation-methodological-caveats" class="nav-link" data-scroll-target="#clinical-translation-methodological-caveats">3. Clinical Translation &amp; Methodological Caveats</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/StrokePredictionModel/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-code-links"><h2>Code Links</h2><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/StrokePredictionModel/index.qmd"><i class="bi bi-github"></i>Page source (.qmd)</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Clinical Stroke Prediction &amp; Risk Stratification: Machine Learning Pipeline in R</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">R</div>
+    <div class="quarto-category">Machine Learning</div>
+    <div class="quarto-category">Healthcare Analytics</div>
+    <div class="quarto-category">Data Preprocessing</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    End-to-end clinical machine learning pipeline in R: exploratory data analysis, SMOTE resampling with themis/tidymodels, multi-model evaluation, and live interactive decision tool.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p><a href="https://tilak-pentapati.github.io">Jay Tilak Pentapati</a> </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 30, 2023</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">October 24, 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+<div>
+  <div class="keywords">
+    <div class="block-title">Keywords</div>
+    <p>stroke prediction, clinical machine learning, class imbalance, SMOTE, tidymodels, ROC analysis, risk stratification</p>
+  </div>
+</div>
+
+</header>
+
+
+<div class="brief-banner">
+<div>
+<p><span class="brief-badge">Technical Brief</span> Structured synthesis of clinical risk stratification objectives, imbalanced-learning evidence, model diagnostics, and interactive browser-side decision scoring.</p>
+</div>
+<p><a href="index.html" class="btn btn-primary btn-sm">Read Full Technical Study →</a></p>
+</div>
+<div class="brief-kpis" role="region" aria-label="Headline study metrics">
+<div class="brief-kpi">
+<p><span class="bk-num">5,109</span> <span class="bk-label">Patient encounters analysed across 12 clinical &amp; lifestyle dimensions (19.5:1 skew)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">0.817</span> <span class="bk-label">Held-out test AUC-ROC for SMOTE logistic regression (vs.&nbsp;0.791 RF / 0.788 XGBoost)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">71.4% / 78.4%</span> <span class="bk-label">Test sensitivity / specificity at Youden’s <em>J</em> threshold (<em>p</em>* = 0.44)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">≈ 1e-15</span> <span class="bk-label">Max |Δ| between in-browser OJS risk calculator and R’s <code>predict()</code></span></p>
+</div>
+</div>
+<section id="research-scope-questions" class="level2">
+<h2 class="anchored" data-anchor-id="research-scope-questions">1. Research Scope &amp; Questions</h2>
+<p>Stroke is the second leading cause of mortality globally—accounting for roughly <strong>11% of total deaths</strong> worldwide (over 6.6 million deaths annually) and a major share of chronic disability-adjusted life years <span class="citation" data-cites="who2020stroke feigin2021global boehme2017stroke"><a href="#ref-who2020stroke" role="doc-biblioref">[1]</a>, <a href="#ref-feigin2021global" role="doc-biblioref">[2]</a>, <a href="#ref-boehme2017stroke" role="doc-biblioref">[3]</a></span>—yet up to <strong>80% of premature strokes are preventable</strong> through early risk stratification and targeted management of modifiable vascular factors <span class="citation" data-cites="goldstein2011primary wolf1991probability"><a href="#ref-goldstein2011primary" role="doc-biblioref">[4]</a>, <a href="#ref-wolf1991probability" role="doc-biblioref">[5]</a></span>. While classical tools such as the Framingham Stroke Risk Profile rely on fixed linear hazard specifications <span class="citation" data-cites="d1994stroke"><a href="#ref-d1994stroke" role="doc-biblioref">[6]</a></span>, machine learning pipelines trained on routine Electronic Health Record (EHR) encounters can evaluate non-linear risk interactions alongside interpretable probabilistic scoring <span class="citation" data-cites="kuhn2013applied steyerberg2010assessing"><a href="#ref-kuhn2013applied" role="doc-biblioref">[7]</a>, <a href="#ref-steyerberg2010assessing" role="doc-biblioref">[8]</a></span>. Using the <strong>Healthcare Dataset Stroke Data</strong> (<span class="math inline">N = 5,110</span> raw records; <span class="math inline">N = 5,109</span> analytic cohort after removing one singleton gender record), this study builds an end-to-end reproducible <code>tidymodels</code> pipeline in R addressing four core questions:</p>
+<div class="brief-rqs">
+<div class="brief-rq">
+<p><span class="rq-tag">RQ1 · Missingness &amp; Imbalance</span></p>
+<p>How should skewed anthropometric missingness (<code>bmi</code>) and EHR documentation omissions (<code>smoking_status = "Unknown"</code>) be handled without inducing selection bias, and how does a <strong>19.5:1</strong> rare-event skew distort standard classifiers?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ2 · Clinical Risk Stratification</span></p>
+<p>Which vascular comorbidities, metabolic thresholds, and demographic profiles drive empirical stroke incidence, and do guideline-derived composite features (<code>glucose_tier</code>, <code>cv_triad</code>) isolate high-risk strata?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ3 · Resampling &amp; Model Architecture</span></p>
+<p>Does embedding <strong>SMOTE</strong> inside a leak-free <code>tidymodels</code> preprocessing recipe resolve the accuracy paradox, and how does interpretable <strong>logistic regression</strong> compare against <strong>Random Forest</strong> (<code>ranger</code>) and <strong>XGBoost</strong> out of sample?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ4 · Threshold Calibration &amp; Bedside Translation</span></p>
+<p>What operating cut-off optimises sensitivity versus specificity under asymmetric clinical error costs, and can the fitted workflow be deployed as a zero-runtime <strong>in-browser OJS clinical risk calculator</strong> faithful to R?</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="empirical-findings-figures-literature-justification" class="level2">
+<h2 class="anchored" data-anchor-id="empirical-findings-figures-literature-justification">2. Empirical Findings, Figures &amp; Literature Justification</h2>
+<p>Click any figure below to inspect it full-screen.</p>
+<section id="finding-1-severe-class-imbalance-informative-ehr-missingness-the-accuracy-paradox-rq1" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-1-severe-class-imbalance-informative-ehr-missingness-the-accuracy-paradox-rq1">Finding 1: Severe Class Imbalance, Informative EHR Missingness &amp; the Accuracy Paradox (RQ1)</h3>
+<p>Across the cleaned analytic cohort (<span class="math inline">N = 5,109</span> patients after dropping the administrative <code>id</code> key and one isolated <code>gender == "Other"</code> row that breaks stratified resampling), the target endpoint exhibits an extreme <strong>19.5:1 class imbalance</strong>: <strong>4,860 stroke-free records (95.1%)</strong> against only <strong>249 confirmed stroke cases (4.9%)</strong>. Grounded in Little and Rubin’s missing-data taxonomy <span class="citation" data-cites="little2019statistical"><a href="#ref-little2019statistical" role="doc-biblioref">[9]</a></span>, preprocessing separates anthropometric missingness from documentation omission. Exactly <strong>201 <code>bmi</code> entries (3.93%)</strong> are missing, encompassing <strong>40 confirmed stroke cases (16% of all positive events)</strong>; listwise deletion would severely bias minority-class estimation. Because BMI is positively skewed (<span class="math inline">\text{Skewness} &gt; 1.0</span>), missing entries are imputed via the <strong>conditional median stratified by biological sex and age decile</strong> (complementing broader multiple-imputation frameworks <span class="citation" data-cites="sterne2009multiple vanbuuren2011mice"><a href="#ref-sterne2009multiple" role="doc-biblioref">[10]</a>, <a href="#ref-vanbuuren2011mice" role="doc-biblioref">[11]</a></span>). Conversely, <strong>1,544 <code>smoking_status</code> entries (30.22%)</strong> are recorded as <code>"Unknown"</code>: consistent with EHR informatics evidence on <strong>informative missingness</strong> <span class="citation" data-cites="groenwold2020informative"><a href="#ref-groenwold2020informative" role="doc-biblioref">[12]</a></span>, retaining <code>"Unknown"</code> as an explicit factor level preserves nearly a third of the cohort and surfaces a low-risk pediatric and young-adult care pattern (<strong>3.0%</strong> stroke incidence).</p>
+<p>Under this 4.9% base rate, raw classification accuracy is actively misleading <span class="citation" data-cites="he2009learning kuhn2013applied"><a href="#ref-kuhn2013applied" role="doc-biblioref">[7]</a>, <a href="#ref-he2009learning" role="doc-biblioref">[13]</a></span>. On the held-out test set (<span class="math inline">N = 1,021</span>), an unweighted baseline logistic regression evaluated at the default <span class="math inline">p = 0.50</span> cut-off achieves <strong>95.2% accuracy</strong> and <strong>1.000 specificity</strong> while posting <strong>0.0% sensitivity</strong>—failing to flag a single stroke event despite the clinical cost of a false negative vastly exceeding that of a false positive (<span class="math inline">C_{\text{FN}} \gg C_{\text{FP}}</span>).</p>
+<div class="bf-metrics">
+<p><span>19.5:1 skew (4,860 No vs 249 Yes)</span> <span>201 missing BMI (40 stroke cases retained)</span> <span>30.2% “Unknown” smoking kept as signal</span> <span>Baseline GLM @ p = 0.50: 0.0% sensitivity</span></p>
+</div>
+<p><a href="brief_figures/class_imbalance.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="brief_figures/class_imbalance.png" class="img-fluid" alt="Bar chart showing severe 19.5 to 1 class imbalance in the clinical stroke dataset with 4,860 negative cases (95.1 percent) and 249 positive stroke cases (4.9 percent)."></a></p>
+</section>
+<section id="finding-2-vascular-comorbidities-metabolic-catalysts-guideline-derived-risk-strata-rq2" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-2-vascular-comorbidities-metabolic-catalysts-guideline-derived-risk-strata-rq2">Finding 2: Vascular Comorbidities, Metabolic Catalysts &amp; Guideline-Derived Risk Strata (RQ2)</h3>
+<p>Bivariate profiling confirms sharp epidemiological separation across modifiable and non-modifiable vascular determinants <span class="citation" data-cites="boehme2017stroke goldstein2011primary"><a href="#ref-boehme2017stroke" role="doc-biblioref">[3]</a>, <a href="#ref-goldstein2011primary" role="doc-biblioref">[4]</a></span>. Empirical stroke incidence rises from <strong>4.0%</strong> in normotensive patients to <strong>13.3%</strong> in hypertensive patients (<strong>3.3×</strong> relative risk), and from <strong>4.2%</strong> without cardiac history to <strong>17.0%</strong> among patients with preexisting heart disease (<strong>4.0×</strong> relative risk). Across lifestyle and demographic subgroups, former smokers record the highest crude incidence (<strong>7.9%</strong>, compared with <strong>5.3%</strong> in current smokers, <strong>4.8%</strong> in never-smokers, and <strong>3.0%</strong> in <code>"Unknown"</code>), while self-employed adults (<strong>7.9%</strong>) sharply exceed children (<strong>0.3%</strong>). Pairwise correlations among continuous biomarkers remain modest (<span class="math inline">r &lt; 0.35</span>: age–BMI <span class="math inline">r = 0.33</span>, age–glucose <span class="math inline">r = 0.24</span>, glucose–BMI <span class="math inline">r = 0.17</span>), indicating non-redundant predictive variance alongside a distinct hyperglycemic upper peak among stroke cases.</p>
+<p>Translating clinical practice guidelines <span class="citation" data-cites="ada2023standards boehme2017stroke"><a href="#ref-boehme2017stroke" role="doc-biblioref">[3]</a>, <a href="#ref-ada2023standards" role="doc-biblioref">[14]</a></span> into engineered features—<strong><code>glucose_tier</code></strong> (ADA normal <span class="math inline">&lt; 100</span>, prediabetes <span class="math inline">100\text{–}125</span>, diabetes <span class="math inline">\ge 126\text{ mg/dL}</span>), <strong><code>bmi_tier</code></strong> (WHO thresholds), and <strong><code>cv_triad</code></strong> (concurrent hypertension, heart disease, and age <span class="math inline">\ge 60</span>)—concentrates clinical risk cleanly. Patients flagged as <code>High_Risk</code> under <strong><code>cv_triad</code></strong> exhibit a <strong>21.8%</strong> empirical stroke rate (12 of 55 patients) versus <strong>4.7%</strong> in <code>Standard</code> patients (237 of 5,054), a <strong>4.6×</strong> enrichment in crude risk.</p>
+<div class="bf-metrics">
+<p><span>Hypertension: 13.3% vs 4.0% (3.3× RR)</span> <span>Heart disease: 17.0% vs 4.2% (4.0× RR)</span> <span>CV triad High_Risk: 21.8% vs 4.7% (4.6× RR)</span> <span>Numeric collinearity: r &lt; 0.35</span></p>
+</div>
+<p><a href="brief_figures/subgroup_incidence.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="brief_figures/subgroup_incidence.png" class="img-fluid" alt="Four-panel horizontal bar chart of empirical stroke incidence rates across hypertension, preexisting heart disease, smoking history, and work type subgroups."></a></p>
+</section>
+<section id="finding-3-smote-balanced-logistic-regression-outperforms-tree-ensembles-youden-calibration-rq3-rq4" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-3-smote-balanced-logistic-regression-outperforms-tree-ensembles-youden-calibration-rq3-rq4">Finding 3: SMOTE-Balanced Logistic Regression Outperforms Tree Ensembles &amp; Youden Calibration (RQ3 &amp; RQ4)</h3>
+<p>Using an 80/20 stratified train–test split (<code>rsample</code>, <code>seed = 42</code>, with 5-fold stratified cross-validation folds on training), synthetic minority over-sampling (<strong>SMOTE</strong> <span class="citation" data-cites="chawla2002smote"><a href="#ref-chawla2002smote" role="doc-biblioref">[15]</a></span>) is embedded strictly inside the <code>tidymodels</code> preprocessing recipe (<code>step_dummy</code> → <code>step_zv</code> → <code>step_normalize</code> → <code>themis::step_smote(over_ratio = 0.50)</code>), synthesising minority-class observations to a <strong>1:2</strong> ratio without contaminating the held-out test set (<span class="math inline">N = 1,021</span>). Four candidate architectures are benchmarked on identical splits: unweighted baseline GLM (M1), SMOTE-balanced logistic regression (M2), SMOTE Random Forest (<code>ranger</code>, 400 trees, M3), and SMOTE XGBoost (150 trees, depth 3, <span class="math inline">\eta = 0.05</span>, M4).</p>
+<p>On the held-out cohort, <strong>SMOTE-balanced Logistic Regression (M2)</strong> delivers the strongest overall discrimination (<strong>AUC-ROC = 0.817</strong>), matching the baseline GLM’s ranking capacity while lifting <span class="math inline">p = 0.50</span> sensitivity from <strong>0.0% to 65.3%</strong> (specificity <strong>81.4%</strong>, balanced accuracy <strong>0.734</strong>, <span class="math inline">F_1 = 0.244</span>). Both non-linear ensembles trail in out-of-sample discrimination and default-threshold sensitivity—<strong>SMOTE Random Forest</strong> reaches <strong>AUC = 0.791</strong> (sensitivity <strong>0.163</strong>, balanced accuracy <strong>0.562</strong>) and <strong>SMOTE XGBoost</strong> reaches <strong>AUC = 0.788</strong> (sensitivity <strong>0.306</strong>, balanced accuracy <strong>0.605</strong>)—while a threshold-shifted baseline GLM (<span class="math inline">p = 0.10</span>) attains lower sensitivity (<strong>0.571</strong>) and balanced accuracy (<strong>0.703</strong>) than M2. Optimising the M2 decision cut-off via <strong>Youden’s <em>J</em> statistic</strong> <span class="citation" data-cites="fawcett2006introduction"><a href="#ref-fawcett2006introduction" role="doc-biblioref">[16]</a></span> (<span class="math inline">J = \max_p[\text{Sensitivity}(p) + \text{Specificity}(p) - 1]</span>) identifies <strong><span class="math inline">p^* = 0.44</span></strong>, achieving <strong>71.4% sensitivity</strong> and <strong>78.4% specificity</strong>—capturing roughly 7 in every 10 strokes while preserving bedside-auditable odds ratios <span class="citation" data-cites="steyerberg2010assessing"><a href="#ref-steyerberg2010assessing" role="doc-biblioref">[8]</a></span>.</p>
+<div class="bf-metrics">
+<p><span>SMOTE GLM AUC = 0.817 (vs 0.791 RF / 0.788 XGB)</span> <span>Sensitivity @ p = 0.50: 0.0% → 65.3%</span> <span>Youden p* = 0.44: 71.4% sens / 78.4% spec</span> <span>Balanced accuracy: 0.500 → 0.734</span></p>
+</div>
+<p><a href="brief_figures/roc_model_comparison.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="brief_figures/roc_model_comparison.png" class="img-fluid" alt="Comparative Receiver Operating Characteristic (ROC) curves on the held-out test cohort showing Baseline GLM and SMOTE GLM at AUC 0.82 ahead of SMOTE Random Forest (AUC 0.79) and SMOTE XGBoost (AUC 0.79)."></a></p>
+</section>
+<section id="finding-4-predictor-hierarchy-live-in-browser-ojs-clinical-risk-calculator-rq2-rq4" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-4-predictor-hierarchy-live-in-browser-ojs-clinical-risk-calculator-rq2-rq4">Finding 4: Predictor Hierarchy &amp; Live In-Browser OJS Clinical Risk Calculator (RQ2 &amp; RQ4)</h3>
+<p>Feature importance across model families converges on a clear clinical hierarchy consistent with Global Burden of Disease epidemiology <span class="citation" data-cites="feigin2021global"><a href="#ref-feigin2021global" role="doc-biblioref">[2]</a></span> and Framingham risk models <span class="citation" data-cites="wolf1991probability d1994stroke"><a href="#ref-wolf1991probability" role="doc-biblioref">[5]</a>, <a href="#ref-d1994stroke" role="doc-biblioref">[6]</a></span>. In the <code>ranger</code> Random Forest ensemble (Gini impurity reduction), <strong><code>age</code></strong> overwhelmingly dominates tree splitting criteria, followed by <strong><code>avg_glucose_level</code></strong> and <strong><code>bmi</code></strong>, ahead of urban residence, employment type, smoking history, diabetic glucose tier, hypertension, and heart disease. Standardized log-odds coefficients from the fitted SMOTE GLM confirm <strong><code>age</code> (+2.0627)</strong> as the primary non-modifiable driver, reinforced by <strong><code>avg_glucose_level</code> (+0.1721)</strong>, <strong><code>hypertension_Yes</code> (+0.1062)</strong>, <strong><code>heart_disease_Yes</code> (+0.0694)</strong>, and active or former smoking (<strong>+0.0601</strong> / <strong>+0.0542</strong>) relative to protective never-smoking (<strong>−0.0882</strong>).</p>
+<p>To translate the fitted M2 workflow into an interactive decision-support demonstration without shipping a heavy WebAssembly/Shinylive runtime, the <a href="index.html">Full Technical Study</a> embeds a <strong>live in-browser Observable JS (OJS) clinical risk calculator</strong>. During rendering, R exports the exact <code>tidymodels</code> recipe metadata (dummy-coding map, training means and standard deviations for all 16 model-matrix columns), GLM intercept (<code>−2.1542</code>) and coefficients, and the Youden threshold (<span class="math inline">p^* = 0.44</span>) via <code>ojs_define()</code>. Client-side OJS reconstructs <code>bake()</code> and <code>predict()</code> exactly—updating the patient risk score, three triage risk bands (<code>&lt; 20%</code>, <code>20%–44%</code>, <code>≥ 44%</code>), and a per-feature log-odds contribution bar chart in real time—and runs a live verification check across 150 held-out test patients confirming <strong><code>max |Δ| ≈ 1e-15</code></strong> against R’s native <code>predict()</code>.</p>
+<div class="bf-metrics">
+<p><span>Leading predictors: age (+2.06 SD) &amp; glucose (+0.17 SD)</span> <span>16 model-matrix columns exported via ojs_define()</span> <span>Browser vs R faithfulness: max |Δ| ≈ 1e-15 (n = 150)</span> <span>Zero-runtime OJS calculator + live log-odds chart</span></p>
+</div>
+<p><a href="brief_figures/variable_importance.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img src="brief_figures/variable_importance.png" class="img-fluid" alt="Horizontal bar chart of top ten predictors ranked by Random Forest Gini impurity reduction, showing age, average glucose level, and BMI as the leading clinical predictors."></a></p>
+</section>
+<hr>
+</section>
+<section id="clinical-translation-methodological-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="clinical-translation-methodological-caveats">3. Clinical Translation &amp; Methodological Caveats</h2>
+<ul>
+<li><strong>Prioritise sensitivity and explainability in rare-event screening:</strong> Under a 4.9% event rate, unweighted models at <span class="math inline">p = 0.50</span> collapse to zero sensitivity despite &gt;95% accuracy. Combining recipe-scoped SMOTE with Youden’s <em>J</em> calibration recovers 71.4% sensitivity, and logistic regression outperforms tree ensembles while retaining transparent, clinician-auditable log-odds <span class="citation" data-cites="fawcett2006introduction steyerberg2010assessing"><a href="#ref-steyerberg2010assessing" role="doc-biblioref">[8]</a>, <a href="#ref-fawcett2006introduction" role="doc-biblioref">[16]</a></span>.</li>
+<li><strong>Interpret SMOTE outputs as rank-order scores, not calibrated probabilities:</strong> Oversampling from a 19.5:1 to a 2:1 class ratio shifts the logistic intercept, so model outputs rank relative patient risk rather than estimating true absolute event probability; clinical deployment requires post-hoc probability recalibration and external temporal/geographic validation <span class="citation" data-cites="steyerberg2010assessing kuhn2013applied"><a href="#ref-kuhn2013applied" role="doc-biblioref">[7]</a>, <a href="#ref-steyerberg2010assessing" role="doc-biblioref">[8]</a></span>.</li>
+<li><strong>Dataset limitations &amp; non-clinical demonstration scope:</strong> The cohort derives from a public, de-identified Kaggle dataset (<span class="math inline">N = 5,109</span>) lacking systolic blood pressure measurements, lipid panels, atrial fibrillation diagnoses, and longitudinal time-to-event follow-up. Both the pipeline and the interactive OJS calculator are strictly methodological demonstrations and must not be used for clinical diagnosis, triage, or treatment.</li>
+</ul>
+<hr>
+<section id="explore-the-full-technical-study-interactive-risk-calculator" class="level3 brief-cta">
+<h3 class="anchored" data-anchor-id="explore-the-full-technical-study-interactive-risk-calculator">Explore the Full Technical Study &amp; Interactive Risk Calculator</h3>
+<p>Open the complete reproducible R (<code>tidymodels</code> / <code>themis</code>) pipeline—including missingness audits, continuous biomarker distributions, full multi-model evaluation and standardised coefficient tables, and the <strong>live in-browser OJS clinical risk calculator</strong> (<code>max |Δ| ≈ 1e-15</code> vs.&nbsp;R).</p>
+<div class="brief-cta-actions">
+<p><a href="index.html" class="btn btn-primary">Open Full Technical Study &amp; Calculator →</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/StrokePredictionModel/index.qmd" class="btn btn-outline-secondary" target="_blank" rel="noopener">View Page Source (.qmd)</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/r/StrokePredictionModel" class="btn btn-outline-secondary" target="_blank" rel="noopener">Project Directory</a></p>
+</div>
+</section>
+</section>
+<section id="references" class="level2">
+
+
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-who2020stroke" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">World Health Organization, <span>“The top 10 causes of death.”</span> Fact sheet, Dec. 2020. Available: <a href="https://www.who.int/news-room/fact-sheets/detail/the-top-10-causes-of-death">https://www.who.int/news-room/fact-sheets/detail/the-top-10-causes-of-death</a></div>
+</div>
+<div id="ref-feigin2021global" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline"><span class="nocase">V. L. Feigin, B. A. Stark, C. O. Johnson, G. A. Roth, <em>et al.</em></span>, <span>“Global, regional, and national burden of stroke and its risk factors, 1990–2019: A systematic analysis for the <span class="nocase">Global Burden of Disease Study</span> 2019,”</span> <em>The Lancet Neurology</em>, vol. 20, no. 10, pp. 795–820, 2021, doi: <a href="https://doi.org/10.1016/S1474-4422(21)00252-0">10.1016/S1474-4422(21)00252-0</a>.</div>
+</div>
+<div id="ref-boehme2017stroke" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">A. K. Boehme, C. Esenwa, and M. S. V. Elkind, <span>“Stroke risk factors, genetics, and prevention,”</span> <em>Circulation Research</em>, vol. 120, no. 3, pp. 472–495, 2017, doi: <a href="https://doi.org/10.1161/CIRCRESAHA.116.308398">10.1161/CIRCRESAHA.116.308398</a>.</div>
+</div>
+<div id="ref-goldstein2011primary" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline"><span class="nocase">L. B. Goldstein, C. D. Bushnell, R. J. Adams, <em>et al.</em></span>, <span>“Guidelines for the primary prevention of stroke: A guideline for healthcare professionals from the <span>American Heart Association/American Stroke Association</span>,”</span> <em>Stroke</em>, vol. 42, no. 2, pp. 517–584, 2011, doi: <a href="https://doi.org/10.1161/STR.0b013e3181fcb238">10.1161/STR.0b013e3181fcb238</a>.</div>
+</div>
+<div id="ref-wolf1991probability" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">P. A. Wolf, R. B. D’Agostino, A. J. Belanger, and W. B. Kannel, <span>“Probability of stroke: A risk profile from the <span>Framingham Study</span>,”</span> <em>Stroke</em>, vol. 22, no. 3, pp. 312–318, 1991, doi: <a href="https://doi.org/10.1161/01.STR.22.3.312">10.1161/01.STR.22.3.312</a>.</div>
+</div>
+<div id="ref-d1994stroke" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[6] </div><div class="csl-right-inline">R. B. D’Agostino, P. A. Wolf, A. J. Belanger, and W. B. Kannel, <span>“Stroke risk profile: Adjustment for antihypertensive medication. <span>The Framingham Study</span>,”</span> <em>Stroke</em>, vol. 25, no. 1, pp. 40–43, 1994, doi: <a href="https://doi.org/10.1161/01.STR.25.1.40">10.1161/01.STR.25.1.40</a>.</div>
+</div>
+<div id="ref-kuhn2013applied" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[7] </div><div class="csl-right-inline">M. Kuhn and K. Johnson, <em>Applied predictive modeling</em>. New York, NY: Springer, 2013. doi: <a href="https://doi.org/10.1007/978-1-4614-6849-3">10.1007/978-1-4614-6849-3</a>.</div>
+</div>
+<div id="ref-steyerberg2010assessing" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[8] </div><div class="csl-right-inline">E. W. Steyerberg <em>et al.</em>, <span>“Assessing the performance of prediction models: A framework for traditional and novel measures,”</span> <em>Epidemiology</em>, vol. 21, no. 1, pp. 128–138, 2010, doi: <a href="https://doi.org/10.1097/EDE.0b013e3181c30fb2">10.1097/EDE.0b013e3181c30fb2</a>.</div>
+</div>
+<div id="ref-little2019statistical" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[9] </div><div class="csl-right-inline">R. J. A. Little and D. B. Rubin, <em>Statistical analysis with missing data</em>, 3rd ed. in Wiley series in probability and statistics. Hoboken, NJ: Wiley, 2019. doi: <a href="https://doi.org/10.1002/9781119482260">10.1002/9781119482260</a>.</div>
+</div>
+<div id="ref-sterne2009multiple" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[10] </div><div class="csl-right-inline">J. A. C. Sterne <em>et al.</em>, <span>“Multiple imputation for missing data in epidemiological and clinical research: Potential and pitfalls,”</span> <em>BMJ</em>, vol. 338, p. b2393, 2009, doi: <a href="https://doi.org/10.1136/bmj.b2393">10.1136/bmj.b2393</a>.</div>
+</div>
+<div id="ref-vanbuuren2011mice" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[11] </div><div class="csl-right-inline">S. van Buuren and K. Groothuis-Oudshoorn, <span>“<span class="nocase">mice</span>: Multivariate imputation by chained equations in <span>R</span>,”</span> <em>Journal of Statistical Software</em>, vol. 45, no. 3, pp. 1–67, 2011, doi: <a href="https://doi.org/10.18637/jss.v045.i03">10.18637/jss.v045.i03</a>.</div>
+</div>
+<div id="ref-groenwold2020informative" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[12] </div><div class="csl-right-inline">R. H. H. Groenwold, <span>“Informative missingness in electronic health record systems: The curse of knowing,”</span> <em>Diagnostic and Prognostic Research</em>, vol. 4, p. 8, 2020, doi: <a href="https://doi.org/10.1186/s41512-020-00077-0">10.1186/s41512-020-00077-0</a>.</div>
+</div>
+<div id="ref-he2009learning" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[13] </div><div class="csl-right-inline">H. He and E. A. Garcia, <span>“Learning from imbalanced data,”</span> <em>IEEE Transactions on Knowledge and Data Engineering</em>, vol. 21, no. 9, pp. 1263–1284, 2009, doi: <a href="https://doi.org/10.1109/TKDE.2008.239">10.1109/TKDE.2008.239</a>.</div>
+</div>
+<div id="ref-ada2023standards" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[14] </div><div class="csl-right-inline"><span class="nocase">N. A. ElSayed, G. Aleppo, V. R. Aroda, <em>et al.</em></span>, <span>“2. Classification and diagnosis of diabetes: <span class="nocase">Standards of Care in Diabetes—2023</span>,”</span> <em>Diabetes Care</em>, vol. 46, no. Supplement 1, pp. S19–S40, 2023, doi: <a href="https://doi.org/10.2337/dc23-S002">10.2337/dc23-S002</a>.</div>
+</div>
+<div id="ref-chawla2002smote" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[15] </div><div class="csl-right-inline">N. V. Chawla, K. W. Bowyer, L. O. Hall, and W. P. Kegelmeyer, <span>“<span>SMOTE</span>: Synthetic minority over-sampling technique,”</span> <em>Journal of Artificial Intelligence Research</em>, vol. 16, pp. 321–357, 2002, doi: <a href="https://doi.org/10.1613/jair.953">10.1613/jair.953</a>.</div>
+</div>
+<div id="ref-fawcett2006introduction" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[16] </div><div class="csl-right-inline">T. Fawcett, <span>“An introduction to <span>ROC</span> analysis,”</span> <em>Pattern Recognition Letters</em>, vol. 27, no. 8, pp. 861–874, 2006, doi: <a href="https://doi.org/10.1016/j.patrec.2005.10.010">10.1016/j.patrec.2005.10.010</a>.</div>
+</div>
+</div></section></div></main> <!-- /main -->
+<script>
+// Project cards in any listing (home "Featured work", Projects page) open in a new tab.
+document.addEventListener("click", function (e) {
+  const link = e.target.closest("a[href]");
+  if (link && link.closest(".quarto-listing")) {
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+  }
+});
+
+// Progressive UX enhancements for long technical project pages (zero freeze impact):
+// 1) Wrap bare wide tables in .table-responsive so narrow viewports never overflow.
+// 2) Add a subtle 2px reading progress bar at the top of the viewport.
+document.addEventListener("DOMContentLoaded", function () {
+  var main = document.querySelector("main.content");
+  if (main) {
+    main.querySelectorAll("table").forEach(function (tbl) {
+      if (tbl.closest(".table-responsive, .dt-container, .pagedtable-wrapper, .gt_table")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "table-responsive";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  if (document.getElementById("project-summary")) {
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var update = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+
+  // Replace Quarto's single dark-mode toggle icon with explicit Light / Dark
+  // buttons positioned at the far right of the navbar (right of the search icon).
+  var navContainer = document.querySelector("#quarto-header .navbar-container");
+  if (navContainer && !navContainer.querySelector(".theme-switcher")) {
+    var switcher = document.createElement("div");
+    switcher.className = "theme-switcher";
+    switcher.setAttribute("role", "group");
+    switcher.setAttribute("aria-label", "Color mode");
+
+    var btnLight = document.createElement("button");
+    btnLight.type = "button";
+    btnLight.className = "ts-btn";
+    btnLight.textContent = "Light";
+
+    var btnDark = document.createElement("button");
+    btnDark.type = "button";
+    btnDark.className = "ts-btn";
+    btnDark.textContent = "Dark";
+
+    switcher.appendChild(btnLight);
+    switcher.appendChild(btnDark);
+    navContainer.appendChild(switcher);
+
+    var syncThemeButtons = function () {
+      var dark = document.body.classList.contains("quarto-dark");
+      btnLight.classList.toggle("is-active", !dark);
+      btnDark.classList.toggle("is-active", dark);
+      btnLight.setAttribute("aria-pressed", String(!dark));
+      btnDark.setAttribute("aria-pressed", String(dark));
+    };
+
+    btnLight.addEventListener("click", function () {
+      if (document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+    btnDark.addEventListener("click", function () {
+      if (!document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+
+    new MutationObserver(syncThemeButtons).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+    syncThemeButtons();
+  }
+
+  // Ambient full-viewport background canvas:
+  //   - Dark mode: crisp snow-style / Grok-style drifting white particles
+  //   - Light mode: visible animated topographic elevation contours + warm corner sunlight
+  if (!document.getElementById("ambient-sky")) {
+    var canvas = document.createElement("canvas");
+    canvas.id = "ambient-sky";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(canvas, document.body.firstChild);
+
+    var ctx = canvas.getContext("2d");
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var W = 0, H = 0, dpr = 1;
+    var flakes = [], peaks = [];
+
+    var seed = 7331;
+    var rand = function () {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    var initScene = function () {
+      var areaFactor = Math.min(1.25, Math.max(0.5, (W * H) / (1280 * 800)));
+
+      // Dark mode: uniform snow-style white particles across 3 depth layers
+      var nFlakes = Math.round(145 * areaFactor);
+      flakes = [];
+      for (var i = 0; i < nFlakes; i++) {
+        var tier = rand();
+        var depth = tier < 0.55 ? (0.35 + rand() * 0.3) : (tier < 0.88 ? (0.65 + rand() * 0.35) : (1.0 + rand() * 0.45));
+        flakes.push({
+          x: rand() * W,
+          y: rand() * H,
+          r: 0.65 + depth * 1.45,
+          alpha: Math.min(0.95, 0.25 + depth * 0.52),
+          vy: 0.16 + depth * 0.48,
+          vxBase: (rand() - 0.5) * 0.14,
+          swayAmp: 0.12 + rand() * 0.26,
+          swaySpeed: 0.35 + rand() * 0.75,
+          phase: rand() * Math.PI * 2,
+          twinkleSpeed: 0.6 + rand() * 1.3
+        });
+      }
+
+      // Light mode: organic topographic elevation contour hills framing the viewport
+      var baseScale = Math.min(W, H);
+      peaks = [
+        { cx: 0.08, cy: 0.22, rings: 8, step: baseScale * 0.044, tint: "31,90,150",  p1: 0.4, p2: 1.9, p3: 0.7, spd: 0.14, a1: 0.16, a2: 0.10, a3: 0.05 },
+        { cx: 0.93, cy: 0.18, rings: 9, step: baseScale * 0.046, tint: "27,127,121", p1: 2.1, p2: 0.5, p3: 3.0, spd: 0.12, a1: 0.15, a2: 0.11, a3: 0.05 },
+        { cx: 0.88, cy: 0.84, rings: 8, step: baseScale * 0.048, tint: "31,90,150",  p1: 4.0, p2: 2.7, p3: 1.2, spd: 0.13, a1: 0.18, a2: 0.09, a3: 0.04 },
+        { cx: 0.12, cy: 0.86, rings: 7, step: baseScale * 0.045, tint: "27,127,121", p1: 1.3, p2: 4.2, p3: 2.4, spd: 0.15, a1: 0.14, a2: 0.12, a3: 0.05 },
+        { cx: 0.52, cy: 0.96, rings: 6, step: baseScale * 0.042, tint: "31,90,150",  p1: 3.2, p2: 1.1, p3: 4.5, spd: 0.11, a1: 0.17, a2: 0.08, a3: 0.04 }
+      ];
+    };
+
+    var resize = function () {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initScene();
+    };
+
+    var drawDark = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        if (!reducedMotion) {
+          f.y += f.vy;
+          f.x += f.vxBase + Math.sin(sec * f.swaySpeed + f.phase) * f.swayAmp;
+          if (f.y > H + 6) { f.y = -6; f.x = rand() * W; }
+          if (f.x > W + 6) f.x = -6;
+          if (f.x < -6) f.x = W + 6;
+        }
+        var tw = reducedMotion ? 1 : (0.78 + 0.22 * Math.sin(sec * f.twinkleSpeed + f.phase));
+        var a = f.alpha * tw;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
+        ctx.fill();
+        if (f.r > 1.9) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255," + (a * 0.12).toFixed(3) + ")";
+          ctx.fill();
+        }
+      }
+    };
+
+    var drawLight = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+      var t = reducedMotion ? 0 : sec;
+
+      // Subtle warm daylight wash from the upper-right sky
+      var sunX = W * 0.90;
+      var sunY = -H * 0.05;
+      var maxR = Math.hypot(W, H) * 0.72;
+      var wash = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, maxR);
+      wash.addColorStop(0, "rgba(255, 214, 112, 0.22)");
+      wash.addColorStop(0.35, "rgba(255, 232, 173, 0.10)");
+      wash.addColorStop(0.7, "rgba(186, 216, 245, 0.05)");
+      wash.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, W, H);
+
+      // Animated topographic elevation contour rings (with thicker index contours)
+      var steps = 84;
+      var twoPi = Math.PI * 2;
+      for (var p = 0; p < peaks.length; p++) {
+        var pk = peaks[p];
+        var ox = pk.cx * W + Math.cos(t * pk.spd + pk.p1) * 14;
+        var oy = pk.cy * H + Math.sin(t * pk.spd * 0.85 + pk.p2) * 12;
+
+        for (var k = 1; k <= pk.rings; k++) {
+          var baseR = k * pk.step;
+          var isIndex = (k % 3 === 0);
+          var fade = 1 - (k / (pk.rings + 2)) * 0.35;
+          var alpha = (isIndex ? 0.21 : 0.12) * fade;
+          ctx.beginPath();
+          for (var s = 0; s <= steps; s++) {
+            var th = (s / steps) * twoPi;
+            var deform =
+              1 +
+              pk.a1 * Math.cos(2 * th + pk.p1 + t * pk.spd * 0.7) +
+              pk.a2 * Math.sin(3 * th + pk.p2 - t * pk.spd * 0.55) +
+              pk.a3 * Math.cos(4 * th + pk.p3 + t * pk.spd * 0.45);
+            var rad = baseR * deform;
+            var x = ox + Math.cos(th) * rad;
+            var y = oy + Math.sin(th) * rad;
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = "rgba(" + pk.tint + "," + alpha.toFixed(3) + ")";
+          ctx.lineWidth = isIndex ? 1.35 : 0.85;
+          ctx.stroke();
+        }
+      }
+    };
+
+    var rafId = null;
+    var renderFrame = function (ts) {
+      if (document.body.classList.contains("quarto-dark")) {
+        drawDark(ts);
+      } else {
+        drawLight(ts);
+      }
+      if (!reducedMotion && !document.hidden) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      } else {
+        rafId = null;
+      }
+    };
+
+    var kick = function () {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    resize();
+    kick();
+    window.addEventListener("resize", function () {
+      resize();
+      if (reducedMotion) renderFrame(0);
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && !reducedMotion && rafId === null) kick();
+    });
+    new MutationObserver(function () {
+      if (reducedMotion) renderFrame(0);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+});
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../projects/r/StrokePredictionModel";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "../../..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tilak-pentapati\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2023–2026 Jay Tilak Pentapati</p>
+</div>   
+    <div class="nav-footer-center">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/StrokePredictionModel/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

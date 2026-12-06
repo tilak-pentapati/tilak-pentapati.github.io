@@ -30,9 +30,9 @@ listing:
   id: featured
   contents:
     - projects/python/energy_inequality/brief.qmd
-    - projects/r/stm_covid/index.qmd
-    - projects/python/satellites_overhead/index.qmd
-    - projects/r/StrokePredictionModel/index.qmd
+    - projects/r/stm_covid/brief.qmd
+    - projects/python/satellites_overhead/brief.qmd
+    - projects/r/StrokePredictionModel/brief.qmd
   type: grid
   grid-columns: 2
   fields: [image, date, title, description]
