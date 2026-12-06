@@ -50,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-0f05cba98e93abd5bfacabf37e46c573.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-3321efd5dc114c71e86ce51f3a9583ca.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-a314728f870ae4406933113183a84fed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-3321efd5dc114c71e86ce51f3a9583ca.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a2a5fc5f8c63527f3f02097e86bcac2a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-749b22dfdefc38d244fb9db16e90074b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-a2a5fc5f8c63527f3f02097e86bcac2a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -915,6 +915,55 @@ document.addEventListener("DOMContentLoaded", function () {
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update, { passive: true });
     update();
+  }
+
+  // Replace Quarto's single dark-mode toggle icon with explicit Light / Dark
+  // buttons positioned at the far right of the navbar (right of the search icon).
+  var navContainer = document.querySelector("#quarto-header .navbar-container");
+  if (navContainer && !navContainer.querySelector(".theme-switcher")) {
+    var switcher = document.createElement("div");
+    switcher.className = "theme-switcher";
+    switcher.setAttribute("role", "group");
+    switcher.setAttribute("aria-label", "Color mode");
+
+    var btnLight = document.createElement("button");
+    btnLight.type = "button";
+    btnLight.className = "ts-btn";
+    btnLight.textContent = "Light";
+
+    var btnDark = document.createElement("button");
+    btnDark.type = "button";
+    btnDark.className = "ts-btn";
+    btnDark.textContent = "Dark";
+
+    switcher.appendChild(btnLight);
+    switcher.appendChild(btnDark);
+    navContainer.appendChild(switcher);
+
+    var syncThemeButtons = function () {
+      var dark = document.body.classList.contains("quarto-dark");
+      btnLight.classList.toggle("is-active", !dark);
+      btnDark.classList.toggle("is-active", dark);
+      btnLight.setAttribute("aria-pressed", String(!dark));
+      btnDark.setAttribute("aria-pressed", String(dark));
+    };
+
+    btnLight.addEventListener("click", function () {
+      if (document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+    btnDark.addEventListener("click", function () {
+      if (!document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+
+    new MutationObserver(syncThemeButtons).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+    syncThemeButtons();
   }
 });
 </script>
