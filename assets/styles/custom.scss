@@ -72,6 +72,16 @@ a.quarto-color-scheme-toggle {
   .navbar-expand-lg .navbar-collapse {
     order: 1001;
   }
+
+  // Center the Solana portrait horizontally above the name on mobile
+  // (Quarto's unconditional `align-items: start` overrides its mobile centering).
+  div.quarto-about-solana .about-entity {
+    align-items: center;
+  }
+  div.quarto-about-solana .about-entity .about-image {
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 
 @media (max-width: 575.98px) {
