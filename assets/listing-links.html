@@ -38,5 +38,54 @@ document.addEventListener("DOMContentLoaded", function () {
     window.addEventListener("resize", update, { passive: true });
     update();
   }
+
+  // Replace Quarto's single dark-mode toggle icon with explicit Light / Dark
+  // buttons positioned at the far right of the navbar (right of the search icon).
+  var navContainer = document.querySelector("#quarto-header .navbar-container");
+  if (navContainer && !navContainer.querySelector(".theme-switcher")) {
+    var switcher = document.createElement("div");
+    switcher.className = "theme-switcher";
+    switcher.setAttribute("role", "group");
+    switcher.setAttribute("aria-label", "Color mode");
+
+    var btnLight = document.createElement("button");
+    btnLight.type = "button";
+    btnLight.className = "ts-btn";
+    btnLight.textContent = "Light";
+
+    var btnDark = document.createElement("button");
+    btnDark.type = "button";
+    btnDark.className = "ts-btn";
+    btnDark.textContent = "Dark";
+
+    switcher.appendChild(btnLight);
+    switcher.appendChild(btnDark);
+    navContainer.appendChild(switcher);
+
+    var syncThemeButtons = function () {
+      var dark = document.body.classList.contains("quarto-dark");
+      btnLight.classList.toggle("is-active", !dark);
+      btnDark.classList.toggle("is-active", dark);
+      btnLight.setAttribute("aria-pressed", String(!dark));
+      btnDark.setAttribute("aria-pressed", String(dark));
+    };
+
+    btnLight.addEventListener("click", function () {
+      if (document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+    btnDark.addEventListener("click", function () {
+      if (!document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+
+    new MutationObserver(syncThemeButtons).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+    syncThemeButtons();
+  }
 });
 </script>

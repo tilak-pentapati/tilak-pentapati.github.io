@@ -23,6 +23,60 @@ code, pre, kbd, samp { font-family: $font-family-monospace, ui-monospace, Menlo,
   max-height: 1.75rem;
 }
 
+// Hide Quarto's default toggle icon; replaced by explicit Light / Dark buttons
+// positioned to the right of the search icon (order: 1000 > #quarto-search 999).
+a.quarto-color-scheme-toggle {
+  display: none !important;
+}
+
+.theme-switcher {
+  order: 1000;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.65rem;
+  padding: 2px;
+  border-radius: 0.45rem;
+  border: 1px solid rgba($body-color, 0.2);
+  background: rgba($body-color, 0.04);
+
+  .ts-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: $secondary;
+    font-family: $font-family-sans-serif, system-ui, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 0.24rem 0.55rem;
+    border-radius: 0.35rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      color: $body-color;
+    }
+
+    &.is-active {
+      background: $primary;
+      color: $body-bg;
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .theme-switcher {
+    margin-left: 0.45rem;
+
+    .ts-btn {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.42rem;
+    }
+  }
+}
+
 // Mermaid flowcharts: warm amber palette (identical in both modes)
 .mermaid .node rect,
 .mermaid .node polygon {
