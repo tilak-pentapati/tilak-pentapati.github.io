@@ -65,7 +65,7 @@ philosophical outlook. I try to keep in mind a phrase from Carl Sagan's book:
 ::: {#featured}
 :::
 
-[Explore all 13 projects →](projects.qmd){.btn .btn-outline-primary .btn-sm .featured-cta}
+[Explore all 13 projects →](projects.qmd){.btn .btn-outline-primary .btn-sm .featured-cta target="_blank" rel="noopener noreferrer"}
 
 ## Education
 
@@ -155,12 +155,8 @@ workMap = {
       <i class="bi bi-${icon}" aria-hidden="true"></i> ${p.short_title}</button>`;
   const offIcon = {global: "globe2", offworld: "moon-stars", "non-spatial": "bar-chart-line"};
   const mapChips = mapped.map(p => Object.assign(chip(p, "geo-alt"), {_p: p}));
-  const offChips = offMap.map(p => {
-    const a = html`<a class="wm-chip wm-chip-off" href="${p.href}" title="${p.study_area.label}">
-        <i class="bi bi-${offIcon[p.study_area.scope] ?? "dot"}" aria-hidden="true"></i> ${p.short_title}</a>`;
-    if (p.external) Object.assign(a, {target: "_blank", rel: "noopener"});
-    return a;
-  });
+  const offChips = offMap.map(p => html`<a class="wm-chip wm-chip-off" href="${p.href}" target="_blank" rel="noopener noreferrer" title="${p.study_area.label}">
+      <i class="bi bi-${offIcon[p.study_area.scope] ?? "dot"}" aria-hidden="true"></i> ${p.short_title}</a>`);
   const wrap = html`<div class="work-map-wrap">${mapEl}
     <div class="wm-chips" aria-label="Mapped projects">${mapChips}</div>
     <div class="wm-chips wm-chips-off"><span class="wm-chips-label">Not on the map:</span>${offChips}</div>
@@ -205,12 +201,12 @@ workMap = {
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
   const popup = p => {
-    const ext = p.external ? ' target="_blank" rel="noopener"' : "";
+    const blank = ' target="_blank" rel="noopener noreferrer"';
     return `<div class="wm-pop">
       <div class="wm-pop-area">${esc(p.study_area.label)}</div>
-      <a class="wm-pop-title" href="${p.href}"${ext}>${esc(p.title)}</a>
+      <a class="wm-pop-title" href="${p.href}"${blank}>${esc(p.title)}</a>
       <p>${esc(p.blurb)}</p>
-      <a class="wm-pop-link" href="${p.href}"${ext}>Open project →</a></div>`;
+      <a class="wm-pop-link" href="${p.href}"${blank}>Open project →</a></div>`;
   };
   const setActiveChip = id => {
     for (const c of mapChips) c.classList.toggle("is-active", c._p.id === id);
@@ -372,18 +368,17 @@ skillNetwork = {
       .classed("is-dim", l => l.source.id !== d.id && l.target.id !== d.id);
     const clearBtn = pinned ? ` <button type="button" class="sn-clear">Clear</button>` : "";
     if (d.type === "project") {
-      const ext = d.p.external ? ' target="_blank" rel="noopener"' : "";
-      info.innerHTML = `<a href="${d.p.href}"${ext}><strong>${esc(d.p.title)}</strong></a>${clearBtn}<br>
+      info.innerHTML = `<a href="${d.p.href}" target="_blank" rel="noopener noreferrer"><strong>${esc(d.p.title)}</strong></a>${clearBtn}<br>
         <span>${esc(d.p.blurb)}</span>`;
     } else {
       const ps = nodes.filter(n => n.type === "project" && nb.has(n.id));
       info.innerHTML = `<strong>${esc(d.name)}</strong> · ${d.type === "tool" ? "tool" : "method / topic"} ·
-        used in ${ps.map(n => `<a href="${n.p.href}"${n.p.external ? ' target="_blank" rel="noopener"' : ""}>${esc(n.name)}</a>`).join(", ")}${clearBtn}`;
+        used in ${ps.map(n => `<a href="${n.p.href}" target="_blank" rel="noopener noreferrer">${esc(n.name)}</a>`).join(", ")}${clearBtn}`;
     }
     const btn = info.querySelector(".sn-clear");
     if (btn) btn.addEventListener("click", clearPin);
   };
-  const open = d => d.p.external ? window.open(d.p.href, "_blank", "noopener") : (window.location.href = d.p.href);
+  const open = d => window.open(d.p.href, "_blank", "noopener,noreferrer");
   defaultInfo();
 
   node
