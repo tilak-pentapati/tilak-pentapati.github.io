@@ -65,7 +65,7 @@ philosophical outlook. I try to keep in mind a phrase from Carl Sagan's book:
 ::: {#featured}
 :::
 
-[Explore all 13 projects →](projects.qmd){.btn .btn-outline-primary .btn-sm .featured-cta target="_blank" rel="noopener noreferrer"}
+[Explore all 14 projects →](projects.qmd){.btn .btn-outline-primary .btn-sm .featured-cta target="_blank" rel="noopener noreferrer"}
 
 ## Education
 

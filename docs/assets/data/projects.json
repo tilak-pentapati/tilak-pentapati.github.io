@@ -84,6 +84,36 @@
    }
   },
   {
+   "id": "flood_risk_oxford",
+   "title": "Who Lives with Flood Risk in Oxford? Exposure, Climate Change and Social Vulnerability",
+   "short_title": "Oxford flood risk",
+   "href": "projects/python/flood_risk_oxford/brief.html",
+   "external": false,
+   "date": "2026-12-05",
+   "blurb": "Who in Oxford lives with flood risk from rivers and surface water, how will that change by the 2050s, and does exposure fall on the most socially vulnerable neighbourhoods?",
+   "categories": [
+    "Python",
+    "Spatial Analysis",
+    "Flood Risk",
+    "Environmental Justice"
+   ],
+   "stack": [
+    "Python",
+    "GeoPandas",
+    "rasterio",
+    "PySAL (esda, libpysal)",
+    "scikit-learn",
+    "OGC API Features / WCS"
+   ],
+   "study_area": {
+    "label": "Oxford, England (84 LSOAs)",
+    "scope": "local",
+    "lat": 51.752,
+    "lon": -1.258,
+    "radius_km": 6
+   }
+  },
+  {
    "id": "retail_site_select",
    "title": "Retail Site Selection & Catchment Analysis for a New C-Store with Click & Collect in Liverpool",
    "short_title": "Retail site selection",

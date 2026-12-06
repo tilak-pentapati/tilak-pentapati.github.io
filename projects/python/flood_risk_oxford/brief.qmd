@@ -1,0 +1,180 @@
+---
+title: "Who Lives with Flood Risk in Oxford? Exposure, Climate Change and Social Vulnerability"
+description: "A neighbourhood-scale study of flood exposure in Oxford using the Environment Agency's 2025 national flood risk assessment, 2 m LIDAR terrain, address and building data, Census 2021 and the Indices of Deprivation 2025: how many people live in areas at risk from rivers and surface water, how that changes by the 2050s, and whether exposure falls on the most socially vulnerable places."
+date: "2026-12-05"
+image: thumbnail.svg
+categories: [Python, Spatial Analysis, Flood Risk, Environmental Justice]
+bibliography: references.bib
+is_brief: true
+number-sections: false
+toc: true
+toc-depth: 2
+lightbox: true
+format:
+  html:
+    code-tools: false
+---
+
+::: {.brief-banner}
+<div>
+[Technical Brief]{.brief-badge} Structured synthesis of research questions, dasymetric flood-exposure estimates, terrain and historical validation, and spatial environmental-justice conclusions.
+</div>
+
+[Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
+:::
+
+::: {.brief-kpis role="region" aria-label="Headline study metrics"}
+::: {.brief-kpi}
+[19,333 (11.9%)]{.bk-num}
+[Oxford residents at ≥1% annual risk (rivers or surface water)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[+37% → 26,458]{.bk-num}
+[Projected 2050s exposed residents under central climate allowances]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[AUC = 0.97]{.bk-num}
+[LIDAR terrain concordance; 94–99% match with post-1977 floods]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[C = +0.00 (+58%)]{.bk-num}
+[City-wide deprivation concentration vs. fastest 2050s growth in deciles 1–3]{.bk-label}
+:::
+:::
+
+## 1. Research Scope & Questions
+
+Oxford occupies the broad gravel floodplain at the confluence of the Thames and Cherwell and has experienced recurrent inundation—most notably in 1947, 2000, 2003, 2007, 2013–14, and 2024—motivating the planned 5 km Oxford Flood Alleviation Scheme [@gov2025oxfordscheme]. Prior UK flood-disadvantage assessments largely operated at national scale using pre-2025 hazard releases and area-weighted census allocations [@fielding2005environmental; @walker2011flood; @sayers2018flood]. Leveraging the Environment Agency's 2025 National Assessment of Flood Risk (NaFRA2) and its first published 2050s UKCP18 climate-change layers [@ea2024nafra; @ea2025rofrs; @ea2025rofsw], 2 m LIDAR terrain [@ea2022lidar], Ordnance Survey building footprints and UPRN address points [@os2026open], Census 2021 [@ons2023census], and the refreshed Indices of Deprivation 2025 [@mhclg2025iod] across all **84 LSOAs** (445 Output Areas; 45.6 km²), this study integrates building-level dasymetric exposure estimation [@mennis2003generating], terrain/historical hazard validation [@nobre2011hand], Monte Carlo vulnerability uncertainty analysis [@tate2012social], concentration indices [@kakwani1997socioeconomic], and FDR-controlled spatial autocorrelation [@anselin1995lisa; @benjamini1995fdr] to answer four core questions:
+
+::: {.brief-rqs}
+::: {.brief-rq}
+[RQ1 · Present-Day Dual-Hazard Exposure]{.rq-tag}
+
+How many Oxford residents and addressable properties lie in areas with a **≥1% annual probability of flooding** (Medium or High risk) from rivers or surface water, and how do their spatial footprints differ?
+:::
+
+::: {.brief-rq}
+[RQ2 · Release Revision & 2050s Climate Trajectory]{.rq-tag}
+
+How do the 2025 NaFRA2 river boundaries compare against the 2015 release, and does central 2050s climate change **expand the floodplain** or **intensify return periods** in already-exposed areas?
+:::
+
+::: {.brief-rq}
+[RQ3 · Geomorphic & Historical Credibility]{.rq-tag}
+
+Are the modelled NaFRA2 river risk bands physically consistent with **2 m LIDAR relative elevation** and with **recorded flood outlines** across Oxford since 1947?
+:::
+
+::: {.brief-rq}
+[RQ4 · Environmental Justice & Flood Disadvantage]{.rq-tag}
+
+Is flood exposure concentrated in more deprived or socially vulnerable LSOAs, how does that gradient shift by the 2050s, and where do **high exposure and robust social vulnerability** coincide?
+:::
+:::
+
+---
+
+## 2. Empirical Findings, Maps & Literature Justification
+
+Click any map or chart below to inspect it full-screen.
+
+::: {.brief-finding}
+### Finding 1: Dual-Hazard Exposure & City-Wide Reach of Surface Water (RQ1)
+
+Distributing Output Area Census 2021 counts across residential building footprints (>30 m², excluding non-residential functional sites) via dasymetric mapping [@mennis2003generating] avoids the floodplain dilution error inherent in uniform areal interpolation. Across Oxford's 162,040 residents, **19,333 residents (11.9%)** and **11,515 UPRN addresses (11.3%)** lie at Medium or High risk (≥1% annual probability) from at least one source, with strong agreement between dasymetric resident shares and UPRN address shares across the 84 LSOAs (Spearman $\rho = 0.87$).
+
+Critically, **surface-water (pluvial) flooding affects substantially more people than fluvial flooding**: **12,520 residents (7.7%)** and 6,934 addresses face ≥1% surface-water risk, compared with **7,435 residents (4.6%)** and 4,858 addresses along rivers. Although the present-day river floodplain spans **12.8 km²** (28% of the district, of which 10.12 km² is High risk), much of it comprises undeveloped meadows (Port Meadow, Christ Church Meadow, Cherwell valley); residential river exposure is tightly concentrated in floodplain-edge LSOAs—led by **New Hinksey (Abingdon Road, 95.4%)**, **New Hinksey (Weirs Lane, 87.9%)**, **Osney (58.2%)**, and **West Oxford (55.8%)**. By contrast, surface-water risk disperses across upland neighbourhoods along road corridors, rail cuttings, and culverted brooks, driving high exposure in **Cowley Road / Florence Park (49.0%)**, **Headington Hill (27.1%)**, **New Marston (24.2%)**, and **Temple Cowley (22.2%)**.
+
+::: {.bf-metrics}
+[Exposed today: 19,333 residents (11.9%)]{}
+[Surface water: 12,520 vs Rivers: 7,435]{}
+[Dasymetric vs UPRN: ρ = 0.87]{}
+[Peak LSOA river exposure: 95.4% (New Hinksey)]{}
+:::
+
+![](figures/scenarios.png){fig-alt="Four-panel map comparing present-day and 2050s flood likelihood bands in Oxford for rivers (top) and surface water (bottom)."}
+:::
+
+::: {.brief-finding}
+### Finding 2: Sharper 2025 Floodplain Geometry & Intensifying 2050s Return Periods (RQ2)
+
+Comparing the 2025 NaFRA2 release against the 2015 RoFRS product [@ea2015rofrs; @ea2025rofrs] reveals that the core High-risk fluvial footprint is virtually unchanged (**10.12 km²** vs. **9.97 km²**), whereas the intermediate **Medium** (**1.73 → 0.75 km²**) and **Low** (**3.26 → 1.89 km²**) bands roughly halved—reflecting higher-resolution local hydraulic modelling that draws a sharper floodplain boundary.
+
+Under the Environment Agency's central UKCP18 2050s allowances [@ea2024nafra], combined Medium/High exposure rises **+37%** to **26,458 residents (16.3%)** and **+41%** to **16,229 addresses (15.9%)** (+38% fluvial, +40% pluvial). Crucially, the mechanisms diverge between hazards. For rivers, High-band area expands by only **+0.36 km²** (`10.12 → 10.48 km²`): instead of spilling onto broad new territory, climate change deepens risk inside the existing floodplain—shifting **2,041** present-day Low-band addresses up into Medium and **384** Medium-band addresses into High, while `2,996` of `3,013` newly entering addresses enter only the Low band. For surface water, intensification is far more severe: **High-band pluvial exposure nearly doubles from 6,580 to 12,171 residents** (+85%), echoing global evidence that intensifying urban rainfall compounds settlement-scale flood risk [@tellman2021satellite].
+
+::: {.bf-metrics}
+[2050s exposure: 26,458 residents (+37%)]{}
+[2050s addresses: 16,229 (+41%)]{}
+[River High-band area: 10.12 → 10.48 km²]{}
+[Surface-water High band: 6,580 → 12,171 (+85%)]{}
+:::
+
+![](figures/exposure_bars.png){fig-alt="Grouped bar charts comparing present-day and 2050s Oxford resident exposure by High, Medium, and Low likelihood bands for rivers and surface water."}
+:::
+
+::: {.brief-finding}
+### Finding 3: High Geomorphic & Historical Credibility—Plus Residual Protected Risk (RQ3)
+
+Independent terrain validation using a 5 m Relative Elevation Model (REM) grounded in the Height Above the Nearest Drainage (HAND) framework [@nobre2011hand; @ea2022lidar] confirms strong physical fidelity of the NaFRA2 river bands. Median heights above the nearest Main River water surface step monotonically across bands—**0.82 m** (High; 95th percentile `< 1.7 m`), **1.27 m** (Medium), and **1.37 m** (Low)—against **8.4 m** for land outside all bands. As a univariate classifier, REM discriminates the mapped river floodplain with ROC **AUC = 0.97** (**0.96** for Medium/High alone; optimal threshold `≈ 1.9 m`).
+
+Historical validation against Environment Agency Recorded Flood Outlines [@ea2025recorded] reinforces this concordance: **75%** of all land recorded flooded since 1947 (`12.58 km²`) lies inside the current High band (**86%** inside any band), and **94–99%** of every recorded flood extent since 1977 falls within the 2025 river bands (the 1947 exception predates modern defences). Equally important for risk management are the terrain exceptions: **22%** of land within 2 m of river level and **3,383 addresses** standing `< 1.5 m` above river level lie *outside* every mapped river band—identifying low-lying ground sheltered by embankments or raised roads where *residual* breach or overtopping risk is invisible on standard likelihood maps.
+
+::: {.bf-metrics}
+[REM ROC AUC: 0.97 (any band) / 0.96 (M/H)]{}
+[High-band median REM: 0.82 m vs 8.4 m outside]{}
+[Post-1977 recorded floods inside bands: 94–99%]{}
+[Residual low ground (<1.5 m outside map): 3,383 addresses]{}
+:::
+
+![](figures/terrain.png){fig-alt="Relative elevation map from 2 m LIDAR overlaid with Medium/High river band edges and box plots of height above nearest river by flood band (AUC 0.97)."}
+
+![](figures/validation.png){fig-alt="Horizontal stacked bar chart showing the share of each recorded Oxford flood extent from 1947 to 2013 captured by present-day NaFRA2 river bands."}
+:::
+
+::: {.brief-finding}
+### Finding 4: Null City-Wide Deprivation Gradient, Steeper 2050s Deprived Growth & Local Flood Disadvantage (RQ4)
+
+Operationalising the two-domain social flood vulnerability framework of Sayers et al. [@sayers2018flood] alongside core hazard-vulnerability indicators [@cutter2003social; @rufat2015social], the 12-indicator Social Flood Vulnerability Index (SFVI) clusters spatially across Oxford (Moran's $I = 0.235$, $p = 0.001$; IoD 2025 $I = 0.524$) and is insensitive to student-population composition ($\rho = 0.98$ when excluding private renting and recent arrivals). Consistent with early UK river-floodplain environmental-justice studies [@fielding2005environmental; @walker2011flood; @fielding2012inequalities], city-wide flood exposure shows **no socioeconomic gradient**: the Kakwani concentration index [@kakwani1997socioeconomic] is **$C = +0.004$** (95% bootstrap CI $-0.126$ to $+0.137$), and Spearman correlations with IoD 2025 ($\rho = 0.03$, $p = 0.77$) and SFVI ($\rho = -0.01$, $p = 0.93$) are null. Affluent riverside terraces (Osney, New Hinksey, West Oxford) push deciles 4–7 (`14.2%`) and 8–10 (`12.6%`) well above the most deprived deciles 1–3 (`4.7%`, built predominantly on higher south-eastern ground with only `0.5%` fluvial exposure).
+
+Climate change, however, introduces a distinct **distributional shift at the margin**: under the 2050s scenario, exposure in the most deprived deciles 1–3 grows by **+58%** (to `7.5%`), outpacing deciles 4–7 (`+32%`) and deciles 8–10 (`+38%`)—illustrated by **Blackbird Leys (Field Avenue, IMD decile 2)** jumping from `3.9%` to `23.3%` as Northfield Brook and pluvial paths expand. Combining top-tertile exposure and vulnerability identifies **8 LSOAs of flood disadvantage** (~2,900 exposed residents), five driven primarily by surface water (Blackbird Leys Pegasus Road & Sandy Lane, Cutteslowe, Temple Cowley, Marston) and three by the Thames (Grandpont Marlborough Road, West Oxford, Iffley Road). Following Tate's [@tate2012social] uncertainty protocol across 5,000 Dirichlet-weighted Monte Carlo constructions, middle ranks fluctuate by 30+ places and only **Blackbird Leys (Pegasus Road, `Oxford 017B`)** remains robustly in the most vulnerable quintile (**99%** of runs), followed by **Grandpont (`76%`)** and **Cutteslowe (`69%`)**. Global bivariate Moran's $I$ between vulnerability and neighbours' exposure is null ($I = -0.059$, $p = 0.186$); after Benjamini–Hochberg FDR control [@anselin1995lisa; @benjamini1995fdr], **Grandpont (Marlborough Road)** is the sole significant High–High bivariate overlap alongside the riverside exposure cluster ($I = 0.399$, $p < 0.001$).
+
+::: {.bf-metrics}
+[Concentration index C = +0.004 (95% CI −0.126, +0.137)]{}
+[2050s growth in deciles 1–3: +58% (vs +32–38%)]{}
+[8 flood-disadvantage LSOAs (~2,900 exposed residents)]{}
+[Monte Carlo top-fifth stability: Blackbird Leys 99%]{}
+:::
+
+![](figures/inequality.png){fig-alt="Concentration curves of Oxford flood exposure ranked by IMD 2025 deprivation and grouped bar chart of present-day and 2050s exposure by national IMD decile group."}
+
+![](figures/bivariate.png){fig-alt="3x3 bivariate choropleth map of Oxford LSOAs combining flood exposure tertiles and social vulnerability tertiles, outlining the eight flood-disadvantage LSOAs."}
+
+![](figures/lisa.png){fig-alt="Univariate FDR-controlled LISA map of flood exposure and bivariate local Moran map relating neighbourhood vulnerability to surrounding exposure."}
+:::
+
+---
+
+## 3. Policy Implications & Methodological Caveats
+
+- **Look beyond the Thames to surface-water justice:** While the Oxford Flood Alleviation Scheme targets Thames fluvial risk [@gov2025oxfordscheme], surface water already exposes more residents (`12,520` vs. `7,435`), nearly doubles in its High band by the 2050s, drives the `+58%` exposure surge in the most deprived estates, and is the primary hazard in **five of the eight** flood-disadvantage LSOAs. Drainage investment, SuDS enforcement, and community resilience by Oxfordshire County Council (LLFA), Oxford City Council, and Thames Water are therefore central to equitable adaptation.
+- **Recognise floodplain deepening and residual defence risk:** Because 2050s river risk mainly upgrades existing Low- and Medium-band properties (`2,041` Low→Medium transitions), today's Low-band boundary is an unsafe siting line for new housing. Meanwhile, **3,383 addresses** lying `< 1.5 m` above river level outside mapped bands carry unmapped residual breach/overtopping exposure.
+- **Ecological, structural & index-construction caveats:** NaFRA2 maps modelled ground-level hazard likelihood rather than property threshold heights or monetary damage [@ea2025rofrs]. Footprint-weighted dasymetric allocation ignores storey height (counting upper-floor flats as exposed), though UPRN agreement is high ($\rho = 0.87$). Composite vulnerability indices exhibit wide middle-rank uncertainty across weighting choices [@tate2012social], 84-LSOA local tests have limited statistical power and remain subject to MAUP, and only central (not upper-end design) 2050s climate allowances are published nationally [@ea2024nafra].
+
+---
+
+::: {.brief-cta}
+### Explore the Full Technical Study
+
+Read the complete technical report including full exposure, 2015–2025 area, address transition, inequality, flood-disadvantage, and Moran's *I* tables, Monte Carlo rank-uncertainty diagnostics, full methodology, and reproducible Python pipeline documentation.
+
+::: {.brief-cta-actions}
+[Open Full Technical Study →](index.html){.btn .btn-primary}
+[View Page Source (.qmd)](https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/flood_risk_oxford/index.qmd){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+[Analysis Pipeline](https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/flood_risk_oxford){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+:::
+:::
+
+## References
