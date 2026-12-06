@@ -12,8 +12,8 @@ lightbox: true
 ```{python}
 #| label: setup
 #| code-summary: "Setup: paths, cached results and table helper"
-# All downloads and heavy processing live in prep/ and analysis/ (see the
-# Reproducibility section); this page only reads the cached result tables.
+# All downloads and heavy processing live in prep/ and analysis/; this page
+# only reads the cached result tables.
 import json
 import re
 from pathlib import Path
@@ -354,10 +354,6 @@ These are conclusions about areas. They describe where flood risk and social vul
 
 About one Oxford resident in eight lives in an area with a 1% or greater annual chance of flooding, from the Thames and Cherwell or from intense rain. The 2025 national maps are consistent with the terrain and with every recorded flood since 1977. By the 2050s, under central climate projections, exposure grows by more than a third, mostly through more frequent flooding of places that already flood. Flood exposure in Oxford is not concentrated in deprived or socially vulnerable neighbourhoods. The river floodplain is mainly home to better-off households, and the most deprived estates are on higher ground. But the most deprived areas' exposure, mostly to surface water, grows fastest under climate change, and eight neighbourhoods already combine high exposure with high vulnerability. Policy should look beyond the Thames: surface-water risk in the south-east and north of the city is where flood risk and social disadvantage most clearly meet. Future work should add building heights and floor levels to separate exposure from likely internal flooding, use the property-level NaFRA2 counts once released for small areas, and test the higher climate allowances.
 
-
-## Reproducibility {.unnumbered}
-
-The full pipeline is in this project's folder: `prep/00_fetch_raw.py` downloads every input through public APIs, `prep/01_build.py` builds the analysis layers (dissolved flood bands, dasymetric population, relative elevation model, census indicators), `analysis/a_analysis.py` writes the result tables used on this page and `analysis/c_page_figures.py` draws the figures. Raw and processed data (about 1 GB) are not stored in the repository.
 
 ## References {.unnumbered}
 
