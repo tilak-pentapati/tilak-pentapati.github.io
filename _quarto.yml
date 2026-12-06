@@ -60,6 +60,7 @@ website:
 
 format:
   html:
+    canonical-url: true
     # Bootswatch base + _brand.yml (palette, fonts, logo) + site rules.
     theme:
       light: [cosmo, assets/styles/site-navbar-colours.scss, brand, assets/styles/custom.scss]

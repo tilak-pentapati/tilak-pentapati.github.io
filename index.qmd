@@ -1,7 +1,14 @@
 ---
 title: "Jay Tilak Pentapati"
+pagetitle: "Jay Tilak Pentapati — Geographic Data Science & Engineering"
+title-prefix: ""
 subtitle: "Geographic data science · Engineering"
+description-meta: "Jay Tilak Pentapati — Geographic Data Scientist (M.Sc., University of Liverpool) and Engineer. Portfolio of spatial analysis, spatial econometrics, flood risk, energy inequality, and machine learning studies."
+image: pic_linkedin_V2.jpg
 toc: false
+format:
+  html:
+    include-in-header: assets/seo-person.html
 about:
   template: solana
   image-width: 10em
@@ -12,10 +19,12 @@ about:
       text: LinkedIn
       href: https://linkedin.com/in/jay-tilak-pentapati
       target: _blank
+      rel: me noopener
     - icon: github
       text: GitHub
       href: https://github.com/tilak-pentapati
       target: _blank
+      rel: me noopener
     # TODO: uncomment and fill in the slots below.
     # - icon: envelope
     #   text: Email
