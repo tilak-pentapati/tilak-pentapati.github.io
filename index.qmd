@@ -175,7 +175,16 @@ workMap = {
   }
   const L = await require("leaflet@1.9.4/dist/leaflet.js");
 
-  const map = L.map(mapEl, {scrollWheelZoom: false, worldCopyJump: true, zoomSnap: 1, maxZoom: 16});
+  const worldBounds = L.latLngBounds([-85, -1800], [85, 1800]);
+  const map = L.map(mapEl, {
+    scrollWheelZoom: false,
+    worldCopyJump: true,
+    zoomSnap: 1,
+    minZoom: 1,
+    maxZoom: 16,
+    maxBounds: worldBounds,
+    maxBoundsViscosity: 1.0
+  });
   // Esri Canvas basemaps: keyless, with matching light and dark variants.
   const esri = (dark, kind) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark ? "Dark" : "Light"}_Gray_${kind}/MapServer/tile/{z}/{y}/{x}`;
   const isDark = () => document.body.classList.contains("quarto-dark");
@@ -226,7 +235,10 @@ workMap = {
     markers.set(p.id, m);
   }
   const ukMapped = mapped.filter(p => p.study_area.lat > 49 && p.study_area.lat < 61 && p.study_area.lon > -8 && p.study_area.lon < 3);
-  const fitAll = () => map.fitBounds(L.latLngBounds(mapped.map(p => [p.study_area.lat, p.study_area.lon])), {padding: [30, 30]});
+  const fitAll = () => {
+    map.fitBounds(L.latLngBounds(mapped.map(p => [p.study_area.lat, p.study_area.lon])), {padding: [20, 20], animate: false});
+    map.panInsideBounds(worldBounds, {animate: false});
+  };
   const fitUK = () => map.fitBounds(L.latLngBounds(ukMapped.map(p => [p.study_area.lat, p.study_area.lon])), {padding: [35, 35], maxZoom: 7});
   fitAll();
   const scopeZoom = {local: 11, regional: 9, city: 9, national: 6};

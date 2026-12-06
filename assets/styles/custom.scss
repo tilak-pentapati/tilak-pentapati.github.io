@@ -735,7 +735,7 @@ $viz-dark: lightness($body-bg) < 50%;
 }
 
 .work-map {
-  height: clamp(320px, 55vh, 480px);
+  height: clamp(300px, 48vh, 450px);
   border: 1px solid rgba($body-color, 0.14);
   border-radius: $es-radius;
   background: rgba($body-color, 0.04);
