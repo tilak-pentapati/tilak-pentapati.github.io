@@ -543,6 +543,42 @@ $ack-icon: if(lightness($body-bg) < 50%, $ack-yellow, #9a7400);
   }
 }
 
+// Projects page mobile view: compact cards showing only image, title, and date
+// (keeps DOM intact so search and category filtering still work).
+@media (max-width: 767.98px) {
+  #listing-listing .quarto-grid-item {
+    .card-img-top {
+      flex-shrink: 0;
+    }
+
+    .listing-reading-time,
+    .listing-categories,
+    .listing-description {
+      display: none !important;
+    }
+
+    .card-body.post-contents {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      flex: 1 1 auto;
+      padding: 0.75rem 0.95rem 0.8rem;
+    }
+
+    .listing-title {
+      font-size: 1.02rem;
+      line-height: 1.32;
+      margin-bottom: 0.45rem;
+    }
+
+    .card-attribution {
+      flex-grow: 0;
+      margin-top: auto;
+      padding-top: 0;
+    }
+  }
+}
+
 // Soften glare on light-background SVG thumbnails in dark mode.
 body.quarto-dark .quarto-grid-item img.thumbnail-image[src$=".svg"] {
   filter: brightness(0.93) contrast(1.02);
