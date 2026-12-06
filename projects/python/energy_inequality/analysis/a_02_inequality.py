@@ -299,7 +299,7 @@ def shock_figure(S):
 # --------------------------------------------------------------------------- figures
 def figures(T, G, Dt, D):
     files = []
-    fig, axes = plt.subplots(2, 1, figsize=(5.2, 6.4), sharex=True)
+    fig, axes = plt.subplots(2, 1, figsize=(5.4, 6.9), sharex=True)
     ax = axes[0]
     ax.plot(G.year, G.gini, color=CAT[0], marker="o", ms=3.5, label="Gini (LSOAs)")
     ax.plot(T.year, T.theil_T, color=CAT[1], marker="s", ms=3.5, ls="--", label="Theil T (meter-weighted)")
@@ -314,11 +314,12 @@ def figures(T, G, Dt, D):
     ax.set_ylabel("Share of Theil T (%)")
     ax.set_ylim(0, 100)
     ax.set_title("Theil decomposition")
-    ax.legend(loc="lower left", fontsize=9, framealpha=0.9, frameon=True)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2, fontsize=9, frameon=False)
     for a in axes:
         a.axvline(2014.5, color=MUTED, lw=0.8)
         a.set_xticks(range(2010, 2025, 2))
     fig.tight_layout()
+    fig.subplots_adjust(bottom=0.14)
     files += savefig(fig, "ineq_theil_gini")
 
     fig, ax = plt.subplots(figsize=(5.2, 4.2))

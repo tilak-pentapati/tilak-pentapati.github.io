@@ -4,6 +4,7 @@ description: "A neighbourhood-scale study of 35,672 LSOAs over fifteen years: sp
 date: "2024-09-01"
 image: thumbnail.svg
 categories: [Python, Spatial Analysis, Spatial Econometrics, Energy]
+bibliography: references.bib
 is_brief: true
 number-sections: false
 toc: true
@@ -16,7 +17,7 @@ format:
 
 ::: {.brief-banner}
 <div>
-[Executive Brief]{.brief-badge} Plain-language summary of research questions, maps, and key findings (3-min read).
+[Technical Brief]{.brief-badge} Structured synthesis of research questions, spatial-econometric evidence, maps, and empirical conclusions.
 </div>
 
 [Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
@@ -25,160 +26,174 @@ format:
 ::: {.brief-kpis role="region" aria-label="Headline study metrics"}
 ::: {.brief-kpi}
 [35,672]{.bk-num}
-[Neighbourhoods (LSOAs) tracked across 15 years (2010–2024)]{.bk-label}
+[Harmonised 2021 LSOAs tracked over 15 years (2010–2024)]{.bk-label}
 :::
 
 ::: {.brief-kpi}
 [75.7%]{.bk-num}
-[Of total inequality sits *within* the same local authority]{.bk-label}
+[Of total Theil T inequality lies *within* local authorities]{.bk-label}
 :::
 
 ::: {.brief-kpi}
-[88–94%]{.bk-num}
-[1-year probability of staying in the bottom or top quintile]{.bk-label}
+[88.3–93.9%]{.bk-num}
+[One-year diagonal staying probability in extreme quintiles]{.bk-label}
 :::
 
 ::: {.brief-kpi}
-[80% → 95%]{.bk-num}
-[Variance explained by housing & heating (global → local MGWR)]{.bk-label}
+[0.80 → 0.95]{.bk-num}
+[Cross-sectional R² (global spatial models → local MGWR)]{.bk-label}
 :::
 :::
 
-## 1. What This Project Investigates
+## 1. Research Scope & Questions
 
-Household electricity bills vary dramatically across England and Wales, yet small-area energy studies have mostly relied on single-year snapshots. This study builds a balanced 15-year panel (2010–2024) of official meter-based domestic electricity consumption across every small neighbourhood (LSOA, ~1,000–3,000 residents) in England and Wales—spanning COVID-19 lockdowns, the 2022 energy-price crisis, and early heat-pump adoption.
+Small-area evidence on domestic electricity consumption in Great Britain has largely remained cross-sectional, leaving open whether spatial energy disparities narrow, widen, or lock in over time [@walker2012fuel; @bouzarovski2017spatializing]. This study assembles a balanced 15-year panel (2010–2024) of official meter-based mean domestic electricity consumption per meter (`kWh/meter`) for all **35,672 Lower Layer Super Output Areas (LSOAs)** in England and Wales, harmonised onto Census 2021 boundaries via ONS exact-fit lookups [@desnz2025lsoa; @desnz2026subnational; @ons2023lsoalookup]. Combining exploratory spatial data analysis, decomposable inequality indices, spatial Markov chains, Phillips–Sul convergence tests, spatial econometrics, and multiscale geographically weighted regression (MGWR), the study addresses five core research questions:
 
 ::: {.brief-rqs}
 ::: {.brief-rq}
-[RQ1 · Spatial Structure]{.rq-tag}
+[RQ1 · Spatial Structure & Inequality]{.rq-tag}
 
-Is domestic electricity consumption spatially clustered, and how much inequality lies **within** vs. **between** local authorities?
+To what extent is per-meter domestic electricity consumption spatially autocorrelated at the LSOA scale, and how does inequality decompose **between regions**, **between local authorities**, and **within local authorities**?
 :::
 
 ::: {.brief-rq}
-[RQ2 · Persistence & Mobility]{.rq-tag}
+[RQ2 · Distribution Dynamics & Mobility]{.rq-tag}
 
-Do neighbourhoods stay locked in the same rank over time, and does **surrounding neighbourhood context** shape movement?
+Do neighbourhoods maintain persistent relative positions over time, and are upward and downward transitions conditioned by **surrounding neighbourhood context**?
 :::
 
 ::: {.brief-rq}
-[RQ3 · Convergence Clubs]{.rq-tag}
+[RQ3 · Club Convergence]{.rq-tag}
 
-Are places converging toward a national average, or sorting into **separate long-run clubs**?
+Does small-area consumption exhibit national $\sigma$- or $\beta$-convergence, or do places stratify into **spatially clustered convergence clubs**?
 :::
 
 ::: {.brief-rq}
-[RQ4 · Local Drivers]{.rq-tag}
+[RQ4 · Multiscale Spatial Heterogeneity]{.rq-tag}
 
-Do housing, heating fuel, tenure, and efficiency operate uniformly nationwide or at **different spatial scales**?
+Do dwelling morphology, heating fuel, tenure, deprivation, and EPC efficiency operate uniformly across England and Wales, or at **distinct spatial bandwidths**?
 :::
 
 ::: {.brief-rq}
-[RQ5 · Shocks & Electrification]{.rq-tag}
+[RQ5 · Macro Shocks & Electrification]{.rq-tag}
 
-Did the 2020 lockdown and 2022 price crisis narrow or widen spatial gaps—and are **heat pumps** visible yet?
+How did the 2020 COVID-19 lockdown and 2022 energy-price crisis reshape spatial dispersion and rank mobility, and is early **heat-pump electrification** detectable in area trajectories?
 :::
 :::
 
 ---
 
-## 2. Core Findings, Maps & Evidence
+## 2. Empirical Findings, Maps & Literature Justification
 
-Click any map or chart below to inspect it full-screen.
-
-::: {.brief-finding}
-### Finding 1: The geography barely moved in 15 years — and 75% of inequality lies inside councils
-
-Even though mean metered use fell by a fifth (from **4,148** to **3,343 kWh/meter** between 2010 and 2024), the spatial map in 2024 looks virtually identical to 2010. High-use clusters stay anchored in rural, off-gas-grid areas (Cornwall, Devon, Welsh uplands, Lincolnshire, Cumbria), while low-use clusters remain concentrated in inner London, Tyneside/Teesside, and the South Wales valleys. Decomposing the Theil index reveals that **three quarters (75.7%) of all inequality is between neighbourhoods inside the same council**—not between regions (<9%).
-
-::: {.bf-metrics}
-[Moran's I ≈ 0.58 every year (p = 0.001)]{}
-[Within-LAD inequality: 72.6% → 75.7%]{}
-[Mean use: 4,148 → 3,343 kWh (−19%)]{}
-:::
-
-![](figures/esda_map_fj_2015_2024.png){fig-alt="Side-by-side choropleth maps of relative domestic electricity consumption across England and Wales LSOAs in 2015 and 2024 showing nearly identical spatial clustering."}
-
-![](figures/ineq_theil_gini.png){fig-alt="Gini and Theil T inequality trends from 2010 to 2024 and nested Theil decomposition showing roughly 75 percent of inequality lies within local authorities."}
-:::
+Click any map or figure below to inspect it full-screen.
 
 ::: {.brief-finding}
-### Finding 2: Neighbourhoods rarely change rank — and neighbours cut upward mobility in half
+### Finding 1: Persistent Spatial Autocorrelation & Dominance of Within-Authority Inequality (RQ1)
 
-Out of every 100 neighbourhoods in the lowest-use fifth (`Q1`), **88** are still there a year later; in the highest-use fifth (`Q5`), **94** stay put. Crossing from the bottom fifth to the top fifth takes an expected **128 years** (mean first-passage time). Spatial Markov chains prove that **surroundings matter strongly**: a low-use area surrounded by low-use neighbours has only an **8.4%** chance of moving up each year, versus **18.5%** when surrounded by high-use neighbours.
+Across all fifteen years, mean meter-weighted electricity consumption fell by **19.4%** (from **4,148** to **3,343 kWh/meter**), yet the spatial structure remained virtually invariant. Global Moran's *I* [@moran1950notes] under row-standardised queen contiguity sits stably at **0.573–0.586** every year ($p = 0.001$, 999 conditional permutations; KNN-8 yields $I \approx 0.40$). False-discovery-rate controlled LISA clusters [@anselin1995local; @caldasdecastro2006controlling] identify stable high–high concentrations across rural, off-gas-grid territories (Cornwall, Devon, Welsh uplands, Cumbria, Lincolnshire, East Anglia) and low–low clusters in inner London, Tyneside/Teesside, and the South Wales valleys—consistent with documented rural off-grid heating burdens and urban flat/gas-grid morphologies [@roberts2015fuel; @bouzarovski2017spatializing].
+
+Exact additive three-level decomposition of the meter-weighted Theil *T* index [@theil1967economics; @shorrocks1980class] demonstrates that **72.6%–75.7%** of total between-LSOA inequality lies *within* local authorities (rising over time), while between-region differences account for less than **10%** (8.5% in 2024). Complementing the energy-Gini literature [@jacobson2005letting], the spatial Gini decomposition [@rey2013spatial; @rey2025spatial] confirms strong spatial polarisation ($z = 101\text{–}116$, $p = 0.001$): contiguous LSOAs differ by **30% less** than random pairs, and within-authority dispersion scales sharply with authority mean consumption (Spearman $\rho = 0.68\text{–}0.75$, CV elasticity $\approx 2.3\text{–}2.9$), reflecting internal polarisation between off-gas rural fringes and gas-heated market towns.
 
 ::: {.bf-metrics}
-[Q1 staying prob: 88.3%]{}
-[Q5 staying prob: 93.9%]{}
-[Q1 → Q5 passage time: 128 years]{}
+[Moran's I = 0.573–0.586 (p = 0.001)]{}
+[Within-LAD Theil share: 72.6% → 75.7%]{}
+[Spatial Gini polarisation: z > 100]{}
+[Mean use: 4,148 → 3,343 kWh/meter]{}
+:::
+
+![](figures/esda_map_fj_2015_2024.png){fig-alt="Side-by-side choropleth maps of relative domestic electricity consumption across England and Wales LSOAs in 2015 and 2024 using pooled Fisher-Jenks breaks."}
+
+![](figures/ineq_theil_gini.png){fig-alt="Gini and meter-weighted Theil T inequality series (2010-2024) and three-level nested Theil decomposition showing roughly 75 percent of inequality lies within local authorities."}
+:::
+
+::: {.brief-finding}
+### Finding 2: High Distributional Persistence & Spatial Conditioning of Mobility (RQ2)
+
+Applying Quah's distribution-dynamics framework [@quah1996twin; @quah1997empirics] over pooled relative-consumption quintiles (320,724 LSOA-year transitions across 2015–2024) reveals severe structural lock-in. Annual staying probabilities are **0.883** in the bottom quintile (`Q1`, sojourn time **8.6 years**) and **0.939** in the top quintile (`Q5`, sojourn time **16.5 years**), yielding an expected mean first-passage time of **128 years** from `Q1` to `Q5` (and **230 years** at LAD level). Formal Bickenbach–Bode tests [@bickenbach2003evaluating] reject time homogeneity ($Q = 1,920$, $p < 10^{-10}$) as the Shorrocks mobility index [@shorrocks1978measurement] jumped from **0.208** (2015–19) to a crisis peak of **0.307** (2021–22), while observed 5-year diagonals (`0.85` in `Q1`, `0.91` in `Q5`) exceed first-order $P^5$ predictions (`0.63`, `0.76`), indicating strong higher-order memory.
+
+Extending to Rey's spatial Markov chains [@rey2001spatial] decisively rejects spatial independence ($Q = 6,150$, $\text{LR} = 5,715$, permutation $p = 0.01$ [@rey2016properties; @kang2018conditional]). An LSOA in `Q1` surrounded by `Q1` neighbours has only an **8.4%** annual probability of moving upward, compared with **18.5%** when surrounded by `Q5` neighbours; symmetrically, a `Q5` area surrounded by `Q5` neighbours drops downward with probability **3.1%** versus **15.5%** when bordered by `Q1` neighbours. LISA Markov chains and directional rose diagrams [@rey2011visualizing; @rey2016space] confirm that **92.1%** of LSOA-years retain their Moran quadrant and co-directional moves with neighbours significantly exceed random expectation ($p \le 0.002$), consistent with sticky local housing stock and shared infrastructure networks.
+
+::: {.bf-metrics}
+[Q1 / Q5 staying prob: 0.883 / 0.939]{}
+[MFPT Q1 → Q5: 128 years]{}
 [Spatial Markov Q = 6,150 (p < 10⁻¹⁰)]{}
+[Q1 upward move: 8.4% (low lag) vs 18.5% (high lag)]{}
 :::
 
-![](figures/markov_spatial_lsoa_extremes.png){fig-alt="Spatial Markov transition probability heatmaps for England and Wales LSOAs comparing transitions when neighbours are in the lowest quintile versus the highest quintile."}
+![](figures/markov_spatial_lsoa_extremes.png){fig-alt="Spatial Markov transition probability matrices for England and Wales LSOAs conditioned on lowest-quintile versus highest-quintile spatial lag."}
 :::
 
 ::: {.brief-finding}
-### Finding 3: No national catching up — places split into spatially clustered clubs
+### Finding 3: Rejection of National Convergence & Spatially Clustered Convergence Clubs (RQ3)
 
-Phillips–Sul convergence tests reject national convergence decisively at every scale (**LAD log *t* = −52.2**, **LSOA log *t* = −94.6**). Instead, local authorities sort into **12 ordered clubs** (and MSOAs into **21 clubs**) whose relative trajectories were largely fixed by 2010. Even though the clustering algorithm uses zero geography, the resulting clubs are strongly clustered on the map (**Moran's *I* = 0.41–0.55**), profiled primarily by electric/off-gas heating, dwelling size, and affluence.
+The Phillips–Sul log *t* convergence test [@phillips2007transition; @phillips2009economic]—evaluated with Hodrick–Prescott smoothing ($\lambda = 400$) and Newey–West HAC standard errors [@hodrick1997postwar; @newey1987simple]—decisively rejects global convergence at every geographic scale and time window (**LAD 2010–24:** $\hat{b} = -1.08, t = -52.2$; **pre-shock 2010–19:** $t = -30.9$; **MSOA:** $t = -67.9$; **LSOA:** $t = -94.6$). Cross-sectional dispersion simultaneously widened ($\sigma$-divergence: LSOA CV rose from **0.216** in 2010 to **0.246** in 2024).
+
+Extending energy club-convergence analyses from provincial and urban scales [@herrerias2017residential; @tastan2023club] down to neighbourhoods, the clustering algorithm partitions LADs into **12 ordered clubs** (and MSOAs into **21 clubs**) whose relative paths were largely fixed by 2010 (club rank Spearman $\rho = 0.85\text{–}0.98$ across windows and level/log specifications). Crucially, although clustering is strictly a-spatial, club membership exhibits strong geographic clustering (**Moran's *I* = 0.41–0.55**; same-club neighbour link ratios **1.23–1.65×** random expectation, $p \le 0.023$). Ordered-logit profiling [@mccullagh1980regression] shows club stratification is governed by **electric heating** ($\text{OR} = 6.39$ per SD at MSOA level), **household size** ($3.13$), **affluence** ($2.85$), **detached dwellings** ($2.16$), and **off-gas fuel** ($2.14$), whereas private renting ($0.52$) and higher EPC efficiency ($0.56$) characterise lower-consumption clubs.
 
 ::: {.bf-metrics}
-[National log t = −52.2 (rejected)]{}
-[12 LAD clubs / 21 MSOA clubs]{}
-[Club spatial Moran's I = 0.55 (MSOA)]{}
-[Electric heating odds ratio: 6.4× per SD]{}
+[Global log t = −52.2 (LAD) / −94.6 (LSOA)]{}
+[12 LAD clubs · 21 MSOA clubs]{}
+[Club Moran's I = 0.55 (MSOA, p = 0.001)]{}
+[Ordered-logit OR: electric heating 6.39×]{}
 :::
 
-![](figures/clubs_map_msoa_full.png){fig-alt="Map of 21 Phillips-Sul domestic electricity convergence clubs across England and Wales MSOAs from 2010 to 2024."}
+![](figures/clubs_map_msoa_full.png){fig-alt="Geographic distribution of 21 Phillips-Sul domestic electricity convergence clubs across England and Wales MSOAs (2010-2024)."}
 :::
 
 ::: {.brief-finding}
-### Finding 4: Housing and heating explain ~80% of differences — operating at distinct spatial scales
+### Finding 4: Housing-Fuel Determinants, Multiscale Heterogeneity & Heat Electrification (RQ4)
 
-Cross-sectional spatial econometric models explain **~80%** of between-neighbourhood variance, led by electric heating, off-gas heating, dwelling size, and household size. Allowing relationships to vary across space with **Multiscale Geographically Weighted Regression (MGWR)** raises $R^2$ to **~0.95** and reveals clear scale separation: age structure acts nationally, off-gas heating and social renting act regionally, while **electric heating and EPC efficiency act locally** (~250 nearest MSOAs). Meanwhile, areas with higher renewable (heat-pump) heating in 2021 have drifted steadily upward since 2010 (**+1.3% per SD**)—the clearest early footprint of heat electrification.
+Across 35,662 LSOAs (2022–24 mean log kWh/meter), 17 VIF-screened covariates from Census 2021, EPC registers [@mhclg2025epc], IMD, and rural–urban classification explain **~80%** of cross-sectional variance—aligning with dwelling-level demand hierarchies where floor area, dwelling type, household size, and electric heating dominate [@wyatt2013dwelling; @huebner2015explaining; @huebner2016understanding]. Robust Lagrange-multiplier diagnostics [@anselin1996simple] favour error-type spatial dependence ($\text{RLM-error} \gg \text{RLM-lag}$), indicating omitted spatially smooth context rather than direct consumption spillovers; Kelejian–Prucha GMM SEM/SDEM estimation [@kelejian2010specification; @hallekvega2015slx] preserves predictor signs and magnitudes.
+
+Fitting Multiscale Geographically Weighted Regression (MGWR) across all 7,264 MSOAs [@fotheringham2017multiscale; @oshan2019mgwr; @comber2023route] raises $R^2$ to **~0.95** (reducing $\text{AIC}_c$ by 2,500–2,700 over global spatial models) and reveals distinct process scales: age structure acts **nationally**, off-gas heating and social renting act **regionally** ($\approx 1,389$ MSOAs), and **electric heating** ($257$ MSOAs, 100% significant) and **EPC efficiency** ($241$ MSOAs, negative where significant in 40% of MSOAs) act **locally**—echoing the empirical prebound/performance gap between rated EPC efficiency and metered demand [@sunikkablank2012introducing; @few2023overprediction; @feng2025examining]. In 2010–24 change models, areas with higher 2021 **renewable (heat-pump) heating** drifted steadily upward relative to the national mean (**+1.3% per SD** at a national MGWR bandwidth), capturing early load additions from residential heat electrification [@love2017addition; @arvanitopoulos2025decarbonising].
 
 ::: {.bf-metrics}
 [Global R² ≈ 0.80 · MGWR R² ≈ 0.95]{}
-[Electric heating bandwidth: 257 MSOAs (100% sig.)]{}
-[Heat-pump areas: +1.3% per SD (2010–24)]{}
+[Electric heating bw = 257 MSOAs (100% sig.)]{}
+[EPC efficiency bw = 241 MSOAs (40% sig.)]{}
+[Heat-pump drift: +1.3% per SD (2010–24)]{}
 :::
 
-![](figures/xs_mgwr_msoa_y2224_map_share_ch_electric.png){fig-alt="MGWR local coefficient map of electric central heating share across England and Wales MSOAs for 2022-2024 showing positive, statistically significant effects everywhere with local intensity variation."}
+![](figures/xs_mgwr_msoa_y2224_map_share_ch_electric.png){fig-alt="Multiscale GWR local coefficient map for electric central heating share across 7,264 England and Wales MSOAs (2022-2024, adaptive bisquare bandwidth = 257 MSOAs)."}
 :::
 
 ::: {.brief-finding}
-### Finding 5: COVID-19 and the 2022 price crisis shifted everyone together — deprived areas cut least
+### Finding 5: Macro Shocks, Van Kerm Mobility Decomposition & Regressive Compression (RQ5)
 
-National electricity use rose **+4.9%** in the 2020 lockdown year and fell **−8.8%** in the 2022 price crisis, but Van Kerm mobility decomposition attributes **71–82%** of those moves to common national shifts rather than neighbourhoods swapping rank. During the 2022 price shock, the **least deprived areas cut consumption by 10.0%**, whereas the **most deprived areas cut only 6.8%**—consistent with poorer households already running near essential baselines with little discretionary load left to trim.
+Both major disruptions—COVID-19 lockdowns (**+4.9%** E&W meter-weighted mean in 2019→20) and the European energy-price crisis (**−8.8%** in 2021→22)—match national smart-meter evidence from the SERL observatory [@bahmanyar2020impact; @zapatawebborn2023impact; @zapatawebborn2024winter; @guan2023burden]. Applying Van Kerm's place-mobility decomposition [@vankerm2004what; @rey2023place] reveals that **71%–82%** of total mobility during 2019–22 stemmed from common national level shifts rather than structural re-ranking; the brief Gini compression (`0.121 → 0.115` in 2022–23) fully reverted to `0.121` by 2024.
+
+Crucially, the 2021→22 reduction followed a monotonic social gradient: **least-deprived LSOAs cut consumption by −10.0%** (highest-consumption quintile **−9.6%**), whereas **most-deprived LSOAs cut only −6.8%** (lowest-consumption quintile **−6.8%**). In 2019→20 lockdowns, the gradient ran in reverse (**+5.9%** in least deprived vs. **+3.5%** in most deprived, reflecting remote-work concentration). Moreover, conditional on baseline level in spatial-error change models, electric-heated areas fell *less* than gas-heated peers (**+1.8% per SD**), reflecting rigid winter heating load. Consistent with energy-justice scholarship [@fawcett2024using; @zapatawebborn2024winter], smaller percentage cuts in deprived neighbourhoods signal constrained discretionary headroom and under-heating risk rather than superior efficiency.
 
 ::: {.bf-metrics}
-[2020 lockdown: +4.9% E&W]{}
-[2022 crisis: −8.8% E&W]{}
-[Least deprived cut: −10.0% vs. most deprived: −6.8%]{}
-[71–82% of shock mobility = common shift]{}
+[2019→20 shock: +4.9% (+5.9% least vs +3.5% most deprived)]{}
+[2021→22 crisis: −8.8% (−10.0% least vs −6.8% most deprived)]{}
+[Van Kerm common-shift share: 71–82%]{}
+[2024 Gini reverted to 0.121]{}
 :::
 
-![](figures/ineq_shock_2022_by_group.png){fig-alt="Bar charts comparing 2021 to 2022 domestic electricity consumption percentage changes across consumption quintiles and deprivation quintiles."}
+![](figures/ineq_shock_2022_by_group.png){fig-alt="Bar charts comparing 2021-2022 percentage change in domestic electricity consumption per meter across consumption quintiles and IMD/WIMD deprivation quintiles."}
 :::
 
 ---
 
-## 3. Policy Takeaways & Caveats
+## 3. Policy Implications & Methodological Caveats
 
-- **Target neighbourhoods, not whole councils:** With **75.7%** of inequality inside local authorities, council-wide grants and retrofit schemes miss most local variation.
-- **High use ≠ simple affluence, and low use ≠ efficiency:** Rural off-gas areas show high electricity use driven by electric resistance heating, while low consumption in deprived areas during 2022 likely reflects rationing rather than insulation.
-- **Ecological caveat:** All results describe *neighbourhood averages per meter* (not individual households) on non-weather-corrected electricity data, and report spatial associations rather than causal estimates.
+- **Sub-authority targeting is essential:** Because **75.7%** of inequality resides *within* local authorities (and nearly a third within MSOAs), council-level allocation of retrofit subsidies or bill relief misses the dominant scale of geographic variation [@robinson2018getting; @robinson2019spatially].
+- **Distinguish structural electric heat from affluence and rationing:** High metered electricity in rural off-gas clusters often reflects inefficient electric resistance heating rather than luxury consumption [@roberts2015fuel], while low and rigid consumption in deprived urban LSOAs reflects self-rationing and limited curtailment capacity [@fawcett2024using].
+- **Ecological & measurement caveats:** All estimates describe *zonal per-meter means*, not household welfare, and are subject to the modifiable areal unit problem (MAUP) [@openshaw1984modifiable; @fotheringham1991modifiable]. Unlike DESNZ gas statistics, domestic electricity is **not weather-corrected**, and Economy 7, second homes, and communal supplies can create multi-meter or non-resident distortions [@desnz2026subnational].
 
 ---
 
 ::: {.brief-cta}
 ### Explore the Full Technical Study
 
-Ready to dive into the complete academic write-up, mathematical formulations, robustness tests, sensitivity tables, spatial econometric diagnostics, and reproducible Python pipeline?
+View the complete 61-minute research monograph including formal mathematical specifications, full sensitivity and robustness tables (KNN-8, no-split-LSOA, gas comparison, Monte Carlo Phillips–Sul validation), spatial econometric diagnostics, and reproducible Python code.
 
 ::: {.brief-cta-actions}
-[Open Full Technical Study (61-min read) →](index.html){.btn .btn-primary}
+[Open Full Technical Study →](index.html){.btn .btn-primary}
 [View Page Source (.qmd)](https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/energy_inequality/index.qmd){.btn .btn-outline-secondary target="_blank" rel="noopener"}
 [Analysis Pipeline](https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/energy_inequality){.btn .btn-outline-secondary target="_blank" rel="noopener"}
 :::
 :::
+
+## References
