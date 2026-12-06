@@ -1,0 +1,28 @@
+# Per-page metadata for this project (kept out of index.qmd so its
+# _freeze/ hash is unaffected). Read by assets/filters/summary-card.lua.
+brief: brief.html
+date-modified: 2026-12-05
+keywords: ["flood risk", "flood exposure", "social vulnerability", "environmental justice", "climate change", "LIDAR", "dasymetric mapping", "Oxford"]
+code-links:
+  - text: Page source (.qmd)
+    icon: github
+    href: https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/flood_risk_oxford/index.qmd
+  - text: Data and analysis pipeline
+    icon: code-square
+    href: https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/flood_risk_oxford
+summary:
+  problem: "Who in Oxford lives with flood risk from rivers and surface water, how will that change by the 2050s, and does exposure fall on the most socially vulnerable neighbourhoods?"
+  data: "Environment Agency NaFRA2 flood-likelihood maps (2025; present day and 2050s), recorded flood outlines and 2 m LIDAR terrain; OS Open UPRN and OpenMap Local buildings; Census 2021 and IoD 2025 for 84 LSOAs."
+  methods: "Address- and building-weighted (dasymetric) exposure counts, terrain validation with a relative elevation model and ROC analysis, two-domain social flood vulnerability index with Monte Carlo uncertainty analysis, concentration indices, global, local and bivariate Moran's I."
+  result: "About 19,300 residents (11.9%) are at ≥1% annual risk from rivers or surface water, rising 37% by the 2050s; the maps agree with terrain (AUC 0.97) and with every recorded flood since 1977; exposure is not concentrated among deprived areas (C ≈ 0) but grows fastest there (+58%), and eight LSOAs combine high exposure and vulnerability."
+  stack: ["Python", "GeoPandas", "rasterio", "PySAL (esda, libpysal)", "scikit-learn", "OGC API Features / WCS"]
+# Short label for the home-page skills network.
+short_title: "Oxford flood risk"
+
+# Study area for the home-page map (scripts/build_projects_json.py).
+study_area:
+  label: "Oxford, England (84 LSOAs)"
+  scope: local
+  lat: 51.752
+  lon: -1.258
+  radius_km: 6

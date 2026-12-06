@@ -2,6 +2,7 @@
   {
     "listing": "/projects.html",
     "items": [
+      "/projects/python/flood_risk_oxford/brief.html",
       "/projects/python/energy_inequality/brief.html",
       "/projects/r/stm_covid/brief.html",
       "/projects/r/se_m_airbnb/brief.html",
