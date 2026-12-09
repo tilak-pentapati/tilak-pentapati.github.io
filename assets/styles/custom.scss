@@ -976,43 +976,63 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
 // Home page bottom inquiry card (#contact)
 // ---------------------------------------------------------------------------
 .inquiry-card {
-  margin: 2.5rem 0 0.75rem;
-  padding: 1.25rem 1.4rem 1.3rem;
+  margin: 2rem 0 0.75rem;
   border: 1px solid rgba($body-color, 0.14);
   border-left: 4px solid $primary;
   border-radius: $es-radius;
   background: rgba($body-bg, 0.88);
   backdrop-filter: blur(4px);
+  overflow: hidden;
 
-  .iq-head {
-    margin-bottom: 0.9rem;
+  .iq-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.72rem 1.15rem;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    transition: background-color 0.15s ease;
+
+    &::-webkit-details-marker { display: none; }
+    &::marker { display: none; content: ""; }
+
+    &:hover,
+    &:focus-visible {
+      background: rgba($primary, 0.05);
+      outline: none;
+    }
   }
 
   .iq-badge {
     display: inline-block;
-    font-size: 0.7rem;
+    font-size: 0.74rem;
     font-weight: 700;
     letter-spacing: 0.07em;
     text-transform: uppercase;
-    padding: 0.12rem 0.52rem;
+    padding: 0.18rem 0.68rem;
     border-radius: 999px;
     color: $primary;
-    border: 1px solid rgba($primary, 0.4);
+    border: 1px solid rgba($primary, 0.45);
     background: rgba($primary, 0.09);
-    margin-bottom: 0.35rem;
   }
 
-  .iq-title {
-    margin: 0 0 0.2rem;
-    padding-bottom: 0;
-    border-bottom: 0;
-    font-size: 1.3rem;
-  }
-
-  .iq-sub {
-    margin: 0;
-    font-size: 0.9rem;
+  .iq-chevron {
+    font-size: 0.95rem;
     color: $secondary;
+    transition: transform 0.2s ease, color 0.15s ease;
+  }
+
+  &[open] {
+    .iq-chevron {
+      transform: rotate(180deg);
+      color: $primary;
+    }
+
+    .iq-form {
+      padding: 0.95rem 1.25rem 1.2rem;
+      border-top: 1px dashed rgba($body-color, 0.14);
+    }
   }
 
   .iq-topics {
@@ -1138,7 +1158,13 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
 
 @media (max-width: 767.98px) {
   .inquiry-card {
-    padding: 1.05rem 1.05rem 1.15rem;
+    .iq-summary {
+      padding: 0.68rem 1rem;
+    }
+
+    &[open] .iq-form {
+      padding: 0.9rem 1rem 1.05rem;
+    }
 
     .iq-grid {
       grid-template-columns: 1fr;
