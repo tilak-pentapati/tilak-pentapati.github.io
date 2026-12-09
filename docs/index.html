@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-0f05cba98e93abd5bfacabf37e46c573.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-f9ecadb2d590eceb5c083f56f79e5565.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-ce993cf8934fbc36bcec65c663b5cd10.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-f9ecadb2d590eceb5c083f56f79e5565.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-e4de8490bb2b198f887372f8a3064742.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-3954b38eade6c339b7d096fe407158f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-e4de8490bb2b198f887372f8a3064742.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1049,7 +1049,38 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
     "Other": "Write your message or question here…"
   };
   var form = document.getElementById("inquiry-form");
-  if (!form) return;
+  var card = document.getElementById("contact");
+  if (!form || !card) return;
+  var mountRightRail = function () {
+    var aboutEntity = document.querySelector("div.quarto-about-solana .about-entity");
+    var aboutImg = aboutEntity && aboutEntity.querySelector(":scope > img.about-image");
+    var mainHome = card.parentNode;
+    if (!aboutEntity || !aboutImg || !mainHome) return;
+    var rail = document.createElement("aside");
+    rail.className = "about-rail";
+    var slot = document.createElement("div");
+    slot.className = "about-contact-slot";
+    aboutEntity.insertBefore(rail, aboutImg);
+    rail.appendChild(aboutImg);
+    rail.appendChild(slot);
+    aboutEntity.classList.add("has-about-rail");
+    var mqDesktop = window.matchMedia("(min-width: 992px)");
+    var placeContact = function () {
+      if (mqDesktop.matches) {
+        if (card.parentNode !== slot) slot.appendChild(card);
+      } else {
+        if (card.parentNode !== mainHome) mainHome.appendChild(card);
+      }
+    };
+    placeContact();
+    if (mqDesktop.addEventListener) mqDesktop.addEventListener("change", placeContact);
+    else mqDesktop.addListener(placeContact);
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountRightRail);
+  } else {
+    mountRightRail();
+  }
   var chips = Array.prototype.slice.call(form.querySelectorAll(".iq-chip"));
   var msgEl = document.getElementById("iq-msg");
   var statusEl = document.getElementById("iq-status");
