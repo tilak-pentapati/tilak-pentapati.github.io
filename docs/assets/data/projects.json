@@ -32,7 +32,7 @@
    "short_title": "Anomaly & Recommender",
    "href": "projects/python/anomaly_recommender/brief.html",
    "external": false,
-   "date": "2025-02-02",
+   "date": "2025-05-27",
    "blurb": "How can Gaussian log-density geometry isolate rare server failures in high dimensions, and how does regularized matrix factorization predict missing user preferences?",
    "categories": [
     "Python",
@@ -87,7 +87,7 @@
    "short_title": "Energy inequality E&W",
    "href": "projects/python/energy_inequality/brief.html",
    "external": false,
-   "date": "2024-09-01",
+   "date": "2025-04-09",
    "blurb": "Is domestic electricity use spatially unequal across England and Wales neighbourhoods, and do places converge, diverge or hold their positions over time?",
    "categories": [
     "Python",
@@ -145,7 +145,7 @@
    "short_title": "Logistic Regression",
    "href": "projects/python/logistic_regression/brief.html",
    "external": false,
-   "date": "2025-02-02",
+   "date": "2025-02-14",
    "blurb": "How do convex optimization, polynomial basis expansion and L2 MAP regularization govern linear and non-linear binary classification?",
    "categories": [
     "Python",

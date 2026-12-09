@@ -1,7 +1,7 @@
 ---
 title: "Spatial Inequality and Distribution Dynamics of Domestic Electricity Consumption in England and Wales, 2010–2024"
 description: "A neighbourhood-scale study of 35,672 LSOAs over fifteen years: spatial clustering, inequality decomposition, spatial Markov chains, place-mobility decomposition, Phillips–Sul convergence clubs and multiscale geographically weighted models of what drives domestic electricity use per meter."
-date: "2024-09-01"
+date: "2025-04-09"
 image: thumbnail.svg
 categories: [Python, Spatial Analysis, Spatial Econometrics, Energy]
 bibliography: references.bib
