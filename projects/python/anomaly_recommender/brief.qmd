@@ -1,7 +1,7 @@
 ---
 title: "Density-Based Anomaly Detection & Probabilistic Matrix Factorization for Recommender Systems"
 description: "Multivariate Gaussian anomaly detection in log-density space (benchmarked against Robust MCD and Isolation Forest on 2D and 11D server telemetry) and regularized low-rank collaborative filtering on MovieLens 100k with held-out evaluation and interactive OJS explorers."
-date: "2025-02-02"
+date: "2025-05-27"
 image: anomaly_cofi.svg
 categories: [Python, Machine Learning, Anomaly Detection, Recommender Systems]
 bibliography: references.bib
