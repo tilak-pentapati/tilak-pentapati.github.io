@@ -1,0 +1,983 @@
+---
+title: "Logistic Regression from First Principles: Convex Optimization, L2 Regularization & Non-Linear Decision Geometry"
+description: "Maximum-likelihood and MAP logistic regression derived from scratch in NumPy/SciPy: convexity, quasi-Newton BFGS optimization, degree-6 polynomial feature mapping, L2 regularization paths, stratified cross-validation, and interactive OJS explorers."
+date: "2025-02-02"
+image: logreg_boundary.svg
+categories: [Python, Machine Learning, Statistical Modelling, Optimization]
+bibliography: references.bib
+code-annotations: below
+---
+
+## Introduction & Mathematical Foundations
+
+Binary classification—estimating the conditional probability $P(Y = 1 \mid \mathbf{x})$ of a discrete event given observed covariates $\mathbf{x} \in \mathbb{R}^d$—is one of the foundational problems of statistical learning. Rather than modelling probabilities directly with a linear function (which violates the unit interval $[0, 1]$ and induces heteroscedastic residuals), **logistic regression** links a linear predictor $\eta = \boldsymbol{\theta}^\top \tilde{\mathbf{x}}$ to the Bernoulli expectation through the canonical **logit** link function [@cox1958regression; @mccullagh1989generalized].
+
+This case study develops unregularized and $L_2$-regularized logistic regression from first principles in NumPy and SciPy, bridging classical generalized linear model (GLM) theory with modern empirical evaluation. We examine two canonical classification regimes:
+
+1. **Linearly structured decision geometry** — university admission outcomes predicted from two entrance examination scores ($n = 100$), where maximum likelihood estimation (MLE), quasi-Newton BFGS optimization, odds-ratio inference, and proper scoring rules are evaluated.
+2. **Non-linear, radially bounded decision geometry** — semiconductor microchip quality assurance (QA) outcomes across two fabrication tests ($n = 118$), where a degree-6 polynomial basis expansion ($\mathbb{R}^2 \to \mathbb{R}^{28}$) exposes the **Albert–Anderson separation pathology** [@albert1984existence] and motivates $L_2$ Tikhonov/MAP regularization [@hoerl1970ridge; @bishop2006pattern], stratified cross-validation, and kernelized margin benchmarks [@cortes1995support].
+
+::: {.callout-note}
+## Core Mathematical Formulation
+
+Let $\mathcal{D} = \{(\mathbf{x}^{(i)}, y^{(i)})\}_{i=1}^{m}$ with augmented feature vector $\tilde{\mathbf{x}}^{(i)} = [1, x_1^{(i)}, \dots, x_d^{(i)}]^\top \in \mathbb{R}^{d+1}$ and binary outcome $y^{(i)} \in \{0, 1\}$.
+
+- **Logistic (Sigmoid) Hypothesis:** Under the canonical logit link $\operatorname{logit}(p) = \ln\frac{p}{1-p} = \boldsymbol{\theta}^\top \tilde{\mathbf{x}}$, the conditional probability is
+  $$h_{\boldsymbol{\theta}}(\tilde{\mathbf{x}}) = \sigma(\boldsymbol{\theta}^\top \tilde{\mathbf{x}}) = \frac{1}{1 + \exp(-\boldsymbol{\theta}^\top \tilde{\mathbf{x}})} \in (0, 1).$$ {#eq-sigmoid}
+
+- **Bernoulli Negative Log-Likelihood (Cross-Entropy Loss):** Assuming conditionally independent Bernoulli draws $Y^{(i)} \mid \tilde{\mathbf{x}}^{(i)} \sim \operatorname{Bernoulli}(h_{\boldsymbol{\theta}}(\tilde{\mathbf{x}}^{(i)}))$, maximizing the log-likelihood is equivalent to minimizing the average negative log-likelihood [@bishop2006pattern]:
+  $$J(\boldsymbol{\theta}) = -\frac{1}{m}\sum_{i=1}^{m}\Bigl[y^{(i)}\ln h_{\boldsymbol{\theta}}(\tilde{\mathbf{x}}^{(i)}) + (1 - y^{(i)})\ln\bigl(1 - h_{\boldsymbol{\theta}}(\tilde{\mathbf{x}}^{(i)})\bigr)\Bigr].$$ {#eq-nll}
+
+- **Gradient & Global Convexity (Hessian):** Differentiating @eq-nll yields the score vector and Hessian matrix [@mccullagh1989generalized; @hastie2009elements]:
+  $$\nabla_{\boldsymbol{\theta}} J(\boldsymbol{\theta}) = \frac{1}{m}\mathbf{X}^\top(\mathbf{h} - \mathbf{y}), \qquad \mathbf{H}(\boldsymbol{\theta}) = \nabla^2_{\boldsymbol{\theta}} J(\boldsymbol{\theta}) = \frac{1}{m}\mathbf{X}^\top \mathbf{W} \mathbf{X},$$ {#eq-grad-hessian}
+  where $\mathbf{W} = \operatorname{diag}\bigl(h_i(1 - h_i)\bigr) \succ \mathbf{0}$. For any vector $\mathbf{v} \in \mathbb{R}^{d+1}$,
+  $$\mathbf{v}^\top \mathbf{H}(\boldsymbol{\theta}) \mathbf{v} = \frac{1}{m}\sum_{i=1}^{m} h_i(1 - h_i)\,(\tilde{\mathbf{x}}^{(i)\top}\mathbf{v})^2 \ge 0,$$ {#eq-convexity}
+  proving that $J(\boldsymbol{\theta})$ is **globally convex** (and strictly convex whenever $\mathbf{X}$ has full column rank), so every stationary point is a global minimum.
+
+- **$L_2$ Regularization as Bayesian MAP Estimation:** Placing a zero-mean isotropic Gaussian prior $\theta_j \sim \mathcal{N}(0, \tau^2)$ on the slope parameters $j \ge 1$ while leaving the intercept $\theta_0$ unpenalized yields the penalized objective [@hoerl1970ridge; @bishop2006pattern]:
+  $$J_{\lambda}(\boldsymbol{\theta}) = J(\boldsymbol{\theta}) + \frac{\lambda}{2m}\sum_{j=1}^{d}\theta_j^2, \qquad \lambda = \frac{1}{\tau^2} \ge 0.$$ {#eq-map-reg}
+  Leaving $\theta_0$ unpenalized preserves invariance to shifts in the baseline log-odds [@hastie2009elements]. Critically, when $\lambda > 0$, $\mathbf{H}_{\lambda}(\boldsymbol{\theta}) = \frac{1}{m}\mathbf{X}^\top\mathbf{W}\mathbf{X} + \frac{\lambda}{m}\operatorname{diag}(0, 1, \dots, 1)$ becomes strictly positive definite on the slope subspace, guaranteeing a **unique finite MAP solution** even under complete or quasi-complete separation where the unregularized MLE diverges to infinity [@albert1984existence].
+:::
+
+---
+
+## Environment Setup & Numerically Stable Core Implementation
+
+Direct evaluation of $\ln\sigma(z)$ and $\ln(1 - \sigma(z))$ suffers from floating-point overflow or $\ln(0)$ underflow whenever $|z| \gg 35$. Rewriting the per-observation negative log-likelihood via the identity $-\bigl[y\ln\sigma(z) + (1-y)\ln(1-\sigma(z))\bigr] = \ln(1 + e^z) - y z$ lets us evaluate it with `np.logaddexp(0.0, z) - y * z`, which is exact across the entire IEEE-754 float64 range.
+
+For optimization, we pair analytical gradients with the **Broyden–Fletcher–Goldfarb–Shanno (BFGS)** quasi-Newton solver [@nocedal2006numerical], which constructs a positive-definite inverse-Hessian approximation using curvature pairs $(\mathbf{s}_k, \mathbf{y}_k)$ and achieves superlinear local convergence without hand-tuned learning rates.
+
+```{python}
+import numpy as np
+import pandas as pd
+from scipy.optimize import minimize
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (
+    accuracy_score,
+    average_precision_score,
+    brier_score_loss,
+    confusion_matrix,
+    f1_score,
+    log_loss,
+    precision_recall_curve,
+    roc_auc_score,
+    roc_curve,
+)
+from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_validate
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.svm import SVC
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+from plotly.offline import get_plotlyjs_version
+from IPython.display import HTML, display
+
+def style_fig(fig, height=430):
+    """Theme-neutral Plotly layout readable in both light and dark site themes."""
+    fig.update_layout(
+        template="none",
+        height=height,
+        margin=dict(l=60, r=25, t=42, b=52),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#8a8f98"),
+        hovermode="closest",
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+    )
+    fig.update_xaxes(gridcolor="rgba(128,128,128,0.22)", zeroline=False)
+    fig.update_yaxes(gridcolor="rgba(128,128,128,0.22)", zeroline=False)
+    return fig
+
+_plotly_loaded = False
+
+def show_fig(fig):
+    """Emit Plotly HTML while loading plotly.js once from CDN (no MathJax bloat)."""
+    global _plotly_loaded
+    html = fig.to_html(
+        full_html=False,
+        include_plotlyjs=False,
+        include_mathjax=False,
+        config={"responsive": True, "displaylogo": False},
+    )
+    if not _plotly_loaded:
+        html = (
+            '<script>window.__define = window.define; window.define = undefined;</script>'
+            f'<script src="https://cdn.plot.ly/plotly-{get_plotlyjs_version()}.min.js"></script>'
+            '<script>window.define = window.__define;</script>'
+        ) + html
+        _plotly_loaded = True
+    display(HTML(html))
+
+
+def sigmoid(z):
+    """Numerically stable logistic sigmoid function."""
+    z = np.asarray(z, dtype=float)
+    return np.where(z >= 0, 1.0 / (1.0 + np.exp(-z)), np.exp(z) / (1.0 + np.exp(z)))  # <1>
+
+
+def logistic_cost_grad(theta, X, y, lam=0.0):
+    """L2-regularized Bernoulli negative log-likelihood and analytical gradient."""
+    m = len(y)
+    z = X @ theta
+    h = sigmoid(z)
+    nll = np.mean(np.logaddexp(0.0, z) - y * z)                                        # <2>
+    reg = (lam / (2.0 * m)) * np.sum(theta[1:] ** 2)                                   # <3>
+    grad = (X.T @ (h - y)) / m
+    grad[1:] += (lam / m) * theta[1:]
+    return float(nll + reg), grad
+
+
+def map_polynomial_features(x1, x2, degree=6):
+    """Expand (x1, x2) into all monomials x1^(i-j) * x2^j up to total degree."""
+    x1 = np.asarray(x1, dtype=float).ravel()
+    x2 = np.asarray(x2, dtype=float).ravel()
+    cols = [np.ones_like(x1)]
+    names = ["1"]
+    for deg in range(1, degree + 1):
+        for j in range(deg + 1):
+            p1, p2 = deg - j, j
+            cols.append((x1 ** p1) * (x2 ** p2))
+            parts = []
+            if p1 > 0:
+                parts.append("x1" if p1 == 1 else f"x1^{p1}")
+            if p2 > 0:
+                parts.append("x2" if p2 == 1 else f"x2^{p2}")
+            names.append("*".join(parts))
+    return np.column_stack(cols), names
+
+
+def fit_logistic_bfgs(X, y, lam=0.0, maxiter=1000, track_history=False):
+    """Optimize J_lambda(theta) via quasi-Newton BFGS with analytical gradient."""
+    theta0 = np.zeros(X.shape[1], dtype=float)
+    history = []
+    if track_history:
+        history.append(logistic_cost_grad(theta0, X, y, lam)[0])
+        def _cb(xk):
+            history.append(logistic_cost_grad(xk, X, y, lam)[0])
+    else:
+        _cb = None
+    res = minimize(
+        logistic_cost_grad,
+        theta0,
+        args=(X, y, lam),
+        method="BFGS",
+        jac=True,                                                                      # <4>
+        callback=_cb,
+        options={"maxiter": maxiter},
+    )
+    return res, history
+```
+1. Splitting the evaluation on the sign of $z$ avoids overflow in `exp(-z)` for large negative logits.
+2. `np.logaddexp(0.0, z) - y * z` computes @eq-nll exactly without ever passing $0$ to `np.log`.
+3. Only slope parameters `theta[1:]` receive the $L_2$ penalty in @eq-map-reg; the intercept `theta[0]` stays unpenalized.
+4. Passing `jac=True` supplies our exact analytical gradient (@eq-grad-hessian) to BFGS, avoiding finite-difference approximations.
+
+---
+
+## Case Study I: Linear Logistic Regression (University Admissions)
+
+### Data Hygiene, Schema & Exploratory Visualization
+
+We first load the university admissions dataset (`ex2data1.txt`) containing historical applicant exam scores (`Exam 1`, `Exam 2`) and binary admission decisions (`Admitted` $\in \{0, 1\}$). Before any modelling, we audit completeness, value ranges, and class balance.
+
+```{python}
+#| label: tbl-adm-schema
+#| tbl-cap: "Summary statistics and completeness audit for the University Admissions dataset (n = 100)."
+adm_raw = np.loadtxt("../../../data/data_python/logistic_regression/ex2data1.txt", delimiter=",")
+adm_df = pd.DataFrame(adm_raw, columns=["exam1", "exam2", "admitted"])
+adm_df["admitted"] = adm_df["admitted"].astype(int)
+
+n_missing_adm = int(adm_df.isna().sum().sum())
+assert n_missing_adm == 0, "Unexpected missing values in admissions dataset"
+
+summary_adm = pd.DataFrame({
+    "Variable": ["Exam 1 Score", "Exam 2 Score", "Admitted (y = 1)"],
+    "Missing": [int(adm_df[c].isna().sum()) for c in ["exam1", "exam2", "admitted"]],
+    "Min": [adm_df["exam1"].min(), adm_df["exam2"].min(), adm_df["admitted"].min()],
+    "Mean": [adm_df["exam1"].mean(), adm_df["exam2"].mean(), adm_df["admitted"].mean()],
+    "Std Dev": [adm_df["exam1"].std(ddof=1), adm_df["exam2"].std(ddof=1), adm_df["admitted"].std(ddof=1)],
+    "Max": [adm_df["exam1"].max(), adm_df["exam2"].max(), adm_df["admitted"].max()],
+}).round(3)
+summary_adm
+```
+
+The dataset contains **$m = 100$ complete observations** with zero missing or malformed records, a well-balanced class ratio (**60% admitted**, 40% not admitted), and nearly identical score distributions across both exams ($\mu_1 = 65.64, \sigma_1 = 19.46$ vs. $\mu_2 = 66.22, \sigma_2 = 18.58$ on a $[30, 100]$ scale). Because no missing values exist, no imputation is required.
+
+Visualizing the two-dimensional feature space (@fig-adm-scatter) shows a clean diagonal separation band: applicants scoring high on both exams are almost uniformly admitted, while low combined scores are rejected, with a narrow overlap strip around `Exam 1 + Exam 2 ≈ 125`—confirming the **overlap regime** of Albert & Anderson [@albert1984existence] in which a unique finite MLE is guaranteed to exist.
+
+```{python}
+#| label: fig-adm-scatter
+#| fig-cap: "University admissions training data across Exam 1 and Exam 2 scores (n = 100). The narrow overlap strip along the diagonal guarantees existence and uniqueness of the unregularized MLE."
+fig = go.Figure()
+for label, name, color, symbol in [
+    (1, "Admitted (y = 1)", "#2e8b57", "cross"),
+    (0, "Not admitted (y = 0)", "#d95f02", "circle-open"),
+]:
+    sub = adm_df[adm_df["admitted"] == label]
+    fig.add_trace(go.Scatter(
+        x=sub["exam1"], y=sub["exam2"], mode="markers", name=name,
+        marker=dict(size=9, color=color, symbol=symbol, line=dict(width=1.8, color=color)),
+        hovertemplate="Exam 1: %{x:.1f}<br>Exam 2: %{y:.1f}<extra>" + name + "</extra>",
+    ))
+fig.update_xaxes(title="Exam 1 score", range=[26, 104])
+fig.update_yaxes(title="Exam 2 score", range=[26, 104])
+show_fig(style_fig(fig, height=440))
+```
+
+### Maximum Likelihood Estimation: BFGS vs. First-Order Gradient Descent & `scikit-learn` Verification
+
+At $\boldsymbol{\theta}^{(0)} = \mathbf{0}$, every observation receives $h_{\mathbf{0}}(\tilde{\mathbf{x}}) = 0.5$, giving the exact neutral-prior cross-entropy $J(\mathbf{0}) = \ln 2 \approx 0.693147$. We optimize @eq-nll with our from-scratch BFGS routine, benchmark convergence speed against first-order gradient descent on standardized coordinates, and verify parameter agreement against `scikit-learn`'s `LogisticRegression` [@pedregosa2011scikit].
+
+```{python}
+X1_raw = adm_df[["exam1", "exam2"]].to_numpy()
+y1 = adm_df["admitted"].to_numpy()
+X1 = np.column_stack([np.ones(len(y1)), X1_raw])
+
+# Initial null-model diagnostic
+J_init, grad_init = logistic_cost_grad(np.zeros(3), X1, y1, lam=0.0)
+
+# From-scratch BFGS optimization
+res_adm, bfgs_hist = fit_logistic_bfgs(X1, y1, lam=0.0, track_history=True)
+theta_adm = res_adm.x
+
+# First-order batch gradient descent on standardized features for convergence comparison
+mu1, sd1 = X1_raw.mean(axis=0), X1_raw.std(axis=0)
+X1_std = np.column_stack([np.ones(len(y1)), (X1_raw - mu1) / sd1])
+th_gd = np.zeros(3)
+gd_hist = []
+for _ in range(120):
+    j_val, g_val = logistic_cost_grad(th_gd, X1_std, y1, lam=0.0)
+    gd_hist.append(j_val)
+    th_gd = th_gd - 1.5 * g_val
+
+# Independent verification against scikit-learn (unpenalized limit C = 1e9)
+sk_adm = LogisticRegression(C=1e9, max_iter=2000).fit(X1_raw, y1)
+theta_sk = np.concatenate([sk_adm.intercept_, sk_adm.coef_.ravel()])
+max_param_diff = float(np.max(np.abs(theta_adm - theta_sk)))
+
+# Wald standard errors via observed Fisher information I(theta) = X^T W X
+p_hat1 = sigmoid(X1 @ theta_adm)
+W1 = np.diag(p_hat1 * (1.0 - p_hat1))
+cov_theta1 = np.linalg.inv(X1.T @ W1 @ X1)
+se_theta1 = np.sqrt(np.diag(cov_theta1))
+z_stats1 = theta_adm / se_theta1
+odds_ratios1 = np.exp(theta_adm)
+
+coef_table_adm = pd.DataFrame({
+    "Parameter": ["Intercept (θ₀)", "Exam 1 (θ₁)", "Exam 2 (θ₂)"],
+    "MLE (BFGS)": theta_adm,
+    "Std. Error": se_theta1,
+    "Wald z": z_stats1,
+    "Odds Ratio exp(θ)": [np.nan, odds_ratios1[1], odds_ratios1[2]],
+    "sklearn MLE": theta_sk,
+}).round(4)
+
+print(f"Null-model cost J(0)        = {J_init:.6f}  (exact ln 2 = {np.log(2):.6f})")
+print(f"Null-model gradient         = {np.round(grad_init, 4)}")
+print(f"BFGS converged in {res_adm.nit} iters  -> J(theta*) = {res_adm.fun:.6f}")
+print(f"Max |theta_BFGS - theta_sk| = {max_param_diff:.2e}")
+print(f"P(admit | Exam 1 = 45, Exam 2 = 85) = {sigmoid(np.array([1.0, 45.0, 85.0]) @ theta_adm):.4f}")
+coef_table_adm
+```
+
+The numerical diagnostics confirm both theoretical correctness and statistical interpretability [@hosmer2013applied]:
+
+- **Exact solver agreement:** Our from-scratch BFGS solver converges in **26 iterations** to $J(\hat{\boldsymbol{\theta}}) = 0.2035$, matching `scikit-learn`'s L-BFGS estimate to within **$3.8 \times 10^{-5}$** across all three parameters.
+- **Superlinear convergence advantage:** As shown in @fig-adm-convergence, BFGS reaches the global minimum in 26 iterations even on *unstandardized* raw scores ($[30, 100]$), whereas first-order gradient descent—even after feature standardization and aggressive step-size tuning ($\alpha = 1.5$)—still trails after 120 iterations.
+- **Odds-ratio interpretation:** Both exam scores exert strong, statistically significant, and nearly symmetric positive effects (Wald $|z| > 4.2$): each additional point on Exam 1 multiplies admission odds by $e^{0.2062} \approx 1.229$ (**+22.9%**), and each additional point on Exam 2 multiplies admission odds by $e^{0.2015} \approx 1.223$ (**+22.3%**). For a candidate with scores `(45, 85)`, the estimated admission probability is **77.63%**.
+
+```{python}
+#| label: fig-adm-convergence
+#| fig-cap: "Optimization convergence of negative log-likelihood J(θ): quasi-Newton BFGS on raw features versus first-order batch gradient descent (α = 1.5) on standardized features."
+fig = go.Figure()
+fig.add_trace(go.Scatter(
+    x=list(range(len(bfgs_hist))), y=bfgs_hist, mode="lines+markers",
+    name="BFGS (raw features, 26 iters)", line=dict(color="#2e8b57", width=2.5),
+    marker=dict(size=5),
+))
+fig.add_trace(go.Scatter(
+    x=list(range(len(gd_hist))), y=gd_hist, mode="lines",
+    name="Gradient Descent (standardized, α = 1.5)", line=dict(color="#d95f02", width=2, dash="dash"),
+))
+fig.add_hline(y=res_adm.fun, line=dict(color="#8a8f98", dash="dot"),
+              annotation_text=f"Global minimum J* = {res_adm.fun:.4f}", annotation_position="top right")
+fig.update_xaxes(title="Iteration")
+fig.update_yaxes(title="Negative log-likelihood J(θ)")
+show_fig(style_fig(fig, height=380))
+```
+
+### Decision Geometry & Out-of-Sample Evaluation
+
+Because the decision boundary $h_{\hat{\boldsymbol{\theta}}}(\tilde{\mathbf{x}}) = 0.5$ corresponds to $\hat{\theta}_0 + \hat{\theta}_1 x_1 + \hat{\theta}_2 x_2 = 0$, the separating locus is the straight line $x_2 = -(\hat{\theta}_0 + \hat{\theta}_1 x_1)/\hat{\theta}_2$. @fig-adm-boundary plots the continuous probability surface $P(Y=1 \mid x_1, x_2)$ together with the $p = 0.5$ contour and the 100 applicants.
+
+```{python}
+#| label: fig-adm-boundary
+#| fig-cap: "Fitted linear logistic probability field and p = 0.5 decision boundary for University Admissions. Background shading indicates predicted admission probability."
+g1 = np.linspace(28, 102, 50)
+g2 = np.linspace(28, 102, 50)
+G1, G2 = np.meshgrid(g1, g2)
+Z_prob = np.round(sigmoid(theta_adm[0] + theta_adm[1] * G1 + theta_adm[2] * G2), 3)
+
+x_line = np.array([28.0, 102.0])
+y_line = -(theta_adm[0] + theta_adm[1] * x_line) / theta_adm[2]
+
+fig = go.Figure()
+fig.add_trace(go.Contour(
+    x=g1, y=g2, z=Z_prob,
+    colorscale="RdYlGn", opacity=0.35, showscale=True,
+    contours=dict(start=0.0, end=1.0, size=0.1, showlines=False),
+    colorbar=dict(title="P(Admit)", thickness=14),
+    hoverinfo="skip",
+))
+fig.add_trace(go.Scatter(
+    x=x_line, y=y_line, mode="lines", name="Decision boundary (p = 0.5)",
+    line=dict(color="#1f77b4", width=2.8),
+))
+for label, name, color, symbol in [
+    (1, "Admitted (y = 1)", "#1b7837", "cross"),
+    (0, "Not admitted (y = 0)", "#d95f02", "circle-open"),
+]:
+    sub = adm_df[adm_df["admitted"] == label]
+    fig.add_trace(go.Scatter(
+        x=sub["exam1"], y=sub["exam2"], mode="markers", name=name,
+        marker=dict(size=8.5, color=color, symbol=symbol, line=dict(width=1.8, color=color)),
+        hovertemplate="Exam 1: %{x:.1f}<br>Exam 2: %{y:.1f}<extra>" + name + "</extra>",
+    ))
+fig.update_xaxes(title="Exam 1 score", range=[28, 102])
+fig.update_yaxes(title="Exam 2 score", range=[28, 102])
+show_fig(style_fig(fig, height=470))
+```
+
+In-sample accuracy alone is an optimistic metric on small datasets ($n = 100$). Following statistical learning best practices [@hastie2009elements; @brier1950verification], we evaluate generalization using **5-fold stratified cross-validation**, reporting out-of-fold discrimination (**ROC-AUC**, **PR-AUC**), thresholded performance (**Accuracy**, **F1**), proper probabilistic scoring rules (**Log-Loss**, **Brier Score**), and **1,000-resample bootstrap 95% confidence intervals** on the out-of-fold predictions.
+
+```{python}
+#| label: fig-adm-eval
+#| fig-cap: "Out-of-fold 5-fold stratified CV diagnostics for University Admissions: (left) ROC curve and (right) confusion matrix at threshold τ = 0.50."
+skf5 = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+oof_prob_adm = np.zeros(len(y1))
+for tr_idx, va_idx in skf5.split(X1_raw, y1):
+    r_fold, _ = fit_logistic_bfgs(X1[tr_idx], y1[tr_idx], lam=0.0)
+    oof_prob_adm[va_idx] = sigmoid(X1[va_idx] @ r_fold.x)
+
+oof_pred_adm = (oof_prob_adm >= 0.5).astype(int)
+tr_prob_adm = sigmoid(X1 @ theta_adm)
+tr_pred_adm = (tr_prob_adm >= 0.5).astype(int)
+
+# Bootstrap 95% CIs on out-of-fold predictions
+rng = np.random.default_rng(42)
+boot_acc, boot_auc, boot_brier = [], [], []
+for _ in range(1000):
+    b = rng.integers(0, len(y1), size=len(y1))
+    if len(np.unique(y1[b])) < 2:
+        continue
+    boot_acc.append(accuracy_score(y1[b], oof_pred_adm[b]))
+    boot_auc.append(roc_auc_score(y1[b], oof_prob_adm[b]))
+    boot_brier.append(brier_score_loss(y1[b], oof_prob_adm[b]))
+
+adm_metrics = pd.DataFrame({
+    "Metric": ["Accuracy", "F1 Score", "ROC-AUC", "PR-AUC", "Log-Loss", "Brier Score"],
+    "In-Sample": [
+        accuracy_score(y1, tr_pred_adm),
+        f1_score(y1, tr_pred_adm),
+        roc_auc_score(y1, tr_prob_adm),
+        average_precision_score(y1, tr_prob_adm),
+        log_loss(y1, tr_prob_adm),
+        brier_score_loss(y1, tr_prob_adm),
+    ],
+    "5-Fold OOF": [
+        accuracy_score(y1, oof_pred_adm),
+        f1_score(y1, oof_pred_adm),
+        roc_auc_score(y1, oof_prob_adm),
+        average_precision_score(y1, oof_prob_adm),
+        log_loss(y1, oof_prob_adm),
+        brier_score_loss(y1, oof_prob_adm),
+    ],
+    "OOF 95% Bootstrap CI": [
+        f"[{np.percentile(boot_acc, 2.5):.3f}, {np.percentile(boot_acc, 97.5):.3f}]",
+        "—",
+        f"[{np.percentile(boot_auc, 2.5):.3f}, {np.percentile(boot_auc, 97.5):.3f}]",
+        "—",
+        "—",
+        f"[{np.percentile(boot_brier, 2.5):.3f}, {np.percentile(boot_brier, 97.5):.3f}]",
+    ],
+})
+
+fpr, tpr, _ = roc_curve(y1, oof_prob_adm)
+cm = confusion_matrix(y1, oof_pred_adm)
+
+fig = make_subplots(rows=1, cols=2, subplot_titles=("Out-of-Fold ROC Curve", "Out-of-Fold Confusion Matrix (τ = 0.50)"),
+                    horizontal_spacing=0.14)
+fig.add_trace(go.Scatter(
+    x=fpr, y=tpr, mode="lines", name=f"Logistic MLE (AUC = {roc_auc_score(y1, oof_prob_adm):.3f})",
+    line=dict(color="#2e8b57", width=2.8),
+), row=1, col=1)
+fig.add_trace(go.Scatter(
+    x=[0, 1], y=[0, 1], mode="lines", name="Chance", line=dict(color="#8a8f98", dash="dot"),
+), row=1, col=1)
+fig.add_trace(go.Heatmap(
+    z=cm, x=["Pred: Not Admitted", "Pred: Admitted"], y=["True: Not Admitted", "True: Admitted"],
+    text=cm, texttemplate="%{text}", textfont=dict(size=16),
+    colorscale="Greens", showscale=False,
+), row=1, col=2)
+fig.update_xaxes(title="False Positive Rate", row=1, col=1)
+fig.update_yaxes(title="True Positive Rate", row=1, col=1)
+show_fig(style_fig(fig, height=390))
+adm_metrics.round(4)
+```
+
+Out-of-fold generalization tracks in-sample performance closely (**89.0% OOF accuracy**, 95% CI $[82.0\%, 95.0\%]$; **ROC-AUC = 0.961**, 95% CI $[0.922, 0.990]$; **Brier score = 0.075**), confirming that a low-dimensional linear decision boundary incurs virtually zero variance inflation on this problem.
+
+---
+
+### Interactive Admissions Probability & Log-Odds Explorer
+
+Because a fitted logistic regression model is completely specified by its parameter vector $\hat{\boldsymbol{\theta}}$, we export $\hat{\boldsymbol{\theta}}$ and the training bounds to Observable JS (`ojs_define`) so readers can interactively probe predicted admission probabilities, threshold sensitivity, and additive log-odds contributions directly in the browser.
+
+```{python}
+#| echo: false
+adm_check_df = pd.DataFrame({
+    "exam1": X1_raw[:25, 0],
+    "exam2": X1_raw[:25, 1],
+    "pred_py": tr_prob_adm[:25],
+})
+ojs_define(
+    adm_meta={
+        "theta": theta_adm.tolist(),
+        "exam1_range": [float(X1_raw[:, 0].min()), float(X1_raw[:, 0].max())],
+        "exam2_range": [float(X1_raw[:, 1].min()), float(X1_raw[:, 1].max())],
+        "exam1_mean": float(X1_raw[:, 0].mean()),
+        "exam2_mean": float(X1_raw[:, 1].mean()),
+    },
+    adm_checks=adm_check_df,
+)
+```
+
+```{ojs}
+//| code-summary: "Observable JS: admissions scoring and faithfulness check"
+//| output: false
+admCheckRows = transpose(adm_checks)
+
+function scoreAdmission(e1, e2) {
+  const [b0, b1, b2] = adm_meta.theta;
+  const eta = b0 + b1 * e1 + b2 * e2;
+  const p = 1 / (1 + Math.exp(-eta));
+  // Centered contributions show how each exam shifts log-odds relative to the average applicant
+  const base = b0 + b1 * adm_meta.exam1_mean + b2 * adm_meta.exam2_mean;
+  const parts = [
+    {term: "Average applicant baseline", contribution: base},
+    {term: "Exam 1 vs. mean", contribution: b1 * (e1 - adm_meta.exam1_mean)},
+    {term: "Exam 2 vs. mean", contribution: b2 * (e2 - adm_meta.exam2_mean)},
+  ];
+  return {eta, p, odds: Math.exp(eta), parts};
+}
+
+admRes = scoreAdmission(admInput.exam1, admInput.exam2)
+admAdmit = admRes.p >= admInput.threshold
+admTone = admAdmit ? "success" : "danger"
+
+admVerify = {
+  const errs = admCheckRows.map(r => Math.abs(scoreAdmission(r.exam1, r.exam2).p - r.pred_py));
+  return {n: errs.length, max: d3.max(errs)};
+}
+```
+
+```{ojs}
+//| code-summary: "Observable JS: admissions inputs"
+viewof admInput = Inputs.form({
+  exam1: Inputs.range([Math.floor(adm_meta.exam1_range[0]), Math.ceil(adm_meta.exam1_range[1])],
+    {label: "Exam 1 score", step: 0.5, value: 45}),
+  exam2: Inputs.range([Math.floor(adm_meta.exam2_range[0]), Math.ceil(adm_meta.exam2_range[1])],
+    {label: "Exam 2 score", step: 0.5, value: 85}),
+  threshold: Inputs.range([0.1, 0.9], {label: "Decision threshold τ", step: 0.05, value: 0.5}),
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="card p-3 mb-3" aria-live="polite">
+  <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2">
+    <div>
+      <div class="text-uppercase small fw-bold text-body-secondary">Predicted Admission Probability P(Y = 1 | x)</div>
+      <div class="display-6 fw-bold my-1">${(admRes.p * 100).toFixed(2)}%</div>
+    </div>
+    <span class="badge text-bg-${admTone} fs-6">${admAdmit ? "Admitted" : "Not admitted"} (τ = ${admInput.threshold.toFixed(2)})</span>
+  </div>
+  <div class="progress my-2" style="height: 10px;" role="progressbar"
+       aria-label="Admission probability" aria-valuemin="0" aria-valuemax="100"
+       aria-valuenow="${(admRes.p * 100).toFixed(1)}">
+    <div class="progress-bar bg-${admTone}" style="width: ${(admRes.p * 100).toFixed(1)}%;"></div>
+  </div>
+  <div class="small text-body-secondary">
+    Linear predictor (log-odds) η = <strong>${admRes.eta.toFixed(3)}</strong> ·
+    Admission odds = <strong>${admRes.odds < 1000 ? admRes.odds.toFixed(2) : admRes.odds.toExponential(2)} : 1</strong>
+  </div>
+</div>`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: Math.min(width, 760),
+  height: 135,
+  marginLeft: 195,
+  x: {label: "Contribution to log-odds η →", grid: true},
+  y: {label: null, domain: admRes.parts.map(d => d.term)},
+  marks: [
+    Plot.ruleX([0]),
+    Plot.barX(admRes.parts, {
+      x: "contribution", y: "term",
+      fill: d => d.contribution >= 0 ? "#2e8b57" : "#d95f02",
+      tip: true,
+    }),
+  ],
+})
+```
+
+```{ojs}
+//| echo: false
+md`**In-browser faithfulness check:** Observable JS re-scored ${admVerify.n} applicants and matches SciPy/NumPy probabilities to within \`${admVerify.max.toExponential(1)}\` (maximum absolute error).`
+```
+
+---
+
+## Case Study II: Non-Linear Basis Expansion & $L_2$ Regularization (Microchip QA)
+
+### Data Hygiene & Failure of Linear Separation
+
+The second dataset (`ex2data2.txt`) records fabrication quality assurance (QA) test results (`Test 1`, `Test 2`) and pass/fail outcomes (`Accepted` $\in \{0, 1\}$) for $m = 118$ microchips.
+
+```{python}
+#| label: tbl-chip-schema
+#| tbl-cap: "Summary statistics and completeness audit for the Microchip QA dataset (n = 118)."
+chip_raw = np.loadtxt("../../../data/data_python/logistic_regression/ex2data2.txt", delimiter=",")
+chip_df = pd.DataFrame(chip_raw, columns=["test1", "test2", "accepted"])
+chip_df["accepted"] = chip_df["accepted"].astype(int)
+assert int(chip_df.isna().sum().sum()) == 0
+
+X2_raw = chip_df[["test1", "test2"]].to_numpy()
+y2 = chip_df["accepted"].to_numpy()
+
+pd.DataFrame({
+    "Variable": ["Microchip Test 1", "Microchip Test 2", "QA Accepted (y = 1)"],
+    "Missing": [int(chip_df[c].isna().sum()) for c in ["test1", "test2", "accepted"]],
+    "Min": [chip_df["test1"].min(), chip_df["test2"].min(), chip_df["accepted"].min()],
+    "Mean": [chip_df["test1"].mean(), chip_df["test2"].mean(), chip_df["accepted"].mean()],
+    "Std Dev": [chip_df["test1"].std(ddof=1), chip_df["test2"].std(ddof=1), chip_df["accepted"].std(ddof=1)],
+    "Max": [chip_df["test1"].max(), chip_df["test2"].max(), chip_df["accepted"].max()],
+}).round(4)
+```
+
+The dataset is complete ($n = 118$, zero missing values) and almost perfectly balanced (**49.2% accepted**, 50.8% rejected). Crucially, accepted microchips occupy an interior elliptical tolerance region centered near $(0.0, 0.25)$ surrounded on all sides by rejected chips: any single linear hyperplane achieves near-chance performance (**5-fold OOF Accuracy = 45.8%, ROC-AUC = 0.435**).
+
+### Degree-6 Polynomial Basis & The Regularization Path ($\lambda$-Sweep)
+
+Mapping $(x_1, x_2)$ into all bivariate monomials up to total degree $p = 6$ produces a $\binom{6+2}{2} = 28$-dimensional feature vector $\boldsymbol{\phi}(\mathbf{x}) = [1, x_1, x_2, x_1^2, x_1 x_2, \dots, x_2^6]^\top$. A linear classifier in $\mathbb{R}^{28}$ induces flexible algebraic curves in $\mathbb{R}^2$, but $28$ parameters on $118$ samples ($< 4.2$ observations per degree of freedom) invites severe overfitting and Albert–Anderson parameter explosion [@albert1984existence; @hastie2009elements].
+
+Rather than adopting an arbitrary penalty such as $\lambda = 1$, we run a full **5-fold stratified cross-validation sweep** over $\lambda \in \{0\} \cup \{10^{-3}, \dots, 10^2\}$—tracking both in-sample and out-of-fold log-loss, ROC-AUC, accuracy, and the slope $L_2$ norm $\|\hat{\boldsymbol{\theta}}_{1:}\|_2$.
+
+```{python}
+#| label: fig-reg-path
+#| fig-cap: "Bias–variance trade-off and L2 shrinkage path for degree-6 polynomial logistic regression across λ (5-fold stratified CV). Without regularization (λ = 0), parameter norm explodes to ~7,809 and out-of-fold log-loss degrades to 6.47; CV selects λ* ≈ 0.1–0.5."
+X2_poly, poly_names = map_polynomial_features(X2_raw[:, 0], X2_raw[:, 1], degree=6)
+
+# Verify null-model analytical cost and gradient at lambda = 1
+J2_init, g2_init = logistic_cost_grad(np.zeros(X2_poly.shape[1]), X2_poly, y2, lam=1.0)
+print(f"Degree-6 design matrix shape = {X2_poly.shape}, J(0, λ=1) = {J2_init:.6f}")
+
+lam_grid = [0.0, 0.001, 0.005, 0.01, 0.03, 0.1, 0.3, 0.5, 1.0, 2.0, 5.0, 10.0, 30.0, 100.0]
+sweep_rows = []
+fitted_thetas = {}
+
+for lam in lam_grid:
+    res_full, _ = fit_logistic_bfgs(X2_poly, y2, lam=lam, maxiter=1500)
+    th = res_full.x
+    fitted_thetas[lam] = th
+    p_tr = sigmoid(X2_poly @ th)
+
+    oof_p = np.zeros(len(y2))
+    for tr_idx, va_idx in skf5.split(X2_raw, y2):
+        r_f, _ = fit_logistic_bfgs(X2_poly[tr_idx], y2[tr_idx], lam=lam, maxiter=1500)
+        oof_p[va_idx] = sigmoid(X2_poly[va_idx] @ r_f.x)
+
+    sweep_rows.append({
+        "lambda": lam,
+        "l2_norm": float(np.linalg.norm(th[1:])),
+        "train_acc": accuracy_score(y2, p_tr >= 0.5),
+        "cv_acc": accuracy_score(y2, oof_p >= 0.5),
+        "cv_auc": roc_auc_score(y2, oof_p),
+        "train_logloss": log_loss(y2, np.clip(p_tr, 1e-15, 1 - 1e-15)),
+        "cv_logloss": log_loss(y2, np.clip(oof_p, 1e-15, 1 - 1e-15)),
+    })
+
+sweep_df = pd.DataFrame(sweep_rows)
+pos_df = sweep_df[sweep_df["lambda"] > 0].copy()
+best_row = pos_df.loc[pos_df["cv_logloss"].idxmin()]
+print(f"CV-optimal λ (min OOF Log-Loss) = {best_row['lambda']:g} -> OOF Log-Loss={best_row['cv_logloss']:.4f}, OOF AUC={best_row['cv_auc']:.4f}, OOF Acc={best_row['cv_acc']:.4f}")
+
+fig = make_subplots(
+    rows=1, cols=2,
+    subplot_titles=("Out-of-Fold vs. Training Log-Loss & ROC-AUC", "Parameter Shrinkage Path ||θ₁:||₂"),
+    horizontal_spacing=0.12,
+    specs=[[{"secondary_y": True}, {"secondary_y": False}]],
+)
+fig.add_trace(go.Scatter(
+    x=pos_df["lambda"], y=pos_df["cv_logloss"], mode="lines+markers",
+    name="5-Fold CV Log-Loss", line=dict(color="#d95f02", width=2.8),
+), row=1, col=1, secondary_y=False)
+fig.add_trace(go.Scatter(
+    x=pos_df["lambda"], y=pos_df["train_logloss"], mode="lines+markers",
+    name="Training Log-Loss", line=dict(color="#d95f02", width=2, dash="dot"),
+), row=1, col=1, secondary_y=False)
+fig.add_trace(go.Scatter(
+    x=pos_df["lambda"], y=pos_df["cv_auc"], mode="lines+markers",
+    name="5-Fold CV ROC-AUC", line=dict(color="#2e8b57", width=2.5),
+), row=1, col=1, secondary_y=True)
+fig.add_vline(x=best_row["lambda"], line=dict(color="#1f77b4", dash="dash"), row=1, col=1)
+
+# Plot L2 norm and key individual terms (x1^2, x2^2, x1, x2)
+fig.add_trace(go.Scatter(
+    x=pos_df["lambda"], y=pos_df["l2_norm"], mode="lines+markers",
+    name="||θ₁:||₂ (all 27 slopes)", line=dict(color="#1f77b4", width=2.8),
+), row=1, col=2)
+for term_name, color in [("x1^2", "#7570b3"), ("x2^2", "#e7298a"), ("x1*x2", "#66a61e")]:
+    t_idx = poly_names.index(term_name)
+    vals = [abs(fitted_thetas[l][t_idx]) for l in pos_df["lambda"]]
+    fig.add_trace(go.Scatter(
+        x=pos_df["lambda"], y=vals, mode="lines",
+        name=f"|θ({term_name})|", line=dict(color=color, width=1.8, dash="dot"),
+    ), row=1, col=2)
+
+fig.update_xaxes(type="log", title="Regularization strength λ (log scale)", row=1, col=1)
+fig.update_xaxes(type="log", title="Regularization strength λ (log scale)", row=1, col=2)
+fig.update_yaxes(title="Log-Loss (lower is better)", row=1, col=1, secondary_y=False)
+fig.update_yaxes(title="ROC-AUC (higher is better)", range=[0.65, 0.95], row=1, col=1, secondary_y=True)
+fig.update_yaxes(type="log", title="Magnitude (log scale)", row=1, col=2)
+show_fig(style_fig(fig, height=430))
+```
+
+The regularization path in @fig-reg-path illustrates three textbook regimes of statistical learning theory [@hastie2009elements; @bishop2006pattern]:
+
+1. **Variance explosion / quasi-separation ($\lambda = 0$):** With no prior constraint, BFGS drives $\|\hat{\boldsymbol{\theta}}_{1:}\|_2$ above **$7{,}800$**, pushing training accuracy to **91.5%** while out-of-fold log-loss explodes to **6.47** and OOF accuracy plunges to **67.8%** (OOF ROC-AUC **0.699**). High-degree monomials carve jagged, non-generalizing pockets around individual training points.
+2. **Optimal bias–variance balance ($\lambda^* \in [0.1, 0.5]$):** Regularization contracts $\|\hat{\boldsymbol{\theta}}_{1:}\|_2$ by three orders of magnitude (to $5.5\text{–}10.0$), minimizing out-of-fold log-loss at **0.480** ($\lambda = 0.1$) and peaking OOF ROC-AUC at **0.852** ($\lambda = 0.5$, with **0.850** at $\lambda = 0.1$). Notably, cross-validation outperforms the common heuristic $\lambda = 1.0$ (OOF Log-Loss $= 0.530$, OOF AUC $= 0.847$), demonstrating why hyperparameter selection must be driven by validation loss rather than training accuracy.
+3. **Severe shrinkage / underfitting ($\lambda = 100$):** The Gaussian prior dominates the data likelihood, collapsing $\|\hat{\boldsymbol{\theta}}_{1:}\|_2$ to **0.12** and shrinking the accepted contour inward until OOF ROC-AUC falls to **0.664** and accuracy drops to **59.3%**.
+
+### Visualizing Decision Boundary Evolution Across $\lambda$
+
+@fig-microchip-boundaries displays the fitted decision contours across four canonical regularization regimes using an interactive regime selector.
+
+```{python}
+#| label: fig-microchip-boundaries
+#| fig-cap: "Microchip QA decision boundary and probability field across four regularization regimes (λ = 0, 0.1, 1.0, 100). Use the dropdown menu to switch regimes."
+u = np.round(np.linspace(-1.05, 1.25, 55), 3)
+v = np.round(np.linspace(-0.95, 1.25, 55), 3)
+U, V = np.meshgrid(u, v)
+grid_poly, _ = map_polynomial_features(U.ravel(), V.ravel(), degree=6)
+
+showcase_lams = [
+    (0.0, "λ = 0 (Unregularized · Overfitting)"),
+    (0.1, "λ = 0.1 (CV-Optimal · Balanced)"),
+    (1.0, "λ = 1.0 (Moderate Regularization)"),
+    (100.0, "λ = 100 (Heavy Penalty · Underfitting)"),
+]
+
+fig = go.Figure()
+for idx, (lam_val, label_txt) in enumerate(showcase_lams):
+    Z = np.round(sigmoid(grid_poly @ fitted_thetas[lam_val]).reshape(U.shape), 3)
+    visible = (idx == 1)  # default to CV-optimal lambda = 0.1
+    fig.add_trace(go.Contour(
+        x=u, y=v, z=Z, visible=visible,
+        colorscale="RdYlGn", opacity=0.32, showscale=False,
+        contours=dict(start=0.0, end=1.0, size=0.1, showlines=False),
+        hoverinfo="skip",
+    ))
+    fig.add_trace(go.Contour(
+        x=u, y=v, z=Z, visible=visible,
+        contours=dict(start=0.5, end=0.5, size=0.1, coloring="none"),
+        line=dict(color="#1f77b4", width=3),
+        showscale=False, name="Boundary (p = 0.5)",
+        hoverinfo="skip",
+    ))
+
+# Always-visible scatter points
+for y_val, name, color, symbol in [
+    (1, "QA Accepted (y = 1)", "#1b7837", "cross"),
+    (0, "QA Rejected (y = 0)", "#d95f02", "circle-open"),
+]:
+    sub = chip_df[chip_df["accepted"] == y_val]
+    fig.add_trace(go.Scatter(
+        x=sub["test1"], y=sub["test2"], mode="markers", name=name,
+        marker=dict(size=8.5, color=color, symbol=symbol, line=dict(width=1.8, color=color)),
+        hovertemplate="Test 1: %{x:.3f}<br>Test 2: %{y:.3f}<extra>" + name + "</extra>",
+    ))
+
+buttons = []
+n_regimes = len(showcase_lams)
+for idx, (lam_val, label_txt) in enumerate(showcase_lams):
+    vis = [False] * (2 * n_regimes) + [True, True]
+    vis[2 * idx] = True
+    vis[2 * idx + 1] = True
+    row_m = sweep_df[sweep_df["lambda"] == lam_val].iloc[0]
+    title_str = (f"{label_txt}  |  Train Acc: {row_m['train_acc']:.1%}, "
+                 f"CV Acc: {row_m['cv_acc']:.1%}, CV AUC: {row_m['cv_auc']:.3f}, "
+                 f"||θ₁:||₂ = {row_m['l2_norm']:.2f}")
+    buttons.append(dict(
+        label=f"λ = {lam_val:g}",
+        method="update",
+        args=[{"visible": vis}, {"title": {"text": title_str, "font": {"size": 13}}}],
+    ))
+
+init_m = sweep_df[sweep_df["lambda"] == 0.1].iloc[0]
+fig.update_layout(
+    title=dict(
+        text=(f"λ = 0.1 (CV-Optimal · Balanced)  |  Train Acc: {init_m['train_acc']:.1%}, "
+              f"CV Acc: {init_m['cv_acc']:.1%}, CV AUC: {init_m['cv_auc']:.3f}, "
+              f"||θ₁:||₂ = {init_m['l2_norm']:.2f}"),
+        font=dict(size=13),
+    ),
+    updatemenus=[dict(
+        type="dropdown", active=1, x=1.0, xanchor="right", y=1.15, yanchor="top",
+        buttons=buttons,
+    )],
+)
+fig.update_xaxes(title="Microchip Test 1", range=[-1.05, 1.25])
+fig.update_yaxes(title="Microchip Test 2", range=[-0.95, 1.25])
+show_fig(style_fig(fig, height=500))
+```
+
+### Multi-Model Benchmark Comparison (Identical 5-Fold CV Splits)
+
+How does explicit polynomial feature engineering in logistic regression compare against an implicit infinite-dimensional kernel machine? Using identical 5-fold stratified splits—with every scaler and feature transformer strictly fitted inside each training fold to eliminate data leakage—we benchmark four classifiers:
+
+1. **Linear Logistic Regression** (standardized baseline)
+2. **Degree-6 Logistic Regression ($\lambda = 1.0$)** (moderate L2 penalty)
+3. **Degree-6 Logistic Regression ($\lambda^* = 0.1$)** (CV-tuned L2 penalty; equivalent to $C = 1/\lambda^* = 10$ in `scikit-learn`)
+4. **Calibrated RBF-Kernel SVM** [@cortes1995support] (`CalibratedClassifierCV(SVC(kernel="rbf"))` for well-calibrated probabilities)
+
+```{python}
+#| label: tbl-chip-benchmark
+#| tbl-cap: "5-fold stratified cross-validation comparison on the Microchip QA dataset (n = 118). All preprocessing is fitted inside each CV fold."
+models = {
+    "Linear Logistic Regression": Pipeline([
+        ("scale", StandardScaler()),
+        ("clf", LogisticRegression(C=1.0, max_iter=2000)),
+    ]),
+    "Poly-6 Logistic (λ = 1.0)": Pipeline([
+        ("poly", PolynomialFeatures(degree=6, include_bias=False)),
+        ("clf", LogisticRegression(C=1.0, max_iter=2000)),
+    ]),
+    "Poly-6 Logistic (CV-tuned λ = 0.1)": Pipeline([
+        ("poly", PolynomialFeatures(degree=6, include_bias=False)),
+        ("clf", LogisticRegression(C=10.0, max_iter=2000)),
+    ]),
+    "RBF-Kernel SVM (Calibrated)": Pipeline([
+        ("scale", StandardScaler()),
+        ("clf", CalibratedClassifierCV(SVC(C=1.0, kernel="rbf"), cv=5, ensemble=False)),
+    ]),
+}
+
+bench_rows = []
+oof_store = {}
+for name, pipe in models.items():
+    oof_p = cross_val_predict(pipe, X2_raw, y2, cv=skf5, method="predict_proba")[:, 1]
+    oof_y = (oof_p >= 0.5).astype(int)
+    oof_store[name] = oof_p
+    bench_rows.append({
+        "Model": name,
+        "CV Accuracy": accuracy_score(y2, oof_y),
+        "CV F1": f1_score(y2, oof_y),
+        "CV ROC-AUC": roc_auc_score(y2, oof_p),
+        "CV PR-AUC": average_precision_score(y2, oof_p),
+        "CV Log-Loss": log_loss(y2, oof_p),
+        "CV Brier": brier_score_loss(y2, oof_p),
+    })
+
+bench_df = pd.DataFrame(bench_rows)
+bench_df.round(4)
+```
+
+```{python}
+#| label: fig-model-compare
+#| fig-cap: "Out-of-fold ROC curves comparing linear logistic regression, regularized degree-6 polynomial logistic regression, and a calibrated RBF-kernel SVM on the Microchip QA dataset."
+palette = ["#8a8f98", "#1f77b4", "#2e8b57", "#984ea3"]
+fig = go.Figure()
+for (name, oof_p), col in zip(oof_store.items(), palette):
+    fpr_m, tpr_m, _ = roc_curve(y2, oof_p)
+    auc_m = roc_auc_score(y2, oof_p)
+    fig.add_trace(go.Scatter(
+        x=fpr_m, y=tpr_m, mode="lines",
+        name=f"{name} (AUC = {auc_m:.3f})",
+        line=dict(color=col, width=2.6),
+    ))
+fig.add_trace(go.Scatter(
+    x=[0, 1], y=[0, 1], mode="lines", name="Chance", line=dict(color="#8a8f98", dash="dot"),
+))
+fig.update_xaxes(title="False Positive Rate")
+fig.update_yaxes(title="True Positive Rate")
+show_fig(style_fig(fig, height=410))
+```
+
+The benchmark highlights two key structural insights:
+
+- **Feature geometry beats algorithm complexity:** Moving from a linear boundary to a degree-6 polynomial basis lifts pooled OOF ROC-AUC from **0.435 to 0.851** (+0.415 AUC) and cuts log-loss from **0.707 to 0.479**.
+- **Polynomial basis vs. RBF kernel equivalence:** Our CV-tuned regularized polynomial logistic model achieves **better probabilistic calibration** than the calibrated RBF-kernel SVM (OOF Log-Loss **0.479 vs. 0.498**; Brier Score **0.1555 vs. 0.1626**) while staying within $0.011$ on ROC-AUC (**0.851 vs. 0.862**) and retaining a transparent 28-term closed-form probability equation that executes in a few dozen floating-point operations.
+
+---
+
+### Interactive Regularization ($\lambda$) & Decision Boundary Explorer
+
+To make the bias–variance trade-off tangible, we export the 28-element coefficient vectors $\hat{\boldsymbol{\theta}}(\lambda)$ across eight regularization levels ($\lambda \in \{0, 0.01, 0.1, 0.5, 1, 5, 10, 100\}$) together with all 118 microchip records into Observable JS. Selecting any $\lambda$ re-evaluates the 28-term polynomial over a $45 \times 45$ grid live in the browser and scores a user-chosen test coordinate `(Test 1, Test 2)`.
+
+```{python}
+#| echo: false
+ojs_lams = [0.0, 0.01, 0.1, 0.5, 1.0, 5.0, 10.0, 100.0]
+ojs_models = []
+for l in ojs_lams:
+    row_m = sweep_df[sweep_df["lambda"] == l].iloc[0]
+    ojs_models.append({
+        "lam": l,
+        "label": f"λ = {l:g}",
+        "theta": fitted_thetas[l].tolist(),
+        "l2_norm": float(row_m["l2_norm"]),
+        "train_acc": float(row_m["train_acc"]),
+        "cv_acc": float(row_m["cv_acc"]),
+        "cv_auc": float(row_m["cv_auc"]),
+        "cv_logloss": float(row_m["cv_logloss"]),
+    })
+
+chip_check_df = pd.DataFrame({
+    "test1": X2_raw[:30, 0],
+    "test2": X2_raw[:30, 1],
+    "pred_py": sigmoid(X2_poly[:30] @ fitted_thetas[0.1]),
+})
+ojs_define(
+    chip_models=ojs_models,
+    chip_points=chip_df,
+    chip_checks=chip_check_df,
+)
+```
+
+```{ojs}
+//| code-summary: "Observable JS: degree-6 polynomial scoring and live contour grid"
+//| output: false
+chipPts = transpose(chip_points)
+chipCheckRows = transpose(chip_checks)
+
+function mapPoly6(x1, x2) {
+  const feats = [1];
+  for (let deg = 1; deg <= 6; deg++) {
+    for (let j = 0; j <= deg; j++) {
+      feats.push(Math.pow(x1, deg - j) * Math.pow(x2, j));
+    }
+  }
+  return feats;
+}
+
+function predictPoly(x1, x2, theta) {
+  const f = mapPoly6(x1, x2);
+  let z = 0;
+  for (let i = 0; i < theta.length; i++) z += f[i] * theta[i];
+  const p = z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z));
+  return {z, p};
+}
+
+activeModel = chip_models.find(m => m.label === chipInput.regime)
+customChip = predictPoly(chipInput.t1, chipInput.t2, activeModel.theta)
+
+chipGrid = {
+  const nx = 44, ny = 44;
+  const xMin = -1.0, xMax = 1.2, yMin = -0.9, yMax = 1.2;
+  const cells = [];
+  for (let iy = 0; iy < ny; iy++) {
+    const y = yMin + (yMax - yMin) * iy / (ny - 1);
+    for (let ix = 0; ix < nx; ix++) {
+      const x = xMin + (xMax - xMin) * ix / (nx - 1);
+      cells.push({x, y, p: predictPoly(x, y, activeModel.theta).p});
+    }
+  }
+  return cells;
+}
+
+chipVerify = {
+  const m01 = chip_models.find(m => m.lam === 0.1);
+  const errs = chipCheckRows.map(r => Math.abs(predictPoly(r.test1, r.test2, m01.theta).p - r.pred_py));
+  return {n: errs.length, max: d3.max(errs)};
+}
+```
+
+```{ojs}
+//| code-summary: "Observable JS: regularization and microchip coordinate inputs"
+viewof chipInput = Inputs.form({
+  regime: Inputs.select(chip_models.map(m => m.label), {label: "Regularization λ", value: "λ = 0.1"}),
+  t1: Inputs.range([-0.85, 1.10], {label: "Probe Test 1", step: 0.02, value: 0.10}),
+  t2: Inputs.range([-0.80, 1.15], {label: "Probe Test 2", step: 0.02, value: 0.25}),
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="card p-3 mb-3" aria-live="polite">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <div class="text-uppercase small fw-bold text-body-secondary">Probe P(QA Accepted | ${chipInput.t1.toFixed(2)}, ${chipInput.t2.toFixed(2)})</div>
+      <div class="display-6 fw-bold my-1">${(customChip.p * 100).toFixed(1)}%
+        <span class="badge text-bg-${customChip.p >= 0.5 ? "success" : "danger"} fs-6 ms-2">${customChip.p >= 0.5 ? "Accept" : "Reject"}</span>
+      </div>
+    </div>
+    <div class="col-md-7 small text-body-secondary">
+      <strong>Active model (${activeModel.label}):</strong>
+      Train Acc <strong>${(activeModel.train_acc * 100).toFixed(1)}%</strong> ·
+      5-Fold CV Acc <strong>${(activeModel.cv_acc * 100).toFixed(1)}%</strong> ·
+      CV ROC-AUC <strong>${activeModel.cv_auc.toFixed(3)}</strong> ·
+      CV Log-Loss <strong>${activeModel.cv_logloss.toFixed(3)}</strong> ·
+      ||θ₁:||₂ = <strong>${activeModel.l2_norm.toFixed(2)}</strong>
+    </div>
+  </div>
+</div>`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: Math.min(width, 720),
+  height: 440,
+  x: {label: "Microchip Test 1", domain: [-1.0, 1.2]},
+  y: {label: "Microchip Test 2", domain: [-0.9, 1.2]},
+  color: {type: "diverging", scheme: "RdYlGn", domain: [0, 1], legend: true, label: "P(QA Accepted)"},
+  marks: [
+    Plot.contour(chipGrid, {x: "x", y: "y", fill: "p", thresholds: 10, fillOpacity: 0.35, blur: 1}),
+    Plot.contour(chipGrid, {x: "x", y: "y", value: "p", thresholds: [0.5], stroke: "#1f77b4", strokeWidth: 2.5}),
+    Plot.dot(chipPts, {
+      x: "test1", y: "test2",
+      stroke: d => d.accepted === 1 ? "#1b7837" : "#d95f02",
+      fill: d => d.accepted === 1 ? "#1b7837" : "none",
+      symbol: d => d.accepted === 1 ? "plus" : "circle",
+      r: 4.5, strokeWidth: 1.8, tip: true,
+    }),
+    Plot.dot([{x: chipInput.t1, y: chipInput.t2}], {
+      x: "x", y: "y", r: 7, fill: "#1f77b4", stroke: "#ffffff", strokeWidth: 2,
+    }),
+  ],
+})
+```
+
+```{ojs}
+//| echo: false
+md`**In-browser faithfulness check:** Observable JS re-evaluated the 28-feature degree-6 polynomial at λ = 0.1 across ${chipVerify.n} microchips and matches Python's probabilities to within \`${chipVerify.max.toExponential(1)}\`.`
+```
+
+---
+
+## Methodological Synthesis & Takeaways
+
+::: {.callout-tip}
+## Key Theoretical & Empirical Lessons
+
+1. **Convexity & Second-Order Curvature:** Because the Bernoulli negative log-likelihood Hessian $\mathbf{H}(\boldsymbol{\theta}) = \frac{1}{m}\mathbf{X}^\top \mathbf{W} \mathbf{X}$ is positive semi-definite everywhere, quasi-Newton BFGS locates the unique global optimum in 26 iterations without feature rescaling or learning-rate heuristics, matching `scikit-learn` to $3.8 \times 10^{-5}$.
+2. **Separation Pathology & MAP Regularization:** Expanding a 2D problem into 28 polynomial features on $n = 118$ observations triggers Albert–Anderson quasi-separation at $\lambda = 0$ ($\|\hat{\boldsymbol{\theta}}_{1:}\|_2 > 7{,}800$, OOF Log-Loss $= 6.47$). An isotropic Gaussian prior on slope parameters ($\lambda > 0$) restores strict convexity and reduces out-of-fold log-loss by more than an order of magnitude (to $0.480$).
+3. **Validation-Driven Penalty Selection:** While $\lambda = 1.0$ is a common pedagogical default, stratified 5-fold cross-validation identifies $\lambda^* \in [0.1, 0.5]$ as superior on both proper scoring rules (Log-Loss $= 0.479$ vs. $0.530$) and rank discrimination (OOF ROC-AUC $= 0.851$ vs. $0.847$), beating a calibrated RBF-kernel SVM on log-loss and Brier score while remaining closed-form and lightweight enough to execute verbatim in the browser.
+:::
+
+---
+
+## References

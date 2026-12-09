@@ -1,0 +1,177 @@
+---
+title: "Density-Based Anomaly Detection & Probabilistic Matrix Factorization for Recommender Systems"
+description: "Multivariate Gaussian anomaly detection in log-density space (benchmarked against Robust MCD and Isolation Forest on 2D and 11D server telemetry) and regularized low-rank collaborative filtering on MovieLens 100k with held-out evaluation and interactive OJS explorers."
+date: "2025-02-02"
+image: anomaly_cofi.svg
+categories: [Python, Machine Learning, Anomaly Detection, Recommender Systems]
+bibliography: references.bib
+is_brief: true
+number-sections: false
+toc: true
+toc-depth: 2
+lightbox: true
+format:
+  html:
+    code-tools: false
+---
+
+::: {.brief-banner}
+<div>
+[Technical Brief]{.brief-badge} Structured synthesis of multivariate Gaussian log-density anomaly detection on 2D/11D server telemetry, regularized Probabilistic Matrix Factorization on MovieLens 100k, held-out generalization benchmarks, and closed-form ridge fold-in projection.
+</div>
+
+[Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
+:::
+
+::: {.brief-kpis role="region" aria-label="Headline study metrics"}
+::: {.brief-kpi}
+[0.615 → 0.750]{.bk-num}
+[11D anomaly validation F₁ via exact log-density thresholding (+13.5 pp; 117 → 7–8 flags)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[PR-AUC 0.809]{.bk-num}
+[11D Diagonal Gaussian MLE vs. 0.800 Robust MCD, 0.799 Full-Cov, 0.783 Isolation Forest]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[RMSE 0.9276]{.bk-num}
+[Held-out MovieLens 100k test RMSE (k = 5, λ = 10; −17.1% MSE vs. movie-mean baseline)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[1.44 × 10⁻¹²]{.bk-num}
+[Analytical vs. finite-difference PMF gradient error; exact k × k ridge fold-in in < 1 ms]{.bk-label}
+:::
+:::
+
+## 1. Research Scope & Questions
+
+Anomaly detection in operational telemetry and collaborative filtering in sparse user–item matrices share a common generative probabilistic backbone: Gaussian likelihood models regularized against high-dimensional variance [@bishop2006pattern]. In **Part I**, networked server measurements ($d = 2$ with $m = 307$ training servers and $d = 11$ with $m = 1{,}000$ training servers) are modelled via diagonal and full-covariance Gaussian maximum likelihood estimation in log-density space—exposing exact equivalence to squared Mahalanobis distance [@mahalanobis1936generalized]—and benchmarked against contamination-resistant **Minimum Covariance Determinant (MCD)** estimation [@rousseeuw1999fast] and **Isolation Forest** [@liu2008isolation; @pedregosa2011scikit] under imbalance-appropriate $F_1$ and Precision–Recall AUC criteria [@chandola2009anomaly; @saito2015precision].
+
+In **Part II**, sparse explicit ratings from **MovieLens 100k** ($1{,}682 \text{ movies} \times 943 \text{ users}$, $100{,}000$ observed ratings, $6.30\%$ density) [@harper2015movielens] are factorized via **Probabilistic Matrix Factorization (PMF)** [@mnih2007probabilistic; @koren2009matrix] with vectorized analytical gradients verified by central finite differences, `L-BFGS-B` quasi-Newton optimization [@nocedal2006numerical], a leakage-free 80/10/10 held-out sweep across latent rank $k$ and $L_2$ penalty $\lambda$, and closed-form ridge fold-in projection for zero-retraining inference. Four research questions structure the study:
+
+::: {.brief-rqs}
+::: {.brief-rq}
+[RQ1 · Mahalanobis Geometry in 2D Telemetry]{.rq-tag}
+
+How faithfully do diagonal and full-covariance Gaussian log-density ellipsoids separate rare server failures (`2.93%` prevalence) in 2D latency–throughput space relative to Robust MCD and Isolation Forest?
+:::
+
+::: {.brief-rq}
+[RQ2 · High-Dimensional Thresholding & Detector Ranking]{.rq-tag}
+
+Why do uniform linear probability-grid searches break down in 11D server telemetry, how much validation $F_1$ is recovered by exact log-density cut-points, and how do parametric models compare against Isolation Forest on PR-AUC?
+:::
+
+::: {.brief-rq}
+[RQ3 · Bias–Variance Control in Sparse Matrix Factorization]{.rq-tag}
+
+How severely does weakly regularized high-rank PMF overfit MovieLens 100k's heavy-tailed item sparsity, and what out-of-sample RMSE reduction does cross-validated $L_2$ shrinkage deliver on untouched test ratings?
+:::
+
+::: {.brief-rq}
+[RQ4 · Emergent Latent Geometry & Real-Time Fold-In]{.rq-tag}
+
+Do learned 10D PMF item embeddings recover coherent genre and audience structure without metadata, and can bi-convexity be exploited to score new users exactly in real time via a closed-form $k \times k$ ridge solve?
+:::
+:::
+
+---
+
+## 2. Empirical Findings, Visualisations & Literature Justification
+
+Click any figure below to inspect it full-screen.
+
+::: {.brief-finding}
+### Finding 1: Mahalanobis Ellipsoid Geometry & Detector Parity in 2D Telemetry (RQ1)
+
+In the 2D server telemetry dataset (`ex8data1`: $m = 307$ unlabeled training observations, zero missing values; Latency mean `14.112 ± 1.354 ms`, Throughput mean `14.998 ± 1.308 Mb/s`; $m_{\text{val}} = 307$ with **9 confirmed anomalies = 2.93% prevalence**), taking the logarithm of the multivariate Gaussian MLE density yields $\ln p(\mathbf{x}) = -\frac{d}{2}\ln(2\pi) - \frac{1}{2}\ln|\hat{\boldsymbol{\Sigma}}| - \frac{1}{2}D_M^2(\mathbf{x})$, proving that thresholding $\ln p(\mathbf{x}) < \tau$ is algebraically identical to flagging servers outside a critical Mahalanobis ellipsoid $D_M^2(\mathbf{x}) > c^2$ [@bishop2006pattern; @mahalanobis1936generalized]. Because empirical latency–throughput correlation is modest ($r = -0.1283$), full-covariance and axis-aligned diagonal models produce closely aligned decision contours.
+
+Evaluating all unique empirical cut-points on the validation set maximizes $F_1$ at $\tau = -10.479$ ($\varepsilon = 2.811 \times 10^{-5}$, corresponding to $D_M^2 > 16.16$ or $D_M > 4.02\sigma$), isolating **6 outlying training servers** (`1.95%`) and achieving validation **$F_1 = 0.8750$** (Precision **100.0%**, Recall **77.8%**, PR-AUC **0.7885**, ROC-AUC **0.8688**). Because low-dimensional failure modes are well-separated from the unimodal normal cluster, all five benchmarked detectors—Diagonal Gaussian (linear grid and exact log-space), Full-Covariance Gaussian, Robust MCD [@rousseeuw1999fast], and 200-tree Isolation Forest [@liu2008isolation; @pedregosa2011scikit]—tie at validation **$F_1 = 0.8750$** with virtually identical PR-AUC (**0.7878–0.7893**) and **4–6** training flags.
+
+::: {.bf-metrics}
+[2D Val F₁ (all 5 detectors): 0.8750 (P = 1.00, R = 0.778)]{}
+[Critical boundary: ln p < −10.48 (D_M > 4.02σ)]{}
+[2D PR-AUC range: 0.7878–0.7893]{}
+[Training flags: 4 (MCD) to 6 (Full-Cov / IsoForest)]{}
+:::
+
+![](brief_figures/anomaly_2d_contours.svg){fig-alt="2D server telemetry scatter plot of latency versus throughput overlaid with full-covariance Gaussian log-density contours, the dashed red critical Mahalanobis ellipsoid at ln p = -10.48, 301 normal servers, and 6 flagged anomalies."}
+:::
+
+::: {.brief-finding}
+### Finding 2: High-Dimensional Threshold Collapse & Parametric Lead in 11D Telemetry (RQ2)
+
+Scaling to the 11-feature server monitoring dataset (`ex8data2`: $m = 1{,}000$ unlabeled training servers, $m_{\text{val}} = 100$ with **10 anomalies = 10.0% prevalence**) exposes a severe numerical pitfall invisible in 2D. Because an 11-dimensional product density spans many orders of magnitude, normal validation servers concentrate in $\ln p(\mathbf{x}) \in [-46.50, -34.22]$ while true anomalies plunge to $\ln p(\mathbf{x}) = -58.08$ ($p \sim 10^{-26}$). Searching a uniform 1,000-step linear grid over raw probabilities $p(\mathbf{x})$ sets its first non-zero threshold at $\varepsilon = 1.377 \times 10^{-18}$ ($\ln\varepsilon = -41.126$), skipping across five orders of magnitude in the anomalous tail, cutting straight into the normal bulk, triggering **117 training flags (`11.7%`)**, and capping validation **$F_1$ at `0.6154`** (Precision `50.0%`, Recall `80.0%`).
+
+Switching to exact empirical cut-point optimization in log-density space eliminates this quantization artifact immediately, pinpointing the true tail boundary at $\tau = -47.678$ ($\varepsilon = 1.967 \times 10^{-21}$). Validation **$F_1$ rises from `0.6154` to `0.7500` (+13.5 pp)** with **100.0% Precision** and **60.0% Recall**, reducing training alerts from **117** down to a realistic **8 servers (`0.8%`)** for Diagonal MLE and **7 servers (`0.7%`)** for Full-Covariance MLE. Following Saito & Rehmsmeier's [@saito2015precision] recommendation to rank rare-event detectors via Precision–Recall curves rather than accuracy or ROC-AUC alone [@chandola2009anomaly], parametric Gaussian models consistently lead non-parametric Isolation Forest on unimodal telemetry: **Diagonal Gaussian (PR-AUC `0.8092`, ROC-AUC `0.9489`)**, **Robust MCD (`0.8001`, 8 flags)**, and **Full-Covariance Gaussian (`0.7991`, 7 flags)** all attain $F_1 = 0.7500$, outperforming 200-tree **Isolation Forest (PR-AUC `0.7831`, $F_1 = 0.7368$, 33 training flags)**.
+
+::: {.bf-metrics}
+[11D F₁ gain: 0.6154 → 0.7500 (+13.5 pp)]{}
+[11D training alerts: 117 → 7–8 servers (0.7–0.8%)]{}
+[Exact log-space cut-off: τ = −47.68 (ε = 1.97 × 10⁻²¹)]{}
+[11D PR-AUC: 0.809 Diag · 0.800 MCD · 0.799 Full · 0.783 IsoForest]{}
+:::
+
+![](brief_figures/anomaly_11d_diagnostics.svg){fig-alt="Two-panel 11D server telemetry diagnostic chart: panel A compares validation log-density histograms of 90 normal and 10 anomalous servers with vertical cut-off lines for the failed linear probability grid and the exact log-space threshold; panel B plots Precision-Recall curves for Diagonal Gaussian, Robust MCD, Full-Covariance Gaussian, and Isolation Forest."}
+:::
+
+::: {.brief-finding}
+### Finding 3: Gradient-Verified PMF & Regularization Control on Sparse MovieLens 100k (RQ3)
+
+The **MovieLens 100k** rating matrix ($1{,}682 \text{ movies} \times 943 \text{ users}$, $100{,}000$ observed ratings = **6.30% density**, global mean `3.530 ± 1.126` stars) exhibits stark long-tail popularity skew [@harper2015movielens]: whereas *Star Wars (1977)* accumulates **583** ratings, half of the catalogue receives **27 or fewer ratings**, and **141 films** are rated exactly once (users record a median of **65** ratings, range `20–737`). Formulating collaborative filtering as **Probabilistic Matrix Factorization (PMF)** with zero-mean spherical Gaussian priors on latent item and user matrices $\mathbf{X} \in \mathbb{R}^{n_m \times k}$ and $\boldsymbol{\Theta} \in \mathbb{R}^{n_u \times k}$ yields an $L_2$-regularized masked squared-error MAP objective [@mnih2007probabilistic; @koren2009matrix]. Before training, vectorized analytical cost and gradient routines were checked against central finite differences ($\epsilon = 10^{-4}$) on the $5 \times 4 \times 3$ reference subset ($J(\lambda=0) = 22.2246$, $J(\lambda=1.5) = 31.3441$), matching to **$1.44 \times 10^{-12}$** relative error.
+
+To prevent data leakage, ratings are partitioned randomly **80/10/10** (`80,000` train / `10,000` validation / `10,000` test), with item means $\mu_i$ estimated strictly from training entries before optimizing via `L-BFGS-B` [@nocedal2006numerical]. Sweeping $k \in \{5, 10, 20\} \times \lambda \in \{1, 5, 10, 20\}$ reveals textbook bias–variance failure under weak shrinkage: at $(k = 20, \lambda = 1)$, training RMSE collapses to **0.4812** while validation RMSE deteriorates to **1.1509**—a **0.670-star generalization gap** worse than predicting the constant global mean (`1.1202`). Increasing $L_2$ regularization to $\lambda = 10$ eliminates memorization, selecting **$k^* = 5, \lambda^* = 10$** (**Val RMSE `0.9271`**, with $k = 10, \lambda = 10$ virtually tied at `0.9306`). Evaluated once on the untouched 10,000-rating test split, selected PMF achieves **Test RMSE `0.9276`** (95% bootstrap CI `[0.9131, 0.9425]`, **Test MAE `0.7307`**), improving sharply over Global Mean (`1.1171`, CI `[1.1036, 1.1319]`) and Training Movie-Mean (`1.0186`, CI `[1.0046, 1.0331]`) baselines—a **17.1% reduction in mean squared error** beyond item averages alone.
+
+::: {.bf-metrics}
+[Gradient check error: 1.44 × 10⁻¹² (vs 10⁻⁹ gate)]{}
+[Overfit (k=20, λ=1): Train 0.4812 vs Val 1.1509]{}
+[Selected PMF (k=5, λ=10): Test RMSE 0.9276 (95% CI 0.9131–0.9425)]{}
+[MSE reduction vs movie-mean baseline: −17.1% (MAE 0.7307)]{}
+:::
+
+![](brief_figures/pmf_hyperparameter_sweep.svg){fig-alt="Two-panel MovieLens 100k PMF hyperparameter sweep across latent rank k in {5, 10, 20} and L2 penalty lambda in {1, 5, 10, 20}: panel A shows validation RMSE versus lambda against global-mean and movie-mean baselines, highlighting the optimum at k=5, lambda=10; panel B contrasts dotted training RMSE against solid validation RMSE to expose the 0.670-star overfitting gap at k=20, lambda=1."}
+:::
+
+::: {.brief-finding}
+### Finding 4: Emergent Latent Movie Geometry & Closed-Form Ridge Fold-In (RQ4)
+
+Refitting regularized PMF ($k = 10, \lambda = 10$) on the complete 100,000-rating matrix extracts dense 10-dimensional film representations without access to genre tags, directors, or release years. Projecting the 150 most-rated MovieLens films (`mean ratings 2.81★–4.47★`) into two dimensions via PCA reveals interpretable taste axes: crowd-pleasing epics, family animation, and prestige dramas (*Titanic*, *Toy Story*, *The Shawshank Redemption*, *Star Wars*) occupy a coherent upper-left manifold separated cleanly from darker auteur crime and sci-fi horror (*Pulp Fiction*, *Alien*) along the first two principal axes [@koren2009matrix].
+
+Because the PMF objective is **bi-convex**, freezing the learned item embeddings $\mathbf{X}$ turns inference for a brand-new user with observed ratings $\mathbf{y}_{\Omega_u}$ on subset $\Omega_u$ into a strictly convex $k \times k$ ridge regression, $\hat{\boldsymbol{\theta}}^{\text{new}} = (\mathbf{X}_{\Omega_u}^\top \mathbf{X}_{\Omega_u} + \lambda \mathbf{I}_k)^{-1}\mathbf{X}_{\Omega_u}^\top(\mathbf{y}_{\Omega_u} - \boldsymbol{\mu}_{\Omega_u})$ [@mnih2007probabilistic; @koren2009matrix]. Solving this $10 \times 10$ positive-definite system takes under a millisecond with zero global retraining: for a concrete 11-film action/sci-fi/prestige profile, fold-in ranks *Star Wars (1977)* (`4.62★` predicted vs. `4.36★` mean), *The Wrong Trousers (1993)* (`4.50★`), *Schindler's List (1993)* (`4.49★`), *Raiders of the Lost Ark (1981)* (`4.48★`), and *The Empire Strikes Back (1980)* (`4.44★`) at the top of unseen films with $\ge 50$ ratings. Exporting the top-150 embeddings (`~30 KB`) enables exact, zero-backend personalization directly in Observable JS (matching NumPy's `np.linalg.solve` up to 6-digit JSON export rounding) alongside the interactive 2D Gaussian log-density probe in the full technical study.
+
+::: {.bf-metrics}
+[Production embeddings: 1,682 × 10 (k = 10, λ = 10)]{}
+[Fold-in complexity: exact 10 × 10 SPD solve (< 1 ms)]{}
+[Top fold-in match: Star Wars 4.62★ (vs 4.36★ mean)]{}
+[Client-side OJS export: top 150 films (~30 KB)]{}
+:::
+
+![](brief_figures/pmf_latent_movie_map.svg){fig-alt="2D PCA scatter plot of 10-dimensional PMF movie embeddings for the top 150 most-rated MovieLens 100k films, sized by square root of rating count, colored on a Viridis scale by mean star rating, with callout annotations for Star Wars, Toy Story, The Shawshank Redemption, Titanic, Alien, and Pulp Fiction."}
+:::
+
+---
+
+## 3. Practical Implications & Methodological Caveats
+
+- **Operate strictly in log-density space for high-dimensional parametric monitoring:** Even at moderate dimensionality ($d = 11$), raw probability densities span more than ten orders of magnitude (`10⁻¹⁶` to `10⁻²⁶`), causing linear probability grids to misclassify over 10% of healthy hosts. Evaluating exact empirical cut-points over $\ln p(\mathbf{x})$ (or squared Mahalanobis distance $D_M^2$) is numerically stable, scale-invariant, and directly auditable via Precision–Recall curves [@mahalanobis1936generalized; @saito2015precision].
+- **Match covariance complexity to sample size and contamination:** When telemetry is approximately unimodal and Gaussian, Diagonal MLE and Robust MCD match or exceed Full-Covariance MLE and Isolation Forest while minimizing parameter variance and shielding $\hat{\boldsymbol{\mu}}, \hat{\boldsymbol{\Sigma}}$ from unlabeled training outliers [@rousseeuw1999fast]. However, multi-modal operating regimes (e.g., diurnal traffic shifts or heterogeneous hardware tiers) violate single-Gaussian assumptions and warrant Gaussian mixtures or tree-based isolation [@chandola2009anomaly; @liu2008isolation].
+- **Small-sample validation variance in anomaly thresholding:** Both server telemetry validation sets contain very few positive anomalies (`9` in 2D; `10` in 11D), so single-threshold $F_1$ estimates carry discrete step uncertainty (`±1` TP shifts Recall by `10–11 pp`); operational deployments should monitor alert-rate stability alongside periodic re-calibration as workload distributions drift.
+- **Recommender evaluation & cold-start boundaries:** The 80/10/10 split partitions ratings uniformly at random and evaluates explicit star-rating RMSE rather than chronological next-item ranking or implicit-feedback exposure bias [@koren2009matrix; @harper2015movielens]. Moreover, closed-form ridge fold-in resolves *user* cold-start in constant $O(k^3)$ time once a user supplies a handful of ratings, but cannot score brand-new *items* lacking collaborative history without hybrid content features or explicit user/item bias terms.
+
+---
+
+::: {.brief-cta}
+### Explore the Full Technical Study
+
+Read the complete technical report including full mathematical derivations, data-completeness and benchmark tables, interactive Observable JS explorers (2D Mahalanobis telemetry probe, real-time 10D ridge movie recommender, and latent cosine-neighbor browser), and reproducible Python code.
+
+::: {.brief-cta-actions}
+[Open Full Technical Study →](index.html){.btn .btn-primary}
+[View Page Source (.qmd)](https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/anomaly_recommender/index.qmd){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+[Project Directory](https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/anomaly_recommender){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+:::
+:::
+
+## References

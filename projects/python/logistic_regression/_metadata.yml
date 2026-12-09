@@ -1,0 +1,22 @@
+# Per-page metadata for this project (kept out of index.qmd so its
+# _freeze/ hash is unaffected). Read by assets/filters/summary-card.lua.
+brief: brief.html
+date-modified: 2026-12-08
+keywords: ["logistic regression", "maximum likelihood", "MAP regularization", "BFGS optimization", "polynomial features", "cross-validation", "classification"]
+code-links:
+  - text: Page source (.qmd)
+    icon: github
+    href: https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/logistic_regression/index.qmd
+summary:
+  problem: "How do convex optimization, polynomial basis expansion and L2 MAP regularization govern linear and non-linear binary classification?"
+  data: "University admissions exam scores (n = 100) and microchip QA fabrication tests (n = 118), complete binary classification benchmarks."
+  methods: "Bernoulli MLE & MAP logistic regression from scratch in NumPy/SciPy → quasi-Newton BFGS → degree-6 polynomial mapping (28 features) → 5-fold stratified CV regularization sweep → RBF-SVM benchmark → Observable JS live explorers."
+  result: 'BFGS converges in 26 iterations (89.0% OOF accuracy, ROC-AUC 0.961 on admissions); on Microchip QA, L2 regularization eliminates Albert–Anderson parameter explosion (||θ||₂: 7,809 → 9.98), lifting pooled 5-fold OOF ROC-AUC from 0.435 (linear) and 0.699 (unregularized) to 0.851 and cutting log-loss from 6.47 to 0.480.'
+  stack: ["Python", "NumPy", "SciPy", "scikit-learn", "Plotly", "Observable JS"]
+# Short label for the home-page skills network.
+short_title: "Logistic Regression"
+
+# Study area for the home-page map (scripts/build_projects_json.py).
+study_area:
+  label: "Admissions & QA benchmarks (non-spatial)"
+  scope: non-spatial

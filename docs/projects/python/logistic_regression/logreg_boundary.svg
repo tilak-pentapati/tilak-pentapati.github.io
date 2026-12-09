@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 650" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="48%" r="62%">
+      <stop offset="0%" stop-color="#0c1c2c" />
+      <stop offset="60%" stop-color="#050b14" />
+      <stop offset="100%" stop-color="#020408" />
+    </radialGradient>
+    <linearGradient id="boundaryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe" />
+      <stop offset="50%" stop-color="#2ecc71" />
+      <stop offset="100%" stop-color="#4facfe" />
+    </linearGradient>
+    <linearGradient id="sigmoidGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff6b6b" stop-opacity="0.7" />
+      <stop offset="50%" stop-color="#00f2fe" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#2ecc71" stop-opacity="0.95" />
+    </linearGradient>
+    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    .tag { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 3px; fill: #00f2fe; }
+    .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 1.8px; fill: #cbd5e1; }
+  </style>
+
+  <rect width="1000" height="650" fill="url(#bgGlow)" />
+
+  <!-- Subtle Grid -->
+  <g opacity="0.11" stroke="#3a7bd5" stroke-width="1">
+    <path d="M 80 120 L 920 120 M 80 220 L 920 220 M 80 320 L 920 320 M 80 420 L 920 420 M 80 520 L 920 520" />
+    <path d="M 160 70 L 160 580 M 320 70 L 320 580 M 480 70 L 480 580 M 640 70 L 640 580 M 800 70 L 800 580" />
+  </g>
+
+  <!-- Subtle Sigmoid Curve Background Motif -->
+  <path d="M 90 540 C 310 538, 410 530, 500 325 C 590 120, 690 112, 910 110"
+        fill="none" stroke="url(#sigmoidGrad)" stroke-width="2.2" stroke-dasharray="6,6" opacity="0.45" />
+
+  <!-- Regularized Non-Linear Decision Boundary Contours -->
+  <g transform="translate(500, 325)">
+    <path d="M -255 -35 C -245 -185, -75 -245, 70 -210 C 215 -175, 280 -45, 225 95 C 170 230, -35 245, -165 165 C -235 120, -265 45, -255 -35 Z"
+          fill="none" stroke="#00f2fe" stroke-width="1.2" stroke-dasharray="4,7" opacity="0.32" />
+    <path d="M -195 -25 C -185 -140, -55 -185, 55 -158 C 165 -130, 212 -32, 170 72 C 128 176, -28 186, -125 125 C -180 90, -202 35, -195 -25 Z"
+          fill="#2ecc71" fill-opacity="0.08" stroke="url(#boundaryGrad)" stroke-width="3.5" filter="url(#glow)" />
+    <path d="M -125 -15 C -118 -88, -35 -118, 35 -100 C 105 -82, 136 -20, 108 46 C 80 112, -18 118, -80 80 C -115 58, -130 22, -125 -15 Z"
+          fill="#00f2fe" fill-opacity="0.06" stroke="#2ecc71" stroke-width="1.4" opacity="0.55" />
+  </g>
+
+  <!-- Positive Class (+ Accepted) Inside Boundary -->
+  <g stroke="#2ecc71" stroke-width="3" stroke-linecap="round" filter="url(#glow)">
+    <path d="M 420 265 h 16 M 428 257 v 16" />
+    <path d="M 485 235 h 16 M 493 227 v 16" />
+    <path d="M 555 260 h 16 M 563 252 v 16" />
+    <path d="M 605 315 h 16 M 613 307 v 16" />
+    <path d="M 525 335 h 16 M 533 327 v 16" />
+    <path d="M 455 340 h 16 M 463 332 v 16" />
+    <path d="M 390 315 h 16 M 398 307 v 16" />
+    <path d="M 470 405 h 16 M 478 397 v 16" />
+    <path d="M 560 400 h 16 M 568 392 v 16" />
+    <path d="M 510 290 h 16 M 518 282 v 16" />
+    <path d="M 415 390 h 16 M 423 382 v 16" />
+    <path d="M 620 370 h 16 M 628 362 v 16" />
+  </g>
+
+  <!-- Negative Class (o Rejected) Outside Boundary -->
+  <g fill="none" stroke="#ff6b6b" stroke-width="2.8" opacity="0.92">
+    <circle cx="245" cy="240" r="8" />
+    <circle cx="285" cy="175" r="8" />
+    <circle cx="370" cy="120" r="8" />
+    <circle cx="515" cy="105" r="8" />
+    <circle cx="655" cy="145" r="8" />
+    <circle cx="745" cy="230" r="8" />
+    <circle cx="775" cy="355" r="8" />
+    <circle cx="725" cy="465" r="8" />
+    <circle cx="615" cy="535" r="8" />
+    <circle cx="465" cy="545" r="8" />
+    <circle cx="325" cy="500" r="8" />
+    <circle cx="235" cy="405" r="8" />
+    <circle cx="215" cy="315" r="8" />
+    <circle cx="790" cy="285" r="8" />
+  </g>
+
+  <!-- Labels -->
+  <text x="64" y="68" class="tag">MLE · MAP L2 REGULARIZATION · BFGS</text>
+  <text x="64" y="598" class="lbl">LOGISTIC REGRESSION &amp; POLYNOMIAL DECISION GEOMETRY</text>
+</svg>

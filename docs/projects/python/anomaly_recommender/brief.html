@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jay Tilak Pentapati">
+<meta name="dcterms.date" content="2025-02-02">
+<meta name="keywords" content="anomaly detection, multivariate Gaussian, Mahalanobis distance, Isolation Forest, collaborative filtering, probabilistic matrix factorization, MovieLens, recommender systems">
+<meta name="description" content="Multivariate Gaussian anomaly detection in log-density space (benchmarked against Robust MCD and Isolation Forest on 2D and 11D server telemetry) and regularized low-rank collaborative filtering on MovieLens 100k with held-out evaluation and interactive OJS explorers.">
+
+<title>Density-Based Anomaly Detection &amp; Probabilistic Matrix Factorization for Recommender Systems – Jay Tilak Pentapati</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../favicon-iso.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-168a0324ff7a238321a97431c880757d.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-2f192b1991e6e06de5656c89bd38c6e9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-d94525a4f2ceb04a959562e72925793e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-2f192b1991e6e06de5656c89bd38c6e9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Density-Based Anomaly Detection &amp; Probabilistic Matrix Factorization for Recommender Systems – Jay Tilak Pentapati">
+<meta property="og:description" content="Multivariate Gaussian anomaly detection in log-density space (benchmarked against Robust MCD and Isolation Forest on 2D and 11D server telemetry) and regularized low-rank collaborative filtering on MovieLens 100k with held-out evaluation and interactive OJS explorers.">
+<meta property="og:image" content="https://tilak-pentapati.github.io/projects/python/anomaly_recommender/anomaly_cofi.svg">
+<meta property="og:site_name" content="Jay Tilak Pentapati">
+<meta name="twitter:title" content="Density-Based Anomaly Detection &amp; Probabilistic Matrix Factorization for Recommender Systems – Jay Tilak Pentapati">
+<meta name="twitter:description" content="Multivariate Gaussian anomaly detection in log-density space (benchmarked against Robust MCD and Isolation Forest on 2D and 11D server telemetry) and regularized low-rank collaborative filtering on MovieLens 100k with held-out evaluation and interactive OJS explorers.">
+<meta name="twitter:image" content="https://tilak-pentapati.github.io/projects/python/anomaly_recommender/anomaly_cofi.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://tilak-pentapati.github.io/projects/python/anomaly_recommender/brief.html">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../../assets/logo/iso-mark-light.svg" alt="Isometric circle logo" class="navbar-logo light-content">
+    <img src="../../../assets/logo/iso-mark-dark.svg" alt="Isometric circle logo" class="navbar-logo dark-content">
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#research-scope-questions" id="toc-research-scope-questions" class="nav-link active" data-scroll-target="#research-scope-questions">1. Research Scope &amp; Questions</a></li>
+  <li><a href="#empirical-findings-visualisations-literature-justification" id="toc-empirical-findings-visualisations-literature-justification" class="nav-link" data-scroll-target="#empirical-findings-visualisations-literature-justification">2. Empirical Findings, Visualisations &amp; Literature Justification</a></li>
+  <li><a href="#practical-implications-methodological-caveats" id="toc-practical-implications-methodological-caveats" class="nav-link" data-scroll-target="#practical-implications-methodological-caveats">3. Practical Implications &amp; Methodological Caveats</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/anomaly_recommender/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-code-links"><h2>Code Links</h2><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/anomaly_recommender/index.qmd"><i class="bi bi-github"></i>Page source (.qmd)</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<script>
+// Full Technical Study pages (projects/<python|r>/<slug>/index.html) are
+// strictly Light-mode only. Enforce Light mode immediately before content
+// paints without modifying the reader's saved Dark preference in localStorage.
+(function () {
+  var isFullTechPath = /\/projects\/(?:python|r)\/[^/]+\/(?:index\.html)?$/i.test(window.location.pathname);
+  if (!isFullTechPath) return;
+
+  var enforceLightMode = function () {
+    document.querySelectorAll("link.quarto-color-scheme.quarto-color-alternate").forEach(function (el) {
+      el.rel = "disabled-stylesheet";
+      el.disabled = true;
+    });
+    document.querySelectorAll("link.quarto-color-scheme:not(.quarto-color-alternate)").forEach(function (el) {
+      if (el.rel !== "stylesheet") el.rel = "stylesheet";
+      el.disabled = false;
+    });
+    if (document.body) {
+      document.body.classList.remove("quarto-dark");
+      document.body.classList.add("quarto-light");
+    }
+  };
+
+  window.__forceLightOnlyTechPage = enforceLightMode;
+  enforceLightMode();
+  window.quartoToggleColorScheme = function () {};
+})();
+</script>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Density-Based Anomaly Detection &amp; Probabilistic Matrix Factorization for Recommender Systems</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">Python</div>
+    <div class="quarto-category">Machine Learning</div>
+    <div class="quarto-category">Anomaly Detection</div>
+    <div class="quarto-category">Recommender Systems</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Multivariate Gaussian anomaly detection in log-density space (benchmarked against Robust MCD and Isolation Forest on 2D and 11D server telemetry) and regularized low-rank collaborative filtering on MovieLens 100k with held-out evaluation and interactive OJS explorers.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p><a href="https://tilak-pentapati.github.io">Jay Tilak Pentapati</a> </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">February 2, 2025</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">December 8, 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+<div>
+  <div class="keywords">
+    <div class="block-title">Keywords</div>
+    <p>anomaly detection, multivariate Gaussian, Mahalanobis distance, Isolation Forest, collaborative filtering, probabilistic matrix factorization, MovieLens, recommender systems</p>
+  </div>
+</div>
+
+</header>
+
+
+<div class="brief-banner">
+<div>
+<p><span class="brief-badge">Technical Brief</span> Structured synthesis of multivariate Gaussian log-density anomaly detection on 2D/11D server telemetry, regularized Probabilistic Matrix Factorization on MovieLens 100k, held-out generalization benchmarks, and closed-form ridge fold-in projection.</p>
+</div>
+<p><a href="index.html" class="btn btn-primary btn-sm">Read Full Technical Study →</a></p>
+</div>
+<div class="brief-kpis" role="region" aria-label="Headline study metrics">
+<div class="brief-kpi">
+<p><span class="bk-num">0.615 → 0.750</span> <span class="bk-label">11D anomaly validation F₁ via exact log-density thresholding (+13.5 pp; 117 → 7–8 flags)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">PR-AUC 0.809</span> <span class="bk-label">11D Diagonal Gaussian MLE vs.&nbsp;0.800 Robust MCD, 0.799 Full-Cov, 0.783 Isolation Forest</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">RMSE 0.9276</span> <span class="bk-label">Held-out MovieLens 100k test RMSE (k = 5, λ = 10; −17.1% MSE vs.&nbsp;movie-mean baseline)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">1.44 × 10⁻¹²</span> <span class="bk-label">Analytical vs.&nbsp;finite-difference PMF gradient error; exact k × k ridge fold-in in &lt; 1 ms</span></p>
+</div>
+</div>
+<section id="research-scope-questions" class="level2">
+<h2 class="anchored" data-anchor-id="research-scope-questions">1. Research Scope &amp; Questions</h2>
+<p>Anomaly detection in operational telemetry and collaborative filtering in sparse user–item matrices share a common generative probabilistic backbone: Gaussian likelihood models regularized against high-dimensional variance <span class="citation" data-cites="bishop2006pattern"><a href="#ref-bishop2006pattern" role="doc-biblioref">[1]</a></span>. In <strong>Part I</strong>, networked server measurements (<span class="math inline">d = 2</span> with <span class="math inline">m = 307</span> training servers and <span class="math inline">d = 11</span> with <span class="math inline">m = 1{,}000</span> training servers) are modelled via diagonal and full-covariance Gaussian maximum likelihood estimation in log-density space—exposing exact equivalence to squared Mahalanobis distance <span class="citation" data-cites="mahalanobis1936generalized"><a href="#ref-mahalanobis1936generalized" role="doc-biblioref">[2]</a></span>—and benchmarked against contamination-resistant <strong>Minimum Covariance Determinant (MCD)</strong> estimation <span class="citation" data-cites="rousseeuw1999fast"><a href="#ref-rousseeuw1999fast" role="doc-biblioref">[3]</a></span> and <strong>Isolation Forest</strong> <span class="citation" data-cites="liu2008isolation pedregosa2011scikit"><a href="#ref-liu2008isolation" role="doc-biblioref">[4]</a>, <a href="#ref-pedregosa2011scikit" role="doc-biblioref">[5]</a></span> under imbalance-appropriate <span class="math inline">F_1</span> and Precision–Recall AUC criteria <span class="citation" data-cites="chandola2009anomaly saito2015precision"><a href="#ref-chandola2009anomaly" role="doc-biblioref">[6]</a>, <a href="#ref-saito2015precision" role="doc-biblioref">[7]</a></span>.</p>
+<p>In <strong>Part II</strong>, sparse explicit ratings from <strong>MovieLens 100k</strong> (<span class="math inline">1{,}682 \text{ movies} \times 943 \text{ users}</span>, <span class="math inline">100{,}000</span> observed ratings, <span class="math inline">6.30\%</span> density) <span class="citation" data-cites="harper2015movielens"><a href="#ref-harper2015movielens" role="doc-biblioref">[8]</a></span> are factorized via <strong>Probabilistic Matrix Factorization (PMF)</strong> <span class="citation" data-cites="mnih2007probabilistic koren2009matrix"><a href="#ref-mnih2007probabilistic" role="doc-biblioref">[9]</a>, <a href="#ref-koren2009matrix" role="doc-biblioref">[10]</a></span> with vectorized analytical gradients verified by central finite differences, <code>L-BFGS-B</code> quasi-Newton optimization <span class="citation" data-cites="nocedal2006numerical"><a href="#ref-nocedal2006numerical" role="doc-biblioref">[11]</a></span>, a leakage-free 80/10/10 held-out sweep across latent rank <span class="math inline">k</span> and <span class="math inline">L_2</span> penalty <span class="math inline">\lambda</span>, and closed-form ridge fold-in projection for zero-retraining inference. Four research questions structure the study:</p>
+<div class="brief-rqs">
+<div class="brief-rq">
+<p><span class="rq-tag">RQ1 · Mahalanobis Geometry in 2D Telemetry</span></p>
+<p>How faithfully do diagonal and full-covariance Gaussian log-density ellipsoids separate rare server failures (<code>2.93%</code> prevalence) in 2D latency–throughput space relative to Robust MCD and Isolation Forest?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ2 · High-Dimensional Thresholding &amp; Detector Ranking</span></p>
+<p>Why do uniform linear probability-grid searches break down in 11D server telemetry, how much validation <span class="math inline">F_1</span> is recovered by exact log-density cut-points, and how do parametric models compare against Isolation Forest on PR-AUC?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ3 · Bias–Variance Control in Sparse Matrix Factorization</span></p>
+<p>How severely does weakly regularized high-rank PMF overfit MovieLens 100k’s heavy-tailed item sparsity, and what out-of-sample RMSE reduction does cross-validated <span class="math inline">L_2</span> shrinkage deliver on untouched test ratings?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ4 · Emergent Latent Geometry &amp; Real-Time Fold-In</span></p>
+<p>Do learned 10D PMF item embeddings recover coherent genre and audience structure without metadata, and can bi-convexity be exploited to score new users exactly in real time via a closed-form <span class="math inline">k \times k</span> ridge solve?</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="empirical-findings-visualisations-literature-justification" class="level2">
+<h2 class="anchored" data-anchor-id="empirical-findings-visualisations-literature-justification">2. Empirical Findings, Visualisations &amp; Literature Justification</h2>
+<p>Click any figure below to inspect it full-screen.</p>
+<section id="finding-1-mahalanobis-ellipsoid-geometry-detector-parity-in-2d-telemetry-rq1" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-1-mahalanobis-ellipsoid-geometry-detector-parity-in-2d-telemetry-rq1">Finding 1: Mahalanobis Ellipsoid Geometry &amp; Detector Parity in 2D Telemetry (RQ1)</h3>
+<p>In the 2D server telemetry dataset (<code>ex8data1</code>: <span class="math inline">m = 307</span> unlabeled training observations, zero missing values; Latency mean <code>14.112 ± 1.354 ms</code>, Throughput mean <code>14.998 ± 1.308 Mb/s</code>; <span class="math inline">m_{\text{val}} = 307</span> with <strong>9 confirmed anomalies = 2.93% prevalence</strong>), taking the logarithm of the multivariate Gaussian MLE density yields <span class="math inline">\ln p(\mathbf{x}) = -\frac{d}{2}\ln(2\pi) - \frac{1}{2}\ln|\hat{\boldsymbol{\Sigma}}| - \frac{1}{2}D_M^2(\mathbf{x})</span>, proving that thresholding <span class="math inline">\ln p(\mathbf{x}) &lt; \tau</span> is algebraically identical to flagging servers outside a critical Mahalanobis ellipsoid <span class="math inline">D_M^2(\mathbf{x}) &gt; c^2</span> <span class="citation" data-cites="bishop2006pattern mahalanobis1936generalized"><a href="#ref-bishop2006pattern" role="doc-biblioref">[1]</a>, <a href="#ref-mahalanobis1936generalized" role="doc-biblioref">[2]</a></span>. Because empirical latency–throughput correlation is modest (<span class="math inline">r = -0.1283</span>), full-covariance and axis-aligned diagonal models produce closely aligned decision contours.</p>
+<p>Evaluating all unique empirical cut-points on the validation set maximizes <span class="math inline">F_1</span> at <span class="math inline">\tau = -10.479</span> (<span class="math inline">\varepsilon = 2.811 \times 10^{-5}</span>, corresponding to <span class="math inline">D_M^2 &gt; 16.16</span> or <span class="math inline">D_M &gt; 4.02\sigma</span>), isolating <strong>6 outlying training servers</strong> (<code>1.95%</code>) and achieving validation <strong><span class="math inline">F_1 = 0.8750</span></strong> (Precision <strong>100.0%</strong>, Recall <strong>77.8%</strong>, PR-AUC <strong>0.7885</strong>, ROC-AUC <strong>0.8688</strong>). Because low-dimensional failure modes are well-separated from the unimodal normal cluster, all five benchmarked detectors—Diagonal Gaussian (linear grid and exact log-space), Full-Covariance Gaussian, Robust MCD <span class="citation" data-cites="rousseeuw1999fast"><a href="#ref-rousseeuw1999fast" role="doc-biblioref">[3]</a></span>, and 200-tree Isolation Forest <span class="citation" data-cites="liu2008isolation pedregosa2011scikit"><a href="#ref-liu2008isolation" role="doc-biblioref">[4]</a>, <a href="#ref-pedregosa2011scikit" role="doc-biblioref">[5]</a></span>—tie at validation <strong><span class="math inline">F_1 = 0.8750</span></strong> with virtually identical PR-AUC (<strong>0.7878–0.7893</strong>) and <strong>4–6</strong> training flags.</p>
+<div class="bf-metrics">
+<p><span>2D Val F₁ (all 5 detectors): 0.8750 (P = 1.00, R = 0.778)</span> <span>Critical boundary: ln p &lt; −10.48 (D_M &gt; 4.02σ)</span> <span>2D PR-AUC range: 0.7878–0.7893</span> <span>Training flags: 4 (MCD) to 6 (Full-Cov / IsoForest)</span></p>
+</div>
+<p><a href="brief_figures/anomaly_2d_contours.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="brief_figures/anomaly_2d_contours.svg" class="img-fluid" alt="2D server telemetry scatter plot of latency versus throughput overlaid with full-covariance Gaussian log-density contours, the dashed red critical Mahalanobis ellipsoid at ln p = -10.48, 301 normal servers, and 6 flagged anomalies."></a></p>
+</section>
+<section id="finding-2-high-dimensional-threshold-collapse-parametric-lead-in-11d-telemetry-rq2" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-2-high-dimensional-threshold-collapse-parametric-lead-in-11d-telemetry-rq2">Finding 2: High-Dimensional Threshold Collapse &amp; Parametric Lead in 11D Telemetry (RQ2)</h3>
+<p>Scaling to the 11-feature server monitoring dataset (<code>ex8data2</code>: <span class="math inline">m = 1{,}000</span> unlabeled training servers, <span class="math inline">m_{\text{val}} = 100</span> with <strong>10 anomalies = 10.0% prevalence</strong>) exposes a severe numerical pitfall invisible in 2D. Because an 11-dimensional product density spans many orders of magnitude, normal validation servers concentrate in <span class="math inline">\ln p(\mathbf{x}) \in [-46.50, -34.22]</span> while true anomalies plunge to <span class="math inline">\ln p(\mathbf{x}) = -58.08</span> (<span class="math inline">p \sim 10^{-26}</span>). Searching a uniform 1,000-step linear grid over raw probabilities <span class="math inline">p(\mathbf{x})</span> sets its first non-zero threshold at <span class="math inline">\varepsilon = 1.377 \times 10^{-18}</span> (<span class="math inline">\ln\varepsilon = -41.126</span>), skipping across five orders of magnitude in the anomalous tail, cutting straight into the normal bulk, triggering <strong>117 training flags (<code>11.7%</code>)</strong>, and capping validation <strong><span class="math inline">F_1</span> at <code>0.6154</code></strong> (Precision <code>50.0%</code>, Recall <code>80.0%</code>).</p>
+<p>Switching to exact empirical cut-point optimization in log-density space eliminates this quantization artifact immediately, pinpointing the true tail boundary at <span class="math inline">\tau = -47.678</span> (<span class="math inline">\varepsilon = 1.967 \times 10^{-21}</span>). Validation <strong><span class="math inline">F_1</span> rises from <code>0.6154</code> to <code>0.7500</code> (+13.5 pp)</strong> with <strong>100.0% Precision</strong> and <strong>60.0% Recall</strong>, reducing training alerts from <strong>117</strong> down to a realistic <strong>8 servers (<code>0.8%</code>)</strong> for Diagonal MLE and <strong>7 servers (<code>0.7%</code>)</strong> for Full-Covariance MLE. Following Saito &amp; Rehmsmeier’s <span class="citation" data-cites="saito2015precision"><a href="#ref-saito2015precision" role="doc-biblioref">[7]</a></span> recommendation to rank rare-event detectors via Precision–Recall curves rather than accuracy or ROC-AUC alone <span class="citation" data-cites="chandola2009anomaly"><a href="#ref-chandola2009anomaly" role="doc-biblioref">[6]</a></span>, parametric Gaussian models consistently lead non-parametric Isolation Forest on unimodal telemetry: <strong>Diagonal Gaussian (PR-AUC <code>0.8092</code>, ROC-AUC <code>0.9489</code>)</strong>, <strong>Robust MCD (<code>0.8001</code>, 8 flags)</strong>, and <strong>Full-Covariance Gaussian (<code>0.7991</code>, 7 flags)</strong> all attain <span class="math inline">F_1 = 0.7500</span>, outperforming 200-tree <strong>Isolation Forest (PR-AUC <code>0.7831</code>, <span class="math inline">F_1 = 0.7368</span>, 33 training flags)</strong>.</p>
+<div class="bf-metrics">
+<p><span>11D F₁ gain: 0.6154 → 0.7500 (+13.5 pp)</span> <span>11D training alerts: 117 → 7–8 servers (0.7–0.8%)</span> <span>Exact log-space cut-off: τ = −47.68 (ε = 1.97 × 10⁻²¹)</span> <span>11D PR-AUC: 0.809 Diag · 0.800 MCD · 0.799 Full · 0.783 IsoForest</span></p>
+</div>
+<p><a href="brief_figures/anomaly_11d_diagnostics.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="brief_figures/anomaly_11d_diagnostics.svg" class="img-fluid" alt="Two-panel 11D server telemetry diagnostic chart: panel A compares validation log-density histograms of 90 normal and 10 anomalous servers with vertical cut-off lines for the failed linear probability grid and the exact log-space threshold; panel B plots Precision-Recall curves for Diagonal Gaussian, Robust MCD, Full-Covariance Gaussian, and Isolation Forest."></a></p>
+</section>
+<section id="finding-3-gradient-verified-pmf-regularization-control-on-sparse-movielens-100k-rq3" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-3-gradient-verified-pmf-regularization-control-on-sparse-movielens-100k-rq3">Finding 3: Gradient-Verified PMF &amp; Regularization Control on Sparse MovieLens 100k (RQ3)</h3>
+<p>The <strong>MovieLens 100k</strong> rating matrix (<span class="math inline">1{,}682 \text{ movies} \times 943 \text{ users}</span>, <span class="math inline">100{,}000</span> observed ratings = <strong>6.30% density</strong>, global mean <code>3.530 ± 1.126</code> stars) exhibits stark long-tail popularity skew <span class="citation" data-cites="harper2015movielens"><a href="#ref-harper2015movielens" role="doc-biblioref">[8]</a></span>: whereas <em>Star Wars (1977)</em> accumulates <strong>583</strong> ratings, half of the catalogue receives <strong>27 or fewer ratings</strong>, and <strong>141 films</strong> are rated exactly once (users record a median of <strong>65</strong> ratings, range <code>20–737</code>). Formulating collaborative filtering as <strong>Probabilistic Matrix Factorization (PMF)</strong> with zero-mean spherical Gaussian priors on latent item and user matrices <span class="math inline">\mathbf{X} \in \mathbb{R}^{n_m \times k}</span> and <span class="math inline">\boldsymbol{\Theta} \in \mathbb{R}^{n_u \times k}</span> yields an <span class="math inline">L_2</span>-regularized masked squared-error MAP objective <span class="citation" data-cites="mnih2007probabilistic koren2009matrix"><a href="#ref-mnih2007probabilistic" role="doc-biblioref">[9]</a>, <a href="#ref-koren2009matrix" role="doc-biblioref">[10]</a></span>. Before training, vectorized analytical cost and gradient routines were checked against central finite differences (<span class="math inline">\epsilon = 10^{-4}</span>) on the <span class="math inline">5 \times 4 \times 3</span> reference subset (<span class="math inline">J(\lambda=0) = 22.2246</span>, <span class="math inline">J(\lambda=1.5) = 31.3441</span>), matching to <strong><span class="math inline">1.44 \times 10^{-12}</span></strong> relative error.</p>
+<p>To prevent data leakage, ratings are partitioned randomly <strong>80/10/10</strong> (<code>80,000</code> train / <code>10,000</code> validation / <code>10,000</code> test), with item means <span class="math inline">\mu_i</span> estimated strictly from training entries before optimizing via <code>L-BFGS-B</code> <span class="citation" data-cites="nocedal2006numerical"><a href="#ref-nocedal2006numerical" role="doc-biblioref">[11]</a></span>. Sweeping <span class="math inline">k \in \{5, 10, 20\} \times \lambda \in \{1, 5, 10, 20\}</span> reveals textbook bias–variance failure under weak shrinkage: at <span class="math inline">(k = 20, \lambda = 1)</span>, training RMSE collapses to <strong>0.4812</strong> while validation RMSE deteriorates to <strong>1.1509</strong>—a <strong>0.670-star generalization gap</strong> worse than predicting the constant global mean (<code>1.1202</code>). Increasing <span class="math inline">L_2</span> regularization to <span class="math inline">\lambda = 10</span> eliminates memorization, selecting <strong><span class="math inline">k^* = 5, \lambda^* = 10</span></strong> (<strong>Val RMSE <code>0.9271</code></strong>, with <span class="math inline">k = 10, \lambda = 10</span> virtually tied at <code>0.9306</code>). Evaluated once on the untouched 10,000-rating test split, selected PMF achieves <strong>Test RMSE <code>0.9276</code></strong> (95% bootstrap CI <code>[0.9131, 0.9425]</code>, <strong>Test MAE <code>0.7307</code></strong>), improving sharply over Global Mean (<code>1.1171</code>, CI <code>[1.1036, 1.1319]</code>) and Training Movie-Mean (<code>1.0186</code>, CI <code>[1.0046, 1.0331]</code>) baselines—a <strong>17.1% reduction in mean squared error</strong> beyond item averages alone.</p>
+<div class="bf-metrics">
+<p><span>Gradient check error: 1.44 × 10⁻¹² (vs 10⁻⁹ gate)</span> <span>Overfit (k=20, λ=1): Train 0.4812 vs Val 1.1509</span> <span>Selected PMF (k=5, λ=10): Test RMSE 0.9276 (95% CI 0.9131–0.9425)</span> <span>MSE reduction vs movie-mean baseline: −17.1% (MAE 0.7307)</span></p>
+</div>
+<p><a href="brief_figures/pmf_hyperparameter_sweep.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="brief_figures/pmf_hyperparameter_sweep.svg" class="img-fluid" alt="Two-panel MovieLens 100k PMF hyperparameter sweep across latent rank k in {5, 10, 20} and L2 penalty lambda in {1, 5, 10, 20}: panel A shows validation RMSE versus lambda against global-mean and movie-mean baselines, highlighting the optimum at k=5, lambda=10; panel B contrasts dotted training RMSE against solid validation RMSE to expose the 0.670-star overfitting gap at k=20, lambda=1."></a></p>
+</section>
+<section id="finding-4-emergent-latent-movie-geometry-closed-form-ridge-fold-in-rq4" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-4-emergent-latent-movie-geometry-closed-form-ridge-fold-in-rq4">Finding 4: Emergent Latent Movie Geometry &amp; Closed-Form Ridge Fold-In (RQ4)</h3>
+<p>Refitting regularized PMF (<span class="math inline">k = 10, \lambda = 10</span>) on the complete 100,000-rating matrix extracts dense 10-dimensional film representations without access to genre tags, directors, or release years. Projecting the 150 most-rated MovieLens films (<code>mean ratings 2.81★–4.47★</code>) into two dimensions via PCA reveals interpretable taste axes: crowd-pleasing epics, family animation, and prestige dramas (<em>Titanic</em>, <em>Toy Story</em>, <em>The Shawshank Redemption</em>, <em>Star Wars</em>) occupy a coherent upper-left manifold separated cleanly from darker auteur crime and sci-fi horror (<em>Pulp Fiction</em>, <em>Alien</em>) along the first two principal axes <span class="citation" data-cites="koren2009matrix"><a href="#ref-koren2009matrix" role="doc-biblioref">[10]</a></span>.</p>
+<p>Because the PMF objective is <strong>bi-convex</strong>, freezing the learned item embeddings <span class="math inline">\mathbf{X}</span> turns inference for a brand-new user with observed ratings <span class="math inline">\mathbf{y}_{\Omega_u}</span> on subset <span class="math inline">\Omega_u</span> into a strictly convex <span class="math inline">k \times k</span> ridge regression, <span class="math inline">\hat{\boldsymbol{\theta}}^{\text{new}} = (\mathbf{X}_{\Omega_u}^\top \mathbf{X}_{\Omega_u} + \lambda \mathbf{I}_k)^{-1}\mathbf{X}_{\Omega_u}^\top(\mathbf{y}_{\Omega_u} - \boldsymbol{\mu}_{\Omega_u})</span> <span class="citation" data-cites="mnih2007probabilistic koren2009matrix"><a href="#ref-mnih2007probabilistic" role="doc-biblioref">[9]</a>, <a href="#ref-koren2009matrix" role="doc-biblioref">[10]</a></span>. Solving this <span class="math inline">10 \times 10</span> positive-definite system takes under a millisecond with zero global retraining: for a concrete 11-film action/sci-fi/prestige profile, fold-in ranks <em>Star Wars (1977)</em> (<code>4.62★</code> predicted vs.&nbsp;<code>4.36★</code> mean), <em>The Wrong Trousers (1993)</em> (<code>4.50★</code>), <em>Schindler’s List (1993)</em> (<code>4.49★</code>), <em>Raiders of the Lost Ark (1981)</em> (<code>4.48★</code>), and <em>The Empire Strikes Back (1980)</em> (<code>4.44★</code>) at the top of unseen films with <span class="math inline">\ge 50</span> ratings. Exporting the top-150 embeddings (<code>~30 KB</code>) enables exact, zero-backend personalization directly in Observable JS (matching NumPy’s <code>np.linalg.solve</code> up to 6-digit JSON export rounding) alongside the interactive 2D Gaussian log-density probe in the full technical study.</p>
+<div class="bf-metrics">
+<p><span>Production embeddings: 1,682 × 10 (k = 10, λ = 10)</span> <span>Fold-in complexity: exact 10 × 10 SPD solve (&lt; 1 ms)</span> <span>Top fold-in match: Star Wars 4.62★ (vs 4.36★ mean)</span> <span>Client-side OJS export: top 150 films (~30 KB)</span></p>
+</div>
+<p><a href="brief_figures/pmf_latent_movie_map.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img src="brief_figures/pmf_latent_movie_map.svg" class="img-fluid" alt="2D PCA scatter plot of 10-dimensional PMF movie embeddings for the top 150 most-rated MovieLens 100k films, sized by square root of rating count, colored on a Viridis scale by mean star rating, with callout annotations for Star Wars, Toy Story, The Shawshank Redemption, Titanic, Alien, and Pulp Fiction."></a></p>
+</section>
+<hr>
+</section>
+<section id="practical-implications-methodological-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="practical-implications-methodological-caveats">3. Practical Implications &amp; Methodological Caveats</h2>
+<ul>
+<li><strong>Operate strictly in log-density space for high-dimensional parametric monitoring:</strong> Even at moderate dimensionality (<span class="math inline">d = 11</span>), raw probability densities span more than ten orders of magnitude (<code>10⁻¹⁶</code> to <code>10⁻²⁶</code>), causing linear probability grids to misclassify over 10% of healthy hosts. Evaluating exact empirical cut-points over <span class="math inline">\ln p(\mathbf{x})</span> (or squared Mahalanobis distance <span class="math inline">D_M^2</span>) is numerically stable, scale-invariant, and directly auditable via Precision–Recall curves <span class="citation" data-cites="mahalanobis1936generalized saito2015precision"><a href="#ref-mahalanobis1936generalized" role="doc-biblioref">[2]</a>, <a href="#ref-saito2015precision" role="doc-biblioref">[7]</a></span>.</li>
+<li><strong>Match covariance complexity to sample size and contamination:</strong> When telemetry is approximately unimodal and Gaussian, Diagonal MLE and Robust MCD match or exceed Full-Covariance MLE and Isolation Forest while minimizing parameter variance and shielding <span class="math inline">\hat{\boldsymbol{\mu}}, \hat{\boldsymbol{\Sigma}}</span> from unlabeled training outliers <span class="citation" data-cites="rousseeuw1999fast"><a href="#ref-rousseeuw1999fast" role="doc-biblioref">[3]</a></span>. However, multi-modal operating regimes (e.g., diurnal traffic shifts or heterogeneous hardware tiers) violate single-Gaussian assumptions and warrant Gaussian mixtures or tree-based isolation <span class="citation" data-cites="chandola2009anomaly liu2008isolation"><a href="#ref-liu2008isolation" role="doc-biblioref">[4]</a>, <a href="#ref-chandola2009anomaly" role="doc-biblioref">[6]</a></span>.</li>
+<li><strong>Small-sample validation variance in anomaly thresholding:</strong> Both server telemetry validation sets contain very few positive anomalies (<code>9</code> in 2D; <code>10</code> in 11D), so single-threshold <span class="math inline">F_1</span> estimates carry discrete step uncertainty (<code>±1</code> TP shifts Recall by <code>10–11 pp</code>); operational deployments should monitor alert-rate stability alongside periodic re-calibration as workload distributions drift.</li>
+<li><strong>Recommender evaluation &amp; cold-start boundaries:</strong> The 80/10/10 split partitions ratings uniformly at random and evaluates explicit star-rating RMSE rather than chronological next-item ranking or implicit-feedback exposure bias <span class="citation" data-cites="koren2009matrix harper2015movielens"><a href="#ref-harper2015movielens" role="doc-biblioref">[8]</a>, <a href="#ref-koren2009matrix" role="doc-biblioref">[10]</a></span>. Moreover, closed-form ridge fold-in resolves <em>user</em> cold-start in constant <span class="math inline">O(k^3)</span> time once a user supplies a handful of ratings, but cannot score brand-new <em>items</em> lacking collaborative history without hybrid content features or explicit user/item bias terms.</li>
+</ul>
+<hr>
+<section id="explore-the-full-technical-study" class="level3 brief-cta">
+<h3 class="anchored" data-anchor-id="explore-the-full-technical-study">Explore the Full Technical Study</h3>
+<p>Read the complete technical report including full mathematical derivations, data-completeness and benchmark tables, interactive Observable JS explorers (2D Mahalanobis telemetry probe, real-time 10D ridge movie recommender, and latent cosine-neighbor browser), and reproducible Python code.</p>
+<div class="brief-cta-actions">
+<p><a href="index.html" class="btn btn-primary">Open Full Technical Study →</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/anomaly_recommender/index.qmd" class="btn btn-outline-secondary" target="_blank" rel="noopener">View Page Source (.qmd)</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/anomaly_recommender" class="btn btn-outline-secondary" target="_blank" rel="noopener">Project Directory</a></p>
+</div>
+</section>
+</section>
+<section id="references" class="level2">
+
+
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-bishop2006pattern" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">C. M. Bishop, <em>Pattern recognition and machine learning</em>. New York: Springer, 2006.</div>
+</div>
+<div id="ref-mahalanobis1936generalized" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">P. C. Mahalanobis, <span>“On the generalized distance in statistics,”</span> <em>Proceedings of the National Institute of Sciences of India</em>, vol. 2, no. 1, pp. 49–55, 1936.</div>
+</div>
+<div id="ref-rousseeuw1999fast" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">P. J. Rousseeuw and K. Van Driessen, <span>“A fast algorithm for the minimum covariance determinant estimator,”</span> <em>Technometrics</em>, vol. 41, no. 3, pp. 212–223, 1999, doi: <a href="https://doi.org/10.1080/00401706.1999.10485670">10.1080/00401706.1999.10485670</a>.</div>
+</div>
+<div id="ref-liu2008isolation" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline">F. T. Liu, K. M. Ting, and Z.-H. Zhou, <span>“Isolation forest,”</span> in <em>Proceedings of the 2008 eighth IEEE international conference on data mining (ICDM)</em>, 2008, pp. 413–422. doi: <a href="https://doi.org/10.1109/ICDM.2008.17">10.1109/ICDM.2008.17</a>.</div>
+</div>
+<div id="ref-pedregosa2011scikit" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">F. Pedregosa <em>et al.</em>, <span>“Scikit-learn: Machine learning in <span>Python</span>,”</span> <em>Journal of Machine Learning Research</em>, vol. 12, pp. 2825–2830, 2011.</div>
+</div>
+<div id="ref-chandola2009anomaly" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[6] </div><div class="csl-right-inline">V. Chandola, A. Banerjee, and V. Kumar, <span>“Anomaly detection: A survey,”</span> <em>ACM Computing Surveys</em>, vol. 41, no. 3, pp. 15:1–15:58, 2009, doi: <a href="https://doi.org/10.1145/1541880.1541882">10.1145/1541880.1541882</a>.</div>
+</div>
+<div id="ref-saito2015precision" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[7] </div><div class="csl-right-inline">T. Saito and M. Rehmsmeier, <span>“The precision-recall plot is more informative than the <span>ROC</span> plot when evaluating binary classifiers on imbalanced datasets,”</span> <em>PLOS ONE</em>, vol. 10, no. 3, p. e0118432, 2015, doi: <a href="https://doi.org/10.1371/journal.pone.0118432">10.1371/journal.pone.0118432</a>.</div>
+</div>
+<div id="ref-harper2015movielens" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[8] </div><div class="csl-right-inline">F. M. Harper and J. A. Konstan, <span>“The <span>MovieLens</span> datasets: History and context,”</span> <em>ACM Transactions on Interactive Intelligent Systems (TiiS)</em>, vol. 5, no. 4, pp. 19:1–19:19, 2015, doi: <a href="https://doi.org/10.1145/2827872">10.1145/2827872</a>.</div>
+</div>
+<div id="ref-mnih2007probabilistic" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[9] </div><div class="csl-right-inline">A. Mnih and R. R. Salakhutdinov, <span>“Probabilistic matrix factorization,”</span> in <em>Advances in neural information processing systems (NeurIPS)</em>, 2007, pp. 1257–1264.</div>
+</div>
+<div id="ref-koren2009matrix" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[10] </div><div class="csl-right-inline">Y. Koren, R. Bell, and C. Volinsky, <span>“Matrix factorization techniques for recommender systems,”</span> <em>Computer</em>, vol. 42, no. 8, pp. 30–37, 2009, doi: <a href="https://doi.org/10.1109/MC.2009.263">10.1109/MC.2009.263</a>.</div>
+</div>
+<div id="ref-nocedal2006numerical" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[11] </div><div class="csl-right-inline">J. Nocedal and S. J. Wright, <em>Numerical optimization</em>, 2nd ed. New York: Springer, 2006. doi: <a href="https://doi.org/10.1007/978-0-387-40065-5">10.1007/978-0-387-40065-5</a>.</div>
+</div>
+</div></section></div></main> <!-- /main -->
+<script>
+// Full Technical Study pages (projects/<python|r>/<slug>/index.html) are
+// strictly Light-mode only with no dark-mode toggle. Never touch localStorage
+// so navigating back to a Technical Brief, Home, or Projects restores Dark mode.
+function isFullTechnicalPage() {
+  return Boolean(document.getElementById("project-summary")) ||
+    /\/projects\/(?:python|r)\/[^/]+\/(?:index\.html)?$/i.test(window.location.pathname);
+}
+
+function enforceLightOnlyMode() {
+  document.querySelectorAll("link.quarto-color-scheme.quarto-color-alternate").forEach(function (el) {
+    el.rel = "disabled-stylesheet";
+    el.disabled = true;
+  });
+  document.querySelectorAll("link.quarto-color-scheme:not(.quarto-color-alternate)").forEach(function (el) {
+    if (el.rel !== "stylesheet") el.rel = "stylesheet";
+    el.disabled = false;
+  });
+  if (document.body) {
+    document.body.classList.remove("quarto-dark");
+    document.body.classList.add("quarto-light");
+  }
+  document.querySelectorAll(".quarto-color-scheme-toggle, .theme-switcher").forEach(function (el) {
+    el.remove();
+  });
+  window.quartoToggleColorScheme = function () {};
+}
+
+if (isFullTechnicalPage()) {
+  enforceLightOnlyMode();
+}
+
+// Project cards in any listing (home "Featured work", Projects page) open in a new tab.
+document.addEventListener("click", function (e) {
+  const link = e.target.closest("a[href]");
+  if (link && link.closest(".quarto-listing")) {
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+  }
+});
+
+// Progressive UX enhancements for long technical project pages (zero freeze impact):
+// 1) Wrap bare wide tables in .table-responsive so narrow viewports never overflow.
+// 2) Add a subtle 2px reading progress bar at the top of the viewport.
+document.addEventListener("DOMContentLoaded", function () {
+  var main = document.querySelector("main.content");
+  if (main) {
+    main.querySelectorAll("table").forEach(function (tbl) {
+      if (tbl.closest(".table-responsive, .dt-container, .pagedtable-wrapper, .gt_table")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "table-responsive";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  if (document.getElementById("project-summary")) {
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var update = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+
+  // Replace Quarto's single dark-mode toggle icon with explicit Light / Dark
+  // buttons positioned at the far right of the navbar (right of the search icon).
+  // Omit the switcher completely on Full Technical Study pages (Light-only).
+  var fullTech = isFullTechnicalPage();
+  if (fullTech) {
+    enforceLightOnlyMode();
+    window.addEventListener("pageshow", enforceLightOnlyMode);
+    new MutationObserver(function () {
+      if (document.body.classList.contains("quarto-dark")) {
+        enforceLightOnlyMode();
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  var navContainer = document.querySelector("#quarto-header .navbar-container");
+  if (!fullTech && navContainer && !navContainer.querySelector(".theme-switcher")) {
+    var switcher = document.createElement("div");
+    switcher.className = "theme-switcher";
+    switcher.setAttribute("role", "group");
+    switcher.setAttribute("aria-label", "Color mode");
+
+    var btnLight = document.createElement("button");
+    btnLight.type = "button";
+    btnLight.className = "ts-btn";
+    btnLight.textContent = "Light";
+
+    var btnDark = document.createElement("button");
+    btnDark.type = "button";
+    btnDark.className = "ts-btn";
+    btnDark.textContent = "Dark";
+
+    switcher.appendChild(btnLight);
+    switcher.appendChild(btnDark);
+    navContainer.appendChild(switcher);
+
+    var syncThemeButtons = function () {
+      var dark = document.body.classList.contains("quarto-dark");
+      btnLight.classList.toggle("is-active", !dark);
+      btnDark.classList.toggle("is-active", dark);
+      btnLight.setAttribute("aria-pressed", String(!dark));
+      btnDark.setAttribute("aria-pressed", String(dark));
+    };
+
+    btnLight.addEventListener("click", function () {
+      if (document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+    btnDark.addEventListener("click", function () {
+      if (!document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+
+    new MutationObserver(syncThemeButtons).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+    syncThemeButtons();
+  }
+
+  // Ambient full-viewport background canvas:
+  //   - Dark mode: crisp snow-style / Grok-style drifting white particles
+  //   - Light mode: visible animated topographic elevation contours + warm corner sunlight
+  if (!document.getElementById("ambient-sky")) {
+    var canvas = document.createElement("canvas");
+    canvas.id = "ambient-sky";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(canvas, document.body.firstChild);
+
+    var ctx = canvas.getContext("2d");
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var W = 0, H = 0, dpr = 1;
+    var flakes = [], peaks = [];
+
+    var seed = 7331;
+    var rand = function () {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    var initScene = function () {
+      var areaFactor = Math.min(1.25, Math.max(0.5, (W * H) / (1280 * 800)));
+
+      // Dark mode: uniform snow-style white particles across 3 depth layers
+      var nFlakes = Math.round(145 * areaFactor);
+      flakes = [];
+      for (var i = 0; i < nFlakes; i++) {
+        var tier = rand();
+        var depth = tier < 0.55 ? (0.35 + rand() * 0.3) : (tier < 0.88 ? (0.65 + rand() * 0.35) : (1.0 + rand() * 0.45));
+        flakes.push({
+          x: rand() * W,
+          y: rand() * H,
+          r: 0.65 + depth * 1.45,
+          alpha: Math.min(0.95, 0.25 + depth * 0.52),
+          vy: 0.16 + depth * 0.48,
+          vxBase: (rand() - 0.5) * 0.14,
+          swayAmp: 0.12 + rand() * 0.26,
+          swaySpeed: 0.35 + rand() * 0.75,
+          phase: rand() * Math.PI * 2,
+          twinkleSpeed: 0.6 + rand() * 1.3
+        });
+      }
+
+      // Light mode: organic topographic elevation contour hills framing the viewport
+      var baseScale = Math.min(W, H);
+      peaks = [
+        { cx: 0.08, cy: 0.22, rings: 8, step: baseScale * 0.044, tint: "31,90,150",  p1: 0.4, p2: 1.9, p3: 0.7, spd: 0.14, a1: 0.16, a2: 0.10, a3: 0.05 },
+        { cx: 0.93, cy: 0.18, rings: 9, step: baseScale * 0.046, tint: "27,127,121", p1: 2.1, p2: 0.5, p3: 3.0, spd: 0.12, a1: 0.15, a2: 0.11, a3: 0.05 },
+        { cx: 0.88, cy: 0.84, rings: 8, step: baseScale * 0.048, tint: "31,90,150",  p1: 4.0, p2: 2.7, p3: 1.2, spd: 0.13, a1: 0.18, a2: 0.09, a3: 0.04 },
+        { cx: 0.12, cy: 0.86, rings: 7, step: baseScale * 0.045, tint: "27,127,121", p1: 1.3, p2: 4.2, p3: 2.4, spd: 0.15, a1: 0.14, a2: 0.12, a3: 0.05 },
+        { cx: 0.52, cy: 0.96, rings: 6, step: baseScale * 0.042, tint: "31,90,150",  p1: 3.2, p2: 1.1, p3: 4.5, spd: 0.11, a1: 0.17, a2: 0.08, a3: 0.04 }
+      ];
+    };
+
+    var resize = function () {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initScene();
+    };
+
+    var drawDark = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        if (!reducedMotion) {
+          f.y += f.vy;
+          f.x += f.vxBase + Math.sin(sec * f.swaySpeed + f.phase) * f.swayAmp;
+          if (f.y > H + 6) { f.y = -6; f.x = rand() * W; }
+          if (f.x > W + 6) f.x = -6;
+          if (f.x < -6) f.x = W + 6;
+        }
+        var tw = reducedMotion ? 1 : (0.78 + 0.22 * Math.sin(sec * f.twinkleSpeed + f.phase));
+        var a = f.alpha * tw;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
+        ctx.fill();
+        if (f.r > 1.9) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255," + (a * 0.12).toFixed(3) + ")";
+          ctx.fill();
+        }
+      }
+    };
+
+    var drawLight = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+      var t = reducedMotion ? 0 : sec;
+
+      // Subtle warm daylight wash from the upper-right sky
+      var sunX = W * 0.90;
+      var sunY = -H * 0.05;
+      var maxR = Math.hypot(W, H) * 0.72;
+      var wash = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, maxR);
+      wash.addColorStop(0, "rgba(255, 214, 112, 0.22)");
+      wash.addColorStop(0.35, "rgba(255, 232, 173, 0.10)");
+      wash.addColorStop(0.7, "rgba(186, 216, 245, 0.05)");
+      wash.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, W, H);
+
+      // Animated topographic elevation contour rings (with thicker index contours)
+      var steps = 84;
+      var twoPi = Math.PI * 2;
+      for (var p = 0; p < peaks.length; p++) {
+        var pk = peaks[p];
+        var ox = pk.cx * W + Math.cos(t * pk.spd + pk.p1) * 14;
+        var oy = pk.cy * H + Math.sin(t * pk.spd * 0.85 + pk.p2) * 12;
+
+        for (var k = 1; k <= pk.rings; k++) {
+          var baseR = k * pk.step;
+          var isIndex = (k % 3 === 0);
+          var fade = 1 - (k / (pk.rings + 2)) * 0.35;
+          var alpha = (isIndex ? 0.21 : 0.12) * fade;
+          ctx.beginPath();
+          for (var s = 0; s <= steps; s++) {
+            var th = (s / steps) * twoPi;
+            var deform =
+              1 +
+              pk.a1 * Math.cos(2 * th + pk.p1 + t * pk.spd * 0.7) +
+              pk.a2 * Math.sin(3 * th + pk.p2 - t * pk.spd * 0.55) +
+              pk.a3 * Math.cos(4 * th + pk.p3 + t * pk.spd * 0.45);
+            var rad = baseR * deform;
+            var x = ox + Math.cos(th) * rad;
+            var y = oy + Math.sin(th) * rad;
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = "rgba(" + pk.tint + "," + alpha.toFixed(3) + ")";
+          ctx.lineWidth = isIndex ? 1.35 : 0.85;
+          ctx.stroke();
+        }
+      }
+    };
+
+    var rafId = null;
+    var renderFrame = function (ts) {
+      if (!fullTech && document.body.classList.contains("quarto-dark")) {
+        drawDark(ts);
+      } else {
+        drawLight(ts);
+      }
+      if (!reducedMotion && !document.hidden) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      } else {
+        rafId = null;
+      }
+    };
+
+    var kick = function () {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    resize();
+    kick();
+    window.addEventListener("resize", function () {
+      resize();
+      if (reducedMotion) renderFrame(0);
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && !reducedMotion && rafId === null) kick();
+    });
+    new MutationObserver(function () {
+      if (reducedMotion) renderFrame(0);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+});
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tilak-pentapati\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2023–2026 Jay Tilak Pentapati</p>
+</div>   
+    <div class="nav-footer-center">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/anomaly_recommender/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jay Tilak Pentapati">
+<meta name="dcterms.date" content="2025-02-02">
+<meta name="keywords" content="logistic regression, maximum likelihood, MAP regularization, BFGS optimization, polynomial features, cross-validation, classification">
+<meta name="description" content="Maximum-likelihood and MAP logistic regression derived from scratch in NumPy/SciPy: convexity, quasi-Newton BFGS optimization, degree-6 polynomial feature mapping, L2 regularization paths, stratified cross-validation, and interactive OJS explorers.">
+
+<title>Logistic Regression from First Principles: Convex Optimization, L2 Regularization &amp; Non-Linear Decision Geometry – Jay Tilak Pentapati</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../favicon-iso.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-168a0324ff7a238321a97431c880757d.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-2f192b1991e6e06de5656c89bd38c6e9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-d94525a4f2ceb04a959562e72925793e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-2f192b1991e6e06de5656c89bd38c6e9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Logistic Regression from First Principles: Convex Optimization, L2 Regularization &amp; Non-Linear Decision Geometry – Jay Tilak Pentapati">
+<meta property="og:description" content="Maximum-likelihood and MAP logistic regression derived from scratch in NumPy/SciPy: convexity, quasi-Newton BFGS optimization, degree-6 polynomial feature mapping, L2 regularization paths, stratified cross-validation, and interactive OJS explorers.">
+<meta property="og:image" content="https://tilak-pentapati.github.io/projects/python/logistic_regression/logreg_boundary.svg">
+<meta property="og:site_name" content="Jay Tilak Pentapati">
+<meta name="twitter:title" content="Logistic Regression from First Principles: Convex Optimization, L2 Regularization &amp; Non-Linear Decision Geometry – Jay Tilak Pentapati">
+<meta name="twitter:description" content="Maximum-likelihood and MAP logistic regression derived from scratch in NumPy/SciPy: convexity, quasi-Newton BFGS optimization, degree-6 polynomial feature mapping, L2 regularization paths, stratified cross-validation, and interactive OJS explorers.">
+<meta name="twitter:image" content="https://tilak-pentapati.github.io/projects/python/logistic_regression/logreg_boundary.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://tilak-pentapati.github.io/projects/python/logistic_regression/brief.html">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../../assets/logo/iso-mark-light.svg" alt="Isometric circle logo" class="navbar-logo light-content">
+    <img src="../../../assets/logo/iso-mark-dark.svg" alt="Isometric circle logo" class="navbar-logo dark-content">
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#research-scope-questions" id="toc-research-scope-questions" class="nav-link active" data-scroll-target="#research-scope-questions">1. Research Scope &amp; Questions</a></li>
+  <li><a href="#empirical-findings-visualisations-literature-justification" id="toc-empirical-findings-visualisations-literature-justification" class="nav-link" data-scroll-target="#empirical-findings-visualisations-literature-justification">2. Empirical Findings, Visualisations &amp; Literature Justification</a></li>
+  <li><a href="#practical-implications-methodological-caveats" id="toc-practical-implications-methodological-caveats" class="nav-link" data-scroll-target="#practical-implications-methodological-caveats">3. Practical Implications &amp; Methodological Caveats</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/logistic_regression/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-code-links"><h2>Code Links</h2><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/logistic_regression/index.qmd"><i class="bi bi-github"></i>Page source (.qmd)</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<script>
+// Full Technical Study pages (projects/<python|r>/<slug>/index.html) are
+// strictly Light-mode only. Enforce Light mode immediately before content
+// paints without modifying the reader's saved Dark preference in localStorage.
+(function () {
+  var isFullTechPath = /\/projects\/(?:python|r)\/[^/]+\/(?:index\.html)?$/i.test(window.location.pathname);
+  if (!isFullTechPath) return;
+
+  var enforceLightMode = function () {
+    document.querySelectorAll("link.quarto-color-scheme.quarto-color-alternate").forEach(function (el) {
+      el.rel = "disabled-stylesheet";
+      el.disabled = true;
+    });
+    document.querySelectorAll("link.quarto-color-scheme:not(.quarto-color-alternate)").forEach(function (el) {
+      if (el.rel !== "stylesheet") el.rel = "stylesheet";
+      el.disabled = false;
+    });
+    if (document.body) {
+      document.body.classList.remove("quarto-dark");
+      document.body.classList.add("quarto-light");
+    }
+  };
+
+  window.__forceLightOnlyTechPage = enforceLightMode;
+  enforceLightMode();
+  window.quartoToggleColorScheme = function () {};
+})();
+</script>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Logistic Regression from First Principles: Convex Optimization, L2 Regularization &amp; Non-Linear Decision Geometry</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">Python</div>
+    <div class="quarto-category">Machine Learning</div>
+    <div class="quarto-category">Statistical Modelling</div>
+    <div class="quarto-category">Optimization</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Maximum-likelihood and MAP logistic regression derived from scratch in NumPy/SciPy: convexity, quasi-Newton BFGS optimization, degree-6 polynomial feature mapping, L2 regularization paths, stratified cross-validation, and interactive OJS explorers.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p><a href="https://tilak-pentapati.github.io">Jay Tilak Pentapati</a> </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">February 2, 2025</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">December 8, 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+<div>
+  <div class="keywords">
+    <div class="block-title">Keywords</div>
+    <p>logistic regression, maximum likelihood, MAP regularization, BFGS optimization, polynomial features, cross-validation, classification</p>
+  </div>
+</div>
+
+</header>
+
+
+<div class="brief-banner">
+<div>
+<p><span class="brief-badge">Technical Brief</span> Structured synthesis of research questions, convex BFGS optimization diagnostics, <span class="math inline">L_2</span> MAP regularization dynamics, non-linear decision geometry, and cross-validated model benchmarks.</p>
+</div>
+<p><a href="index.html" class="btn btn-primary btn-sm">Read Full Technical Study →</a></p>
+</div>
+<div class="brief-kpis" role="region" aria-label="Headline study metrics">
+<div class="brief-kpi">
+<p><span class="bk-num">26 iters (≤ 3.8×10⁻⁵)</span> <span class="bk-label">BFGS convergence to global min J* = 0.2035 (matches sklearn MLE)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">89.0% / AUC 0.960</span> <span class="bk-label">Admissions 5-fold OOF accuracy (95% CI 82–95%) and ROC-AUC (n = 100)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">7,809 → 9.98</span> <span class="bk-label">Microchip QA slope norm ||θ₁:||₂ under L2 MAP regularization (λ* = 0.1)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">0.435 → 0.851 AUC</span> <span class="bk-label">Microchip QA 5-fold OOF gain from linear to Poly-6 (Log-Loss 6.47 → 0.479)</span></p>
+</div>
+</div>
+<section id="research-scope-questions" class="level2">
+<h2 class="anchored" data-anchor-id="research-scope-questions">1. Research Scope &amp; Questions</h2>
+<p>Estimating calibrated class probabilities <span class="math inline">P(Y = 1 \mid \mathbf{x})</span> through the canonical logit link <span class="math inline">\operatorname{logit}(p) = \boldsymbol{\theta}^\top\tilde{\mathbf{x}}</span> sits at the foundation of generalized linear models and statistical classification <span class="citation" data-cites="cox1958regression mccullagh1989generalized hosmer2013applied"><a href="#ref-cox1958regression" role="doc-biblioref">[1]</a>, <a href="#ref-mccullagh1989generalized" role="doc-biblioref">[2]</a>, <a href="#ref-hosmer2013applied" role="doc-biblioref">[3]</a></span>. While the unpenalized Bernoulli negative log-likelihood is globally convex (<span class="math inline">\mathbf{H}(\boldsymbol{\theta}) = \frac{1}{m}\mathbf{X}^\top\mathbf{W}\mathbf{X} \succeq \mathbf{0}</span>), its finite-sample behaviour depends critically on feature-space geometry: under overlap a unique finite maximum likelihood estimate (MLE) exists, whereas high-dimensional basis expansions induce quasi-complete separation and diverging parameter norms <span class="citation" data-cites="albert1984existence"><a href="#ref-albert1984existence" role="doc-biblioref">[4]</a></span>.</p>
+<p>Implementing numerically stable Bernoulli MLE and <span class="math inline">L_2</span>-penalized Maximum A Posteriori (MAP) logistic regression from scratch in NumPy/SciPy (<code>np.logaddexp</code> cross-entropy paired with analytical gradients and quasi-Newton BFGS <span class="citation" data-cites="nocedal2006numerical"><a href="#ref-nocedal2006numerical" role="doc-biblioref">[5]</a></span>), this study investigates two complete binary classification benchmarks—<strong>University Admissions</strong> (<span class="math inline">n = 100</span>, linear regime; 60.0% admitted) and <strong>Microchip QA</strong> (<span class="math inline">n = 118</span>, radially bounded non-linear regime; 49.2% accepted)—using leakage-free <strong>5-fold stratified cross-validation</strong>, proper scoring rules <span class="citation" data-cites="brier1950verification"><a href="#ref-brier1950verification" role="doc-biblioref">[6]</a></span>, <span class="math inline">L_2</span> Tikhonov/MAP shrinkage <span class="citation" data-cites="hoerl1970ridge bishop2006pattern"><a href="#ref-hoerl1970ridge" role="doc-biblioref">[7]</a>, <a href="#ref-bishop2006pattern" role="doc-biblioref">[8]</a></span>, and a calibrated kernel SVM comparator <span class="citation" data-cites="cortes1995support pedregosa2011scikit"><a href="#ref-cortes1995support" role="doc-biblioref">[9]</a>, <a href="#ref-pedregosa2011scikit" role="doc-biblioref">[10]</a></span> to answer four questions:</p>
+<div class="brief-rqs">
+<div class="brief-rq">
+<p><span class="rq-tag">RQ1 · Convex Optimization &amp; Linear Inference</span></p>
+<p>How fast does second-order quasi-Newton <strong>BFGS</strong> converge on the unscaled Bernoulli negative log-likelihood relative to first-order gradient descent, and how accurately does the resulting linear boundary generalize out-of-fold?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ2 · Separation Pathology &amp; L2 Shrinkage</span></p>
+<p>What happens to parameter norms and out-of-fold calibration when mapping a 2D radial problem into a <strong>28-feature degree-6 polynomial basis</strong> (<span class="math inline">&lt; 4.2</span> observations per parameter), and how does an isotropic Gaussian prior (<span class="math inline">\lambda &gt; 0</span>) resolve it?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ3 · Decision Geometry Across λ Regimes</span></p>
+<p>How does the explicit algebraic acceptance contour <span class="math inline">h_{\hat{\boldsymbol{\theta}}}(\boldsymbol{\phi}(\mathbf{x})) = 0.5</span> deform from <strong>unregularized overfitting</strong> (<span class="math inline">\lambda = 0</span>) through <strong>CV-optimal balance</strong> (<span class="math inline">\lambda^* = 0.1</span>) to <strong>heavy shrinkage</strong> (<span class="math inline">\lambda = 100</span>)?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ4 · Polynomial Basis vs.&nbsp;Kernel Complexity</span></p>
+<p>On identical leakage-free 5-fold CV splits, can a transparent <strong>28-term regularized polynomial logistic model</strong> match or outperform a <strong>calibrated RBF-kernel SVM</strong> on rank discrimination and proper probabilistic scoring rules?</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="empirical-findings-visualisations-literature-justification" class="level2">
+<h2 class="anchored" data-anchor-id="empirical-findings-visualisations-literature-justification">2. Empirical Findings, Visualisations &amp; Literature Justification</h2>
+<p>Click any figure below to inspect it full-screen.</p>
+<section id="finding-1-global-convexity-superlinear-bfgs-convergence-linear-admissions-geometry-rq1" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-1-global-convexity-superlinear-bfgs-convergence-linear-admissions-geometry-rq1">Finding 1: Global Convexity, Superlinear BFGS Convergence &amp; Linear Admissions Geometry (RQ1)</h3>
+<p>Across the <span class="math inline">n = 100</span> complete applicant records (zero missing values; Exam 1 <span class="math inline">\mu = 65.64, \sigma = 19.46</span>; Exam 2 <span class="math inline">\mu = 66.22, \sigma = 18.58</span>), the diagonal overlap strip around <span class="math inline">\text{Exam 1} + \text{Exam 2} \approx 125</span> satisfies the Albert–Anderson overlap condition <span class="citation" data-cites="albert1984existence"><a href="#ref-albert1984existence" role="doc-biblioref">[4]</a></span>, guaranteeing a unique finite MLE. Starting from the neutral prior <span class="math inline">\boldsymbol{\theta}^{(0)} = \mathbf{0}</span> (<span class="math inline">J(\mathbf{0}) = \ln 2 = 0.693147</span>), our from-scratch BFGS solver with analytical gradients converges in <strong>26 iterations</strong> directly on <em>unstandardized</em> <code>[30, 100]</code> scores to <strong><span class="math inline">J(\hat{\boldsymbol{\theta}}) = 0.2035</span></strong>—matching <code>scikit-learn</code>’s L-BFGS solver <span class="citation" data-cites="pedregosa2011scikit"><a href="#ref-pedregosa2011scikit" role="doc-biblioref">[10]</a></span> to within <strong><span class="math inline">3.83 \times 10^{-5}</span></strong> across all three parameters. By contrast, first-order batch gradient descent—even after feature standardization and aggressive step-size tuning (<span class="math inline">\alpha = 1.5</span>)—still trails the optimum after 120 iterations (<span class="math inline">J = 0.2053</span>), illustrating the curvature-adaptation advantage of quasi-Newton methods <span class="citation" data-cites="nocedal2006numerical"><a href="#ref-nocedal2006numerical" role="doc-biblioref">[5]</a></span>.</p>
+<p>Observed Fisher information standard errors confirm statistically significant, symmetric multiplicative effects <span class="citation" data-cites="hosmer2013applied"><a href="#ref-hosmer2013applied" role="doc-biblioref">[3]</a></span>: <span class="math inline">\hat{\theta}_0 = -25.161</span> (SE <code>5.799</code>, Wald <span class="math inline">z = -4.34</span>), <span class="math inline">\hat{\theta}_1 = 0.2062</span> (SE <code>0.0480</code>, <span class="math inline">z = 4.30</span>, odds ratio <code>1.229</code>, <strong>+22.9% odds per point</strong>), and <span class="math inline">\hat{\theta}_2 = 0.2015</span> (SE <code>0.0486</code>, <span class="math inline">z = 4.14</span>, odds ratio <code>1.223</code>, <strong>+22.3% odds per point</strong>), yielding <code>77.63%</code> admission probability for a <code>(45, 85)</code> profile. Under 5-fold stratified cross-validation, out-of-fold performance closely tracks in-sample fit (<strong>89.0% OOF accuracy</strong>, 95% bootstrap CI <code>[82.0%, 95.0%]</code>; 55 TP, 34 TN, 6 FP, 5 FN; <strong>F1 = 0.909</strong>; <strong>ROC-AUC = 0.960</strong>, 95% CI <code>[0.926, 0.989]</code>; <strong>PR-AUC = 0.972</strong>; <strong>Brier Score = 0.0777</strong>, 95% CI <code>[0.041, 0.117]</code>; <strong>OOF Log-Loss = 0.252</strong> vs.&nbsp;<code>0.204</code> in-sample), confirming negligible variance inflation in the low-dimensional linear regime.</p>
+<div class="bf-metrics">
+<p><span>BFGS: 26 iters to J* = 0.2035 (Δ ≤ 3.83×10⁻⁵ vs sklearn)</span> <span>Exam ORs: +22.9%/pt (E1) &amp; +22.3%/pt (E2)</span> <span>5-Fold OOF Accuracy: 89.0% (95% CI 82.0–95.0%)</span> <span>5-Fold OOF AUC: 0.960 · Brier: 0.0777</span></p>
+</div>
+<p><a href="brief_figures/admissions_bfgs_and_boundary.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="brief_figures/admissions_bfgs_and_boundary.svg" class="img-fluid" alt="Two-panel chart showing quasi-Newton BFGS converging in 26 iterations versus gradient descent on the left, and the University Admissions probability field with fitted linear p = 0.5 boundary on the right."></a></p>
+</section>
+<section id="finding-2-albertanderson-separation-pathology-the-l_2-map-regularization-path-rq2" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-2-albertanderson-separation-pathology-the-l_2-map-regularization-path-rq2">Finding 2: Albert–Anderson Separation Pathology &amp; The <span class="math inline">L_2</span> MAP Regularization Path (RQ2)</h3>
+<p>In the Microchip QA dataset (<span class="math inline">n = 118</span>, zero missing values; <code>49.2%</code> accepted), passing microchips occupy an interior elliptical tolerance zone near <code>(0.0, 0.25)</code> ringed on all sides by rejected chips. Expanding <span class="math inline">(x_1, x_2)</span> into all bivariate monomials up to total degree 6 produces <span class="math inline">\binom{6+2}{2} = 28</span> features (<span class="math inline">&lt; 4.2</span> observations per degree of freedom). Without regularization (<span class="math inline">\lambda = 0</span>), the unpenalized Hessian becomes ill-conditioned under near-separation <span class="citation" data-cites="albert1984existence"><a href="#ref-albert1984existence" role="doc-biblioref">[4]</a></span>: BFGS drives the 27-slope <span class="math inline">L_2</span> norm <span class="math inline">\|\hat{\boldsymbol{\theta}}_{1:}\|_2</span> to <strong>7,809.48</strong>, inflating training accuracy to <strong>91.5%</strong> while catastrophic probability overconfidence drives 5-fold out-of-fold Log-Loss to <strong>6.469</strong>, collapses OOF accuracy to <strong>67.8%</strong>, and depresses OOF ROC-AUC to <strong>0.699</strong>.</p>
+<p>Imposing a zero-mean isotropic Gaussian prior <span class="math inline">\theta_j \sim \mathcal{N}(0, 1/\lambda)</span> on the 27 slope parameters while leaving the intercept <span class="math inline">\theta_0</span> unpenalized adds <span class="math inline">\frac{\lambda}{m}\operatorname{diag}(0, 1, \dots, 1)</span> to the Hessian, guaranteeing strict positive-definiteness and a unique finite MAP estimator <span class="citation" data-cites="hoerl1970ridge bishop2006pattern hastie2009elements"><a href="#ref-hoerl1970ridge" role="doc-biblioref">[7]</a>, <a href="#ref-bishop2006pattern" role="doc-biblioref">[8]</a>, <a href="#ref-hastie2009elements" role="doc-biblioref">[11]</a></span>. Sweeping <span class="math inline">\lambda \in \{10^{-3}, \dots, 10^2\}</span> across 5-fold stratified CV traces the canonical bias–variance U-curve: contracting <span class="math inline">\|\hat{\boldsymbol{\theta}}_{1:}\|_2</span> by three orders of magnitude to <strong>9.98</strong> at <span class="math inline">\lambda^* = 0.1</span> minimizes OOF Log-Loss at <strong>0.480</strong> (<code>0.4796</code>; OOF ROC-AUC <strong>0.850</strong>, OOF accuracy <strong>76.3%</strong>), while <span class="math inline">\lambda = 0.5</span> (<span class="math inline">\|\hat{\boldsymbol{\theta}}_{1:}\|_2 = 5.54</span>) peaks OOF ROC-AUC at <strong>0.852</strong> (OOF Log-Loss <code>0.498</code>). Importantly, validation-selected <span class="math inline">\lambda^* = 0.1</span> beats the textbook heuristic <span class="math inline">\lambda = 1.0</span> (OOF Log-Loss <code>0.530</code>, OOF AUC <code>0.847</code>), whereas excessive penalty (<span class="math inline">\lambda = 100</span>) collapses <span class="math inline">\|\hat{\boldsymbol{\theta}}_{1:}\|_2</span> to <strong>0.12</strong> and degrades OOF ROC-AUC to <strong>0.664</strong> (OOF accuracy <strong>59.3%</strong>).</p>
+<div class="bf-metrics">
+<p><span>λ = 0 explosion: ||θ₁:||₂ = 7,809 · OOF Log-Loss = 6.469</span> <span>CV-optimal λ* = 0.1: ||θ₁:||₂ = 9.98 · OOF Log-Loss = 0.480</span> <span>Peak OOF ROC-AUC: 0.852 (λ = 0.5) / 0.850 (λ = 0.1)</span> <span>Heavy underfit λ = 100: ||θ₁:||₂ = 0.12 · OOF AUC = 0.664</span></p>
+</div>
+<p><a href="brief_figures/regularization_path.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="brief_figures/regularization_path.svg" class="img-fluid" alt="Two-panel plot of the degree-6 polynomial regularization path across log lambda: 5-fold CV versus training log-loss and ROC-AUC on the left, and log-log L2 parameter norm and quadratic term shrinkage on the right."></a></p>
+</section>
+<section id="finding-3-geometric-evolution-of-non-linear-decision-boundaries-across-lambda-rq3" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-3-geometric-evolution-of-non-linear-decision-boundaries-across-lambda-rq3">Finding 3: Geometric Evolution of Non-Linear Decision Boundaries Across <span class="math inline">\lambda</span> (RQ3)</h3>
+<p>Mapping the exact <span class="math inline">55 \times 55</span> posterior probability grids across the four canonical regularization regimes makes the geometric mechanics of <span class="math inline">L_2</span> Tikhonov shrinkage directly observable <span class="citation" data-cites="hastie2009elements bishop2006pattern"><a href="#ref-bishop2006pattern" role="doc-biblioref">[8]</a>, <a href="#ref-hastie2009elements" role="doc-biblioref">[11]</a></span>. At <span class="math inline">\lambda = 0</span>, high-order monomials (<span class="math inline">x_1^6, x_1^5 x_2, \dots, x_2^6</span>) carry extreme opposing weights, carving disconnected, high-curvature pockets around individual training observations (<code>91.5%</code> train vs.&nbsp;<code>67.8%</code> CV accuracy — a <strong>23.7 percentage-point</strong> generalization gap).</p>
+<p>At the CV-optimal penalty <span class="math inline">\lambda^* = 0.1</span>, high-degree oscillatory terms are damped first while the dominant quadratic terms (<span class="math inline">x_1^2, x_2^2, x_1 x_2</span>) survive, producing a smooth, closed elliptical QA tolerance region centered near the physical acceptance envelope (<code>83.9%</code> train vs.&nbsp;<code>76.3%</code> CV accuracy; CV ROC-AUC <code>0.850</code>). Increasing the penalty ten-fold to <span class="math inline">\lambda = 1.0</span> further smooths curvature (<code>||θ₁:||₂ = 3.96</code>) at a modest cost in boundary sharpness and calibration (<code>75.4%</code> CV accuracy, CV Log-Loss <code>0.530</code>). Pushing regularization to <span class="math inline">\lambda = 100</span> forces the prior to dominate the likelihood, flattening the probability gradient toward <span class="math inline">0.5</span> and shrinking the accepted contour inward until it misclassifies the majority of valid peripheral chips (<code>61.0%</code> train, <code>59.3%</code> CV accuracy).</p>
+<div class="bf-metrics">
+<p><span>λ = 0 train–CV gap: 91.5% → 67.8% (−23.7 pp)</span> <span>λ* = 0.1 smooth ellipse: 83.9% train / 76.3% CV</span> <span>λ = 1.0 moderate penalty: 83.1% train / 75.4% CV</span> <span>λ = 100 underfit collapse: 61.0% train / 59.3% CV</span></p>
+</div>
+<p><a href="brief_figures/microchip_decision_regimes.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="brief_figures/microchip_decision_regimes.svg" class="img-fluid" alt="Four-panel small-multiples grid showing Microchip QA probability fields and p = 0.5 degree-6 polynomial decision boundaries for lambda = 0 (overfitting), 0.1 (CV-optimal), 1.0 (moderate), and 100 (underfitting)."></a></p>
+</section>
+<section id="finding-4-feature-geometry-vs.-kernel-complexity-in-leakage-free-cv-benchmarking-rq4" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-4-feature-geometry-vs.-kernel-complexity-in-leakage-free-cv-benchmarking-rq4">Finding 4: Feature Geometry vs.&nbsp;Kernel Complexity in Leakage-Free CV Benchmarking (RQ4)</h3>
+<p>To test whether explicit polynomial feature engineering competes with an implicit infinite-dimensional kernel machine, four pipelines were benchmarked on identical 5-fold stratified splits of the Microchip QA data (<span class="math inline">n = 118</span>), with every <code>StandardScaler</code> and <code>PolynomialFeatures</code> transformer fitted strictly inside each training fold <span class="citation" data-cites="pedregosa2011scikit"><a href="#ref-pedregosa2011scikit" role="doc-biblioref">[10]</a></span>. Because no single hyperplane can separate a radially enclosed acceptance region, <strong>Linear Logistic Regression</strong> performs below chance (<strong>CV Accuracy = 45.8%</strong>, <strong>F1 = 0.439</strong>, <strong>ROC-AUC = 0.435</strong>, <strong>Log-Loss = 0.707</strong>, <strong>Brier = 0.2567</strong>).</p>
+<p>Simply enriching the linear model with the CV-tuned degree-6 polynomial basis (<span class="math inline">\lambda^* = 0.1</span>, equivalent to <code>C = 10</code> in <code>scikit-learn</code>) lifts 5-fold OOF <strong>ROC-AUC by +0.415</strong> (to <strong>0.851</strong>), raises <strong>PR-AUC from 0.429 to 0.837</strong>, raises <strong>F1 from 0.439 to 0.771</strong>, and cuts <strong>Log-Loss by 32.2%</strong> (to <strong>0.479</strong>). Crucially, against a <strong>Calibrated RBF-Kernel SVM</strong> <span class="citation" data-cites="cortes1995support"><a href="#ref-cortes1995support" role="doc-biblioref">[9]</a></span> (<code>CalibratedClassifierCV(SVC(kernel="rbf"))</code>), the CV-tuned polynomial logistic model delivers <strong>superior probabilistic calibration on both proper scoring rules</strong> <span class="citation" data-cites="brier1950verification"><a href="#ref-brier1950verification" role="doc-biblioref">[6]</a></span> (<strong>OOF Log-Loss <code>0.4794</code> vs.&nbsp;<code>0.4978</code></strong>; <strong>Brier Score <code>0.1555</code> vs.&nbsp;<code>0.1626</code></strong>) and higher F1 (<code>0.7705</code> vs.&nbsp;<code>0.7477</code>), while remaining within <code>0.011</code> on ROC-AUC (<code>0.8506</code> vs.&nbsp;<code>0.8618</code>) and retaining a transparent 28-term closed-form equation that executes verbatim in browser JavaScript with floating-point fidelity.</p>
+<div class="bf-metrics">
+<p><span>Linear → Poly-6 (λ* = 0.1): AUC 0.435 → 0.851 (+0.415)</span> <span>OOF Log-Loss: Poly-6 0.4794 vs RBF-SVM 0.4978</span> <span>OOF Brier Score: Poly-6 0.1555 vs RBF-SVM 0.1626</span> <span>OOF F1: Poly-6 0.7705 vs RBF-SVM 0.7477</span></p>
+</div>
+<p><a href="brief_figures/microchip_model_benchmark.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img src="brief_figures/microchip_model_benchmark.svg" class="img-fluid" alt="Two-panel model comparison on Microchip QA 5-fold CV: out-of-fold ROC curves for linear logistic, Poly-6 (lambda = 1.0 and 0.1), and calibrated RBF-SVM on the left, and grouped horizontal bar chart of OOF Log-Loss and Brier Score on the right."></a></p>
+</section>
+<hr>
+</section>
+<section id="practical-implications-methodological-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="practical-implications-methodological-caveats">3. Practical Implications &amp; Methodological Caveats</h2>
+<ul>
+<li><strong>Prioritize numerical stability and second-order curvature:</strong> Direct evaluation of <span class="math inline">\ln\sigma(z)</span> overflows/underflows for <span class="math inline">|z| \gg 35</span>; expressing Bernoulli NLL via <code>np.logaddexp(0.0, z) - y * z</code> preserves exact float64 stability across the real line, while analytical gradients paired with BFGS eliminate learning-rate tuning and converge in 26 iterations even on unscaled coordinates <span class="citation" data-cites="nocedal2006numerical"><a href="#ref-nocedal2006numerical" role="doc-biblioref">[5]</a></span>.</li>
+<li><strong>Select regularization strength via proper validation scoring rules, never training accuracy:</strong> Leaving <span class="math inline">\lambda = 0</span> in overparameterized polynomial spaces (<span class="math inline">p/n \approx 0.24</span>) triggers Albert–Anderson parameter explosion (<code>||θ₁:||₂ = 7,809</code>, OOF Log-Loss <code>6.47</code>) despite <code>91.5%</code> training accuracy <span class="citation" data-cites="albert1984existence"><a href="#ref-albert1984existence" role="doc-biblioref">[4]</a></span>. Conversely, tuning <span class="math inline">\lambda</span> on out-of-fold Log-Loss identifies <span class="math inline">\lambda^* = 0.1</span>, outperforming the default <span class="math inline">\lambda = 1.0</span> on every discrimination and calibration metric and surpassing a calibrated RBF-SVM on both Log-Loss and Brier Score <span class="citation" data-cites="brier1950verification"><a href="#ref-brier1950verification" role="doc-biblioref">[6]</a></span>.</li>
+<li><strong>Sample-size, hyperparameter-variance &amp; extrapolation caveats:</strong> Both benchmarks are compact (<span class="math inline">n = 100</span> and <span class="math inline">n = 118</span>), so single-loop 5-fold CV point estimates carry finite-sample uncertainty (e.g., <span class="math inline">\pm 6\text{–}7</span> pp on admissions accuracy; nested CV would further isolate outer generalization error when tuning <span class="math inline">\lambda</span>). Moreover, high-degree polynomial bases scale combinatorially as <span class="math inline">\binom{d+p}{p}</span> and can oscillate outside the convex hull of training coordinates—making low-degree bases or RBF kernels preferable when <span class="math inline">d &gt; 5</span> or out-of-domain extrapolation is expected <span class="citation" data-cites="hastie2009elements"><a href="#ref-hastie2009elements" role="doc-biblioref">[11]</a></span>.</li>
+</ul>
+<hr>
+<section id="explore-the-full-technical-study" class="level3 brief-cta">
+<h3 class="anchored" data-anchor-id="explore-the-full-technical-study">Explore the Full Technical Study</h3>
+<p>Read the complete technical report including full mathematical derivations, from-scratch NumPy/SciPy implementation code, schema and Wald inference tables, interactive Plotly decision contours, and live in-browser Observable JS probability and regularization (<span class="math inline">\lambda</span>) explorers.</p>
+<div class="brief-cta-actions">
+<p><a href="index.html" class="btn btn-primary">Open Full Technical Study →</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/logistic_regression/index.qmd" class="btn btn-outline-secondary" target="_blank" rel="noopener">View Page Source (.qmd)</a> <a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/logistic_regression" class="btn btn-outline-secondary" target="_blank" rel="noopener">Project Directory</a></p>
+</div>
+</section>
+</section>
+<section id="references" class="level2">
+
+
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-cox1958regression" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">D. R. Cox, <span>“The regression analysis of binary sequences,”</span> <em>Journal of the Royal Statistical Society: Series B (Methodological)</em>, vol. 20, no. 2, pp. 215–242, 1958, doi: <a href="https://doi.org/10.1111/j.2517-6161.1958.tb00292.x">10.1111/j.2517-6161.1958.tb00292.x</a>.</div>
+</div>
+<div id="ref-mccullagh1989generalized" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">P. McCullagh and J. A. Nelder, <em>Generalized linear models</em>, 2nd ed. London: Chapman; Hall/CRC, 1989.</div>
+</div>
+<div id="ref-hosmer2013applied" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">D. W. Hosmer, S. Lemeshow, and R. X. Sturdivant, <em>Applied logistic regression</em>, 3rd ed. Hoboken, NJ: John Wiley &amp; Sons, 2013. doi: <a href="https://doi.org/10.1002/9781118548387">10.1002/9781118548387</a>.</div>
+</div>
+<div id="ref-albert1984existence" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline">A. Albert and J. A. Anderson, <span>“On the existence of maximum likelihood estimates in logistic regression models,”</span> <em>Biometrika</em>, vol. 71, no. 1, pp. 1–10, 1984, doi: <a href="https://doi.org/10.1093/biomet/71.1.1">10.1093/biomet/71.1.1</a>.</div>
+</div>
+<div id="ref-nocedal2006numerical" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">J. Nocedal and S. J. Wright, <em>Numerical optimization</em>, 2nd ed. New York: Springer, 2006. doi: <a href="https://doi.org/10.1007/978-0-387-40065-5">10.1007/978-0-387-40065-5</a>.</div>
+</div>
+<div id="ref-brier1950verification" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[6] </div><div class="csl-right-inline">G. W. Brier, <span>“Verification of forecasts expressed in terms of probability,”</span> <em>Monthly Weather Review</em>, vol. 78, no. 1, pp. 1–3, 1950, doi: <a href="https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2">10.1175/1520-0493(1950)078&lt;0001:VOFEIT&gt;2.0.CO;2</a>.</div>
+</div>
+<div id="ref-hoerl1970ridge" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[7] </div><div class="csl-right-inline">A. E. Hoerl and R. W. Kennard, <span>“Ridge regression: Biased estimation for nonorthogonal problems,”</span> <em>Technometrics</em>, vol. 12, no. 1, pp. 55–67, 1970, doi: <a href="https://doi.org/10.1080/00401706.1970.10488634">10.1080/00401706.1970.10488634</a>.</div>
+</div>
+<div id="ref-bishop2006pattern" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[8] </div><div class="csl-right-inline">C. M. Bishop, <em>Pattern recognition and machine learning</em>. New York: Springer, 2006.</div>
+</div>
+<div id="ref-cortes1995support" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[9] </div><div class="csl-right-inline">C. Cortes and V. Vapnik, <span>“Support-vector networks,”</span> <em>Machine Learning</em>, vol. 20, no. 3, pp. 273–297, 1995, doi: <a href="https://doi.org/10.1007/BF00994018">10.1007/BF00994018</a>.</div>
+</div>
+<div id="ref-pedregosa2011scikit" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[10] </div><div class="csl-right-inline">F. Pedregosa <em>et al.</em>, <span>“Scikit-learn: Machine learning in <span>Python</span>,”</span> <em>Journal of Machine Learning Research</em>, vol. 12, pp. 2825–2830, 2011.</div>
+</div>
+<div id="ref-hastie2009elements" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[11] </div><div class="csl-right-inline">T. Hastie, R. Tibshirani, and J. Friedman, <em>The elements of statistical learning: Data mining, inference, and prediction</em>, 2nd ed. New York: Springer, 2009. doi: <a href="https://doi.org/10.1007/978-0-387-84858-7">10.1007/978-0-387-84858-7</a>.</div>
+</div>
+</div></section></div></main> <!-- /main -->
+<script>
+// Full Technical Study pages (projects/<python|r>/<slug>/index.html) are
+// strictly Light-mode only with no dark-mode toggle. Never touch localStorage
+// so navigating back to a Technical Brief, Home, or Projects restores Dark mode.
+function isFullTechnicalPage() {
+  return Boolean(document.getElementById("project-summary")) ||
+    /\/projects\/(?:python|r)\/[^/]+\/(?:index\.html)?$/i.test(window.location.pathname);
+}
+
+function enforceLightOnlyMode() {
+  document.querySelectorAll("link.quarto-color-scheme.quarto-color-alternate").forEach(function (el) {
+    el.rel = "disabled-stylesheet";
+    el.disabled = true;
+  });
+  document.querySelectorAll("link.quarto-color-scheme:not(.quarto-color-alternate)").forEach(function (el) {
+    if (el.rel !== "stylesheet") el.rel = "stylesheet";
+    el.disabled = false;
+  });
+  if (document.body) {
+    document.body.classList.remove("quarto-dark");
+    document.body.classList.add("quarto-light");
+  }
+  document.querySelectorAll(".quarto-color-scheme-toggle, .theme-switcher").forEach(function (el) {
+    el.remove();
+  });
+  window.quartoToggleColorScheme = function () {};
+}
+
+if (isFullTechnicalPage()) {
+  enforceLightOnlyMode();
+}
+
+// Project cards in any listing (home "Featured work", Projects page) open in a new tab.
+document.addEventListener("click", function (e) {
+  const link = e.target.closest("a[href]");
+  if (link && link.closest(".quarto-listing")) {
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+  }
+});
+
+// Progressive UX enhancements for long technical project pages (zero freeze impact):
+// 1) Wrap bare wide tables in .table-responsive so narrow viewports never overflow.
+// 2) Add a subtle 2px reading progress bar at the top of the viewport.
+document.addEventListener("DOMContentLoaded", function () {
+  var main = document.querySelector("main.content");
+  if (main) {
+    main.querySelectorAll("table").forEach(function (tbl) {
+      if (tbl.closest(".table-responsive, .dt-container, .pagedtable-wrapper, .gt_table")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "table-responsive";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  if (document.getElementById("project-summary")) {
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var update = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+
+  // Replace Quarto's single dark-mode toggle icon with explicit Light / Dark
+  // buttons positioned at the far right of the navbar (right of the search icon).
+  // Omit the switcher completely on Full Technical Study pages (Light-only).
+  var fullTech = isFullTechnicalPage();
+  if (fullTech) {
+    enforceLightOnlyMode();
+    window.addEventListener("pageshow", enforceLightOnlyMode);
+    new MutationObserver(function () {
+      if (document.body.classList.contains("quarto-dark")) {
+        enforceLightOnlyMode();
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  var navContainer = document.querySelector("#quarto-header .navbar-container");
+  if (!fullTech && navContainer && !navContainer.querySelector(".theme-switcher")) {
+    var switcher = document.createElement("div");
+    switcher.className = "theme-switcher";
+    switcher.setAttribute("role", "group");
+    switcher.setAttribute("aria-label", "Color mode");
+
+    var btnLight = document.createElement("button");
+    btnLight.type = "button";
+    btnLight.className = "ts-btn";
+    btnLight.textContent = "Light";
+
+    var btnDark = document.createElement("button");
+    btnDark.type = "button";
+    btnDark.className = "ts-btn";
+    btnDark.textContent = "Dark";
+
+    switcher.appendChild(btnLight);
+    switcher.appendChild(btnDark);
+    navContainer.appendChild(switcher);
+
+    var syncThemeButtons = function () {
+      var dark = document.body.classList.contains("quarto-dark");
+      btnLight.classList.toggle("is-active", !dark);
+      btnDark.classList.toggle("is-active", dark);
+      btnLight.setAttribute("aria-pressed", String(!dark));
+      btnDark.setAttribute("aria-pressed", String(dark));
+    };
+
+    btnLight.addEventListener("click", function () {
+      if (document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+    btnDark.addEventListener("click", function () {
+      if (!document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+
+    new MutationObserver(syncThemeButtons).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+    syncThemeButtons();
+  }
+
+  // Ambient full-viewport background canvas:
+  //   - Dark mode: crisp snow-style / Grok-style drifting white particles
+  //   - Light mode: visible animated topographic elevation contours + warm corner sunlight
+  if (!document.getElementById("ambient-sky")) {
+    var canvas = document.createElement("canvas");
+    canvas.id = "ambient-sky";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(canvas, document.body.firstChild);
+
+    var ctx = canvas.getContext("2d");
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var W = 0, H = 0, dpr = 1;
+    var flakes = [], peaks = [];
+
+    var seed = 7331;
+    var rand = function () {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    var initScene = function () {
+      var areaFactor = Math.min(1.25, Math.max(0.5, (W * H) / (1280 * 800)));
+
+      // Dark mode: uniform snow-style white particles across 3 depth layers
+      var nFlakes = Math.round(145 * areaFactor);
+      flakes = [];
+      for (var i = 0; i < nFlakes; i++) {
+        var tier = rand();
+        var depth = tier < 0.55 ? (0.35 + rand() * 0.3) : (tier < 0.88 ? (0.65 + rand() * 0.35) : (1.0 + rand() * 0.45));
+        flakes.push({
+          x: rand() * W,
+          y: rand() * H,
+          r: 0.65 + depth * 1.45,
+          alpha: Math.min(0.95, 0.25 + depth * 0.52),
+          vy: 0.16 + depth * 0.48,
+          vxBase: (rand() - 0.5) * 0.14,
+          swayAmp: 0.12 + rand() * 0.26,
+          swaySpeed: 0.35 + rand() * 0.75,
+          phase: rand() * Math.PI * 2,
+          twinkleSpeed: 0.6 + rand() * 1.3
+        });
+      }
+
+      // Light mode: organic topographic elevation contour hills framing the viewport
+      var baseScale = Math.min(W, H);
+      peaks = [
+        { cx: 0.08, cy: 0.22, rings: 8, step: baseScale * 0.044, tint: "31,90,150",  p1: 0.4, p2: 1.9, p3: 0.7, spd: 0.14, a1: 0.16, a2: 0.10, a3: 0.05 },
+        { cx: 0.93, cy: 0.18, rings: 9, step: baseScale * 0.046, tint: "27,127,121", p1: 2.1, p2: 0.5, p3: 3.0, spd: 0.12, a1: 0.15, a2: 0.11, a3: 0.05 },
+        { cx: 0.88, cy: 0.84, rings: 8, step: baseScale * 0.048, tint: "31,90,150",  p1: 4.0, p2: 2.7, p3: 1.2, spd: 0.13, a1: 0.18, a2: 0.09, a3: 0.04 },
+        { cx: 0.12, cy: 0.86, rings: 7, step: baseScale * 0.045, tint: "27,127,121", p1: 1.3, p2: 4.2, p3: 2.4, spd: 0.15, a1: 0.14, a2: 0.12, a3: 0.05 },
+        { cx: 0.52, cy: 0.96, rings: 6, step: baseScale * 0.042, tint: "31,90,150",  p1: 3.2, p2: 1.1, p3: 4.5, spd: 0.11, a1: 0.17, a2: 0.08, a3: 0.04 }
+      ];
+    };
+
+    var resize = function () {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initScene();
+    };
+
+    var drawDark = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        if (!reducedMotion) {
+          f.y += f.vy;
+          f.x += f.vxBase + Math.sin(sec * f.swaySpeed + f.phase) * f.swayAmp;
+          if (f.y > H + 6) { f.y = -6; f.x = rand() * W; }
+          if (f.x > W + 6) f.x = -6;
+          if (f.x < -6) f.x = W + 6;
+        }
+        var tw = reducedMotion ? 1 : (0.78 + 0.22 * Math.sin(sec * f.twinkleSpeed + f.phase));
+        var a = f.alpha * tw;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
+        ctx.fill();
+        if (f.r > 1.9) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255," + (a * 0.12).toFixed(3) + ")";
+          ctx.fill();
+        }
+      }
+    };
+
+    var drawLight = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+      var t = reducedMotion ? 0 : sec;
+
+      // Subtle warm daylight wash from the upper-right sky
+      var sunX = W * 0.90;
+      var sunY = -H * 0.05;
+      var maxR = Math.hypot(W, H) * 0.72;
+      var wash = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, maxR);
+      wash.addColorStop(0, "rgba(255, 214, 112, 0.22)");
+      wash.addColorStop(0.35, "rgba(255, 232, 173, 0.10)");
+      wash.addColorStop(0.7, "rgba(186, 216, 245, 0.05)");
+      wash.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, W, H);
+
+      // Animated topographic elevation contour rings (with thicker index contours)
+      var steps = 84;
+      var twoPi = Math.PI * 2;
+      for (var p = 0; p < peaks.length; p++) {
+        var pk = peaks[p];
+        var ox = pk.cx * W + Math.cos(t * pk.spd + pk.p1) * 14;
+        var oy = pk.cy * H + Math.sin(t * pk.spd * 0.85 + pk.p2) * 12;
+
+        for (var k = 1; k <= pk.rings; k++) {
+          var baseR = k * pk.step;
+          var isIndex = (k % 3 === 0);
+          var fade = 1 - (k / (pk.rings + 2)) * 0.35;
+          var alpha = (isIndex ? 0.21 : 0.12) * fade;
+          ctx.beginPath();
+          for (var s = 0; s <= steps; s++) {
+            var th = (s / steps) * twoPi;
+            var deform =
+              1 +
+              pk.a1 * Math.cos(2 * th + pk.p1 + t * pk.spd * 0.7) +
+              pk.a2 * Math.sin(3 * th + pk.p2 - t * pk.spd * 0.55) +
+              pk.a3 * Math.cos(4 * th + pk.p3 + t * pk.spd * 0.45);
+            var rad = baseR * deform;
+            var x = ox + Math.cos(th) * rad;
+            var y = oy + Math.sin(th) * rad;
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = "rgba(" + pk.tint + "," + alpha.toFixed(3) + ")";
+          ctx.lineWidth = isIndex ? 1.35 : 0.85;
+          ctx.stroke();
+        }
+      }
+    };
+
+    var rafId = null;
+    var renderFrame = function (ts) {
+      if (!fullTech && document.body.classList.contains("quarto-dark")) {
+        drawDark(ts);
+      } else {
+        drawLight(ts);
+      }
+      if (!reducedMotion && !document.hidden) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      } else {
+        rafId = null;
+      }
+    };
+
+    var kick = function () {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    resize();
+    kick();
+    window.addEventListener("resize", function () {
+      resize();
+      if (reducedMotion) renderFrame(0);
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && !reducedMotion && rafId === null) kick();
+    });
+    new MutationObserver(function () {
+      if (reducedMotion) renderFrame(0);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+});
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tilak-pentapati\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2023–2026 Jay Tilak Pentapati</p>
+</div>   
+    <div class="nav-footer-center">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/logistic_regression/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

@@ -1,6 +1,6 @@
 ---
 title: "My Projects"
-description-meta: "Portfolio of 14 geographic data science, spatial econometrics, flood risk, energy systems, and machine learning projects by Jay Tilak Pentapati."
+description-meta: "Portfolio of 16 geographic data science, spatial econometrics, flood risk, energy systems, and machine learning projects by Jay Tilak Pentapati."
 listing:
   contents: 
     - "projects/python/*/brief.qmd"

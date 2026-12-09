@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 650" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bgGlow" cx="48%" cy="48%" r="65%">
+      <stop offset="0%" stop-color="#10182b" />
+      <stop offset="60%" stop-color="#060b16" />
+      <stop offset="100%" stop-color="#020408" />
+    </radialGradient>
+    <linearGradient id="ellipGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe" />
+      <stop offset="100%" stop-color="#4facfe" />
+    </linearGradient>
+    <linearGradient id="factorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a855f7" />
+      <stop offset="100%" stop-color="#00f2fe" />
+    </linearGradient>
+    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="5.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    .tag { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 3px; fill: #00f2fe; }
+    .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 1.8px; fill: #cbd5e1; }
+    .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 2px; fill: #94a3b8; }
+  </style>
+
+  <rect width="1000" height="650" fill="url(#bgGlow)" />
+
+  <!-- Subtle Grid -->
+  <g opacity="0.10" stroke="#3a7bd5" stroke-width="1">
+    <path d="M 70 130 L 930 130 M 70 250 L 930 250 M 70 370 L 930 370 M 70 490 L 930 490" />
+    <path d="M 180 80 L 180 560 M 340 80 L 340 560 M 500 80 L 500 560 M 660 80 L 660 560 M 820 80 L 820 560" />
+  </g>
+
+  <!-- Subtle Vertical Divider -->
+  <line x1="505" y1="100" x2="505" y2="540" stroke="#334155" stroke-width="1.2" stroke-dasharray="5,7" opacity="0.7" />
+
+  <!-- LEFT: Gaussian Mahalanobis Ellipsoids & Anomalies -->
+  <g transform="translate(275, 325) rotate(-18)">
+    <ellipse cx="0" cy="0" rx="195" ry="135" fill="none" stroke="#ff4e50" stroke-width="2" stroke-dasharray="6,6" opacity="0.75" />
+    <ellipse cx="0" cy="0" rx="145" ry="96" fill="none" stroke="#4facfe" stroke-width="1.5" opacity="0.55" />
+    <ellipse cx="0" cy="0" rx="95" ry="62" fill="#00f2fe" fill-opacity="0.06" stroke="url(#ellipGrad)" stroke-width="2.2" filter="url(#glow)" />
+    <ellipse cx="0" cy="0" rx="45" ry="30" fill="#4facfe" fill-opacity="0.14" stroke="#ffffff" stroke-width="1.2" opacity="0.85" />
+  </g>
+
+  <!-- Normal Cluster Points -->
+  <g fill="#4facfe" opacity="0.88">
+    <circle cx="275" cy="325" r="3.5" fill="#ffffff" />
+    <circle cx="255" cy="312" r="3" />
+    <circle cx="292" cy="338" r="3" />
+    <circle cx="242" cy="336" r="2.8" />
+    <circle cx="305" cy="310" r="3" />
+    <circle cx="268" cy="296" r="2.8" />
+    <circle cx="284" cy="352" r="2.8" />
+    <circle cx="232" cy="315" r="2.5" />
+    <circle cx="322" cy="330" r="2.8" />
+    <circle cx="260" cy="350" r="2.5" />
+    <circle cx="298" cy="295" r="2.5" />
+    <circle cx="248" cy="298" r="2.5" />
+    <circle cx="315" cy="348" r="2.5" />
+  </g>
+
+  <!-- Flagged Anomalies (Glowing Red Rings) -->
+  <g filter="url(#glow)">
+    <circle cx="118" cy="182" r="11" fill="none" stroke="#ff4e50" stroke-width="2.6" />
+    <circle cx="118" cy="182" r="3.2" fill="#ff4e50" />
+    <circle cx="435" cy="195" r="11" fill="none" stroke="#ff4e50" stroke-width="2.6" />
+    <circle cx="435" cy="195" r="3.2" fill="#ff4e50" />
+    <circle cx="412" cy="472" r="11" fill="none" stroke="#ff4e50" stroke-width="2.6" />
+    <circle cx="412" cy="472" r="3.2" fill="#ff4e50" />
+    <circle cx="145" cy="460" r="11" fill="none" stroke="#ff4e50" stroke-width="2.6" />
+    <circle cx="145" cy="460" r="3.2" fill="#ff4e50" />
+  </g>
+
+  <!-- RIGHT: Low-Rank Matrix Factorization (Y ≈ X Θ^T) -->
+  <g transform="translate(555, 185)">
+    <!-- Sparse Rating Matrix Y (6x6 grid) -->
+    <rect x="0" y="0" width="168" height="168" rx="8" fill="#0b1528" stroke="#38bdf8" stroke-width="1.5" opacity="0.9" />
+    <g>
+      <rect x="10" y="10" width="22" height="22" rx="3" fill="#2ecc71" opacity="0.85" />
+      <rect x="62" y="10" width="22" height="22" rx="3" fill="#00f2fe" opacity="0.65" />
+      <rect x="138" y="10" width="22" height="22" rx="3" fill="#a855f7" opacity="0.75" />
+      <rect x="36" y="36" width="22" height="22" rx="3" fill="#4facfe" opacity="0.75" />
+      <rect x="112" y="36" width="22" height="22" rx="3" fill="#2ecc71" opacity="0.8" />
+      <rect x="10" y="62" width="22" height="22" rx="3" fill="#a855f7" opacity="0.7" />
+      <rect x="86" y="62" width="22" height="22" rx="3" fill="#00f2fe" opacity="0.9" />
+      <rect x="62" y="88" width="22" height="22" rx="3" fill="#2ecc71" opacity="0.75" />
+      <rect x="138" y="88" width="22" height="22" rx="3" fill="#4facfe" opacity="0.85" />
+      <rect x="36" y="114" width="22" height="22" rx="3" fill="#00f2fe" opacity="0.7" />
+      <rect x="112" y="114" width="22" height="22" rx="3" fill="#a855f7" opacity="0.85" />
+      <rect x="86" y="140" width="22" height="22" rx="3" fill="#2ecc71" opacity="0.9" />
+      <!-- Unobserved cells -->
+      <rect x="36" y="10" width="22" height="22" rx="3" fill="#1e293b" opacity="0.5" />
+      <rect x="86" y="10" width="22" height="22" rx="3" fill="#1e293b" opacity="0.5" />
+      <rect x="112" y="10" width="22" height="22" rx="3" fill="#1e293b" opacity="0.5" />
+      <rect x="10" y="36" width="22" height="22" rx="3" fill="#1e293b" opacity="0.5" />
+      <rect x="62" y="36" width="22" height="22" rx="3" fill="#1e293b" opacity="0.5" />
+      <rect x="86" y="36" width="22" height="22" rx="3" fill="#1e293b" opacity="0.5" />
+      <rect x="138" y="36" width="22" height="22" rx="3" fill="#1e293b" opacity="0.5" />
+    </g>
+
+    <!-- Approximately Equal Sign -->
+    <text x="186" y="94" fill="#cbd5e1" font-size="26" font-weight="700" font-family="sans-serif">≈</text>
+
+    <!-- Tall Thin Movie Factor Matrix X (nm x k) -->
+    <rect x="216" y="0" width="44" height="168" rx="6" fill="url(#factorGrad)" fill-opacity="0.22" stroke="#a855f7" stroke-width="2" filter="url(#glow)" />
+    <text x="231" y="92" fill="#e9d5ff" font-size="18" font-weight="700" font-family="sans-serif">X</text>
+
+    <!-- Wide Thin User Factor Matrix Theta^T (k x nu) -->
+    <rect x="274" y="62" width="112" height="44" rx="6" fill="url(#ellipGrad)" fill-opacity="0.22" stroke="#00f2fe" stroke-width="2" filter="url(#glow)" />
+    <text x="315" y="90" fill="#cffafe" font-size="17" font-weight="700" font-family="sans-serif">Θᵀ</text>
+  </g>
+
+  <!-- Latent Similarity Constellation Below Matrix -->
+  <g transform="translate(565, 400)" opacity="0.9">
+    <line x1="40" y1="70" x2="135" y2="35" stroke="#a855f7" stroke-width="1.5" opacity="0.65" />
+    <line x1="135" y1="35" x2="245" y2="55" stroke="#00f2fe" stroke-width="1.5" opacity="0.65" />
+    <line x1="135" y1="35" x2="180" y2="105" stroke="#2ecc71" stroke-width="1.5" opacity="0.65" />
+    <line x1="245" y1="55" x2="335" y2="25" stroke="#00f2fe" stroke-width="1.5" opacity="0.65" />
+    <line x1="180" y1="105" x2="295" y2="95" stroke="#a855f7" stroke-width="1.5" opacity="0.65" />
+    <circle cx="40" cy="70" r="6" fill="#a855f7" filter="url(#glow)" />
+    <circle cx="135" cy="35" r="7.5" fill="#00f2fe" filter="url(#glow)" />
+    <circle cx="245" cy="55" r="6.5" fill="#2ecc71" filter="url(#glow)" />
+    <circle cx="180" cy="105" r="5.5" fill="#4facfe" />
+    <circle cx="335" cy="25" r="6" fill="#00f2fe" />
+    <circle cx="295" cy="95" r="5.5" fill="#a855f7" />
+  </g>
+
+  <!-- Sub-labels & Title -->
+  <text x="150" y="128" class="sub">LOG-DENSITY ANOMALY DETECTION</text>
+  <text x="580" y="128" class="sub">PROBABILISTIC MATRIX FACTORIZATION</text>
+  <text x="64" y="68" class="tag">GAUSSIAN MLE · MAHALANOBIS · COLLABORATIVE FILTERING</text>
+  <text x="64" y="598" class="lbl">ANOMALY DETECTION &amp; RECOMMENDER SYSTEMS</text>
+</svg>
