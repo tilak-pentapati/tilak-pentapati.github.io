@@ -971,3 +971,181 @@ th code:not(.sourceCode) {
 /* Inline code in code-annotation lists (<dd>) gets the same chip as p/li/td code. */
 dd code:not(.sourceCode) { background-color: rgba(233, 236, 239, 0.65); padding: 0.2em; }
 body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0.65); }
+
+// ---------------------------------------------------------------------------
+// Home page bottom inquiry card (#contact)
+// ---------------------------------------------------------------------------
+.inquiry-card {
+  margin: 2.5rem 0 0.75rem;
+  padding: 1.25rem 1.4rem 1.3rem;
+  border: 1px solid rgba($body-color, 0.14);
+  border-left: 4px solid $primary;
+  border-radius: $es-radius;
+  background: rgba($body-bg, 0.88);
+  backdrop-filter: blur(4px);
+
+  .iq-head {
+    margin-bottom: 0.9rem;
+  }
+
+  .iq-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 0.12rem 0.52rem;
+    border-radius: 999px;
+    color: $primary;
+    border: 1px solid rgba($primary, 0.4);
+    background: rgba($primary, 0.09);
+    margin-bottom: 0.35rem;
+  }
+
+  .iq-title {
+    margin: 0 0 0.2rem;
+    padding-bottom: 0;
+    border-bottom: 0;
+    font-size: 1.3rem;
+  }
+
+  .iq-sub {
+    margin: 0;
+    font-size: 0.9rem;
+    color: $secondary;
+  }
+
+  .iq-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.95rem;
+  }
+
+  .iq-chip {
+    appearance: none;
+    padding: 0.24rem 0.72rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.3;
+    border: 1px solid rgba($body-color, 0.2);
+    background: rgba($body-color, 0.03);
+    color: $body-color;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      border-color: $primary;
+      color: $primary;
+    }
+
+    &.is-active {
+      background: $primary;
+      border-color: $primary;
+      color: #ffffff;
+    }
+  }
+
+  .iq-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .iq-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: $body-color;
+
+      .iq-opt {
+        font-weight: 400;
+        color: $secondary;
+      }
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 0.44rem 0.65rem;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: $body-color;
+      background: rgba($body-bg, 0.92);
+      border: 1px solid rgba($body-color, 0.2);
+      border-radius: 0.35rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+      &::placeholder {
+        color: rgba($secondary, 0.85);
+      }
+
+      &:focus {
+        outline: none;
+        border-color: $primary;
+        box-shadow: 0 0 0 2px rgba($primary, 0.18);
+      }
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 4.6rem;
+    }
+  }
+
+  .iq-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .iq-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+    margin-top: 0.8rem;
+  }
+
+  .iq-status {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    flex: 1 1 14rem;
+
+    &.is-ok { color: $success; }
+    &.is-error { color: $danger; }
+  }
+
+  .iq-submit {
+    font-weight: 600;
+    padding: 0.42rem 0.95rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .inquiry-card {
+    padding: 1.05rem 1.05rem 1.15rem;
+
+    .iq-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .iq-submit {
+      width: 100%;
+    }
+  }
+}
