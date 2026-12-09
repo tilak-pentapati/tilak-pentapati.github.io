@@ -1,0 +1,176 @@
+---
+title: "Logistic Regression from First Principles: Convex Optimization, L2 Regularization & Non-Linear Decision Geometry"
+description: "Maximum-likelihood and MAP logistic regression derived from scratch in NumPy/SciPy: convexity, quasi-Newton BFGS optimization, degree-6 polynomial feature mapping, L2 regularization paths, stratified cross-validation, and interactive OJS explorers."
+date: "2025-02-02"
+image: logreg_boundary.svg
+categories: [Python, Machine Learning, Statistical Modelling, Optimization]
+bibliography: references.bib
+is_brief: true
+number-sections: false
+toc: true
+toc-depth: 2
+lightbox: true
+format:
+  html:
+    code-tools: false
+---
+
+::: {.brief-banner}
+<div>
+[Technical Brief]{.brief-badge} Structured synthesis of research questions, convex BFGS optimization diagnostics, $L_2$ MAP regularization dynamics, non-linear decision geometry, and cross-validated model benchmarks.
+</div>
+
+[Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
+:::
+
+::: {.brief-kpis role="region" aria-label="Headline study metrics"}
+::: {.brief-kpi}
+[26 iters (≤ 3.8×10⁻⁵)]{.bk-num}
+[BFGS convergence to global min J* = 0.2035 (matches sklearn MLE)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[89.0% / AUC 0.960]{.bk-num}
+[Admissions 5-fold OOF accuracy (95% CI 82–95%) and ROC-AUC (n = 100)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[7,809 → 9.98]{.bk-num}
+[Microchip QA slope norm ||θ₁:||₂ under L2 MAP regularization (λ* = 0.1)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[0.435 → 0.851 AUC]{.bk-num}
+[Microchip QA 5-fold OOF gain from linear to Poly-6 (Log-Loss 6.47 → 0.479)]{.bk-label}
+:::
+:::
+
+## 1. Research Scope & Questions
+
+Estimating calibrated class probabilities $P(Y = 1 \mid \mathbf{x})$ through the canonical logit link $\operatorname{logit}(p) = \boldsymbol{\theta}^\top\tilde{\mathbf{x}}$ sits at the foundation of generalized linear models and statistical classification [@cox1958regression; @mccullagh1989generalized; @hosmer2013applied]. While the unpenalized Bernoulli negative log-likelihood is globally convex ($\mathbf{H}(\boldsymbol{\theta}) = \frac{1}{m}\mathbf{X}^\top\mathbf{W}\mathbf{X} \succeq \mathbf{0}$), its finite-sample behaviour depends critically on feature-space geometry: under overlap a unique finite maximum likelihood estimate (MLE) exists, whereas high-dimensional basis expansions induce quasi-complete separation and diverging parameter norms [@albert1984existence].
+
+Implementing numerically stable Bernoulli MLE and $L_2$-penalized Maximum A Posteriori (MAP) logistic regression from scratch in NumPy/SciPy (`np.logaddexp` cross-entropy paired with analytical gradients and quasi-Newton BFGS [@nocedal2006numerical]), this study investigates two complete binary classification benchmarks—**University Admissions** ($n = 100$, linear regime; 60.0% admitted) and **Microchip QA** ($n = 118$, radially bounded non-linear regime; 49.2% accepted)—using leakage-free **5-fold stratified cross-validation**, proper scoring rules [@brier1950verification], $L_2$ Tikhonov/MAP shrinkage [@hoerl1970ridge; @bishop2006pattern], and a calibrated kernel SVM comparator [@cortes1995support; @pedregosa2011scikit] to answer four questions:
+
+::: {.brief-rqs}
+::: {.brief-rq}
+[RQ1 · Convex Optimization & Linear Inference]{.rq-tag}
+
+How fast does second-order quasi-Newton **BFGS** converge on the unscaled Bernoulli negative log-likelihood relative to first-order gradient descent, and how accurately does the resulting linear boundary generalize out-of-fold?
+:::
+
+::: {.brief-rq}
+[RQ2 · Separation Pathology & L2 Shrinkage]{.rq-tag}
+
+What happens to parameter norms and out-of-fold calibration when mapping a 2D radial problem into a **28-feature degree-6 polynomial basis** ($< 4.2$ observations per parameter), and how does an isotropic Gaussian prior ($\lambda > 0$) resolve it?
+:::
+
+::: {.brief-rq}
+[RQ3 · Decision Geometry Across λ Regimes]{.rq-tag}
+
+How does the explicit algebraic acceptance contour $h_{\hat{\boldsymbol{\theta}}}(\boldsymbol{\phi}(\mathbf{x})) = 0.5$ deform from **unregularized overfitting** ($\lambda = 0$) through **CV-optimal balance** ($\lambda^* = 0.1$) to **heavy shrinkage** ($\lambda = 100$)?
+:::
+
+::: {.brief-rq}
+[RQ4 · Polynomial Basis vs. Kernel Complexity]{.rq-tag}
+
+On identical leakage-free 5-fold CV splits, can a transparent **28-term regularized polynomial logistic model** match or outperform a **calibrated RBF-kernel SVM** on rank discrimination and proper probabilistic scoring rules?
+:::
+:::
+
+---
+
+## 2. Empirical Findings, Visualisations & Literature Justification
+
+Click any figure below to inspect it full-screen.
+
+::: {.brief-finding}
+### Finding 1: Global Convexity, Superlinear BFGS Convergence & Linear Admissions Geometry (RQ1)
+
+Across the $n = 100$ complete applicant records (zero missing values; Exam 1 $\mu = 65.64, \sigma = 19.46$; Exam 2 $\mu = 66.22, \sigma = 18.58$), the diagonal overlap strip around $\text{Exam 1} + \text{Exam 2} \approx 125$ satisfies the Albert–Anderson overlap condition [@albert1984existence], guaranteeing a unique finite MLE. Starting from the neutral prior $\boldsymbol{\theta}^{(0)} = \mathbf{0}$ ($J(\mathbf{0}) = \ln 2 = 0.693147$), our from-scratch BFGS solver with analytical gradients converges in **26 iterations** directly on *unstandardized* `[30, 100]` scores to **$J(\hat{\boldsymbol{\theta}}) = 0.2035$**—matching `scikit-learn`'s L-BFGS solver [@pedregosa2011scikit] to within **$3.83 \times 10^{-5}$** across all three parameters. By contrast, first-order batch gradient descent—even after feature standardization and aggressive step-size tuning ($\alpha = 1.5$)—still trails the optimum after 120 iterations ($J = 0.2053$), illustrating the curvature-adaptation advantage of quasi-Newton methods [@nocedal2006numerical].
+
+Observed Fisher information standard errors confirm statistically significant, symmetric multiplicative effects [@hosmer2013applied]: $\hat{\theta}_0 = -25.161$ (SE `5.799`, Wald $z = -4.34$), $\hat{\theta}_1 = 0.2062$ (SE `0.0480`, $z = 4.30$, odds ratio `1.229`, **+22.9% odds per point**), and $\hat{\theta}_2 = 0.2015$ (SE `0.0486`, $z = 4.14$, odds ratio `1.223`, **+22.3% odds per point**), yielding `77.63%` admission probability for a `(45, 85)` profile. Under 5-fold stratified cross-validation, out-of-fold performance closely tracks in-sample fit (**89.0% OOF accuracy**, 95% bootstrap CI `[82.0%, 95.0%]`; 55 TP, 34 TN, 6 FP, 5 FN; **F1 = 0.909**; **ROC-AUC = 0.960**, 95% CI `[0.926, 0.989]`; **PR-AUC = 0.972**; **Brier Score = 0.0777**, 95% CI `[0.041, 0.117]`; **OOF Log-Loss = 0.252** vs. `0.204` in-sample), confirming negligible variance inflation in the low-dimensional linear regime.
+
+::: {.bf-metrics}
+[BFGS: 26 iters to J* = 0.2035 (Δ ≤ 3.83×10⁻⁵ vs sklearn)]{}
+[Exam ORs: +22.9%/pt (E1) & +22.3%/pt (E2)]{}
+[5-Fold OOF Accuracy: 89.0% (95% CI 82.0–95.0%)]{}
+[5-Fold OOF AUC: 0.960 · Brier: 0.0777]{}
+:::
+
+![](brief_figures/admissions_bfgs_and_boundary.svg){fig-alt="Two-panel chart showing quasi-Newton BFGS converging in 26 iterations versus gradient descent on the left, and the University Admissions probability field with fitted linear p = 0.5 boundary on the right."}
+:::
+
+::: {.brief-finding}
+### Finding 2: Albert–Anderson Separation Pathology & The $L_2$ MAP Regularization Path (RQ2)
+
+In the Microchip QA dataset ($n = 118$, zero missing values; `49.2%` accepted), passing microchips occupy an interior elliptical tolerance zone near `(0.0, 0.25)` ringed on all sides by rejected chips. Expanding $(x_1, x_2)$ into all bivariate monomials up to total degree 6 produces $\binom{6+2}{2} = 28$ features ($< 4.2$ observations per degree of freedom). Without regularization ($\lambda = 0$), the unpenalized Hessian becomes ill-conditioned under near-separation [@albert1984existence]: BFGS drives the 27-slope $L_2$ norm $\|\hat{\boldsymbol{\theta}}_{1:}\|_2$ to **7,809.48**, inflating training accuracy to **91.5%** while catastrophic probability overconfidence drives 5-fold out-of-fold Log-Loss to **6.469**, collapses OOF accuracy to **67.8%**, and depresses OOF ROC-AUC to **0.699**.
+
+Imposing a zero-mean isotropic Gaussian prior $\theta_j \sim \mathcal{N}(0, 1/\lambda)$ on the 27 slope parameters while leaving the intercept $\theta_0$ unpenalized adds $\frac{\lambda}{m}\operatorname{diag}(0, 1, \dots, 1)$ to the Hessian, guaranteeing strict positive-definiteness and a unique finite MAP estimator [@hoerl1970ridge; @bishop2006pattern; @hastie2009elements]. Sweeping $\lambda \in \{10^{-3}, \dots, 10^2\}$ across 5-fold stratified CV traces the canonical bias–variance U-curve: contracting $\|\hat{\boldsymbol{\theta}}_{1:}\|_2$ by three orders of magnitude to **9.98** at $\lambda^* = 0.1$ minimizes OOF Log-Loss at **0.480** (`0.4796`; OOF ROC-AUC **0.850**, OOF accuracy **76.3%**), while $\lambda = 0.5$ ($\|\hat{\boldsymbol{\theta}}_{1:}\|_2 = 5.54$) peaks OOF ROC-AUC at **0.852** (OOF Log-Loss `0.498`). Importantly, validation-selected $\lambda^* = 0.1$ beats the textbook heuristic $\lambda = 1.0$ (OOF Log-Loss `0.530`, OOF AUC `0.847`), whereas excessive penalty ($\lambda = 100$) collapses $\|\hat{\boldsymbol{\theta}}_{1:}\|_2$ to **0.12** and degrades OOF ROC-AUC to **0.664** (OOF accuracy **59.3%**).
+
+::: {.bf-metrics}
+[λ = 0 explosion: ||θ₁:||₂ = 7,809 · OOF Log-Loss = 6.469]{}
+[CV-optimal λ* = 0.1: ||θ₁:||₂ = 9.98 · OOF Log-Loss = 0.480]{}
+[Peak OOF ROC-AUC: 0.852 (λ = 0.5) / 0.850 (λ = 0.1)]{}
+[Heavy underfit λ = 100: ||θ₁:||₂ = 0.12 · OOF AUC = 0.664]{}
+:::
+
+![](brief_figures/regularization_path.svg){fig-alt="Two-panel plot of the degree-6 polynomial regularization path across log lambda: 5-fold CV versus training log-loss and ROC-AUC on the left, and log-log L2 parameter norm and quadratic term shrinkage on the right."}
+:::
+
+::: {.brief-finding}
+### Finding 3: Geometric Evolution of Non-Linear Decision Boundaries Across $\lambda$ (RQ3)
+
+Mapping the exact $55 \times 55$ posterior probability grids across the four canonical regularization regimes makes the geometric mechanics of $L_2$ Tikhonov shrinkage directly observable [@hastie2009elements; @bishop2006pattern]. At $\lambda = 0$, high-order monomials ($x_1^6, x_1^5 x_2, \dots, x_2^6$) carry extreme opposing weights, carving disconnected, high-curvature pockets around individual training observations (`91.5%` train vs. `67.8%` CV accuracy — a **23.7 percentage-point** generalization gap).
+
+At the CV-optimal penalty $\lambda^* = 0.1$, high-degree oscillatory terms are damped first while the dominant quadratic terms ($x_1^2, x_2^2, x_1 x_2$) survive, producing a smooth, closed elliptical QA tolerance region centered near the physical acceptance envelope (`83.9%` train vs. `76.3%` CV accuracy; CV ROC-AUC `0.850`). Increasing the penalty ten-fold to $\lambda = 1.0$ further smooths curvature (`||θ₁:||₂ = 3.96`) at a modest cost in boundary sharpness and calibration (`75.4%` CV accuracy, CV Log-Loss `0.530`). Pushing regularization to $\lambda = 100$ forces the prior to dominate the likelihood, flattening the probability gradient toward $0.5$ and shrinking the accepted contour inward until it misclassifies the majority of valid peripheral chips (`61.0%` train, `59.3%` CV accuracy).
+
+::: {.bf-metrics}
+[λ = 0 train–CV gap: 91.5% → 67.8% (−23.7 pp)]{}
+[λ* = 0.1 smooth ellipse: 83.9% train / 76.3% CV]{}
+[λ = 1.0 moderate penalty: 83.1% train / 75.4% CV]{}
+[λ = 100 underfit collapse: 61.0% train / 59.3% CV]{}
+:::
+
+![](brief_figures/microchip_decision_regimes.svg){fig-alt="Four-panel small-multiples grid showing Microchip QA probability fields and p = 0.5 degree-6 polynomial decision boundaries for lambda = 0 (overfitting), 0.1 (CV-optimal), 1.0 (moderate), and 100 (underfitting)."}
+:::
+
+::: {.brief-finding}
+### Finding 4: Feature Geometry vs. Kernel Complexity in Leakage-Free CV Benchmarking (RQ4)
+
+To test whether explicit polynomial feature engineering competes with an implicit infinite-dimensional kernel machine, four pipelines were benchmarked on identical 5-fold stratified splits of the Microchip QA data ($n = 118$), with every `StandardScaler` and `PolynomialFeatures` transformer fitted strictly inside each training fold [@pedregosa2011scikit]. Because no single hyperplane can separate a radially enclosed acceptance region, **Linear Logistic Regression** performs below chance (**CV Accuracy = 45.8%**, **F1 = 0.439**, **ROC-AUC = 0.435**, **Log-Loss = 0.707**, **Brier = 0.2567**).
+
+Simply enriching the linear model with the CV-tuned degree-6 polynomial basis ($\lambda^* = 0.1$, equivalent to `C = 10` in `scikit-learn`) lifts 5-fold OOF **ROC-AUC by +0.415** (to **0.851**), raises **PR-AUC from 0.429 to 0.837**, raises **F1 from 0.439 to 0.771**, and cuts **Log-Loss by 32.2%** (to **0.479**). Crucially, against a **Calibrated RBF-Kernel SVM** [@cortes1995support] (`CalibratedClassifierCV(SVC(kernel="rbf"))`), the CV-tuned polynomial logistic model delivers **superior probabilistic calibration on both proper scoring rules** [@brier1950verification] (**OOF Log-Loss `0.4794` vs. `0.4978`**; **Brier Score `0.1555` vs. `0.1626`**) and higher F1 (`0.7705` vs. `0.7477`), while remaining within `0.011` on ROC-AUC (`0.8506` vs. `0.8618`) and retaining a transparent 28-term closed-form equation that executes verbatim in browser JavaScript with floating-point fidelity.
+
+::: {.bf-metrics}
+[Linear → Poly-6 (λ* = 0.1): AUC 0.435 → 0.851 (+0.415)]{}
+[OOF Log-Loss: Poly-6 0.4794 vs RBF-SVM 0.4978]{}
+[OOF Brier Score: Poly-6 0.1555 vs RBF-SVM 0.1626]{}
+[OOF F1: Poly-6 0.7705 vs RBF-SVM 0.7477]{}
+:::
+
+![](brief_figures/microchip_model_benchmark.svg){fig-alt="Two-panel model comparison on Microchip QA 5-fold CV: out-of-fold ROC curves for linear logistic, Poly-6 (lambda = 1.0 and 0.1), and calibrated RBF-SVM on the left, and grouped horizontal bar chart of OOF Log-Loss and Brier Score on the right."}
+:::
+
+---
+
+## 3. Practical Implications & Methodological Caveats
+
+- **Prioritize numerical stability and second-order curvature:** Direct evaluation of $\ln\sigma(z)$ overflows/underflows for $|z| \gg 35$; expressing Bernoulli NLL via `np.logaddexp(0.0, z) - y * z` preserves exact float64 stability across the real line, while analytical gradients paired with BFGS eliminate learning-rate tuning and converge in 26 iterations even on unscaled coordinates [@nocedal2006numerical].
+- **Select regularization strength via proper validation scoring rules, never training accuracy:** Leaving $\lambda = 0$ in overparameterized polynomial spaces ($p/n \approx 0.24$) triggers Albert–Anderson parameter explosion (`||θ₁:||₂ = 7,809`, OOF Log-Loss `6.47`) despite `91.5%` training accuracy [@albert1984existence]. Conversely, tuning $\lambda$ on out-of-fold Log-Loss identifies $\lambda^* = 0.1$, outperforming the default $\lambda = 1.0$ on every discrimination and calibration metric and surpassing a calibrated RBF-SVM on both Log-Loss and Brier Score [@brier1950verification].
+- **Sample-size, hyperparameter-variance & extrapolation caveats:** Both benchmarks are compact ($n = 100$ and $n = 118$), so single-loop 5-fold CV point estimates carry finite-sample uncertainty (e.g., $\pm 6\text{–}7$ pp on admissions accuracy; nested CV would further isolate outer generalization error when tuning $\lambda$). Moreover, high-degree polynomial bases scale combinatorially as $\binom{d+p}{p}$ and can oscillate outside the convex hull of training coordinates—making low-degree bases or RBF kernels preferable when $d > 5$ or out-of-domain extrapolation is expected [@hastie2009elements].
+
+---
+
+::: {.brief-cta}
+### Explore the Full Technical Study
+
+Read the complete technical report including full mathematical derivations, from-scratch NumPy/SciPy implementation code, schema and Wald inference tables, interactive Plotly decision contours, and live in-browser Observable JS probability and regularization ($\lambda$) explorers.
+
+::: {.brief-cta-actions}
+[Open Full Technical Study →](index.html){.btn .btn-primary}
+[View Page Source (.qmd)](https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/logistic_regression/index.qmd){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+[Project Directory](https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/logistic_regression){.btn .btn-outline-secondary target="_blank" rel="noopener"}
+:::
+:::
+
+## References

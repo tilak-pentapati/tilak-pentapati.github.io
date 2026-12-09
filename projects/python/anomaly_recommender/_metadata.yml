@@ -1,0 +1,22 @@
+# Per-page metadata for this project (kept out of index.qmd so its
+# _freeze/ hash is unaffected). Read by assets/filters/summary-card.lua.
+brief: brief.html
+date-modified: 2026-12-08
+keywords: ["anomaly detection", "multivariate Gaussian", "Mahalanobis distance", "Isolation Forest", "collaborative filtering", "probabilistic matrix factorization", "MovieLens", "recommender systems"]
+code-links:
+  - text: Page source (.qmd)
+    icon: github
+    href: https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/anomaly_recommender/index.qmd
+summary:
+  problem: "How can Gaussian log-density geometry isolate rare server failures in high dimensions, and how does regularized matrix factorization predict missing user preferences?"
+  data: "2D (n = 307) and 11D (n = 1,000) networked server telemetry datasets with labeled validation anomalies, plus MovieLens 100k (1,682 movies × 943 users, 100,000 ratings, 6.3% density)."
+  methods: "Diagonal & full-covariance Gaussian MLE in log-density space → Robust MCD & Isolation Forest benchmarks → vectorized Probabilistic Matrix Factorization (L-BFGS-B, finite-difference checked) → 80/10/10 held-out sweep → closed-form ridge fold-in in Observable JS."
+  result: "Exact log-density thresholding lifts 11D anomaly validation F1 from 0.615 to 0.750 (+13.5 pp) and eliminates over-flagging (117 → 7–8 flags); regularized PMF (k = 5, λ = 10) reduces held-out MovieLens test RMSE from 1.0186 (movie mean) to 0.9276."
+  stack: ["Python", "NumPy", "SciPy", "scikit-learn", "Plotly", "Observable JS"]
+# Short label for the home-page skills network.
+short_title: "Anomaly & Recommender"
+
+# Study area for the home-page map (scripts/build_projects_json.py).
+study_area:
+  label: "Server telemetry & MovieLens 100k (non-spatial)"
+  scope: non-spatial

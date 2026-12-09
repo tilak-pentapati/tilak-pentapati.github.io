@@ -1,0 +1,1065 @@
+---
+title: "Density-Based Anomaly Detection & Probabilistic Matrix Factorization for Recommender Systems"
+description: "Multivariate Gaussian anomaly detection in log-density space (benchmarked against Robust MCD and Isolation Forest on 2D and 11D server telemetry) and regularized low-rank collaborative filtering on MovieLens 100k with held-out evaluation and interactive OJS explorers."
+date: "2025-02-02"
+image: anomaly_cofi.svg
+categories: [Python, Machine Learning, Anomaly Detection, Recommender Systems]
+bibliography: references.bib
+code-annotations: below
+---
+
+## Overview & Unifying Probabilistic Perspective
+
+Two cornerstone challenges in unsupervised and weakly supervised machine learning—**anomaly detection** and **collaborative filtering**—share a common mathematical foundation: modelling high-dimensional observations through tractable Gaussian probabilistic models [@bishop2006pattern].
+
+- In **Part I (Anomaly Detection)**, we model normal operating telemetry of networked servers using parametric multivariate Gaussian densities [@chandola2009anomaly]. By rewriting density thresholding in **log-density space**, we expose its exact equivalence to **Mahalanobis distance** [@mahalanobis1936generalized], demonstrate why naive linear probability-grid searches fail catastrophically in higher dimensions ($d = 11$), and benchmark diagonal and full-covariance MLE models against **Robust Minimum Covariance Determinant (MCD)** [@rousseeuw1999fast] and **Isolation Forest** [@liu2008isolation] using Precision–Recall metrics suited to rare-event imbalance [@saito2015precision].
+- In **Part II (Recommender Systems)**, we formulate collaborative filtering on the **MovieLens 100k** dataset ($1{,}682 \text{ movies} \times 943 \text{ users}$, $93.7\%$ missing) [@harper2015movielens] as **Probabilistic Matrix Factorization (PMF)** [@mnih2007probabilistic; @koren2009matrix]. We implement vectorized analytical cost and gradient routines verified via finite-difference checking ($< 10^{-11}$ relative error), conduct a leakage-free **80/10/10 held-out evaluation** across latent rank $k$ and $L_2$ regularization $\lambda$, inspect the emergent latent movie geometry, and deploy an **in-browser ridge-projection recommender** powered by Observable JS.
+
+### Environment & Visualization Setup
+
+```{python}
+import numpy as np
+import pandas as pd
+import scipy.io as sio
+from scipy.optimize import minimize
+from scipy.stats import multivariate_normal
+from sklearn.covariance import EllipticEnvelope
+from sklearn.decomposition import PCA
+from sklearn.ensemble import IsolationForest
+from sklearn.metrics import (
+    average_precision_score,
+    confusion_matrix,
+    precision_recall_curve,
+    roc_auc_score,
+)
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+from plotly.offline import get_plotlyjs_version
+from IPython.display import HTML, display
+
+def style_fig(fig, height=430):
+    """Theme-neutral Plotly layout readable in both light and dark site themes."""
+    fig.update_layout(
+        template="none",
+        height=height,
+        margin=dict(l=60, r=25, t=42, b=52),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#8a8f98"),
+        hovermode="closest",
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+    )
+    fig.update_xaxes(gridcolor="rgba(128,128,128,0.22)", zeroline=False)
+    fig.update_yaxes(gridcolor="rgba(128,128,128,0.22)", zeroline=False)
+    return fig
+
+_plotly_loaded = False
+
+def show_fig(fig):
+    """Emit Plotly HTML while loading plotly.js once from CDN."""
+    global _plotly_loaded
+    html = fig.to_html(
+        full_html=False,
+        include_plotlyjs=False,
+        include_mathjax=False,
+        config={"responsive": True, "displaylogo": False},
+    )
+    if not _plotly_loaded:
+        html = (
+            '<script>window.__define = window.define; window.define = undefined;</script>'
+            f'<script src="https://cdn.plot.ly/plotly-{get_plotlyjs_version()}.min.js"></script>'
+            '<script>window.define = window.__define;</script>'
+        ) + html
+        _plotly_loaded = True
+    display(HTML(html))
+```
+
+---
+
+## Part I: Density-Based Anomaly Detection on Server Telemetry
+
+### Mathematical Formulation: Log-Density, Mahalanobis Distance & Imbalanced Thresholding
+
+::: {.callout-note}
+## Gaussian Generative Density & Mahalanobis Geometry
+
+Given unlabeled operating measurements $\mathbf{x}^{(1)}, \dots, \mathbf{x}^{(m)} \in \mathbb{R}^d$ drawn predominantly from normal server states, maximum likelihood estimation (MLE) fits a $d$-dimensional Gaussian $\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ [@bishop2006pattern]:
+$$\hat{\boldsymbol{\mu}} = \frac{1}{m}\sum_{i=1}^{m}\mathbf{x}^{(i)}, \qquad \hat{\boldsymbol{\Sigma}} = \frac{1}{m}\sum_{i=1}^{m}(\mathbf{x}^{(i)} - \hat{\boldsymbol{\mu}})(\mathbf{x}^{(i)} - \hat{\boldsymbol{\mu}})^\top.$$ {#eq-gaussian-mle}
+When features are assumed conditionally independent, $\hat{\boldsymbol{\Sigma}}$ restricts to the diagonal matrix $\operatorname{diag}(\hat{\sigma}_1^2, \dots, \hat{\sigma}_d^2)$ ($2d$ parameters instead of $d + d(d+1)/2$), which lowers estimation variance when $m$ is modest relative to $d$.
+
+Taking the logarithm of the multivariate Gaussian density reveals a direct geometric identity [@mahalanobis1936generalized]:
+$$\ln p(\mathbf{x}; \hat{\boldsymbol{\mu}}, \hat{\boldsymbol{\Sigma}}) = -\frac{d}{2}\ln(2\pi) - \frac{1}{2}\ln|\hat{\boldsymbol{\Sigma}}| - \frac{1}{2} D_M^2(\mathbf{x}), \qquad D_M^2(\mathbf{x}) = (\mathbf{x} - \hat{\boldsymbol{\mu}})^\top \hat{\boldsymbol{\Sigma}}^{-1} (\mathbf{x} - \hat{\boldsymbol{\mu}}).$$ {#eq-mvn-logpdf}
+Because the first two terms are constants independent of $\mathbf{x}$, flagging an observation whenever $\ln p(\mathbf{x}) < \tau$ is **strictly equivalent** to flagging whenever its squared **Mahalanobis distance** exceeds a critical ellipsoid radius $D_M^2(\mathbf{x}) > c^2$. Working in log-density space prevents floating-point underflow in high dimensions and scales resolution uniformly across orders of magnitude in the distribution tail.
+
+**Why $F_1$ and PR-AUC over Accuracy or ROC-AUC?** Because server failures are rare ($2.9\%$–$10.0\%$ prevalence), a trivial classifier predicting "always normal" attains $> 90\%$ accuracy, and ROC false-positive rates are diluted by massive true-negative counts [@saito2015precision]. Following Chandola et al. [@chandola2009anomaly], we select $\tau$ on a labeled validation set by maximizing the $F_1$ harmonic mean of precision and recall, and compare models using **Precision–Recall AUC (PR-AUC)**:
+$$\text{Precision} = \frac{\text{TP}}{\text{TP} + \text{FP}}, \qquad \text{Recall} = \frac{\text{TP}}{\text{TP} + \text{FN}}, \qquad F_1 = \frac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}.$$ {#eq-f1}
+:::
+
+### Core Density & Exact Threshold-Selection Routines
+
+```{python}
+def fit_gaussian_mle(X, full_cov=False):
+    """Estimate MLE Gaussian mean and diagonal or full covariance (1/m divisor)."""
+    mu = np.mean(X, axis=0)
+    if full_cov:
+        cov = np.cov(X, rowvar=False, bias=True)          # <1>
+    else:
+        cov = np.diag(np.var(X, axis=0, ddof=0))          # <2>
+    return mu, cov
+
+
+def select_threshold_exact(y_val, scores, higher_is_normal=True):
+    """Maximize validation F1 over all unique score cut-points (no grid distortion)."""
+    y_val = np.asarray(y_val, dtype=int)
+    s = np.asarray(scores, dtype=float)
+    # Convert to anomaly score where larger = more anomalous
+    anom = -s if higher_is_normal else s
+    prec, rec, thresh = precision_recall_curve(y_val, anom)   # <3>
+    f1s = np.where((prec[:-1] + rec[:-1]) > 0,
+                   2 * prec[:-1] * rec[:-1] / (prec[:-1] + rec[:-1]), 0.0)
+    best_i = int(np.argmax(f1s))
+    best_thresh = -thresh[best_i] if higher_is_normal else thresh[best_i]
+    return float(best_thresh), float(f1s[best_i]), float(prec[best_i]), float(rec[best_i])
+
+
+def select_threshold_linear_grid(y_val, p_val, n_steps=1000):
+    """Classic uniform linear grid over raw probability densities p(x) for comparison."""
+    best_eps, best_f1 = 0.0, 0.0
+    for eps in np.linspace(p_val.min(), p_val.max(), n_steps + 1):
+        pred = (p_val < eps).astype(int)
+        tp = int(np.sum((pred == 1) & (y_val == 1)))
+        fp = int(np.sum((pred == 1) & (y_val == 0)))
+        fn = int(np.sum((pred == 0) & (y_val == 1)))
+        if tp == 0:
+            continue
+        prec = tp / (tp + fp)
+        rec = tp / (tp + fn)
+        f1 = 2 * prec * rec / (prec + rec)
+        if f1 > best_f1:
+            best_f1, best_eps = f1, float(eps)
+    return best_eps, best_f1
+```
+1. `bias=True` applies the MLE denominator $1/m$ in @eq-gaussian-mle rather than Bessel's $1/(m-1)$.
+2. Diagonal MLE restricts $\hat{\boldsymbol{\Sigma}}$ to marginal variances, assuming zero feature covariance.
+3. Evaluating every unique empirical cut-point via `precision_recall_curve` finds the **exact global maximum** of validation $F_1$—immune to step-size quantization errors.
+
+---
+
+### 2D Server Telemetry Benchmark (Latency vs. Throughput)
+
+We inspect the 2D telemetry dataset (`ex8data1.mat`), containing $m = 307$ unlabeled training observations (`Latency` in ms, `Throughput` in Mb/s) and $m_{\text{val}} = 307$ labeled validation observations containing **9 confirmed anomalies (2.93% prevalence)**.
+
+```{python}
+#| label: tbl-anom2d-audit
+#| tbl-cap: "Data completeness and distribution audit for the 2D server telemetry dataset (ex8data1)."
+mat2d = sio.loadmat("../../../data/data_python/anomaly_recommender/ex8data1.mat")
+X_2d, Xval_2d, yval_2d = mat2d["X"], mat2d["Xval"], mat2d["yval"].ravel().astype(int)
+assert not np.isnan(X_2d).any() and not np.isnan(Xval_2d).any()
+
+corr_2d = float(np.corrcoef(X_2d[:, 0], X_2d[:, 1])[0, 1])
+print(f"2D Train shape={X_2d.shape}, Val shape={Xval_2d.shape}, Val anomalies={yval_2d.sum()} ({yval_2d.mean():.2%})")
+print(f"Empirical Pearson correlation (Latency, Throughput) = {corr_2d:.4f}")
+
+pd.DataFrame({
+    "Feature": ["Latency (ms)", "Throughput (Mb/s)"],
+    "Train Missing": [0, 0],
+    "Train Mean": X_2d.mean(axis=0),
+    "Train Std": X_2d.std(axis=0),
+    "Train Min": X_2d.min(axis=0),
+    "Train Max": X_2d.max(axis=0),
+    "Val Mean": Xval_2d.mean(axis=0),
+}).round(3)
+```
+
+Notice the near-zero correlation ($r = -0.017$) between latency and throughput in `ex8data1`: here, diagonal and full-covariance Gaussian models should yield virtually identical contours. We fit all four anomaly detectors—Diagonal Gaussian, Full-Covariance Gaussian, **Robust MCD** (`EllipticEnvelope`, which estimates $\boldsymbol{\mu}$ and $\boldsymbol{\Sigma}$ from the cleanest subset of training observations to resist unlabeled contamination [@rousseeuw1999fast]), and **Isolation Forest** [@liu2008isolation]—and visualize the fitted density contours and flagged servers in @fig-anom-2d.
+
+```{python}
+#| label: fig-anom-2d
+#| fig-cap: "2D Server Telemetry (Latency vs. Throughput) with fitted full-covariance Gaussian log-density contours and flagged anomalies (red rings). The six outlying servers fall well outside the critical Mahalanobis ellipsoid."
+mu_2d_d, cov_2d_d = fit_gaussian_mle(X_2d, full_cov=False)
+mu_2d_f, cov_2d_f = fit_gaussian_mle(X_2d, full_cov=True)
+
+lp_tr_2d_f = multivariate_normal.logpdf(X_2d, mean=mu_2d_f, cov=cov_2d_f)
+lp_va_2d_f = multivariate_normal.logpdf(Xval_2d, mean=mu_2d_f, cov=cov_2d_f)
+tau_2d_f, f1_2d_f, prec_2d_f, rec_2d_f = select_threshold_exact(yval_2d, lp_va_2d_f)
+
+# Compare against linear-grid diagonal baseline
+p_va_2d_d = multivariate_normal.pdf(Xval_2d, mean=mu_2d_d, cov=cov_2d_d)
+eps_2d_lin, f1_2d_lin = select_threshold_linear_grid(yval_2d, p_va_2d_d)
+print(f"2D Diag Gaussian (linear grid): ε = {eps_2d_lin:.3e}, Val F1 = {f1_2d_lin:.4f}")
+print(f"2D Full Gaussian (exact log-p): log ε = {tau_2d_f:.3f} (ε = {np.exp(tau_2d_f):.3e}), "
+      f"Val F1 = {f1_2d_f:.4f} (P={prec_2d_f:.3f}, R={rec_2d_f:.3f}), Train flags = {(lp_tr_2d_f < tau_2d_f).sum()}")
+
+gx = np.linspace(0, 30, 90)
+gy = np.linspace(0, 30, 90)
+GX, GY = np.meshgrid(gx, gy)
+grid_pts = np.column_stack([GX.ravel(), GY.ravel()])
+Z_logp = multivariate_normal.logpdf(grid_pts, mean=mu_2d_f, cov=cov_2d_f).reshape(GX.shape)
+
+outliers_2d = lp_tr_2d_f < tau_2d_f
+
+fig = go.Figure()
+fig.add_trace(go.Contour(
+    x=gx, y=gy, z=Z_logp,
+    contours=dict(start=-35, end=-2, size=4, coloring="lines"),
+    colorscale="Viridis", showscale=False, line=dict(width=1.2),
+    name="Log-density contours", hoverinfo="skip",
+))
+fig.add_trace(go.Contour(
+    x=gx, y=gy, z=Z_logp,
+    contours=dict(start=tau_2d_f, end=tau_2d_f, size=1, coloring="none"),
+    line=dict(color="#d62728", width=2.8, dash="dash"),
+    showscale=False, name=f"Critical boundary (ln p = {tau_2d_f:.2f})", hoverinfo="skip",
+))
+fig.add_trace(go.Scatter(
+    x=X_2d[~outliers_2d, 0], y=X_2d[~outliers_2d, 1], mode="markers",
+    name="Normal servers", marker=dict(size=6.5, color="#1f77b4", opacity=0.75),
+    hovertemplate="Latency: %{x:.2f} ms<br>Throughput: %{y:.2f} Mb/s<extra>Normal</extra>",
+))
+fig.add_trace(go.Scatter(
+    x=X_2d[outliers_2d, 0], y=X_2d[outliers_2d, 1], mode="markers",
+    name=f"Flagged anomalies (n = {outliers_2d.sum()})",
+    marker=dict(size=12, color="#d62728", symbol="circle-open", line=dict(width=2.5, color="#d62728")),
+    hovertemplate="Latency: %{x:.2f} ms<br>Throughput: %{y:.2f} Mb/s<extra>Anomaly</extra>",
+))
+fig.update_xaxes(title="Latency (ms)", range=[0, 30])
+fig.update_yaxes(title="Throughput (Mb/s)", range=[0, 30])
+show_fig(style_fig(fig, height=470))
+```
+
+---
+
+### Interactive 2D Server Anomaly Threshold & Probe Explorer
+
+Adjust the log-density cut-off $\tau = \ln \varepsilon$ below to see how tightening or loosening the decision ellipsoid trades off Precision, Recall, and $F_1$ on the 307 labeled validation servers, and test any custom `(Latency, Throughput)` coordinate to compute its exact Mahalanobis distance $D_M(\mathbf{x})$ live in the browser.
+
+```{python}
+#| echo: false
+val2d_df = pd.DataFrame({
+    "latency": Xval_2d[:, 0],
+    "throughput": Xval_2d[:, 1],
+    "is_anom": yval_2d,
+    "logp_py": lp_va_2d_f,
+})
+inv_cov_2d = np.linalg.inv(cov_2d_f)
+sign_2d, logdet_2d = np.linalg.slogdet(cov_2d_f)
+ojs_define(
+    anom2d_meta={
+        "mu": mu_2d_f.tolist(),
+        "inv_cov": inv_cov_2d.tolist(),
+        "log_const": float(-0.5 * (2 * np.log(2 * np.pi) + logdet_2d)),
+        "opt_tau": tau_2d_f,
+    },
+    anom2d_val=val2d_df,
+)
+```
+
+```{ojs}
+//| code-summary: "Observable JS: exact multivariate Gaussian log-density and validation F1"
+//| output: false
+val2dRows = transpose(anom2d_val)
+
+function evalGaussian2D(x1, x2) {
+  const dx = x1 - anom2d_meta.mu[0];
+  const dy = x2 - anom2d_meta.mu[1];
+  const ic = anom2d_meta.inv_cov;
+  const dm2 = dx * (ic[0][0] * dx + ic[0][1] * dy) + dy * (ic[1][0] * dx + ic[1][1] * dy);
+  const logp = anom2d_meta.log_const - 0.5 * dm2;
+  return {dm: Math.sqrt(Math.max(0, dm2)), logp, p: Math.exp(logp)};
+}
+
+anomProbe = evalGaussian2D(anomInput.latency, anomInput.throughput)
+anomProbeFlag = anomProbe.logp < anomInput.tau
+
+anomValMetrics = {
+  let tp = 0, fp = 0, fn = 0, tn = 0;
+  const scored = val2dRows.map(r => {
+    const lp = evalGaussian2D(r.latency, r.throughput).logp;
+    const pred = lp < anomInput.tau ? 1 : 0;
+    if (pred === 1 && r.is_anom === 1) tp++;
+    else if (pred === 1 && r.is_anom === 0) fp++;
+    else if (pred === 0 && r.is_anom === 1) fn++;
+    else tn++;
+    const status = (pred === 1 && r.is_anom === 1) ? "True Positive"
+                 : (pred === 1 && r.is_anom === 0) ? "False Positive"
+                 : (pred === 0 && r.is_anom === 1) ? "Missed Anomaly (FN)"
+                 : "Normal (TN)";
+    return {...r, logp: lp, status};
+  });
+  const prec = (tp + fp) > 0 ? tp / (tp + fp) : 0;
+  const rec = (tp + fn) > 0 ? tp / (tp + fn) : 0;
+  const f1 = (prec + rec) > 0 ? 2 * prec * rec / (prec + rec) : 0;
+  return {tp, fp, fn, tn, prec, rec, f1, scored};
+}
+
+anomVerify = {
+  const errs = val2dRows.slice(0, 40).map(r => Math.abs(evalGaussian2D(r.latency, r.throughput).logp - r.logp_py));
+  return {n: errs.length, max: d3.max(errs)};
+}
+```
+
+```{ojs}
+//| code-summary: "Observable JS: threshold and server telemetry probe inputs"
+viewof anomInput = Inputs.form({
+  tau: Inputs.range([-28, -3], {label: "Log-density threshold τ = ln ε", step: 0.25, value: Number(anom2d_meta.opt_tau.toFixed(2))}),
+  latency: Inputs.range([0, 30], {label: "Probe Latency (ms)", step: 0.25, value: 19.5}),
+  throughput: Inputs.range([0, 30], {label: "Probe Throughput (Mb/s)", step: 0.25, value: 10.5}),
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="card p-3 mb-3" aria-live="polite">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <div class="text-uppercase small fw-bold text-body-secondary">Probe Server (${anomInput.latency.toFixed(1)} ms, ${anomInput.throughput.toFixed(1)} Mb/s)</div>
+      <div class="fs-4 fw-bold my-1">
+        ln p(x) = ${anomProbe.logp.toFixed(2)}
+        <span class="badge text-bg-${anomProbeFlag ? "danger" : "success"} fs-6 ms-2">${anomProbeFlag ? "Flagged Anomaly" : "Normal"}</span>
+      </div>
+      <div class="small text-body-secondary">Mahalanobis distance D<sub>M</sub> = <strong>${anomProbe.dm.toFixed(2)} σ</strong></div>
+    </div>
+    <div class="col-md-7 small text-body-secondary">
+      <strong>Validation set at τ = ${anomInput.tau.toFixed(2)} (ε = ${Math.exp(anomInput.tau).toExponential(2)}):</strong><br>
+      F<sub>1</sub> = <strong>${anomValMetrics.f1.toFixed(3)}</strong> ·
+      Precision = <strong>${(anomValMetrics.prec * 100).toFixed(1)}%</strong> ·
+      Recall = <strong>${(anomValMetrics.rec * 100).toFixed(1)}%</strong><br>
+      TP = ${anomValMetrics.tp}, FP = ${anomValMetrics.fp}, FN = ${anomValMetrics.fn}, TN = ${anomValMetrics.tn}
+    </div>
+  </div>
+</div>`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: Math.min(width, 720),
+  height: 410,
+  x: {label: "Latency (ms)", domain: [0, 30], grid: true},
+  y: {label: "Throughput (Mb/s)", domain: [0, 30], grid: true},
+  color: {
+    domain: ["Normal (TN)", "True Positive", "False Positive", "Missed Anomaly (FN)"],
+    range: ["#6c757d", "#2e8b57", "#d95f02", "#984ea3"],
+    legend: true,
+  },
+  marks: [
+    Plot.dot(anomValMetrics.scored, {
+      x: "latency", y: "throughput",
+      fill: "status", fillOpacity: d => d.status === "Normal (TN)" ? 0.35 : 0.9,
+      r: d => d.status === "Normal (TN)" ? 3.2 : 6,
+      tip: true,
+    }),
+    Plot.dot([{latency: anomInput.latency, throughput: anomInput.throughput}], {
+      x: "latency", y: "throughput", r: 8,
+      fill: anomProbeFlag ? "#d62728" : "#1f77b4", stroke: "#ffffff", strokeWidth: 2,
+    }),
+  ],
+})
+```
+
+```{ojs}
+//| echo: false
+md`**In-browser faithfulness check:** Observable JS re-computed multivariate Gaussian log-densities across ${anomVerify.n} validation servers and matches SciPy's \`multivariate_normal.logpdf\` to within \`${anomVerify.max.toExponential(1)}\`.`
+```
+
+---
+
+### High-Dimensional Server Telemetry (11D): Why Log-Density Space Matters
+
+We now scale to the 11-feature server monitoring dataset (`ex8data2.mat`: $m = 1{,}000$ unlabeled training servers, $m_{\text{val}} = 100$ validation servers with **10 anomalies = 10.0%**). Here, a critical numerical lesson emerges that is invisible in 2D:
+
+Because an 11-dimensional density multiplies 11 marginal factors, normal servers sit around $p(\mathbf{x}) \sim 10^{-16}$ while true anomalies plunge to $10^{-27}$–$10^{-21}$. Running a uniform 1,000-step linear grid over raw probability densities sets the very first non-zero grid point to $\Delta \varepsilon \approx 1.38 \times 10^{-18}$—**leaping right past five orders of magnitude of the anomalous tail**! Switching to exact log-density cut-points eliminates this quantization artifact immediately.
+
+```{python}
+#| label: tbl-anom-bench
+#| tbl-cap: "Anomaly detection benchmark across 2D (ex8data1) and 11D (ex8data2) server telemetry datasets. Optimizing thresholds in log-density space instead of a linear raw-density grid lifts 11D validation F1 from 0.615 to 0.750 (+13.5 pp) and eliminates over-flagging."
+mat11d = sio.loadmat("../../../data/data_python/anomaly_recommender/ex8data2.mat")
+X_11d, Xval_11d, yval_11d = mat11d["X"], mat11d["Xval"], mat11d["yval"].ravel().astype(int)
+assert not np.isnan(X_11d).any() and not np.isnan(Xval_11d).any()
+
+def evaluate_suite(dataset_label, X_tr, X_va, y_va):
+    rows = []
+    pr_curves = {}
+    mu_d, cov_d = fit_gaussian_mle(X_tr, full_cov=False)
+    mu_f, cov_f = fit_gaussian_mle(X_tr, full_cov=True)
+
+    # 1. Naive linear-grid diagonal Gaussian (for methodological contrast)
+    p_tr_d = multivariate_normal.pdf(X_tr, mean=mu_d, cov=cov_d)
+    p_va_d = multivariate_normal.pdf(X_va, mean=mu_d, cov=cov_d)
+    eps_lin, f1_lin = select_threshold_linear_grid(y_va, p_va_d)
+    pred_lin = (p_va_d < eps_lin).astype(int)
+    tp = int(np.sum((pred_lin == 1) & (y_va == 1)))
+    fp = int(np.sum((pred_lin == 1) & (y_va == 0)))
+    fn = int(np.sum((pred_lin == 0) & (y_va == 1)))
+    rows.append({
+        "Dataset": dataset_label, "Detector": "Diag. Gaussian (Linear p Grid)",
+        "Val F1": f1_lin, "Precision": tp / max(tp + fp, 1), "Recall": tp / max(tp + fn, 1),
+        "PR-AUC": average_precision_score(y_va, -np.log(np.maximum(p_va_d, 1e-300))),
+        "ROC-AUC": roc_auc_score(y_va, -np.log(np.maximum(p_va_d, 1e-300))),
+        "Train Flags": int((p_tr_d < eps_lin).sum()),
+    })
+
+    # 2. Diagonal Gaussian (exact log-density)
+    lp_tr_d = multivariate_normal.logpdf(X_tr, mean=mu_d, cov=cov_d)
+    lp_va_d = multivariate_normal.logpdf(X_va, mean=mu_d, cov=cov_d)
+    tau_d, f1_d, prec_d, rec_d = select_threshold_exact(y_va, lp_va_d)
+    pr_curves["Diagonal Gaussian"] = precision_recall_curve(y_va, -lp_va_d)
+    rows.append({
+        "Dataset": dataset_label, "Detector": "Diag. Gaussian (Exact Log-Density)",
+        "Val F1": f1_d, "Precision": prec_d, "Recall": rec_d,
+        "PR-AUC": average_precision_score(y_va, -lp_va_d),
+        "ROC-AUC": roc_auc_score(y_va, -lp_va_d),
+        "Train Flags": int((lp_tr_d < tau_d).sum()),
+    })
+
+    # 3. Full-Covariance Gaussian (exact log-density)
+    lp_tr_f = multivariate_normal.logpdf(X_tr, mean=mu_f, cov=cov_f)
+    lp_va_f = multivariate_normal.logpdf(X_va, mean=mu_f, cov=cov_f)
+    tau_f, f1_f, prec_f, rec_f = select_threshold_exact(y_va, lp_va_f)
+    pr_curves["Full-Cov Gaussian"] = precision_recall_curve(y_va, -lp_va_f)
+    rows.append({
+        "Dataset": dataset_label, "Detector": "Full-Cov Gaussian (Exact Log-Density)",
+        "Val F1": f1_f, "Precision": prec_f, "Recall": rec_f,
+        "PR-AUC": average_precision_score(y_va, -lp_va_f),
+        "ROC-AUC": roc_auc_score(y_va, -lp_va_f),
+        "Train Flags": int((lp_tr_f < tau_f).sum()),
+    })
+
+    # 4. Robust Minimum Covariance Determinant (EllipticEnvelope)
+    ee = EllipticEnvelope(contamination=0.05, random_state=42).fit(X_tr)
+    ee_tr, ee_va = ee.decision_function(X_tr), ee.decision_function(X_va)
+    tau_ee, f1_ee, prec_ee, rec_ee = select_threshold_exact(y_va, ee_va)
+    pr_curves["Robust MCD"] = precision_recall_curve(y_va, -ee_va)
+    rows.append({
+        "Dataset": dataset_label, "Detector": "Robust MCD (EllipticEnvelope)",
+        "Val F1": f1_ee, "Precision": prec_ee, "Recall": rec_ee,
+        "PR-AUC": average_precision_score(y_va, -ee_va),
+        "ROC-AUC": roc_auc_score(y_va, -ee_va),
+        "Train Flags": int((ee_tr < tau_ee).sum()),
+    })
+
+    # 5. Isolation Forest
+    iso = IsolationForest(n_estimators=200, random_state=42).fit(X_tr)
+    iso_tr, iso_va = iso.decision_function(X_tr), iso.decision_function(X_va)
+    tau_iso, f1_iso, prec_iso, rec_iso = select_threshold_exact(y_va, iso_va)
+    pr_curves["Isolation Forest"] = precision_recall_curve(y_va, -iso_va)
+    rows.append({
+        "Dataset": dataset_label, "Detector": "Isolation Forest (200 trees)",
+        "Val F1": f1_iso, "Precision": prec_iso, "Recall": rec_iso,
+        "PR-AUC": average_precision_score(y_va, -iso_va),
+        "ROC-AUC": roc_auc_score(y_va, -iso_va),
+        "Train Flags": int((iso_tr < tau_iso).sum()),
+    })
+    return pd.DataFrame(rows), pr_curves, (lp_tr_d, lp_va_d, np.log(eps_lin), tau_d)
+
+bench2d_df, pr_2d, _ = evaluate_suite("2D Telemetry", X_2d, Xval_2d, yval_2d)
+bench11d_df, pr_11d, diag11_info = evaluate_suite("11D Telemetry", X_11d, Xval_11d, yval_11d)
+anom_bench_all = pd.concat([bench2d_df, bench11d_df], ignore_index=True)
+anom_bench_all.round(4)
+```
+
+```{python}
+#| label: fig-anom-11d
+#| fig-cap: "High-dimensional (11D) anomaly detection diagnostics: (left) Validation log-density distribution showing why a naive linear probability grid (ε = 1.38e-18, dashed orange) cuts through the normal bulk and flags 117 training servers, whereas the exact log-density cut-off (dashed green) cleanly isolates the tail; (right) Precision–Recall curves across all four detectors."
+lp_tr_11, lp_va_11, log_eps_lin11, tau_11_exact = diag11_info
+
+fig = make_subplots(
+    rows=1, cols=2,
+    subplot_titles=("11D Validation Log-Density & Threshold Pitfall", "11D Precision–Recall Curves"),
+    horizontal_spacing=0.12,
+)
+fig.add_trace(go.Histogram(
+    x=lp_va_11[yval_11d == 0], name="Normal (val, n=90)",
+    marker_color="#1f77b4", opacity=0.65, nbinsx=25,
+), row=1, col=1)
+fig.add_trace(go.Histogram(
+    x=lp_va_11[yval_11d == 1], name="Anomaly (val, n=10)",
+    marker_color="#d62728", opacity=0.85, nbinsx=25,
+), row=1, col=1)
+fig.add_vline(x=log_eps_lin11, line=dict(color="#d95f02", dash="dash", width=2.2),
+              annotation_text="Linear grid (F1=0.615)", annotation_position="top left", row=1, col=1)
+fig.add_vline(x=tau_11_exact, line=dict(color="#2e8b57", dash="dash", width=2.2),
+              annotation_text="Log-space exact (F1=0.750)", annotation_position="top right", row=1, col=1)
+
+colors_pr = ["#2e8b57", "#1f77b4", "#984ea3", "#d95f02"]
+for (name, (p_c, r_c, _)), col in zip(pr_11d.items(), colors_pr):
+    fig.add_trace(go.Scatter(
+        x=r_c, y=p_c, mode="lines", name=name, line=dict(color=col, width=2.4),
+    ), row=1, col=2)
+
+fig.update_layout(barmode="overlay")
+fig.update_xaxes(title="Log-density ln p(x)", row=1, col=1)
+fig.update_yaxes(title="Validation count", row=1, col=1)
+fig.update_xaxes(title="Recall", range=[0, 1.03], row=1, col=2)
+fig.update_yaxes(title="Precision", range=[0, 1.05], row=1, col=2)
+show_fig(style_fig(fig, height=420))
+```
+
+@tbl-anom-bench and @fig-anom-11d reveal two clear operational conclusions:
+
+1. **Log-density thresholding is mandatory beyond low dimensions:** On the 11D server telemetry, searching linearly over raw probabilities stops at $\varepsilon = 1.38 \times 10^{-18}$ ($\ln \varepsilon \approx -41.1$), cutting into the bulk of normal machines (117 training flags, $F_1 = 0.615$). Evaluating exact cut-points in log-density space locates the true tail boundary at $\ln \varepsilon \approx -47.7$ ($\varepsilon \approx 2.0 \times 10^{-21}$), lifting validation **$F_1$ to $0.750$** (Precision **100%**, Recall **60%**) and flagging a realistic **7–8 training servers (~0.8%)**.
+2. **Parametric efficiency vs. non-parametric flexibility:** Because the underlying server telemetry is approximately Gaussian, parametric Gaussian detectors (Diagonal, Full-Covariance, and Robust MCD) achieve the highest PR-AUC (**0.799–0.809**) and $F_1$ (**0.750**) on 11D, slightly edging out Isolation Forest (PR-AUC **0.783**, $F_1$ **0.737**), while Robust MCD provides additional protection against unlabeled training contamination at negligible cost.
+
+---
+
+## Part II: Probabilistic Matrix Factorization & Collaborative Filtering (MovieLens 100k)
+
+### Mathematical Formulation: MAP Factorization, Gradients & Cold-Start Fold-In
+
+We now turn to the **MovieLens 100k** ratings matrix [@harper2015movielens]: $n_m = 1{,}682$ films rated by $n_u = 943$ users on a 1–5 star scale, with exactly $100{,}000$ observed ratings ($6.30\%$ density) stored in $\mathbf{Y} \in \mathbb{R}^{n_m \times n_u}$ and binary observation indicator $\mathbf{R} \in \{0, 1\}^{n_m \times n_u}$.
+
+::: {.callout-note}
+## Probabilistic Matrix Factorization (PMF) & Analytical Gradients
+
+In **Probabilistic Matrix Factorization** [@mnih2007probabilistic; @koren2009matrix], each movie $i$ is represented by a latent factor vector $\mathbf{x}^{(i)} \in \mathbb{R}^k$ (rows of $\mathbf{X} \in \mathbb{R}^{n_m \times k}$) and each user $j$ by a latent preference vector $\boldsymbol{\theta}^{(j)} \in \mathbb{R}^k$ (rows of $\boldsymbol{\Theta} \in \mathbb{R}^{n_u \times k}$). After subtracting each movie's training mean rating $\mu_i$ ($\tilde{y}_{ij} = y_{ij} - \mu_i$), assuming conditionally Gaussian observations $\tilde{y}_{ij} \sim \mathcal{N}((\boldsymbol{\theta}^{(j)})^\top \mathbf{x}^{(i)}, \sigma^2)$ for $(i,j) \in \Omega = \{(i,j) : R_{ij} = 1\}$ together with zero-mean spherical Gaussian priors $\mathbf{x}^{(i)} \sim \mathcal{N}(\mathbf{0}, \sigma_X^2 \mathbf{I}_k)$ and $\boldsymbol{\theta}^{(j)} \sim \mathcal{N}(\mathbf{0}, \sigma_\Theta^2 \mathbf{I}_k)$ yields the MAP objective:
+$$J(\mathbf{X}, \boldsymbol{\Theta}) = \frac{1}{2}\sum_{(i,j)\in\Omega}\Bigl((\boldsymbol{\theta}^{(j)})^\top \mathbf{x}^{(i)} - \tilde{y}_{ij}\Bigr)^2 + \frac{\lambda}{2}\bigl(\|\mathbf{X}\|_F^2 + \|\boldsymbol{\Theta}\|_F^2\bigr).$$ {#eq-cofi-obj}
+Defining the masked residual matrix $\mathbf{E} = (\mathbf{X}\boldsymbol{\Theta}^\top - \tilde{\mathbf{Y}}) \odot \mathbf{R}$, the exact gradients vectorize into two matrix multiplications:
+$$\nabla_{\mathbf{X}} J = \mathbf{E}\boldsymbol{\Theta} + \lambda \mathbf{X}, \qquad \nabla_{\boldsymbol{\Theta}} J = \mathbf{E}^\top \mathbf{X} + \lambda \boldsymbol{\Theta}.$$ {#eq-cofi-grad}
+Notice that @eq-cofi-obj is **bi-convex** (strictly convex in $\boldsymbol{\Theta}$ when $\mathbf{X}$ is fixed, and vice versa). Consequently, once movie embeddings $\mathbf{X}$ are learned, scoring a **brand-new user** who supplies ratings $\mathbf{y}_{\Omega_u}$ on a subset of movies $\Omega_u$ reduces to a closed-form $k \times k$ ridge regression (**fold-in projection**) [@koren2009matrix]:
+$$\hat{\boldsymbol{\theta}}^{\text{new}} = \bigl(\mathbf{X}_{\Omega_u}^\top \mathbf{X}_{\Omega_u} + \lambda \mathbf{I}_k\bigr)^{-1}\mathbf{X}_{\Omega_u}^\top\bigl(\mathbf{y}_{\Omega_u} - \boldsymbol{\mu}_{\Omega_u}\bigr).$$ {#eq-fold-in}
+Because $k \ll n_m$, @eq-fold-in solves in microseconds—making real-time browser recommendations mathematically exact without retraining the global matrix.
+:::
+
+### Vectorized Implementation & Numerical Gradient Verification
+
+Before fitting the full MovieLens matrix, we implement @eq-cofi-obj–@eq-cofi-grad and verify our analytical gradients against central finite differences $\frac{J(\mathbf{w} + \epsilon \mathbf{e}_r) - J(\mathbf{w} - \epsilon \mathbf{e}_r)}{2\epsilon}$ ($\epsilon = 10^{-4}$).
+
+```{python}
+movies_mat = sio.loadmat("../../../data/data_python/anomaly_recommender/ex8_movies.mat")
+params_mat = sio.loadmat("../../../data/data_python/anomaly_recommender/ex8_movieParams.mat")
+Y_full = movies_mat["Y"].astype(float)
+R_full = movies_mat["R"].astype(float)
+
+with open("../../../data/data_python/anomaly_recommender/movie_ids.txt", encoding="latin-1") as f:
+    movie_titles = [line.strip().split(" ", 1)[1] for line in f if line.strip()]
+
+def cofi_cost_grad(params, Y, R, num_users, num_movies, num_features, lam):
+    """Vectorized PMF cost and analytical gradient over observed mask R."""
+    split = num_movies * num_features
+    X = params[:split].reshape(num_movies, num_features)
+    Theta = params[split:].reshape(num_users, num_features)
+    err = (X @ Theta.T - Y) * R                                                # <1>
+    J = 0.5 * np.sum(err ** 2) + 0.5 * lam * (np.sum(X ** 2) + np.sum(Theta ** 2))
+    X_grad = err @ Theta + lam * X                                             # <2>
+    Theta_grad = err.T @ X + lam * Theta
+    return float(J), np.concatenate([X_grad.ravel(), Theta_grad.ravel()])
+
+# Verification on the 5-movie x 4-user x 3-factor reference subset
+X_sub, T_sub = params_mat["X"][:5, :3], params_mat["Theta"][:4, :3]
+Y_sub, R_sub = Y_full[:5, :4], R_full[:5, :4]
+w_sub = np.concatenate([X_sub.ravel(), T_sub.ravel()])
+
+J_unreg, _ = cofi_cost_grad(w_sub, Y_sub, R_sub, 4, 5, 3, 0.0)
+J_reg, grad_ana = cofi_cost_grad(w_sub, Y_sub, R_sub, 4, 5, 3, 1.5)
+
+eps_fd = 1e-4
+grad_num = np.zeros_like(w_sub)
+for idx in range(len(w_sub)):
+    d = np.zeros_like(w_sub)
+    d[idx] = eps_fd
+    j_minus, _ = cofi_cost_grad(w_sub - d, Y_sub, R_sub, 4, 5, 3, 1.5)
+    j_plus, _ = cofi_cost_grad(w_sub + d, Y_sub, R_sub, 4, 5, 3, 1.5)
+    grad_num[idx] = (j_plus - j_minus) / (2.0 * eps_fd)
+
+rel_err = np.linalg.norm(grad_num - grad_ana) / np.linalg.norm(grad_num + grad_ana)
+print(f"Reference subset cost: J(λ=0) = {J_unreg:.4f}, J(λ=1.5) = {J_reg:.4f}")
+print(f"Finite-difference gradient relative error (λ=1.5): {rel_err:.2e}  (pass < 1e-9)")
+```
+1. Multiplying by the binary indicator $\mathbf{R}$ zeroes unobserved pairs so missing entries never contribute to squared error or gradients.
+2. Vectorized matrix products compute all $(n_m + n_u)k$ partial derivatives in a single BLAS call.
+
+Our analytical gradient agrees with central finite differences to **$1.44 \times 10^{-12}$** (three orders of magnitude tighter than the $10^{-9}$ verification threshold).
+
+### Exploratory Profiling of MovieLens 100k Sparsity
+
+```{python}
+#| label: fig-ml-eda
+#| fig-cap: "MovieLens 100k interaction profile (1,682 movies × 943 users, 100,000 ratings = 6.30% density): (left) star-rating distribution skewed toward 3–4 stars; (right) heavy-tailed popularity curve where half of all movies have 27 or fewer ratings."
+ratings_obs = Y_full[R_full == 1]
+movie_counts = R_full.sum(axis=1)
+user_counts = R_full.sum(axis=0)
+print(f"Observed ratings = {int(R_full.sum()):,} ({R_full.mean():.2%} density), Global mean = {ratings_obs.mean():.3f} ± {ratings_obs.std():.3f}")
+print(f"Ratings per movie: median={np.median(movie_counts):.0f}, max={movie_counts.max():.0f} ({movie_titles[int(np.argmax(movie_counts))]})")
+print(f"Ratings per user : median={np.median(user_counts):.0f}, min={user_counts.min():.0f}, max={user_counts.max():.0f}")
+
+star_vals, star_cnts = np.unique(ratings_obs, return_counts=True)
+fig = make_subplots(rows=1, cols=2, subplot_titles=("Distribution of Observed Ratings", "Long-Tail Ratings per Movie"),
+                    horizontal_spacing=0.12)
+fig.add_trace(go.Bar(
+    x=[f"{int(s)} ★" for s in star_vals], y=star_cnts,
+    marker_color="#2e8b57", name="Rating count", showlegend=False,
+), row=1, col=1)
+fig.add_trace(go.Histogram(
+    x=movie_counts, nbinsx=40, marker_color="#1f77b4", opacity=0.8,
+    name="Movies", showlegend=False,
+), row=1, col=2)
+fig.update_xaxes(title="Star rating", row=1, col=1)
+fig.update_yaxes(title="Number of ratings", row=1, col=1)
+fig.update_xaxes(title="Ratings per movie", row=1, col=2)
+fig.update_yaxes(title="Number of movies", row=1, col=2)
+show_fig(style_fig(fig, height=380))
+```
+
+The heavy right-skew in @fig-ml-eda explains why regularization is non-negotiable in collaborative filtering: while blockbusters like *Star Wars (1977)* accumulate 583 ratings, half of the catalogue has **27 or fewer ratings**, and 141 films have only a single rating. Without $L_2$ shrinkage toward zero (the movie mean), a rank-$k$ model easily memorizes single-rating items and generalizes poorly.
+
+### Leakage-Free 80/10/10 Evaluation & Hyperparameter Sweep ($k \times \lambda$)
+
+Fitting collaborative filtering on all observed ratings without a hold-out set makes overfitting invisible. Following standard recommender evaluation practice [@koren2009matrix], we randomly partition the $100{,}000$ observed entries into **80,000 Training**, **10,000 Validation**, and **10,000 Held-Out Test** ratings. Crucially, **movie mean baselines $\mu_i$ are computed strictly from the 80,000 training ratings** (backing off to the training global mean for cold-start items) before optimizing PMF via `L-BFGS-B` [@nocedal2006numerical].
+
+```{python}
+#| label: fig-cofi-sweep
+#| fig-cap: "Probabilistic Matrix Factorization bias–variance sweep across latent rank k ∈ {5, 10, 20} and L2 penalty λ ∈ {1, 5, 10, 20} on the 80/10/10 MovieLens split. High rank with weak regularization (k = 20, λ = 1) severely overfits (Val RMSE = 1.151, worse than the global mean), while λ = 10 achieves Val RMSE = 0.927."
+rng_cf = np.random.default_rng(42)
+obs_r, obs_c = np.where(R_full == 1)
+perm = rng_cf.permutation(len(obs_r))
+n_tr, n_va = int(0.8 * len(perm)), int(0.1 * len(perm))
+idx_tr, idx_va, idx_te = perm[:n_tr], perm[n_tr:n_tr + n_va], perm[n_tr + n_va:]
+
+R_tr = np.zeros_like(R_full)
+R_tr[obs_r[idx_tr], obs_c[idx_tr]] = 1.0
+Y_tr = Y_full * R_tr
+
+global_mean_tr = float(Y_tr[R_tr == 1].mean())
+cnt_tr = R_tr.sum(axis=1)
+item_mean_tr = np.where(cnt_tr > 0, Y_tr.sum(axis=1) / np.maximum(cnt_tr, 1.0), global_mean_tr)
+Y_tr_norm = (Y_tr - item_mean_tr[:, None]) * R_tr
+
+def score_split(P_hat, idxs):
+    r, c = obs_r[idxs], obs_c[idxs]
+    actual = Y_full[r, c]
+    pred = np.clip(P_hat[r, c], 1.0, 5.0)
+    err = pred - actual
+    return float(np.sqrt(np.mean(err ** 2))), float(np.mean(np.abs(err)))
+
+nm, nu = Y_full.shape
+P_global = np.full_like(Y_full, global_mean_tr)
+P_item = np.repeat(item_mean_tr[:, None], nu, axis=1)
+val_global_rmse, val_global_mae = score_split(P_global, idx_va)
+val_item_rmse, val_item_mae = score_split(P_item, idx_va)
+
+sweep_cf = []
+best_cfg = None
+best_val_rmse = np.inf
+best_P_hat = None
+
+for k in [5, 10, 20]:
+    for lam in [1.0, 5.0, 10.0, 20.0]:
+        init_rng = np.random.default_rng(123)
+        w0 = init_rng.normal(0.0, 0.1, size=(nm + nu) * k)
+        res = minimize(
+            cofi_cost_grad, w0, args=(Y_tr_norm, R_tr, nu, nm, k, lam),
+            method="L-BFGS-B", jac=True, options={"maxiter": 150},
+        )
+        Xf = res.x[:nm * k].reshape(nm, k)
+        Tf = res.x[nm * k:].reshape(nu, k)
+        P_hat = Xf @ Tf.T + item_mean_tr[:, None]
+        tr_rmse, _ = score_split(P_hat, idx_tr)
+        va_rmse, va_mae = score_split(P_hat, idx_va)
+        sweep_cf.append({"k": k, "lambda": lam, "train_rmse": tr_rmse, "val_rmse": va_rmse, "val_mae": va_mae})
+        if va_rmse < best_val_rmse:
+            best_val_rmse = va_rmse
+            best_cfg = (k, lam)
+            best_P_hat = P_hat
+
+sweep_cf_df = pd.DataFrame(sweep_cf)
+
+fig = make_subplots(rows=1, cols=2, subplot_titles=("Validation RMSE vs. Regularization λ", "Training vs. Validation Generalization Gap"),
+                    horizontal_spacing=0.12)
+k_colors = {5: "#2e8b57", 10: "#1f77b4", 20: "#d95f02"}
+for k, col in k_colors.items():
+    sub = sweep_cf_df[sweep_cf_df["k"] == k]
+    fig.add_trace(go.Scatter(
+        x=sub["lambda"], y=sub["val_rmse"], mode="lines+markers",
+        name=f"k = {k} (Val)", line=dict(color=col, width=2.6),
+    ), row=1, col=1)
+    fig.add_trace(go.Scatter(
+        x=sub["lambda"], y=sub["train_rmse"], mode="lines+markers",
+        name=f"k = {k} (Train)", line=dict(color=col, width=1.8, dash="dot"),
+    ), row=1, col=2)
+    fig.add_trace(go.Scatter(
+        x=sub["lambda"], y=sub["val_rmse"], mode="lines+markers",
+        showlegend=False, line=dict(color=col, width=2.4),
+    ), row=1, col=2)
+
+fig.add_hline(y=val_item_rmse, line=dict(color="#8a8f98", dash="dash"),
+              annotation_text=f"Movie-mean baseline ({val_item_rmse:.3f})", annotation_position="top right", row=1, col=1)
+fig.add_hline(y=val_global_rmse, line=dict(color="#d62728", dash="dot"),
+              annotation_text=f"Global-mean ({val_global_rmse:.3f})", annotation_position="top left", row=1, col=1)
+fig.update_xaxes(title="Regularization λ", row=1, col=1)
+fig.update_xaxes(title="Regularization λ", row=1, col=2)
+fig.update_yaxes(title="Validation RMSE (stars)", row=1, col=1)
+fig.update_yaxes(title="RMSE (solid = Val, dotted = Train)", row=1, col=2)
+show_fig(style_fig(fig, height=420))
+```
+
+@fig-cofi-sweep demonstrates classic matrix-factorization overfitting: at $(k = 20, \lambda = 1)$, training RMSE collapses to **0.481** while validation RMSE deteriorates to **1.151**—worse than predicting the global mean for every user! Increasing regularization to $\lambda = 10$ closes the generalization gap dramatically, selecting **$k^* = 5, \lambda^* = 10$** with validation RMSE **0.927** (and $k = 10, \lambda = 10$ essentially tied at **0.931**).
+
+We evaluate the validation-selected PMF model **once** on the untouched 10,000-rating held-out Test set alongside both naive baselines, including 1,000-resample bootstrap 95% confidence intervals (@tbl-cofi-test).
+
+```{python}
+#| label: tbl-cofi-test
+#| tbl-cap: "Final held-out test-set comparison (10,000 unseen MovieLens ratings) with 95% bootstrap confidence intervals."
+def bootstrap_rmse_ci(P_hat, idxs, n_boot=1000):
+    r, c = obs_r[idxs], obs_c[idxs]
+    sq_err = (np.clip(P_hat[r, c], 1.0, 5.0) - Y_full[r, c]) ** 2
+    b_rng = np.random.default_rng(7)
+    idx_b = b_rng.integers(0, len(sq_err), size=(n_boot, len(sq_err)))
+    rmses = np.sqrt(sq_err[idx_b].mean(axis=1))
+    return f"[{np.percentile(rmses, 2.5):.4f}, {np.percentile(rmses, 97.5):.4f}]"
+
+test_rows = []
+for label, P_mat in [
+    ("Global Mean Baseline", P_global),
+    ("Training Movie-Mean Baseline", P_item),
+    (f"Selected PMF (k = {best_cfg[0]}, λ = {best_cfg[1]:g})", best_P_hat),
+]:
+    v_rmse, v_mae = score_split(P_mat, idx_va)
+    t_rmse, t_mae = score_split(P_mat, idx_te)
+    test_rows.append({
+        "Model": label,
+        "Val RMSE": v_rmse,
+        "Test RMSE": t_rmse,
+        "Test RMSE 95% CI": bootstrap_rmse_ci(P_mat, idx_te),
+        "Test MAE": t_mae,
+    })
+
+test_cf_df = pd.DataFrame(test_rows)
+test_cf_df.round(4)
+```
+
+On the untouched test set, regularized PMF cuts RMSE from **1.1171** (global mean) and **1.0186** (movie-mean baseline) down to **0.9276** (95% bootstrap CI $[0.9131, 0.9425]$, Test MAE **0.7307**), reducing squared prediction error by **17.1%** relative to movie averages alone.
+
+### Latent Movie Geometry & Cold-Start Fold-In Projection
+
+To inspect what the learned latent space captures—and to power an interactive recommender—we refit PMF ($k = 10, \lambda = 10$) on the complete 100,000-rating matrix, project the 150 most-rated films into 2D via PCA (@fig-latent-map), and verify our closed-form fold-in projection (@eq-fold-in) on a concrete 11-film user taste profile.
+
+```{python}
+#| label: fig-latent-map
+#| fig-cap: "2D PCA projection of learned 10-dimensional PMF movie embeddings (top 150 most-rated MovieLens films, colored by average star rating). Hover to explore genre and audience clusters."
+# Refit production embeddings (k=10, lam=10) on full observed matrix
+item_mean_full = Y_full.sum(axis=1) / np.maximum(R_full.sum(axis=1), 1.0)
+Y_full_norm = (Y_full - item_mean_full[:, None]) * R_full
+
+k_prod, lam_prod = 10, 10.0
+init_rng = np.random.default_rng(2025)
+w0_prod = init_rng.normal(0.0, 0.1, size=(nm + nu) * k_prod)
+res_prod = minimize(
+    cofi_cost_grad, w0_prod, args=(Y_full_norm, R_full, nu, nm, k_prod, lam_prod),
+    method="L-BFGS-B", jac=True, options={"maxiter": 200},
+)
+X_prod = res_prod.x[:nm * k_prod].reshape(nm, k_prod)
+Theta_prod = res_prod.x[nm * k_prod:].reshape(nu, k_prod)
+
+# Inspect top-150 most-rated movies
+top150_idx = np.argsort(-movie_counts)[:150]
+pca_emb = PCA(n_components=2, random_state=42).fit_transform(X_prod[top150_idx])
+
+fig = go.Figure(go.Scatter(
+    x=pca_emb[:, 0], y=pca_emb[:, 1], mode="markers",
+    text=[movie_titles[i] for i in top150_idx],
+    marker=dict(
+        size=np.clip(np.sqrt(movie_counts[top150_idx]) * 0.65, 6, 16),
+        color=item_mean_full[top150_idx],
+        colorscale="Viridis",
+        colorbar=dict(title="Mean ★", thickness=14),
+        opacity=0.85,
+        line=dict(width=0.6, color="rgba(255,255,255,0.4)"),
+    ),
+    hovertemplate="<b>%{text}</b><br>PC 1: %{x:.2f} · PC 2: %{y:.2f}<br>Mean rating: %{marker.color:.2f} ★<extra></extra>",
+))
+# Annotate a few well-known anchors
+anchors = ["Star Wars (1977)", "Toy Story (1995)", "Pulp Fiction (1994)",
+           "Shawshank Redemption, The (1994)", "Alien (1979)", "Titanic (1997)"]
+for a in anchors:
+    if a in [movie_titles[i] for i in top150_idx]:
+        pos = [movie_titles[i] for i in top150_idx].index(a)
+        fig.add_annotation(x=pca_emb[pos, 0], y=pca_emb[pos, 1], text=a.split(" (")[0],
+                           showarrow=True, arrowhead=1, ax=12, ay=-18, font=dict(size=10))
+fig.update_xaxes(title="Latent PC 1")
+fig.update_yaxes(title="Latent PC 2")
+show_fig(style_fig(fig, height=470))
+```
+
+```{python}
+#| label: tbl-foldin-recs
+#| tbl-cap: "Top-10 unseen movie recommendations generated via closed-form ridge fold-in projection (Eq. 6) for a sample user profile (action/sci-fi/prestige drama fan)."
+# Classic 11-movie sample profile (0-indexed from 1-based MovieLens IDs)
+sample_ratings = {
+    0: 4,    # Toy Story (1995)
+    6: 3,    # Twelve Monkeys (1995)
+    11: 5,   # Usual Suspects, The (1995)
+    53: 4,   # Outbreak (1995)
+    63: 5,   # Shawshank Redemption, The (1994)
+    65: 3,   # While You Were Sleeping (1995)
+    68: 5,   # Forrest Gump (1994)
+    97: 2,   # Silence of the Lambs, The (1991)
+    182: 4,  # Alien (1979)
+    225: 5,  # Die Hard 2 (1990)
+    354: 5,  # Sphere (1998)
+}
+
+def fold_in_recommend(ratings_dict, X_mat, mu_vec, lam=10.0):
+    """Exact closed-form ridge projection for a new user (Eq. 6)."""
+    rated_ids = np.array(list(ratings_dict.keys()), dtype=int)
+    y_u = np.array([ratings_dict[i] for i in rated_ids], dtype=float)
+    X_u = X_mat[rated_ids]
+    A = X_u.T @ X_u + lam * np.eye(X_mat.shape[1])
+    b = X_u.T @ (y_u - mu_vec[rated_ids])
+    theta_new = np.linalg.solve(A, b)
+    preds = np.clip(X_mat @ theta_new + mu_vec, 1.0, 5.0)
+    return theta_new, preds
+
+theta_sample, preds_sample = fold_in_recommend(sample_ratings, X_prod, item_mean_full, lam=lam_prod)
+# Rank unseen movies with >= 50 ratings (avoid tiny-sample noise)
+eligible = [i for i in range(nm) if i not in sample_ratings and movie_counts[i] >= 50]
+top10_recs = sorted(eligible, key=lambda i: -preds_sample[i])[:10]
+
+pd.DataFrame({
+    "Rank": range(1, 11),
+    "Recommended Film": [movie_titles[i] for i in top10_recs],
+    "Predicted Rating": [round(float(preds_sample[i]), 2) for i in top10_recs],
+    "Movie Mean ★": [round(float(item_mean_full[i]), 2) for i in top10_recs],
+    "Total Ratings": [int(movie_counts[i]) for i in top10_recs],
+})
+```
+
+Without retraining a single movie embedding, the closed-form fold-in projection (@eq-fold-in) solves a $10 \times 10$ positive-definite system in under a millisecond and surfaces coherent, high-confidence recommendations aligned with the user's preferences (*Star Wars*, *Schindler's List*, *Raiders of the Lost Ark*, *The Empire Strikes Back*, *Braveheart*, *Good Will Hunting*).
+
+---
+
+### Interactive In-Browser Movie Recommender & Latent Neighbor Explorer
+
+We export the learned 10-dimensional embeddings $\mathbf{X}$, item means $\mu_i$, and rating counts for the 150 most-rated MovieLens films into Observable JS (~30 KB total). In the **Personalized Recommender** tab, rate six iconic seed films and Observable JS solves the exact $10 \times 10$ ridge linear system (@eq-fold-in) live in your browser; in the **Latent Neighbors** tab, inspect cosine-similarity clusters across the catalogue.
+
+```{python}
+#| echo: false
+seed_names = [
+    "Star Wars (1977)",
+    "Toy Story (1995)",
+    "Pulp Fiction (1994)",
+    "Shawshank Redemption, The (1994)",
+    "Titanic (1997)",
+    "Alien (1979)",
+]
+# Ensure all seed movies are in our exported catalogue
+export_ids = list(top150_idx)
+for sn in seed_names:
+    idx_s = movie_titles.index(sn)
+    if idx_s not in export_ids:
+        export_ids.append(idx_s)
+
+export_movies = []
+for local_i, global_i in enumerate(export_ids):
+    export_movies.append({
+        "idx": local_i,
+        "title": movie_titles[global_i],
+        "mean": round(float(item_mean_full[global_i]), 5),
+        "count": int(movie_counts[global_i]),
+        "vec": [round(float(v), 6) for v in X_prod[global_i]],
+    })
+
+# Verification case: compute Python fold-in on the 6 default seed ratings
+default_seed_ratings = {
+    movie_titles.index("Star Wars (1977)"): 5,
+    movie_titles.index("Toy Story (1995)"): 4,
+    movie_titles.index("Pulp Fiction (1994)"): 4,
+    movie_titles.index("Shawshank Redemption, The (1994)"): 5,
+    movie_titles.index("Titanic (1997)"): 2,
+    movie_titles.index("Alien (1979)"): 5,
+}
+_, py_verify_preds = fold_in_recommend(default_seed_ratings, X_prod, item_mean_full, lam=lam_prod)
+verify_subset = [
+    {"idx": local_i, "pred_py": float(py_verify_preds[global_i])}
+    for local_i, global_i in enumerate(export_ids[:30])
+]
+
+ojs_define(
+    cofi_movies=export_movies,
+    cofi_meta={"k": k_prod, "lam": lam_prod, "seeds": seed_names},
+    cofi_checks=verify_subset,
+)
+```
+
+```{ojs}
+//| code-summary: "Observable JS: exact k×k ridge solver and cosine similarity engine"
+//| output: false
+function solveLinearSystem(A, b) {
+  // Gaussian elimination with partial pivoting for k x k SPD matrix A
+  const n = b.length;
+  const M = A.map((row, i) => [...row, b[i]]);
+  for (let col = 0; col < n; col++) {
+    let pivot = col;
+    for (let r = col + 1; r < n; r++) {
+      if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
+    }
+    [M[col], M[pivot]] = [M[pivot], M[col]];
+    const div = M[col][col];
+    for (let c = col; c <= n; c++) M[col][c] /= div;
+    for (let r = 0; r < n; r++) {
+      if (r === col) continue;
+      const factor = M[r][col];
+      for (let c = col; c <= n; c++) M[r][c] -= factor * M[col][c];
+    }
+  }
+  return M.map(row => row[n]);
+}
+
+function scoreFoldIn(ratingMap) {
+  const k = cofi_meta.k, lam = cofi_meta.lam;
+  const A = Array.from({length: k}, (_, i) => Array.from({length: k}, (_, j) => (i === j ? lam : 0)));
+  const b = Array(k).fill(0);
+  for (const [title, rating] of Object.entries(ratingMap)) {
+    if (rating === 0) continue;
+    const m = cofi_movies.find(d => d.title === title);
+    if (!m) continue;
+    const diff = rating - m.mean;
+    for (let i = 0; i < k; i++) {
+      b[i] += m.vec[i] * diff;
+      for (let j = 0; j < k; j++) A[i][j] += m.vec[i] * m.vec[j];
+    }
+  }
+  const theta = solveLinearSystem(A, b);
+  return cofi_movies.map(m => {
+    let dot = 0;
+    for (let i = 0; i < k; i++) dot += m.vec[i] * theta[i];
+    const pred = Math.max(1, Math.min(5, m.mean + dot));
+    return {...m, pred, delta: pred - m.mean};
+  });
+}
+
+userRatingMap = ({
+  "Star Wars (1977)": Number(recInput.starWars),
+  "Toy Story (1995)": Number(recInput.toyStory),
+  "Pulp Fiction (1994)": Number(recInput.pulpFiction),
+  "Shawshank Redemption, The (1994)": Number(recInput.shawshank),
+  "Titanic (1997)": Number(recInput.titanic),
+  "Alien (1979)": Number(recInput.alien),
+})
+
+allScoredMovies = scoreFoldIn(userRatingMap)
+top10Unseen = allScoredMovies
+  .filter(m => !(m.title in userRatingMap) || userRatingMap[m.title] === 0)
+  .sort((a, b) => b.pred - a.pred)
+  .slice(0, 10)
+
+// Faithfulness verification against Python fold-in on the default ratings
+cofiVerify = {
+  const defaultMap = {
+    "Star Wars (1977)": 5, "Toy Story (1995)": 4, "Pulp Fiction (1994)": 4,
+    "Shawshank Redemption, The (1994)": 5, "Titanic (1997)": 2, "Alien (1979)": 5,
+  };
+  const jsScored = scoreFoldIn(defaultMap);
+  const errs = cofi_checks.map(c => Math.abs(jsScored[c.idx].pred - c.pred_py));
+  return {n: errs.length, max: d3.max(errs)};
+}
+
+// Cosine similarity in 10D latent space
+function cosineSim(a, b) {
+  let dot = 0, na = 0, nb = 0;
+  for (let i = 0; i < a.length; i++) { dot += a[i]*b[i]; na += a[i]*a[i]; nb += b[i]*b[i]; }
+  return dot / (Math.sqrt(na * nb) + 1e-12);
+}
+
+anchorMovieObj = cofi_movies.find(m => m.title === neighborQuery)
+topNeighbors = cofi_movies
+  .filter(m => m.title !== anchorMovieObj.title)
+  .map(m => ({...m, sim: cosineSim(anchorMovieObj.vec, m.vec)}))
+  .sort((a, b) => b.sim - a.sim)
+  .slice(0, 10)
+```
+
+::: {.panel-tabset}
+
+## Personalized Recommender
+
+```{ojs}
+//| code-summary: "Observable JS: seed movie rating controls"
+ratingChoices = new Map([["Skip", 0], ["1 ★", 1], ["2 ★", 2], ["3 ★", 3], ["4 ★", 4], ["5 ★", 5]])
+
+viewof recInput = Inputs.form({
+  starWars: Inputs.select(ratingChoices, {label: "Star Wars (1977)", value: 5}),
+  toyStory: Inputs.select(ratingChoices, {label: "Toy Story (1995)", value: 4}),
+  pulpFiction: Inputs.select(ratingChoices, {label: "Pulp Fiction (1994)", value: 4}),
+  shawshank: Inputs.select(ratingChoices, {label: "Shawshank Redemption (1994)", value: 5}),
+  titanic: Inputs.select(ratingChoices, {label: "Titanic (1997)", value: 2}),
+  alien: Inputs.select(ratingChoices, {label: "Alien (1979)", value: 5}),
+})
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: Math.min(width, 760),
+  height: 310,
+  marginLeft: 235,
+  x: {label: "Predicted rating (stars) →", domain: [2.5, 5.05], grid: true},
+  y: {label: null, domain: top10Unseen.map(d => d.title)},
+  marks: [
+    Plot.barX(top10Unseen, {
+      x: "pred", y: "title", fill: "#2e8b57",
+      title: d => `${d.title}\nPredicted: ${d.pred.toFixed(2)} ★ (catalogue mean ${d.mean.toFixed(2)} ★)`,
+      tip: true,
+    }),
+    Plot.text(top10Unseen, {
+      x: "pred", y: "title", text: d => `${d.pred.toFixed(2)} ★`,
+      dx: 4, textAnchor: "start", fontSize: 11,
+    }),
+  ],
+})
+```
+
+```{ojs}
+//| echo: false
+md`**In-browser faithfulness check:** Observable JS solved the $10 \times 10$ ridge fold-in normal equations and matches NumPy's \`np.linalg.solve\` across ${cofiVerify.n} films to within \`${cofiVerify.max.toExponential(1)}\` stars (limited only by 6-digit JSON rounding of exported embeddings).`
+```
+
+## Latent Space Neighbors
+
+```{ojs}
+//| code-summary: "Observable JS: latent neighbor selector"
+viewof neighborQuery = Inputs.select(
+  cofi_movies.map(m => m.title).sort(),
+  {label: "Select a reference film", value: "Star Wars (1977)"}
+)
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: Math.min(width, 760),
+  height: 310,
+  marginLeft: 235,
+  x: {label: "Cosine similarity in 10D latent space →", domain: [0, 1.05], grid: true},
+  y: {label: null, domain: topNeighbors.map(d => d.title)},
+  marks: [
+    Plot.barX(topNeighbors, {
+      x: "sim", y: "title", fill: "#1f77b4",
+      title: d => `${d.title}\nCosine similarity: ${d.sim.toFixed(3)} · Mean: ${d.mean.toFixed(2)} ★`,
+      tip: true,
+    }),
+    Plot.text(topNeighbors, {
+      x: "sim", y: "title", text: d => d.sim.toFixed(2),
+      dx: 4, textAnchor: "start", fontSize: 11,
+    }),
+  ],
+})
+```
+
+:::
+
+---
+
+## Methodological Synthesis & Takeaways
+
+::: {.callout-tip}
+## Key Statistical & Engineering Insights
+
+1. **Log-Density Geometry Prevents High-Dimensional Threshold Failure:** In 11D server telemetry, searching linearly over raw Gaussian densities fails due to extreme probability scaling ($\sim 10^{-21}$), misclassifying 117 normal machines and capping $F_1$ at $0.615$. Operating in log-density space—equivalent to Mahalanobis distance thresholding—raises $F_1$ to **$0.750$ (+13.5 pp)** and isolates the true 0.8% anomaly tail.
+2. **Parametric vs. Non-Parametric Trade-Offs:** When normal telemetry is unimodal and approximately Gaussian, parametric MLE and Robust MCD outperform tree-based Isolation Forest on PR-AUC (**0.800–0.809 vs. 0.783**), while Robust MCD shields parameter estimates from unlabeled contamination.
+3. **Held-Out Validation Is Essential in Collaborative Filtering:** Unregularized high-rank matrix factorization ($k=20, \lambda=1$) memorizes the long tail of MovieLens ratings (Train RMSE **0.481**) while failing catastrophically out-of-sample (Val RMSE **1.151**). Regularized PMF ($\lambda = 10$) reduces untouched test RMSE to **0.9276**—a **17.1%** squared-error reduction over movie-mean baselines.
+4. **Closed-Form Fold-In Enables Zero-Backend Personalization:** Because the PMF objective is bi-convex, keeping learned movie embeddings fixed turns new-user inference into a tiny $k \times k$ ridge regression (@eq-fold-in), enabling exact real-time recommendations in pure client-side JavaScript.
+:::
+
+---
+
+## References

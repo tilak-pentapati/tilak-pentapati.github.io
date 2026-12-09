@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 470" width="1040" height="470">
+<style>
+  .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14.5px; font-weight: 700; fill: #0f172a; }
+  .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 500; fill: #475569; }
+  .ax-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; fill: #334155; }
+  .tick { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; fill: #64748b; }
+  .legend { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #334155; }
+  .annot { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1e293b; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.8px; fill: #334155; }
+</style>
+<rect width="1040" height="470" fill="#ffffff" rx="6" />
+<defs>
+<clipPath id="clipROC"><rect x="68" y="108" width="370" height="300" /></clipPath>
+</defs>
+<text x="68" y="28" class="title">A. Out-of-Fold ROC Curves (5-Fold Stratified CV)</text>
+<text x="68" y="46" class="subtitle">Identical 5-fold splits · zero preprocessing leakage</text>
+<text x="532" y="28" class="title">B. Proper Probabilistic Scoring Rules (Lower is Better)</text>
+<text x="532" y="46" class="subtitle">CV-tuned Poly-6 achieves lowest OOF Log-Loss &amp; Brier Score</text>
+<line x1="68" y1="70" x2="86" y2="70" stroke="#64748b" stroke-width="2.6" />
+<text x="92" y="74" class="legend">Linear Logistic (AUC = 0.435)</text>
+<line x1="278" y1="70" x2="296" y2="70" stroke="#1f77b4" stroke-width="2.6" />
+<text x="302" y="74" class="legend">Poly-6, λ = 1.0 (AUC = 0.847)</text>
+<line x1="68" y1="88" x2="86" y2="88" stroke="#1b7837" stroke-width="2.6" />
+<text x="92" y="92" class="legend">Poly-6, λ* = 0.1 (AUC = 0.851)</text>
+<line x1="278" y1="88" x2="296" y2="88" stroke="#7e22ce" stroke-width="2.6" />
+<text x="302" y="92" class="legend">RBF-SVM Calib. (AUC = 0.862)</text>
+<rect x="632" y="71" width="14" height="11" fill="#1f77b4" rx="2" />
+<text x="652" y="81" class="legend">5-Fold OOF Log-Loss</text>
+<rect x="800" y="71" width="14" height="11" fill="#d95f02" rx="2" />
+<text x="820" y="81" class="legend">5-Fold OOF Brier Score</text>
+<rect x="68" y="108" width="370" height="300" fill="#fafbfc" stroke="#cbd5e1" stroke-width="1" />
+<line x1="68.00" y1="108" x2="68.00" y2="408" stroke="#e2e8f0" stroke-width="1" />
+<line x1="68" y1="408.00" x2="438" y2="408.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="68.00" y="425" text-anchor="middle" class="tick">0.0</text>
+<text x="60" y="412.00" text-anchor="end" class="tick">0.0</text>
+<line x1="142.00" y1="108" x2="142.00" y2="408" stroke="#e2e8f0" stroke-width="1" />
+<line x1="68" y1="348.00" x2="438" y2="348.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="142.00" y="425" text-anchor="middle" class="tick">0.2</text>
+<text x="60" y="352.00" text-anchor="end" class="tick">0.2</text>
+<line x1="216.00" y1="108" x2="216.00" y2="408" stroke="#e2e8f0" stroke-width="1" />
+<line x1="68" y1="288.00" x2="438" y2="288.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="216.00" y="425" text-anchor="middle" class="tick">0.4</text>
+<text x="60" y="292.00" text-anchor="end" class="tick">0.4</text>
+<line x1="290.00" y1="108" x2="290.00" y2="408" stroke="#e2e8f0" stroke-width="1" />
+<line x1="68" y1="228.00" x2="438" y2="228.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="290.00" y="425" text-anchor="middle" class="tick">0.6</text>
+<text x="60" y="232.00" text-anchor="end" class="tick">0.6</text>
+<line x1="364.00" y1="108" x2="364.00" y2="408" stroke="#e2e8f0" stroke-width="1" />
+<line x1="68" y1="168.00" x2="438" y2="168.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="364.00" y="425" text-anchor="middle" class="tick">0.8</text>
+<text x="60" y="172.00" text-anchor="end" class="tick">0.8</text>
+<line x1="438.00" y1="108" x2="438.00" y2="408" stroke="#e2e8f0" stroke-width="1" />
+<line x1="68" y1="108.00" x2="438" y2="108.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="438.00" y="425" text-anchor="middle" class="tick">1.0</text>
+<text x="60" y="112.00" text-anchor="end" class="tick">1.0</text>
+<text x="253.0" y="446" text-anchor="middle" class="ax-label">False Positive Rate</text>
+<text x="20" y="258.0" text-anchor="middle" transform="rotate(-90 20 258.0)" class="ax-label">True Positive Rate</text>
+<g clip-path="url(#clipROC)">
+<line x1="68.0" y1="408.0" x2="438.0" y2="108.0" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,4" />
+<path d="M 68.00 408.00 L 74.17 408.00 L 105.00 408.00 L 105.00 402.83 L 117.33 402.83 L 117.33 397.66 L 129.67 397.66 L 129.67 392.48 L 135.83 392.48 L 135.83 387.31 L 160.50 387.31 L 160.50 371.79 L 166.67 371.79 L 166.67 361.45 L 179.00 361.45 L 179.00 351.10 L 185.17 351.10 L 185.17 345.93 L 197.50 345.93 L 197.50 340.76 L 203.67 340.76 L 203.67 325.24 L 222.17 325.24 L 222.17 314.90 L 228.33 314.90 L 228.33 309.72 L 234.50 309.72 L 234.50 304.55 L 246.83 304.55 L 246.83 299.38 L 259.17 299.38 L 259.17 278.69 L 265.33 278.69 L 265.33 263.17 L 283.83 263.17 L 283.83 258.00 L 296.17 258.00 L 296.17 252.83 L 302.33 252.83 L 302.33 221.79 L 308.50 221.79 L 308.50 216.62 L 327.00 216.62 L 327.00 211.45 L 351.67 211.45 L 351.67 190.76 L 357.83 190.76 L 357.83 144.21 L 364.00 144.21 L 364.00 139.03 L 370.17 139.03 L 370.17 133.86 L 401.00 133.86 L 401.00 128.69 L 407.17 128.69 L 407.17 108.00 L 438.00 108.00" fill="none" stroke="#64748b" stroke-width="2.3" />
+<path d="M 68.00 408.00 L 68.00 402.83 L 68.00 376.97 L 74.17 376.97 L 74.17 330.41 L 80.33 330.41 L 80.33 299.38 L 86.50 299.38 L 86.50 268.34 L 98.83 268.34 L 98.83 242.48 L 105.00 242.48 L 105.00 232.14 L 123.50 232.14 L 123.50 221.79 L 142.00 221.79 L 142.00 216.62 L 148.17 216.62 L 148.17 185.59 L 160.50 185.59 L 160.50 175.24 L 166.67 175.24 L 166.67 170.07 L 179.00 170.07 L 179.00 164.90 L 185.17 164.90 L 185.17 154.55 L 191.33 154.55 L 191.33 149.38 L 203.67 149.38 L 203.67 133.86 L 209.83 133.86 L 209.83 118.34 L 302.33 118.34 L 302.33 113.17 L 401.00 113.17 L 401.00 108.00 L 438.00 108.00" fill="none" stroke="#1f77b4" stroke-width="2.3" />
+<path d="M 68.00 408.00 L 68.00 402.83 L 68.00 345.93 L 74.17 345.93 L 74.17 325.24 L 86.50 325.24 L 86.50 320.07 L 92.67 320.07 L 92.67 299.38 L 98.83 299.38 L 98.83 278.69 L 105.00 278.69 L 105.00 221.79 L 117.33 221.79 L 117.33 206.28 L 123.50 206.28 L 123.50 201.10 L 135.83 201.10 L 135.83 195.93 L 154.33 195.93 L 154.33 185.59 L 160.50 185.59 L 160.50 180.41 L 166.67 180.41 L 166.67 175.24 L 172.83 175.24 L 172.83 164.90 L 179.00 164.90 L 179.00 159.72 L 185.17 159.72 L 185.17 139.03 L 197.50 139.03 L 197.50 133.86 L 216.00 133.86 L 216.00 128.69 L 234.50 128.69 L 234.50 118.34 L 240.67 118.34 L 240.67 113.17 L 394.83 113.17 L 394.83 108.00 L 438.00 108.00" fill="none" stroke="#1b7837" stroke-width="2.9" />
+<path d="M 68.00 408.00 L 68.00 402.83 L 68.00 345.93 L 74.17 345.93 L 74.17 304.55 L 80.33 304.55 L 80.33 294.21 L 92.67 294.21 L 92.67 289.03 L 98.83 289.03 L 98.83 258.00 L 105.00 258.00 L 105.00 211.45 L 123.50 211.45 L 123.50 201.10 L 129.67 201.10 L 129.67 180.41 L 148.17 180.41 L 148.17 175.24 L 154.33 175.24 L 154.33 170.07 L 160.50 170.07 L 160.50 154.55 L 172.83 154.55 L 172.83 149.38 L 179.00 149.38 L 179.00 139.03 L 234.50 139.03 L 234.50 133.86 L 265.33 133.86 L 265.33 123.52 L 283.83 123.52 L 283.83 118.34 L 290.00 118.34 L 290.00 108.00 L 438.00 108.00" fill="none" stroke="#7e22ce" stroke-width="2.3" />
+</g>
+<text x="341.8" y="204.0" class="tick" fill="#64748b">Chance (0.50)</text>
+<rect x="632" y="108" width="354" height="300" fill="#fafbfc" stroke="#cbd5e1" stroke-width="1" />
+<line x1="632.00" y1="108" x2="632.00" y2="408" stroke="#e2e8f0" stroke-width="1" />
+<text x="632.00" y="425" text-anchor="middle" class="tick">0.0</text>
+<line x1="720.50" y1="108" x2="720.50" y2="408" stroke="#e2e8f0" stroke-width="1" />
+<text x="720.50" y="425" text-anchor="middle" class="tick">0.2</text>
+<line x1="809.00" y1="108" x2="809.00" y2="408" stroke="#e2e8f0" stroke-width="1" />
+<text x="809.00" y="425" text-anchor="middle" class="tick">0.4</text>
+<line x1="897.50" y1="108" x2="897.50" y2="408" stroke="#e2e8f0" stroke-width="1" />
+<text x="897.50" y="425" text-anchor="middle" class="tick">0.6</text>
+<line x1="986.00" y1="108" x2="986.00" y2="408" stroke="#e2e8f0" stroke-width="1" />
+<text x="986.00" y="425" text-anchor="middle" class="tick">0.8</text>
+<text x="809.0" y="446" text-anchor="middle" class="ax-label">5-Fold Out-of-Fold Proper Scoring Error</text>
+<rect x="633" y="112.0" width="352" height="67.0" fill="#ecfdf5" rx="3" />
+<text x="622" y="141.5" text-anchor="end" class="legend" style="font-weight:700;fill:#15803d">Poly-6 Logistic</text>
+<text x="622" y="156.5" text-anchor="end" class="tick">(CV λ* = 0.1)</text>
+<rect x="632" y="123.5" width="212.1" height="20" fill="#1f77b4" rx="2.5" />
+<text x="850.1" y="137.5" class="mono">0.4794</text>
+<rect x="632" y="147.5" width="68.8" height="20" fill="#d95f02" rx="2.5" />
+<text x="706.8" y="161.5" class="mono">0.1555</text>
+<text x="622" y="216.5" text-anchor="end" class="legend" style="font-weight:600;fill:#334155">RBF-Kernel SVM</text>
+<text x="622" y="231.5" text-anchor="end" class="tick">(Calibrated)</text>
+<rect x="632" y="198.5" width="220.3" height="20" fill="#1f77b4" rx="2.5" />
+<text x="858.3" y="212.5" class="mono">0.4978</text>
+<rect x="632" y="222.5" width="72.0" height="20" fill="#d95f02" rx="2.5" />
+<text x="710.0" y="236.5" class="mono">0.1626</text>
+<text x="622" y="291.5" text-anchor="end" class="legend" style="font-weight:600;fill:#334155">Poly-6 Logistic</text>
+<text x="622" y="306.5" text-anchor="end" class="tick">(λ = 1.0)</text>
+<rect x="632" y="273.5" width="234.7" height="20" fill="#1f77b4" rx="2.5" />
+<text x="872.7" y="287.5" class="mono">0.5304</text>
+<rect x="632" y="297.5" width="77.4" height="20" fill="#d95f02" rx="2.5" />
+<text x="715.4" y="311.5" class="mono">0.1750</text>
+<text x="622" y="366.5" text-anchor="end" class="legend" style="font-weight:600;fill:#334155">Linear Logistic</text>
+<text x="622" y="381.5" text-anchor="end" class="tick">(Baseline)</text>
+<rect x="632" y="348.5" width="312.7" height="20" fill="#1f77b4" rx="2.5" />
+<text x="950.7" y="362.5" class="mono">0.7066</text>
+<rect x="632" y="372.5" width="113.6" height="20" fill="#d95f02" rx="2.5" />
+<text x="751.6" y="386.5" class="mono">0.2567</text>
+</svg>

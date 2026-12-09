@@ -27,6 +27,33 @@
    }
   },
   {
+   "id": "anomaly_recommender",
+   "title": "Density-Based Anomaly Detection & Probabilistic Matrix Factorization for Recommender Systems",
+   "short_title": "Anomaly & Recommender",
+   "href": "projects/python/anomaly_recommender/brief.html",
+   "external": false,
+   "date": "2025-02-02",
+   "blurb": "How can Gaussian log-density geometry isolate rare server failures in high dimensions, and how does regularized matrix factorization predict missing user preferences?",
+   "categories": [
+    "Python",
+    "Machine Learning",
+    "Anomaly Detection",
+    "Recommender Systems"
+   ],
+   "stack": [
+    "Python",
+    "NumPy",
+    "SciPy",
+    "scikit-learn",
+    "Plotly",
+    "Observable JS"
+   ],
+   "study_area": {
+    "label": "Server telemetry & MovieLens 100k (non-spatial)",
+    "scope": "non-spatial"
+   }
+  },
+  {
    "id": "bd_gps",
    "title": "Big Data Trajectory Analysis: Microsoft GeoLife GPS Dataset",
    "short_title": "GeoLife GPS (Spark)",
@@ -110,6 +137,33 @@
     "lat": 51.752,
     "lon": -1.258,
     "radius_km": 6
+   }
+  },
+  {
+   "id": "logistic_regression",
+   "title": "Logistic Regression from First Principles: Convex Optimization, L2 Regularization & Non-Linear Decision Geometry",
+   "short_title": "Logistic Regression",
+   "href": "projects/python/logistic_regression/brief.html",
+   "external": false,
+   "date": "2025-02-02",
+   "blurb": "How do convex optimization, polynomial basis expansion and L2 MAP regularization govern linear and non-linear binary classification?",
+   "categories": [
+    "Python",
+    "Machine Learning",
+    "Statistical Modelling",
+    "Optimization"
+   ],
+   "stack": [
+    "Python",
+    "NumPy",
+    "SciPy",
+    "scikit-learn",
+    "Plotly",
+    "Observable JS"
+   ],
+   "study_area": {
+    "label": "Admissions & QA benchmarks (non-spatial)",
+    "scope": "non-spatial"
    }
   },
   {

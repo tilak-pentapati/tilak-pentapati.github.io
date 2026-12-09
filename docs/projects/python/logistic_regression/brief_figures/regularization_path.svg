@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 475" width="1040" height="475">
+<style>
+  .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14.5px; font-weight: 700; fill: #0f172a; }
+  .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 500; fill: #475569; }
+  .ax-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; fill: #334155; }
+  .tick { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; fill: #64748b; }
+  .legend { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #334155; }
+  .annot { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1e293b; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.8px; fill: #334155; }
+</style>
+<rect width="1040" height="475" fill="#ffffff" rx="6" />
+<defs>
+<clipPath id="clipR1"><rect x="72" y="104" width="370" height="300" /></clipPath>
+<clipPath id="clipR2"><rect x="596" y="104" width="400" height="300" /></clipPath>
+</defs>
+<text x="72" y="28" class="title">A. Bias–Variance Trade-Off Across λ (5-Fold CV)</text>
+<text x="72" y="46" class="subtitle">Degree-6 polynomial (28 features, n = 118) · λ = 0 yields OOF Log-Loss 6.47</text>
+<text x="596" y="28" class="title">B. L2 Parameter Shrinkage Path (Log–Log)</text>
+<text x="596" y="46" class="subtitle">||θ₁:||₂ contracts from 7,809 (λ = 0) to 9.98 (λ* = 0.1)</text>
+<line x1="72" y1="70" x2="90" y2="70" stroke="#d95f02" stroke-width="2.6" />
+<text x="96" y="74" class="legend">5-Fold CV Log-Loss</text>
+<line x1="228" y1="70" x2="246" y2="70" stroke="#d95f02" stroke-width="2" stroke-dasharray="3,3" />
+<text x="252" y="74" class="legend">Train Log-Loss</text>
+<line x1="358" y1="70" x2="376" y2="70" stroke="#1b7837" stroke-width="2.5" />
+<text x="382" y="74" class="legend">CV ROC-AUC</text>
+<line x1="596" y1="70" x2="614" y2="70" stroke="#1f77b4" stroke-width="2.8" />
+<text x="620" y="74" class="legend">||θ₁:||₂ (27 slopes)</text>
+<line x1="741" y1="70" x2="759" y2="70" stroke="#7570b3" stroke-width="2" stroke-dasharray="4,3" />
+<text x="765" y="74" class="legend">|θ(x₁²)|</text>
+<line x1="822" y1="70" x2="840" y2="70" stroke="#e7298a" stroke-width="2" stroke-dasharray="4,3" />
+<text x="846" y="74" class="legend">|θ(x₂²)|</text>
+<line x1="903" y1="70" x2="921" y2="70" stroke="#66a61e" stroke-width="2" stroke-dasharray="4,3" />
+<text x="927" y="74" class="legend">|θ(x₁x₂)|</text>
+<rect x="72" y="104" width="370" height="300" fill="#fafbfc" stroke="#cbd5e1" stroke-width="1" />
+<line x1="72.00" y1="104" x2="72.00" y2="404" stroke="#e2e8f0" stroke-width="1" />
+<text x="72.00" y="421" text-anchor="middle" class="tick">10⁻³</text>
+<line x1="146.00" y1="104" x2="146.00" y2="404" stroke="#e2e8f0" stroke-width="1" />
+<text x="146.00" y="421" text-anchor="middle" class="tick">10⁻²</text>
+<line x1="220.00" y1="104" x2="220.00" y2="404" stroke="#e2e8f0" stroke-width="1" />
+<text x="220.00" y="421" text-anchor="middle" class="tick">10⁻¹</text>
+<line x1="294.00" y1="104" x2="294.00" y2="404" stroke="#e2e8f0" stroke-width="1" />
+<text x="294.00" y="421" text-anchor="middle" class="tick">10⁰</text>
+<line x1="368.00" y1="104" x2="368.00" y2="404" stroke="#e2e8f0" stroke-width="1" />
+<text x="368.00" y="421" text-anchor="middle" class="tick">10¹</text>
+<line x1="442.00" y1="104" x2="442.00" y2="404" stroke="#e2e8f0" stroke-width="1" />
+<text x="442.00" y="421" text-anchor="middle" class="tick">10²</text>
+<line x1="72" y1="374.00" x2="442" y2="374.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="64" y="378.00" text-anchor="end" class="tick" style="fill:#c2410c">0.3</text>
+<line x1="72" y1="314.00" x2="442" y2="314.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="64" y="318.00" text-anchor="end" class="tick" style="fill:#c2410c">0.4</text>
+<line x1="72" y1="254.00" x2="442" y2="254.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="64" y="258.00" text-anchor="end" class="tick" style="fill:#c2410c">0.5</text>
+<line x1="72" y1="194.00" x2="442" y2="194.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="64" y="198.00" text-anchor="end" class="tick" style="fill:#c2410c">0.6</text>
+<line x1="72" y1="134.00" x2="442" y2="134.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="64" y="138.00" text-anchor="end" class="tick" style="fill:#c2410c">0.7</text>
+<text x="450" y="408.00" text-anchor="start" class="tick" style="fill:#15803d">0.65</text>
+<text x="450" y="348.00" text-anchor="start" class="tick" style="fill:#15803d">0.70</text>
+<text x="450" y="288.00" text-anchor="start" class="tick" style="fill:#15803d">0.75</text>
+<text x="450" y="228.00" text-anchor="start" class="tick" style="fill:#15803d">0.80</text>
+<text x="450" y="168.00" text-anchor="start" class="tick" style="fill:#15803d">0.85</text>
+<text x="450" y="108.00" text-anchor="start" class="tick" style="fill:#15803d">0.90</text>
+<text x="257.0" y="442" text-anchor="middle" class="ax-label">Regularization Strength λ (log scale)</text>
+<text x="20" y="254.0" text-anchor="middle" transform="rotate(-90 20 254.0)" class="ax-label" style="fill:#c2410c">Log-Loss (lower is better)</text>
+<text x="490" y="254.0" text-anchor="middle" transform="rotate(90 490 254.0)" class="ax-label" style="fill:#15803d">5-Fold CV ROC-AUC</text>
+<line x1="220.00" y1="104" x2="220.00" y2="404" stroke="#1f77b4" stroke-width="1.6" stroke-dasharray="5,4" />
+<text x="220.00" y="96" text-anchor="middle" class="annot" style="fill:#1f77b4">λ* = 0.1 (OOF LL = 0.480)</text>
+<g clip-path="url(#clipR1)">
+<path d="M 72.00 376.56 L 123.72 368.07 L 146.00 364.01 L 181.31 356.25 L 220.00 342.57 L 255.31 319.29 L 271.72 303.31 L 294.00 276.52 L 316.28 246.18 L 345.72 207.62 L 368.00 184.17 L 403.31 159.26 L 442.00 145.77" fill="none" stroke="#d95f02" stroke-width="1.9" stroke-dasharray="3,3" />
+<path d="M 72.00 136.64 L 123.72 195.68 L 146.00 216.47 L 181.31 245.65 L 220.00 266.24 L 255.31 264.10 L 271.72 254.92 L 294.00 235.78 L 316.28 212.78 L 345.72 184.44 L 368.00 168.11 L 403.31 151.48 L 442.00 142.82" fill="none" stroke="#d95f02" stroke-width="2.6" />
+<path d="M 72.00 216.41 L 123.72 192.97 L 146.00 179.86 L 181.31 169.52 L 220.00 163.66 L 255.31 158.48 L 271.72 161.59 L 294.00 167.79 L 316.28 183.31 L 345.72 236.41 L 368.00 289.86 L 403.31 353.66 L 442.00 387.45" fill="none" stroke="#1b7837" stroke-width="2.5" />
+<circle cx="72.00" cy="136.64" r="3.1" fill="#d95f02" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="123.72" cy="195.68" r="3.1" fill="#d95f02" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="146.00" cy="216.47" r="3.1" fill="#d95f02" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="181.31" cy="245.65" r="3.1" fill="#d95f02" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="220.00" cy="266.24" r="3.1" fill="#d95f02" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="255.31" cy="264.10" r="3.1" fill="#d95f02" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="271.72" cy="254.92" r="3.1" fill="#d95f02" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="294.00" cy="235.78" r="3.1" fill="#d95f02" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="316.28" cy="212.78" r="3.1" fill="#d95f02" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="345.72" cy="184.44" r="3.1" fill="#d95f02" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="368.00" cy="168.11" r="3.1" fill="#d95f02" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="403.31" cy="151.48" r="3.1" fill="#d95f02" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="442.00" cy="142.82" r="3.1" fill="#d95f02" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="72.00" cy="216.41" r="3.1" fill="#1b7837" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="123.72" cy="192.97" r="3.1" fill="#1b7837" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="146.00" cy="179.86" r="3.1" fill="#1b7837" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="181.31" cy="169.52" r="3.1" fill="#1b7837" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="220.00" cy="163.66" r="3.1" fill="#1b7837" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="255.31" cy="158.48" r="3.1" fill="#1b7837" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="271.72" cy="161.59" r="3.1" fill="#1b7837" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="294.00" cy="167.79" r="3.1" fill="#1b7837" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="316.28" cy="183.31" r="3.1" fill="#1b7837" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="345.72" cy="236.41" r="3.1" fill="#1b7837" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="368.00" cy="289.86" r="3.1" fill="#1b7837" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="403.31" cy="353.66" r="3.1" fill="#1b7837" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="442.00" cy="387.45" r="3.1" fill="#1b7837" stroke="#ffffff" stroke-width="0.9" />
+</g>
+<rect x="596" y="104" width="400" height="300" fill="#fafbfc" stroke="#cbd5e1" stroke-width="1" />
+<line x1="596.00" y1="104" x2="596.00" y2="404" stroke="#e2e8f0" stroke-width="1" />
+<text x="596.00" y="421" text-anchor="middle" class="tick">10⁻³</text>
+<line x1="676.00" y1="104" x2="676.00" y2="404" stroke="#e2e8f0" stroke-width="1" />
+<text x="676.00" y="421" text-anchor="middle" class="tick">10⁻²</text>
+<line x1="756.00" y1="104" x2="756.00" y2="404" stroke="#e2e8f0" stroke-width="1" />
+<text x="756.00" y="421" text-anchor="middle" class="tick">10⁻¹</text>
+<line x1="836.00" y1="104" x2="836.00" y2="404" stroke="#e2e8f0" stroke-width="1" />
+<text x="836.00" y="421" text-anchor="middle" class="tick">10⁰</text>
+<line x1="916.00" y1="104" x2="916.00" y2="404" stroke="#e2e8f0" stroke-width="1" />
+<text x="916.00" y="421" text-anchor="middle" class="tick">10¹</text>
+<line x1="996.00" y1="104" x2="996.00" y2="404" stroke="#e2e8f0" stroke-width="1" />
+<text x="996.00" y="421" text-anchor="middle" class="tick">10²</text>
+<line x1="596" y1="389.71" x2="996" y2="389.71" stroke="#e2e8f0" stroke-width="1" />
+<text x="588" y="393.71" text-anchor="end" class="tick">10⁻²</text>
+<line x1="596" y1="318.29" x2="996" y2="318.29" stroke="#e2e8f0" stroke-width="1" />
+<text x="588" y="322.29" text-anchor="end" class="tick">10⁻¹</text>
+<line x1="596" y1="246.86" x2="996" y2="246.86" stroke="#e2e8f0" stroke-width="1" />
+<text x="588" y="250.86" text-anchor="end" class="tick">10⁰</text>
+<line x1="596" y1="175.43" x2="996" y2="175.43" stroke="#e2e8f0" stroke-width="1" />
+<text x="588" y="179.43" text-anchor="end" class="tick">10¹</text>
+<line x1="596" y1="104.00" x2="996" y2="104.00" stroke="#e2e8f0" stroke-width="1" />
+<text x="588" y="108.00" text-anchor="end" class="tick">10²</text>
+<text x="796.0" y="442" text-anchor="middle" class="ax-label">Regularization Strength λ (log scale)</text>
+<text x="548" y="254.0" text-anchor="middle" transform="rotate(-90 548 254.0)" class="ax-label">Parameter Magnitude (log scale)</text>
+<line x1="756.00" y1="104" x2="756.00" y2="404" stroke="#1f77b4" stroke-width="1.4" stroke-dasharray="5,4" />
+<text x="756.00" y="96" text-anchor="middle" class="annot" style="fill:#1f77b4">||θ₁:||₂ = 9.98 at λ* = 0.1</text>
+<g clip-path="url(#clipR2)">
+<path d="M 596.00 193.10 L 651.92 192.52 L 676.00 193.49 L 714.17 196.88 L 756.00 202.24 L 794.17 210.51 L 811.92 215.90 L 836.00 225.06 L 860.08 236.47 L 891.92 255.23 L 916.00 271.86 L 954.17 301.43 L 996.00 336.74" fill="none" stroke="#7570b3" stroke-width="1.9" stroke-dasharray="4,3" />
+<path d="M 596.00 250.77 L 651.92 194.62 L 676.00 190.91 L 714.17 192.67 L 756.00 202.14 L 794.17 215.76 L 811.92 223.57 L 836.00 235.72 L 860.08 249.65 L 891.92 270.05 L 916.00 286.47 L 954.17 314.27 L 996.00 347.82" fill="none" stroke="#e7298a" stroke-width="1.9" stroke-dasharray="4,3" />
+<path d="M 596.00 180.32 L 651.92 184.25 L 676.00 187.91 L 714.17 196.27 L 756.00 209.06 L 794.17 225.05 L 811.92 234.43 L 836.00 249.52 L 860.08 267.49 L 891.92 294.27 L 916.00 314.81 L 954.17 346.28 L 996.00 381.22" fill="none" stroke="#66a61e" stroke-width="1.9" stroke-dasharray="4,3" />
+<path d="M 596.00 127.21 L 651.92 147.46 L 676.00 154.81 L 714.17 164.85 L 756.00 175.49 L 794.17 187.14 L 811.92 193.73 L 836.00 204.14 L 860.08 216.40 L 891.92 235.33 L 916.00 251.30 L 954.17 278.99 L 996.00 312.63" fill="none" stroke="#1f77b4" stroke-width="2.8" />
+<circle cx="596.00" cy="127.21" r="3.1" fill="#1f77b4" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="651.92" cy="147.46" r="3.1" fill="#1f77b4" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="676.00" cy="154.81" r="3.1" fill="#1f77b4" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="714.17" cy="164.85" r="3.1" fill="#1f77b4" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="756.00" cy="175.49" r="3.1" fill="#1f77b4" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="794.17" cy="187.14" r="3.1" fill="#1f77b4" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="811.92" cy="193.73" r="3.1" fill="#1f77b4" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="836.00" cy="204.14" r="3.1" fill="#1f77b4" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="860.08" cy="216.40" r="3.1" fill="#1f77b4" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="891.92" cy="235.33" r="3.1" fill="#1f77b4" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="916.00" cy="251.30" r="3.1" fill="#1f77b4" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="954.17" cy="278.99" r="3.1" fill="#1f77b4" stroke="#ffffff" stroke-width="0.9" />
+<circle cx="996.00" cy="312.63" r="3.1" fill="#1f77b4" stroke="#ffffff" stroke-width="0.9" />
+</g>
+</svg>
