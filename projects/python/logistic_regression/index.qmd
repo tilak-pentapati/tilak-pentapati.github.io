@@ -3,7 +3,7 @@ title: "Logistic Regression from First Principles: Convex Optimization, L2 Regul
 description: "Maximum-likelihood and MAP logistic regression derived from scratch in NumPy/SciPy: convexity, quasi-Newton BFGS optimization, degree-6 polynomial feature mapping, L2 regularization paths, stratified cross-validation, and interactive OJS explorers."
 date: "2025-02-14"
 image: logreg_boundary.svg
-categories: [Python, Machine Learning, Statistical Modelling, Optimization]
+categories: [Python, Machine Learning, Statistical Modelling]
 bibliography: references.bib
 code-annotations: below
 ---

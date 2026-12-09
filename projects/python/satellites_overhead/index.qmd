@@ -3,7 +3,7 @@ title: "Real-Time Orbital Tracking and Country-Level Satellite Density Analysis"
 description: "An automated geoinformatics workflow and interactive Folium web map evaluating global satellite distributions overhead through RESTful API ingestion, Skyfield astrodynamics and spatial polygon intersections."
 date: "2024-03-04"
 image: satellite.jpg
-categories: [Python, Spatial Analysis, Live data]
+categories: [Python, Spatial Analysis]
 toc-expand: 1
 ---
 

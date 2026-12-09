@@ -36,9 +36,7 @@
    "blurb": "How can Gaussian log-density geometry isolate rare server failures in high dimensions, and how does regularized matrix factorization predict missing user preferences?",
    "categories": [
     "Python",
-    "Machine Learning",
-    "Anomaly Detection",
-    "Recommender Systems"
+    "Machine Learning"
    ],
    "stack": [
     "Python",
@@ -120,8 +118,7 @@
    "blurb": "Who in Oxford lives with flood risk from rivers and surface water, how will that change by the 2050s, and does exposure fall on the most socially vulnerable neighbourhoods?",
    "categories": [
     "Python",
-    "Spatial Analysis",
-    "Flood Risk"
+    "Spatial Analysis"
    ],
    "stack": [
     "Python",
@@ -150,8 +147,7 @@
    "categories": [
     "Python",
     "Machine Learning",
-    "Statistical Modelling",
-    "Optimization"
+    "Statistical Modelling"
    ],
    "stack": [
     "Python",
@@ -206,8 +202,7 @@
    "blurb": "How many active satellites are above each country at a given moment, and how does that change over a day?",
    "categories": [
     "Python",
-    "Spatial Analysis",
-    "Live data"
+    "Spatial Analysis"
    ],
    "stack": [
     "Python",

@@ -64,7 +64,7 @@ philosophical outlook. I try to keep in mind a phrase from Carl Sagan's book:
 [Spatial analysis](projects.html#category=Spatial%20Analysis)
 [Machine learning](projects.html#category=Machine%20Learning)
 [Big-data pipelines](projects.html#category=Big%20Data%20Analytics)
-[Live orbital data](projects.html#category=Live%20data)
+[Live orbital data](projects/python/satellites_overhead/brief.html){target="_blank" rel="noopener noreferrer"}
 [Energy systems](projects.html#category=Energy)
 [Space systems & robotics](projects.html#category=Space%20Systems)
 :::
