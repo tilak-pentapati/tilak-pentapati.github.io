@@ -524,7 +524,42 @@ skillNetwork = {
   };
 
   var form = document.getElementById("inquiry-form");
-  if (!form) return;
+  var card = document.getElementById("contact");
+  if (!form || !card) return;
+
+  var mountRightRail = function () {
+    var aboutEntity = document.querySelector("div.quarto-about-solana .about-entity");
+    var aboutImg = aboutEntity && aboutEntity.querySelector(":scope > img.about-image");
+    var mainHome = card.parentNode;
+    if (!aboutEntity || !aboutImg || !mainHome) return;
+
+    var rail = document.createElement("aside");
+    rail.className = "about-rail";
+    var slot = document.createElement("div");
+    slot.className = "about-contact-slot";
+    aboutEntity.insertBefore(rail, aboutImg);
+    rail.appendChild(aboutImg);
+    rail.appendChild(slot);
+    aboutEntity.classList.add("has-about-rail");
+
+    var mqDesktop = window.matchMedia("(min-width: 992px)");
+    var placeContact = function () {
+      if (mqDesktop.matches) {
+        if (card.parentNode !== slot) slot.appendChild(card);
+      } else {
+        if (card.parentNode !== mainHome) mainHome.appendChild(card);
+      }
+    };
+    placeContact();
+    if (mqDesktop.addEventListener) mqDesktop.addEventListener("change", placeContact);
+    else mqDesktop.addListener(placeContact);
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountRightRail);
+  } else {
+    mountRightRail();
+  }
 
   var chips = Array.prototype.slice.call(form.querySelectorAll(".iq-chip"));
   var msgEl = document.getElementById("iq-msg");
