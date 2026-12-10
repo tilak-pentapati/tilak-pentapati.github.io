@@ -1090,6 +1090,12 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
     statusEl.textContent = text;
     statusEl.className = "iq-status" + (kind ? " is-" + kind : "");
   };
+  // Clear browser (especially Firefox) form-value restoration on reload / bfcache.
+  window.addEventListener("pageshow", function () {
+    form.reset();
+    setStatus("", "");
+    setTimeout(function () { form.reset(); }, 0);
+  });
   chips.forEach(function (chip) {
     chip.addEventListener("click", function () {
       selectedTopic = chip.getAttribute("data-topic") || "Other";
