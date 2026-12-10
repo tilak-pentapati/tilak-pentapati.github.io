@@ -163,6 +163,32 @@
    }
   },
   {
+   "id": "photo_ocr",
+   "title": "End-to-End Photo OCR: Sliding-Window Detection, Artificial Data Synthesis & Quantitative Ceiling Analysis",
+   "short_title": "Photo OCR pipeline",
+   "href": "projects/python/photo_ocr/brief.html",
+   "external": false,
+   "date": "2023-12-19",
+   "blurb": "How do sliding-window text detection, 1D character segmentation, synthetic elastic distortions, and oracle ceiling analysis govern end-to-end Photo OCR accuracy across synthetic and real street-view imagery?",
+   "categories": [
+    "Python",
+    "Machine Learning"
+   ],
+   "stack": [
+    "Python",
+    "PyTorch",
+    "scikit-learn",
+    "SciPy",
+    "NumPy",
+    "Plotly",
+    "Observable JS"
+   ],
+   "study_area": {
+    "label": "Street View Text & synthetic scenes (non-spatial)",
+    "scope": "non-spatial"
+   }
+  },
+  {
    "id": "retail_site_select",
    "title": "Retail Site Selection & Catchment Analysis for a New C-Store with Click & Collect in Liverpool",
    "short_title": "Retail site selection",

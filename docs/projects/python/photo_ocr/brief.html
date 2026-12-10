@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jay Tilak Pentapati">
+<meta name="dcterms.date" content="2023-12-19">
+<meta name="keywords" content="Photo OCR, scene text recognition, sliding windows, morphological expansion, character segmentation, artificial data synthesis, elastic distortions, ceiling analysis, HOG, convolutional neural networks, Street View Text">
+<meta name="description" content="A mathematically grounded implementation and empirical audit of Andrew Ng’s three-stage Photo OCR pipeline (2D sliding-window text detection with morphological expansion, 1D character segmentation, and 36-class recognition with MAP lexicon decoding), benchmarking classical HOG models against lightweight CNNs across synthetic street scenes and Google Street View Text (SVT).">
+
+<title>End-to-End Photo OCR: Sliding-Window Detection, Artificial Data Synthesis &amp; Quantitative Ceiling Analysis – Jay Tilak Pentapati</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../favicon-iso.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-168a0324ff7a238321a97431c880757d.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-f7bbcedac621bd131f9c756640166bf7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-db415db6832b059ed24fae6606774698.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-f7bbcedac621bd131f9c756640166bf7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="End-to-End Photo OCR: Sliding-Window Detection, Artificial Data Synthesis &amp; Quantitative Ceiling Analysis – Jay Tilak Pentapati">
+<meta property="og:description" content="A mathematically grounded implementation and empirical audit of Andrew Ng’s three-stage Photo OCR pipeline (2D sliding-window text detection with morphological expansion, 1D character segmentation, and 36-class recognition with MAP lexicon decoding), benchmarking classical HOG models against lightweight CNNs across synthetic street scenes and Google Street View Text (SVT).">
+<meta property="og:image" content="https://tilak-pentapati.github.io/projects/python/photo_ocr/photo_ocr.svg">
+<meta property="og:site_name" content="Jay Tilak Pentapati">
+<meta name="twitter:title" content="End-to-End Photo OCR: Sliding-Window Detection, Artificial Data Synthesis &amp; Quantitative Ceiling Analysis – Jay Tilak Pentapati">
+<meta name="twitter:description" content="A mathematically grounded implementation and empirical audit of Andrew Ng’s three-stage Photo OCR pipeline (2D sliding-window text detection with morphological expansion, 1D character segmentation, and 36-class recognition with MAP lexicon decoding), benchmarking classical HOG models against lightweight CNNs across synthetic street scenes and Google Street View Text (SVT).">
+<meta name="twitter:image" content="https://tilak-pentapati.github.io/projects/python/photo_ocr/photo_ocr.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://tilak-pentapati.github.io/projects/python/photo_ocr/brief.html">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../../assets/logo/iso-mark-light.svg" alt="Isometric circle logo" class="navbar-logo light-content">
+    <img src="../../../assets/logo/iso-mark-dark.svg" alt="Isometric circle logo" class="navbar-logo dark-content">
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#research-scope-questions" id="toc-research-scope-questions" class="nav-link active" data-scroll-target="#research-scope-questions">1. Research Scope &amp; Questions</a></li>
+  <li><a href="#empirical-findings-visualisations-literature-justification" id="toc-empirical-findings-visualisations-literature-justification" class="nav-link" data-scroll-target="#empirical-findings-visualisations-literature-justification">2. Empirical Findings, Visualisations &amp; Literature Justification</a></li>
+  <li><a href="#methodological-caveats-technical-scope" id="toc-methodological-caveats-technical-scope" class="nav-link" data-scroll-target="#methodological-caveats-technical-scope">3. Methodological Caveats &amp; Technical Scope</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/photo_ocr/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-code-links"><h2>Code Links</h2><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/photo_ocr/index.qmd"><i class="bi bi-github"></i>Page source (.qmd)</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<script>
+// Full Technical Study pages (projects/<python|r>/<slug>/index.html) are
+// strictly Light-mode only. Enforce Light mode immediately before content
+// paints without modifying the reader's saved Dark preference in localStorage.
+(function () {
+  var isFullTechPath = /\/projects\/(?:python|r)\/[^/]+\/(?:index\.html)?$/i.test(window.location.pathname);
+  if (!isFullTechPath) return;
+
+  var enforceLightMode = function () {
+    document.querySelectorAll("link.quarto-color-scheme.quarto-color-alternate").forEach(function (el) {
+      el.rel = "disabled-stylesheet";
+      el.disabled = true;
+    });
+    document.querySelectorAll("link.quarto-color-scheme:not(.quarto-color-alternate)").forEach(function (el) {
+      if (el.rel !== "stylesheet") el.rel = "stylesheet";
+      el.disabled = false;
+    });
+    if (document.body) {
+      document.body.classList.remove("quarto-dark");
+      document.body.classList.add("quarto-light");
+    }
+  };
+
+  window.__forceLightOnlyTechPage = enforceLightMode;
+  enforceLightMode();
+  window.quartoToggleColorScheme = function () {};
+})();
+</script>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">End-to-End Photo OCR: Sliding-Window Detection, Artificial Data Synthesis &amp; Quantitative Ceiling Analysis</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">Python</div>
+    <div class="quarto-category">Machine Learning</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    A mathematically grounded implementation and empirical audit of Andrew Ng’s three-stage Photo OCR pipeline (2D sliding-window text detection with morphological expansion, 1D character segmentation, and 36-class recognition with MAP lexicon decoding), benchmarking classical HOG models against lightweight CNNs across synthetic street scenes and Google Street View Text (SVT).
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p><a href="https://tilak-pentapati.github.io">Jay Tilak Pentapati</a> </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 19, 2023</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">December 10, 2026</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+<div>
+  <div class="keywords">
+    <div class="block-title">Keywords</div>
+    <p>Photo OCR, scene text recognition, sliding windows, morphological expansion, character segmentation, artificial data synthesis, elastic distortions, ceiling analysis, HOG, convolutional neural networks, Street View Text</p>
+  </div>
+</div>
+
+</header>
+
+
+<div class="brief-banner">
+<div>
+<p><span class="brief-badge">Technical Brief</span> Structured synthesis of an end-to-end three-stage Photo OCR system (2D sliding-window detection with morphological expansion, 1D split-point segmentation, and 36-class recognition with confusion-aware MAP lexicon decoding), Coates–Wang–Simard distortion ablations, <span class="math inline">1\times\to 33\times</span> learning curves, and oracle ceiling analysis on synthetic scenes and Google Street View Text (<code>SVT</code>).</p>
+</div>
+<p><a href="index.html" class="btn btn-primary btn-sm">Read Full Technical Study →</a></p>
+</div>
+<div class="brief-kpis" role="region" aria-label="Headline study metrics">
+<div class="brief-kpi">
+<p><span class="bk-num">+29.9 pp vs.&nbsp;−0.3 pp</span> <span class="bk-label">Real SVT-test MAP gain from Coates–Wang–Simard synthesis vs.&nbsp;random Gaussian pixel noise (17.9% → 47.8% vs.&nbsp;17.6%)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">58.1% SVT-test MAP</span> <span class="bk-label">Cropped word accuracy across all 647 real Street View Text words (surpassing ICCV 2011 PLEX at 57.0%)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">F₁ = 0.918</span> <span class="bk-label">1D CNN character segmentation boundary F₁ (±3 px; exact word-length recovery 67.0% vs.&nbsp;17.3% heuristic)</span></p>
+</div>
+<div class="brief-kpi">
+<p><span class="bk-num">+46.8 pp Ceiling Δ₁</span> <span class="bk-label">Dominant Stage 1 text-detection error budget on both synthetic scenes (48.9% → 95.7%) and real SVT (13.4% → 60.2%)</span></p>
+</div>
+</div>
+<section id="research-scope-questions" class="level2">
+<h2 class="anchored" data-anchor-id="research-scope-questions">1. Research Scope &amp; Questions</h2>
+<p>Recognizing scene text in unconstrained street photographs requires chaining localized detection, character boundary segmentation, multi-class glyph classification, and lexical error correction into a cascaded machine learning system <span class="citation" data-cites="ng2011photoocr coates2011text wang2011end"><a href="#ref-ng2011photoocr" role="doc-biblioref">[1]</a>, <a href="#ref-coates2011text" role="doc-biblioref">[2]</a>, <a href="#ref-wang2011end" role="doc-biblioref">[3]</a></span>. This study implements and audits all three stages of Stanford Lecture 18’s Photo OCR pipeline in Python across a <strong>hybrid benchmark</strong>: (i) the official <strong>Google Street View Text (<code>SVT</code>)</strong> dataset (<code>100</code> training scenes / <code>257</code> words; <code>249</code> test scenes / <code>647</code> words with mean <code>48.7</code>-word per-image lexicons, including Andrew Ng’s exact <em>LULA B’S ANTIQUE MALL</em> storefront <code>img/06_08.jpg</code>) <span class="citation" data-cites="wang2011end"><a href="#ref-wang2011end" role="doc-biblioref">[3]</a></span>, and (ii) a deterministic synthetic generator using <code>37</code> verified typefaces split strictly into <code>27</code> training and <code>10</code> unseen test families composited onto real non-text <code>SVT</code> architectural backdrops (<code>3,600</code> unseen-font test glyphs and <code>50</code> full synthetic street scenes with exact word, character, and split ground truth).</p>
+<p>Classical <strong>Histograms of Oriented Gradients (HOG)</strong> <span class="citation" data-cites="dalal2005histograms"><a href="#ref-dalal2005histograms" role="doc-biblioref">[4]</a></span> paired with <span class="math inline">L_2</span> Logistic Regression, Platt-calibrated Linear SVM <span class="citation" data-cites="platt1999probabilistic"><a href="#ref-platt1999probabilistic" role="doc-biblioref">[5]</a></span>, and Multi-Layer Perceptrons <span class="citation" data-cites="bishop2006pattern"><a href="#ref-bishop2006pattern" role="doc-biblioref">[6]</a></span> are benchmarked head-to-head against lightweight <code>3</code>-block Convolutional Neural Networks (<code>163,204</code> parameters) echoing Wang, Wu, Coates &amp; Ng <span class="citation" data-cites="wang2012end"><a href="#ref-wang2012end" role="doc-biblioref">[7]</a></span>. Four research questions structure the investigation:</p>
+<div class="brief-rqs">
+<div class="brief-rq">
+<p><span class="rq-tag">RQ1 · Synthetic Distortion Realism &amp; Bias–Variance Scaling</span></p>
+<p>How much real-world transfer gain on Google Street View text comes from physically matched elastic/optical distortions <span class="citation" data-cites="simard2003best coates2011text"><a href="#ref-coates2011text" role="doc-biblioref">[2]</a>, <a href="#ref-simard2003best" role="doc-biblioref">[8]</a></span> versus additive Gaussian pixel noise, and how does classifier bias govern <span class="math inline">1\times \to 33\times</span> synthetic data scaling <span class="citation" data-cites="hastie2009elements"><a href="#ref-hastie2009elements" role="doc-biblioref">[9]</a></span>?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ2 · Supervised 1D Character Segmentation vs.&nbsp;Heuristics</span></p>
+<p>To what extent does a supervised 1D sliding-window split-point classifier with Non-Maximum Suppression eliminate the over-segmentation failure modes of classical vertical-projection profiles on textured natural signage?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ3 · Classical HOG vs.&nbsp;CNN Recognition &amp; MAP Lexicon Decoding</span></p>
+<p>How far does convolutional spatial weight sharing outperform HOG-based classical discriminants across unseen typefaces and real <code>SVT-test</code> words, and what accuracy gain does confusion-aware log-posterior DP decoding deliver over unweighted Levenshtein edit distance <span class="citation" data-cites="levenshtein1966binary"><a href="#ref-levenshtein1966binary" role="doc-biblioref">[10]</a></span>?</p>
+</div>
+<div class="brief-rq">
+<p><span class="rq-tag">RQ4 · Oracle Ceiling Analysis &amp; Targeted Engineering ROI</span></p>
+<p>Which stage accounts for the largest marginal error budget <span class="math inline">\Delta_k = A(\mathcal{P}^{(k)}) - A(\mathcal{P}^{(k-1)})</span> in end-to-end synthetic and real street-view OCR, and how closely does targeted Round-2 hard-negative mining realize its predicted ceiling?</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="empirical-findings-visualisations-literature-justification" class="level2">
+<h2 class="anchored" data-anchor-id="empirical-findings-visualisations-literature-justification">2. Empirical Findings, Visualisations &amp; Literature Justification</h2>
+<p>Click any figure below to inspect it full-screen.</p>
+<section id="finding-1-physically-realistic-distortions-beat-random-pixel-noise-by-30-pp-and-only-low-bias-models-scale-rq1" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-1-physically-realistic-distortions-beat-random-pixel-noise-by-30-pp-and-only-low-bias-models-scale-rq1">Finding 1: Physically Realistic Distortions Beat Random Pixel Noise by +30 pp, and Only Low-Bias Models Scale (RQ1)</h3>
+<p>Holding the synthetic training budget fixed at <span class="math inline">N = 10{,}800</span> glyphs (<code>300</code> per class, <code>27</code> training fonts), our 4-way controlled ablation empirically validates Andrew Ng’s Slide 23 principle <span class="citation" data-cites="ng2011photoocr"><a href="#ref-ng2011photoocr" role="doc-biblioref">[1]</a></span> and Coates et al.’s <span class="citation" data-cites="coates2011text"><a href="#ref-coates2011text" role="doc-biblioref">[2]</a></span> synthesis protocol. Injecting independent additive Gaussian pixel noise (<span class="math inline">x_i \leftarrow x_i + \epsilon_i</span>) into uniform-background fonts produces a negligible <strong><code>−0.3 pp</code></strong> change in zero-shot real <code>SVT-test</code> MAP word accuracy (<code>17.9% → 17.6%</code>) and only <code>+3.0 pp</code> on unseen distorted glyphs (<code>41.5% → 44.5%</code>). By contrast, compositing multi-font glyphs onto real street-view architectural backgrounds with illumination gradients and defocus blur immediately lifts real <code>SVT-test</code> MAP accuracy to <strong><code>46.8%</code> (+28.9 pp)</strong>, and incorporating Simard et al.’s <span class="citation" data-cites="simard2003best"><a href="#ref-simard2003best" role="doc-biblioref">[8]</a></span> smooth 2D elastic displacement fields (<span class="math inline">\Delta_x = \alpha(G_\sigma * U_x)</span>), affine shear/rotation, and adjacent-glyph bleed pushes unseen-font accuracy to <strong><code>82.8%</code> (+41.3 pp)</strong> and zero-shot real <code>SVT</code> transfer to <strong><code>47.8%</code> (+29.9 pp)</strong> (<code>HOG + MLP</code> similarly rises from <code>14.6% → 36.9%</code>, <strong>+22.3 pp</strong>).</p>
+<p>Sweeping synthetic scale <span class="math inline">33\times</span> (<span class="math inline">m = 1{,}080 \to 36{,}000</span>) confirms Slide 24’s bias–variance diagnostic <span class="citation" data-cites="hastie2009elements jaderberg2014synthetic"><a href="#ref-hastie2009elements" role="doc-biblioref">[9]</a>, <a href="#ref-jaderberg2014synthetic" role="doc-biblioref">[11]</a></span>: the high-bias <code>Raw Pixels + L2 LogReg</code> model suffers collapsing training accuracy (<code>90.6% → 37.7%</code>) while validation stalls at <code>9.8% → 22.6%</code>, proving that <span class="math inline">10\times</span> data cannot rescue an under-parameterized linear feature space. Conversely, the low-bias lightweight CNN sustains <code>95–97%</code> training accuracy while unseen-font validation climbs <strong><code>+28.2 pp</code></strong> (<code>60.4% → 88.6%</code>) and zero-shot real <code>SVT-test</code> MAP accuracy rises monotonically from <strong><code>33.6% → 50.4%</code> (+16.8 pp)</strong>.</p>
+<div class="bf-metrics">
+<p><span>Random pixel noise on SVT: 17.9% → 17.6% (−0.3 pp)</span> <span>Full Coates–Wang–Simard on SVT: 17.9% → 47.8% (+29.9 pp)</span> <span>CNN 33× scaling (unseen fonts): 60.4% → 88.6% (+28.2 pp)</span> <span>Raw+LR 33× scaling (high bias): 9.8% → 22.6% (train 37.7%)</span></p>
+</div>
+<p><a href="brief_figures/fig_ablation_lc.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="brief_figures/fig_ablation_lc.png" class="img-fluid" alt="Two-panel chart: Panel A compares CNN and HOG+MLP accuracy across four synthetic distortion regimes (Clean, Random Pixel Noise, Real SVT Backgrounds + Blur, and Full Coates-Wang-Simard); Panel B plots log-scale learning curves from 1,080 to 36,000 synthetic glyphs for CNN, HOG+MLP, and high-bias Raw-Pixel Logistic Regression."></a></p>
+</section>
+<section id="finding-2-smooth-elastic-photometric-synthesis-bridges-synthetic-to-real-appearance-gaps-rq1-rq2" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-2-smooth-elastic-photometric-synthesis-bridges-synthetic-to-real-appearance-gaps-rq1-rq2">Finding 2: Smooth Elastic &amp; Photometric Synthesis Bridges Synthetic-to-Real Appearance Gaps (RQ1 &amp; RQ2)</h3>
+<p>Side-by-side visual inspection of real <code>SVT</code> character crops against our four generative regimes explains <em>why</em> domain-matched synthesis transfers cleanly to street photography while clean fonts and i.i.d. pixel noise fail <span class="citation" data-cites="decampos2009character coates2011text"><a href="#ref-coates2011text" role="doc-biblioref">[2]</a>, <a href="#ref-decampos2009character" role="doc-biblioref">[12]</a></span>. Real storefront glyphs exhibit uneven architectural backdrops, contrast-polarity reversals (bright letters on dark signs and dark letters on pale fascia), optical defocus, directional shadow ramps, and local stroke warps from oblique camera angles—precisely the nuisance manifolds captured by Simard elastic displacement grids <span class="citation" data-cites="simard2003best"><a href="#ref-simard2003best" role="doc-biblioref">[8]</a></span> and real-background alpha compositing.</p>
+<p>That same natural-texture complexity breaks heuristic vertical-projection character segmentation: across <code>180</code> held-out unseen-font word strips, <strong>Vertical Contrast Projection</strong> attains only <strong><code>F1 = 0.655</code></strong> (<code>69.3%</code> over-segmentation rate, <code>17.3%</code> exact character-count accuracy). Replacing heuristics with Andrew Ng’s <strong>1D supervised sliding window</strong> (<code>32 × 16</code> vertical strip classifier trained on <code>14,831</code> patches + 1D NMS) lifts boundary <span class="math inline">F_1</span> (<span class="math inline">\pm 3\text{ px}</span>) to <strong><code>0.813</code></strong> (<code>HOG + LogReg</code>), <strong><code>0.844</code></strong> (<code>HOG + MLP</code>), and <strong><code>0.918</code></strong> (<strong>1D-Split CNN</strong>: Precision <code>89.2%</code>, Recall <code>94.6%</code>, Patch ROC-AUC <code>0.9924</code>), nearly quadrupling exact word-length recovery to <strong><code>67.0%</code></strong>.</p>
+<div class="bf-metrics">
+<p><span>1D CNN segmentation F₁: 0.918 vs.&nbsp;0.655 heuristic (+26.3 pp)</span> <span>Exact word-length recovery: 67.0% CNN vs.&nbsp;17.3% heuristic</span> <span>Over-segmentation cut: 69.3% → 25.7%</span> <span>Font split: 27 train vs.&nbsp;10 strictly unseen test families</span></p>
+</div>
+<p><a href="assets/fig_synthesis_grid.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="assets/fig_synthesis_grid.png" class="img-fluid" alt="Five-panel visual comparison showing real Google Street View character glyphs, Coates-Wang-Simard synthetic glyphs, clean fonts, random Gaussian pixel noise control, and a 3x3 grid of Simard smooth elastic mesh displacement fields."></a></p>
+</section>
+<section id="finding-3-lightweight-cnn-calibrated-map-lexicon-decoding-surpasses-classical-hog-iccv-2011-plex-rq3" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-3-lightweight-cnn-calibrated-map-lexicon-decoding-surpasses-classical-hog-iccv-2011-plex-rq3">Finding 3: Lightweight CNN + Calibrated MAP Lexicon Decoding Surpasses Classical HOG &amp; ICCV 2011 PLEX (RQ3)</h3>
+<p>Across <code>3,600</code> unseen-font distorted glyphs (<code>36</code> classes) and all <strong><code>647</code> real <code>SVT-test</code> cropped words</strong>, Dalal–Triggs <code>288</code>-dim HOG features transform linear separability relative to raw pixels (<code>16.9% → 72.3%</code> unseen-font Top-1 for <span class="math inline">L_2</span> Logistic Regression; <code>72.0%</code> Platt-calibrated Linear SVM <span class="citation" data-cites="platt1999probabilistic"><a href="#ref-platt1999probabilistic" role="doc-biblioref">[5]</a></span>; <code>74.7%</code> HOG+MLP). Nevertheless, hierarchical spatial weight sharing in our <code>163,204</code>-parameter <code>CompactOCRCNN</code> delivers a further <strong><code>+11.7 pp</code></strong> jump on unseen fonts (<strong><code>86.4%</code> Top-1</strong>, <strong><code>96.3%</code> Top-3</strong>) and <strong><code>+12.4 pp</code></strong> on zero-shot real <code>SVT-test</code> MAP decoding (<code>47.4%</code> vs.&nbsp;<code>35.1%</code> HOG+MLP).</p>
+<p>Critically, training the exact same CNN solely on <code>svt_train</code>’s <code>1,474</code> weakly-aligned real crops collapses cross-font generalization (<code>28.6%</code> unseen-font Top-1, <code>19.8%</code> Macro-F1, <code>48.4%</code> SVT MAP). Fusing <code>21,600</code> synthetic glyphs with <code>svt_train</code> achieves <strong><code>86.7%</code></strong> unseen-font Top-1 (<strong><code>96.8%</code> Top-3</strong>) and <strong><code>58.1%</code></strong> cropped real <code>SVT-test</code> accuracy—beating real-only by <strong><code>+9.7 pp</code></strong>, zero-shot synthetic by <strong><code>+10.7 pp</code></strong>, and Wang, Babenko &amp; Belongie’s seminal ICCV 2011 <code>PLEX</code> benchmark (<strong><code>57.0%</code></strong>) <span class="citation" data-cites="wang2011end"><a href="#ref-wang2011end" role="doc-biblioref">[3]</a></span>. Because Top-1 errors concentrate on visually confusable pairs (<code>O↔︎0</code>: 47 errors, <code>1→I</code>: 29, <code>J→I</code>: 22, <code>G→6</code>: 14) whose true label remains inside the Top-3, our <strong>confusion-aware log-posterior DP decoder</strong> gains <strong><code>+7.0 pp</code></strong> over unweighted Levenshtein <span class="citation" data-cites="levenshtein1966binary"><a href="#ref-levenshtein1966binary" role="doc-biblioref">[10]</a></span> (<code>51.2% → 58.1%</code>).</p>
+<div class="bf-metrics">
+<p><span>Unseen-font Top-1 / Top-3: 86.7% / 96.8% (vs.&nbsp;74.7% HOG+MLP)</span> <span>All 647 real SVT-test words: 58.1% MAP (vs.&nbsp;57.0% ICCV 2011 PLEX)</span> <span>MAP DP vs.&nbsp;Levenshtein on CNN: 58.1% vs.&nbsp;51.2% (+7.0 pp)</span> <span>Synth + Real vs.&nbsp;Real-Only CNN: 58.1% vs.&nbsp;48.4% (+9.7 pp)</span></p>
+</div>
+<p><a href="brief_figures/fig_ceiling_benchmark.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="brief_figures/fig_ceiling_benchmark.png" class="img-fluid" alt="Two-panel chart: Panel A benchmarks seven classical HOG and CNN character classifiers on unseen fonts and all 647 real SVT-test words against the ICCV 2011 PLEX 57.0% baseline; Panel B shows horizontal stacked oracle ceiling error budgets for Synthetic Street Scenes and Real SVT-test."></a></p>
+</section>
+<section id="finding-4-oracle-ceiling-analysis-isolates-stage-1-detection-46.8-pp-validates-hard-negative-mining-rq4" class="level3 brief-finding">
+<h3 class="anchored" data-anchor-id="finding-4-oracle-ceiling-analysis-isolates-stage-1-detection-46.8-pp-validates-hard-negative-mining-rq4">Finding 4: Oracle Ceiling Analysis Isolates Stage 1 Detection (+46.8 pp) &amp; Validates Hard-Negative Mining (RQ4)</h3>
+<p>Substituting ground-truth oracles sequentially across the full end-to-end pipeline reproduces Andrew Ng’s Slide 27 diagnosis with striking quantitative fidelity <span class="citation" data-cites="ng2011photoocr"><a href="#ref-ng2011photoocr" role="doc-biblioref">[1]</a></span>. On <strong>50 held-out synthetic street scenes</strong> (<code>141</code> words, 10 unseen fonts), our CNN+HNM pipeline achieves <strong><code>48.9%</code></strong> end-to-end MAP word accuracy; replacing Stage 1 with Oracle Text Detection vaults accuracy to <strong><code>95.7%</code> (<span class="math inline">\Delta_1 = +46.8\text{ pp}</span> — <code>91.7%</code> of all remaining error)</strong>. Once word boxes are accurate, Oracle Character Segmentation adds only <strong><code>+1.4 pp</code></strong> (<code>95.7% → 97.2%</code>) and Oracle Character Recognition adds <strong><code>+2.8 pp</code></strong> (<code>97.2% → 100.0%</code>). On <strong>80 held-out real <code>SVT-test</code> scenes</strong> (<code>201</code> words), the identical bottleneck dominates: Stage 1 accounts for <strong><code>+46.8 pp</code></strong> (<code>13.4% → 60.2%</code>), while joint Stage 2–3 accounts for <strong><code>+39.8 pp</code></strong>.</p>
+<p>Tracing the live pipeline on Andrew Ng’s exact <em>LULA B’S ANTIQUE MALL</em> storefront (<code>SVT img/06_08.jpg</code>) reveals both failure modes directly: architectural clutter creates Stage 1 false positives even when patch ROC-AUC reaches <code>0.9994</code> (base-rate amplification across thousands of sliding windows), while low contrast on red <code>"ANTIQUE"</code> suppresses two inner 1D split peaks (<span class="math inline">x = 28, 40</span>) below <span class="math inline">\tau_{\text{seg}} = 0.48</span>, cascading into Stage 3. Acting directly on Stage 1’s <span class="math inline">\Delta_1</span> diagnosis via <strong>Round-2 Hard-Negative Mining</strong> (<code>922</code> <code>svt_train</code> false positives) boosted synthetic scene box <span class="math inline">F_1</span> (<code>0.283 → 0.430</code>), delivered <strong><code>+21.2 pp</code></strong> realized end-to-end MAP accuracy (<code>27.7% → 48.9%</code>), and lifted real <code>SVT-test</code> detection <span class="math inline">F_1</span> by <strong><code>+37%</code> relative</strong> (<code>0.081 → 0.111</code>), reaching <strong><code>2.1×</code></strong> the end-to-end MAP accuracy of the classical <code>HOG + MLP</code> pipeline (<code>13.4%</code> vs.&nbsp;<code>6.5%</code>).</p>
+<div class="bf-metrics">
+<p><span>Synth ceiling: 48.9% E2E → +46.8 pp Det → +1.4 pp Seg → +2.8 pp Rec</span> <span>Real SVT ceiling: 13.4% E2E → +46.8 pp Det → +39.8 pp Seg/Rec</span> <span>Round-2 HNM realized E2E lift (Synth): 27.7% → 48.9% (+21.2 pp)</span> <span>Real SVT E2E MAP: 13.4% CNN+HNM+Mix vs.&nbsp;6.5% HOG+MLP (2.1×)</span></p>
+</div>
+<p><a href="assets/fig_lula_pipeline.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img src="assets/fig_lula_pipeline.png" class="img-fluid" alt="Four-panel end-to-end trace on Andrew Ng's LULA B'S ANTIQUE MALL storefront (SVT img/06_08.jpg) showing multi-scale CNN bounding boxes, 2D probability heatmap with morphological expansion contours, 1D character split probability curve on ANTIQUE, and cascaded 36-class CNN softmax predictions."></a></p>
+</section>
+<hr>
+</section>
+<section id="methodological-caveats-technical-scope" class="level2">
+<h2 class="anchored" data-anchor-id="methodological-caveats-technical-scope">3. Methodological Caveats &amp; Technical Scope</h2>
+<div class="callout callout-style-default callout-note callout-titled" title="Key caveats and scope of inference">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key caveats and scope of inference
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Sliding-window detection limits under wild perspective:</strong> Even at <code>0.9994</code> patch ROC-AUC, axis-aligned 2D sliding windows plus morphological dilation <span class="citation" data-cites="serra1982image"><a href="#ref-serra1982image" role="doc-biblioref">[13]</a></span> struggle with extreme skew, curved lettering, and dense background textures on <code>1280 × 800</code> Google Street View imagery (<code>SVT-test</code> Recall <code>24.4%</code>, Precision <code>7.2%</code>)—directly motivating modern single-shot dense text detectors (EAST, CRAFT, DBNet).</li>
+<li><strong>Hard 1D segmentation vs.&nbsp;segmentation-free decoding:</strong> Thresholding a 1D split curve commits early to discrete character cuts; low-contrast merges (<code>"NTIQ"</code> in <code>"ANTIQUE"</code>) cannot be undone downstream without sequence-level implicit alignment (CRNN + CTC or attention-based scene-text transformers).</li>
+<li><strong>Lexicon protocol:</strong> Official <code>SVT</code> evaluation supplies a <code>50</code>-word per-image lexicon <span class="citation" data-cites="wang2011end"><a href="#ref-wang2011end" role="doc-biblioref">[3]</a></span>. Unconstrained raw exact-word accuracy (<code>14.4%</code> on cropped <code>SVT-test</code>, <code>54.6%</code> on cropped synthetic scenes) is substantially lower than lexicon-guided MAP accuracy (<code>58.1%</code> / <code>95.7%</code>).</li>
+</ul>
+</div>
+</div>
+<div class="brief-cta">
+<div>
+<p><strong>Explore the full mathematical derivations, interactive Plotly diagnostics &amp; browser-side Observable JS Ceiling &amp; 1D-Split Explorer</strong> Every HOG/CNN equation, confusion breakdown, real <code>SVT-test</code> qualitative gallery, and interactive threshold/ROI simulator is available in the full study.</p>
+</div>
+<p><a href="index.html" class="btn btn-primary">Open Full Technical Study →</a></p>
+</div>
+</section>
+<section id="references" class="level2 unnumbered">
+
+
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-ng2011photoocr" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">A. Y. Ng, <span>“Machine learning: Application example — photo <span>OCR</span> (lecture 18).”</span> Stanford University CS229 / Coursera Lecture Notes, 2011.</div>
+</div>
+<div id="ref-coates2011text" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">A. Coates <em>et al.</em>, <span>“Text detection and character recognition in scene images with unsupervised feature learning,”</span> in <em>Proceedings of the international conference on document analysis and recognition (ICDAR)</em>, IEEE, 2011, pp. 440–445.</div>
+</div>
+<div id="ref-wang2011end" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">K. Wang, B. Babenko, and S. Belongie, <span>“End-to-end scene text recognition,”</span> in <em>Proceedings of the IEEE international conference on computer vision (ICCV)</em>, IEEE, 2011, pp. 1457–1464.</div>
+</div>
+<div id="ref-dalal2005histograms" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline">N. Dalal and B. Triggs, <span>“Histograms of oriented gradients for human detection,”</span> in <em>Proceedings of the IEEE computer society conference on computer vision and pattern recognition (CVPR)</em>, IEEE, 2005, pp. 886–893.</div>
+</div>
+<div id="ref-platt1999probabilistic" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">J. C. Platt, <span>“Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods,”</span> in <em>Advances in large margin classifiers</em>, A. J. Smola, P. L. Bartlett, B. Schölkopf, and D. Schuurmans, Eds., Cambridge, MA: MIT Press, 1999, pp. 61–74.</div>
+</div>
+<div id="ref-bishop2006pattern" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[6] </div><div class="csl-right-inline">C. M. Bishop, <em>Pattern recognition and machine learning</em>. New York: Springer, 2006.</div>
+</div>
+<div id="ref-wang2012end" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[7] </div><div class="csl-right-inline">T. Wang, D. J. Wu, A. Coates, and A. Y. Ng, <span>“End-to-end text recognition with convolutional neural networks,”</span> in <em>Proceedings of the 21st international conference on pattern recognition (ICPR)</em>, IEEE, 2012, pp. 3304–3308.</div>
+</div>
+<div id="ref-simard2003best" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[8] </div><div class="csl-right-inline">P. Y. Simard, D. Steinkraus, and J. C. Platt, <span>“Best practices for convolutional neural networks applied to visual document analysis,”</span> in <em>Proceedings of the seventh international conference on document analysis and recognition (ICDAR)</em>, IEEE, 2003, pp. 958–963.</div>
+</div>
+<div id="ref-hastie2009elements" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[9] </div><div class="csl-right-inline">T. Hastie, R. Tibshirani, and J. Friedman, <em>The elements of statistical learning: Data mining, inference, and prediction</em>, 2nd ed. New York: Springer, 2009.</div>
+</div>
+<div id="ref-levenshtein1966binary" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[10] </div><div class="csl-right-inline">V. I. Levenshtein, <span>“Binary codes capable of correcting deletions, insertions, and reversals,”</span> <em>Soviet Physics Doklady</em>, vol. 10, no. 8, pp. 707–710, 1966.</div>
+</div>
+<div id="ref-jaderberg2014synthetic" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[11] </div><div class="csl-right-inline">M. Jaderberg, K. Simonyan, A. Vedaldi, and A. Zisserman, <span>“Synthetic data and artificial neural networks for natural scene text recognition,”</span> <em>arXiv preprint arXiv:1406.2227</em>, 2014.</div>
+</div>
+<div id="ref-decampos2009character" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[12] </div><div class="csl-right-inline">T. E. de Campos, B. R. Babu, and M. Varma, <span>“Character recognition in natural images,”</span> in <em>Proceedings of the international conference on computer vision theory and applications (VISAPP)</em>, 2009, pp. 273–280.</div>
+</div>
+<div id="ref-serra1982image" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[13] </div><div class="csl-right-inline">J. Serra, <em>Image analysis and mathematical morphology</em>. London: Academic Press, 1982.</div>
+</div>
+</div></section></div></main> <!-- /main -->
+<script>
+// Full Technical Study pages (projects/<python|r>/<slug>/index.html) are
+// strictly Light-mode only with no dark-mode toggle. Never touch localStorage
+// so navigating back to a Technical Brief, Home, or Projects restores Dark mode.
+function isFullTechnicalPage() {
+  return Boolean(document.getElementById("project-summary")) ||
+    /\/projects\/(?:python|r)\/[^/]+\/(?:index\.html)?$/i.test(window.location.pathname);
+}
+
+function enforceLightOnlyMode() {
+  document.querySelectorAll("link.quarto-color-scheme.quarto-color-alternate").forEach(function (el) {
+    el.rel = "disabled-stylesheet";
+    el.disabled = true;
+  });
+  document.querySelectorAll("link.quarto-color-scheme:not(.quarto-color-alternate)").forEach(function (el) {
+    if (el.rel !== "stylesheet") el.rel = "stylesheet";
+    el.disabled = false;
+  });
+  if (document.body) {
+    document.body.classList.remove("quarto-dark");
+    document.body.classList.add("quarto-light");
+  }
+  document.querySelectorAll(".quarto-color-scheme-toggle, .theme-switcher").forEach(function (el) {
+    el.remove();
+  });
+  window.quartoToggleColorScheme = function () {};
+}
+
+if (isFullTechnicalPage()) {
+  enforceLightOnlyMode();
+}
+
+// Project cards in any listing (home "Featured work", Projects page) open in a new tab.
+document.addEventListener("click", function (e) {
+  const link = e.target.closest("a[href]");
+  if (link && link.closest(".quarto-listing")) {
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+  }
+});
+
+// Progressive UX enhancements for long technical project pages (zero freeze impact):
+// 1) Wrap bare wide tables in .table-responsive so narrow viewports never overflow.
+// 2) Add a subtle 2px reading progress bar at the top of the viewport.
+document.addEventListener("DOMContentLoaded", function () {
+  var main = document.querySelector("main.content");
+  if (main) {
+    main.querySelectorAll("table").forEach(function (tbl) {
+      if (tbl.closest(".table-responsive, .dt-container, .pagedtable-wrapper, .gt_table")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "table-responsive";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  if (document.getElementById("project-summary")) {
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var update = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+
+  // Replace Quarto's single dark-mode toggle icon with explicit Light / Dark
+  // buttons positioned at the far right of the navbar (right of the search icon).
+  // Omit the switcher completely on Full Technical Study pages (Light-only).
+  var fullTech = isFullTechnicalPage();
+  if (fullTech) {
+    enforceLightOnlyMode();
+    window.addEventListener("pageshow", enforceLightOnlyMode);
+    new MutationObserver(function () {
+      if (document.body.classList.contains("quarto-dark")) {
+        enforceLightOnlyMode();
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  var navContainer = document.querySelector("#quarto-header .navbar-container");
+  if (!fullTech && navContainer && !navContainer.querySelector(".theme-switcher")) {
+    var switcher = document.createElement("div");
+    switcher.className = "theme-switcher";
+    switcher.setAttribute("role", "group");
+    switcher.setAttribute("aria-label", "Color mode");
+
+    var btnLight = document.createElement("button");
+    btnLight.type = "button";
+    btnLight.className = "ts-btn";
+    btnLight.textContent = "Light";
+
+    var btnDark = document.createElement("button");
+    btnDark.type = "button";
+    btnDark.className = "ts-btn";
+    btnDark.textContent = "Dark";
+
+    switcher.appendChild(btnLight);
+    switcher.appendChild(btnDark);
+    navContainer.appendChild(switcher);
+
+    var syncThemeButtons = function () {
+      var dark = document.body.classList.contains("quarto-dark");
+      btnLight.classList.toggle("is-active", !dark);
+      btnDark.classList.toggle("is-active", dark);
+      btnLight.setAttribute("aria-pressed", String(!dark));
+      btnDark.setAttribute("aria-pressed", String(dark));
+    };
+
+    btnLight.addEventListener("click", function () {
+      if (document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+    btnDark.addEventListener("click", function () {
+      if (!document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) {
+        window.quartoToggleColorScheme();
+      }
+    });
+
+    new MutationObserver(syncThemeButtons).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+    syncThemeButtons();
+  }
+
+  // Ambient full-viewport background canvas:
+  //   - Dark mode: crisp snow-style / Grok-style drifting white particles
+  //   - Light mode: visible animated topographic elevation contours + warm corner sunlight
+  if (!document.getElementById("ambient-sky")) {
+    var canvas = document.createElement("canvas");
+    canvas.id = "ambient-sky";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(canvas, document.body.firstChild);
+
+    var ctx = canvas.getContext("2d");
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var W = 0, H = 0, dpr = 1;
+    var flakes = [], peaks = [];
+
+    var seed = 7331;
+    var rand = function () {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    var initScene = function () {
+      var areaFactor = Math.min(1.25, Math.max(0.5, (W * H) / (1280 * 800)));
+
+      // Dark mode: uniform snow-style white particles across 3 depth layers
+      var nFlakes = Math.round(145 * areaFactor);
+      flakes = [];
+      for (var i = 0; i < nFlakes; i++) {
+        var tier = rand();
+        var depth = tier < 0.55 ? (0.35 + rand() * 0.3) : (tier < 0.88 ? (0.65 + rand() * 0.35) : (1.0 + rand() * 0.45));
+        flakes.push({
+          x: rand() * W,
+          y: rand() * H,
+          r: 0.65 + depth * 1.45,
+          alpha: Math.min(0.95, 0.25 + depth * 0.52),
+          vy: 0.16 + depth * 0.48,
+          vxBase: (rand() - 0.5) * 0.14,
+          swayAmp: 0.12 + rand() * 0.26,
+          swaySpeed: 0.35 + rand() * 0.75,
+          phase: rand() * Math.PI * 2,
+          twinkleSpeed: 0.6 + rand() * 1.3
+        });
+      }
+
+      // Light mode: organic topographic elevation contour hills framing the viewport
+      var baseScale = Math.min(W, H);
+      peaks = [
+        { cx: 0.08, cy: 0.22, rings: 8, step: baseScale * 0.044, tint: "31,90,150",  p1: 0.4, p2: 1.9, p3: 0.7, spd: 0.14, a1: 0.16, a2: 0.10, a3: 0.05 },
+        { cx: 0.93, cy: 0.18, rings: 9, step: baseScale * 0.046, tint: "27,127,121", p1: 2.1, p2: 0.5, p3: 3.0, spd: 0.12, a1: 0.15, a2: 0.11, a3: 0.05 },
+        { cx: 0.88, cy: 0.84, rings: 8, step: baseScale * 0.048, tint: "31,90,150",  p1: 4.0, p2: 2.7, p3: 1.2, spd: 0.13, a1: 0.18, a2: 0.09, a3: 0.04 },
+        { cx: 0.12, cy: 0.86, rings: 7, step: baseScale * 0.045, tint: "27,127,121", p1: 1.3, p2: 4.2, p3: 2.4, spd: 0.15, a1: 0.14, a2: 0.12, a3: 0.05 },
+        { cx: 0.52, cy: 0.96, rings: 6, step: baseScale * 0.042, tint: "31,90,150",  p1: 3.2, p2: 1.1, p3: 4.5, spd: 0.11, a1: 0.17, a2: 0.08, a3: 0.04 }
+      ];
+    };
+
+    var resize = function () {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initScene();
+    };
+
+    var drawDark = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        if (!reducedMotion) {
+          f.y += f.vy;
+          f.x += f.vxBase + Math.sin(sec * f.swaySpeed + f.phase) * f.swayAmp;
+          if (f.y > H + 6) { f.y = -6; f.x = rand() * W; }
+          if (f.x > W + 6) f.x = -6;
+          if (f.x < -6) f.x = W + 6;
+        }
+        var tw = reducedMotion ? 1 : (0.78 + 0.22 * Math.sin(sec * f.twinkleSpeed + f.phase));
+        var a = f.alpha * tw;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
+        ctx.fill();
+        if (f.r > 1.9) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255," + (a * 0.12).toFixed(3) + ")";
+          ctx.fill();
+        }
+      }
+    };
+
+    var drawLight = function (ts) {
+      ctx.clearRect(0, 0, W, H);
+      var sec = ts * 0.001;
+      var t = reducedMotion ? 0 : sec;
+
+      // Subtle warm daylight wash from the upper-right sky
+      var sunX = W * 0.90;
+      var sunY = -H * 0.05;
+      var maxR = Math.hypot(W, H) * 0.72;
+      var wash = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, maxR);
+      wash.addColorStop(0, "rgba(255, 214, 112, 0.22)");
+      wash.addColorStop(0.35, "rgba(255, 232, 173, 0.10)");
+      wash.addColorStop(0.7, "rgba(186, 216, 245, 0.05)");
+      wash.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, W, H);
+
+      // Animated topographic elevation contour rings (with thicker index contours)
+      var steps = 84;
+      var twoPi = Math.PI * 2;
+      for (var p = 0; p < peaks.length; p++) {
+        var pk = peaks[p];
+        var ox = pk.cx * W + Math.cos(t * pk.spd + pk.p1) * 14;
+        var oy = pk.cy * H + Math.sin(t * pk.spd * 0.85 + pk.p2) * 12;
+
+        for (var k = 1; k <= pk.rings; k++) {
+          var baseR = k * pk.step;
+          var isIndex = (k % 3 === 0);
+          var fade = 1 - (k / (pk.rings + 2)) * 0.35;
+          var alpha = (isIndex ? 0.21 : 0.12) * fade;
+          ctx.beginPath();
+          for (var s = 0; s <= steps; s++) {
+            var th = (s / steps) * twoPi;
+            var deform =
+              1 +
+              pk.a1 * Math.cos(2 * th + pk.p1 + t * pk.spd * 0.7) +
+              pk.a2 * Math.sin(3 * th + pk.p2 - t * pk.spd * 0.55) +
+              pk.a3 * Math.cos(4 * th + pk.p3 + t * pk.spd * 0.45);
+            var rad = baseR * deform;
+            var x = ox + Math.cos(th) * rad;
+            var y = oy + Math.sin(th) * rad;
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = "rgba(" + pk.tint + "," + alpha.toFixed(3) + ")";
+          ctx.lineWidth = isIndex ? 1.35 : 0.85;
+          ctx.stroke();
+        }
+      }
+    };
+
+    var rafId = null;
+    var renderFrame = function (ts) {
+      if (!fullTech && document.body.classList.contains("quarto-dark")) {
+        drawDark(ts);
+      } else {
+        drawLight(ts);
+      }
+      if (!reducedMotion && !document.hidden) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      } else {
+        rafId = null;
+      }
+    };
+
+    var kick = function () {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    resize();
+    kick();
+    window.addEventListener("resize", function () {
+      resize();
+      if (reducedMotion) renderFrame(0);
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && !reducedMotion && rafId === null) kick();
+    });
+    new MutationObserver(function () {
+      if (reducedMotion) renderFrame(0);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+});
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tilak-pentapati\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2023–2026 Jay Tilak Pentapati</p>
+</div>   
+    <div class="nav-footer-center">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/photo_ocr/brief.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/tilak-pentapati" target="_blank">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/jay-tilak-pentapati" target="_blank">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
