@@ -1,0 +1,30 @@
+# Per-page metadata for this project (kept out of index.qmd so its
+# _freeze/ hash is unaffected). Read by assets/filters/summary-card.lua.
+brief: brief.html
+date-modified: 2026-12-10
+keywords:
+  - Photo OCR
+  - scene text recognition
+  - sliding windows
+  - morphological expansion
+  - character segmentation
+  - artificial data synthesis
+  - elastic distortions
+  - ceiling analysis
+  - HOG
+  - convolutional neural networks
+  - Street View Text
+code-links:
+  - text: Page source (.qmd)
+    icon: github
+    href: https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/photo_ocr/index.qmd
+summary:
+  problem: "How do sliding-window text detection, 1D character segmentation, synthetic elastic distortions, and oracle ceiling analysis govern end-to-end Photo OCR accuracy across synthetic and real street-view imagery?"
+  data: "Official Google Street View Text (SVT: 100 train scenes / 257 words; 249 test scenes / 647 words with 50-word lexicons) paired with 37 system fonts (27 train / 10 unseen test), 3,600 unseen-font test glyphs, and 50 synthetic street scenes (141 words with exact character-split ground truth)."
+  methods: "Multi-scale 2D sliding-window detection + morphological expansion + Round-2 hard-negative mining → 1D split-point segmentation + NMS → 36-class HOG (LogReg, Platt-SVM, MLP) vs. lightweight CNN recognition + confusion-aware MAP lexicon DP decoding → 4-way distortion ablation & 1×–33× learning curves → quantitative oracle ceiling analysis."
+  result: "Coates–Wang–Simard synthesis lifts real SVT word accuracy by +29.9 pp (17.9% → 47.8%, vs. −0.3 pp for random Gaussian pixel noise); CNN + SVT-train attains 58.1% cropped SVT-test MAP accuracy (surpassing ICCV 2011 PLEX at 57.0%); oracle ceiling analysis pinpoints Stage 1 text detection (+46.8 pp) as the dominant pipeline bottleneck."
+  stack: ["Python", "PyTorch", "scikit-learn", "SciPy", "NumPy", "Plotly", "Observable JS"]
+short_title: "Photo OCR pipeline"
+study_area:
+  label: "Street View Text & synthetic scenes (non-spatial)"
+  scope: non-spatial

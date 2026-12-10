@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Photo OCR three-stage pipeline and oracle ceiling analysis diagram">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f4f7fb"/>
+    </linearGradient>
+    <linearGradient id="heatGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f4c81" stop-opacity="0.10"/>
+      <stop offset="50%" stop-color="#2563eb" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0f4c81" stop-opacity="0.10"/>
+    </linearGradient>
+    <pattern id="minorGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.7" opacity="0.65"/>
+    </pattern>
+  </defs>
+
+  <rect width="640" height="400" rx="14" fill="url(#bgGrad)"/>
+  <rect width="640" height="400" rx="14" fill="url(#minorGrid)"/>
+  <rect x="1" y="1" width="638" height="398" rx="13" fill="none" stroke="#dbe4f0" stroke-width="1.5"/>
+
+  <!-- Header kicker -->
+  <text x="28" y="34" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#0f4c81">END-TO-END PHOTO OCR · PIPELINE &amp; CEILING ANALYSIS</text>
+  <line x1="28" y1="45" x2="612" y2="45" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- Top Left: Stage 1 Detection box + sliding window -->
+  <g transform="translate(28, 62)">
+    <rect x="0" y="0" width="280" height="134" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="12" y="20" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#334155">1. 2D Sliding Window + Expansion</text>
+    <!-- Simulated storefront fascia -->
+    <rect x="14" y="32" width="252" height="88" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+    <!-- Morphological expansion halo -->
+    <rect x="34" y="52" width="212" height="46" rx="4" fill="url(#heatGrad)" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <!-- Detected word bbox -->
+    <rect x="44" y="59" width="192" height="32" rx="3" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+    <!-- Active sliding window patch -->
+    <rect x="52" y="55" width="32" height="40" rx="2" fill="#0d9488" fill-opacity="0.14" stroke="#0d9488" stroke-width="1.8"/>
+    <text x="140" y="81" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="19" font-weight="700" letter-spacing="3.5" fill="#0f172a">ANTIQUE</text>
+    <text x="14" y="114" font-family="system-ui, sans-serif" font-size="8.8" fill="#64748b">M_exp = (P &gt; τ) ⊕ B_(rx,ry)  ·  aspect filter</text>
+  </g>
+
+  <!-- Top Right: Stage 2 1D Character Segmentation -->
+  <g transform="translate(332, 62)">
+    <rect x="0" y="0" width="280" height="134" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="12" y="20" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#334155">2. 1D Split Classifier &amp; NMS</text>
+    <!-- Cropped word strip -->
+    <rect x="18" y="32" width="244" height="36" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="140" y="57" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700" letter-spacing="9.5" fill="#0f172a">ANTIQUE</text>
+    <!-- Red vertical split lines -->
+    <g stroke="#dc2626" stroke-width="1.6">
+      <line x1="65" y1="32" x2="65" y2="68"/>
+      <line x1="94" y1="32" x2="94" y2="68"/>
+      <line x1="122" y1="32" x2="122" y2="68"/>
+      <line x1="150" y1="32" x2="150" y2="68"/>
+      <line x1="179" y1="32" x2="179" y2="68"/>
+      <line x1="208" y1="32" x2="208" y2="68"/>
+    </g>
+    <!-- Split probability curve -->
+    <path d="M 18 118 L 48 116 L 65 82 L 80 116 L 94 84 L 108 115 L 122 80 L 136 116 L 150 83 L 164 115 L 179 81 L 194 116 L 208 85 L 226 116 L 262 118" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+    <line x1="18" y1="96" x2="262" y2="96" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
+    <g fill="#dc2626">
+      <circle cx="65" cy="82" r="2.8"/>
+      <circle cx="94" cy="84" r="2.8"/>
+      <circle cx="122" cy="80" r="2.8"/>
+      <circle cx="150" cy="83" r="2.8"/>
+      <circle cx="179" cy="81" r="2.8"/>
+      <circle cx="208" cy="85" r="2.8"/>
+    </g>
+  </g>
+
+  <!-- Bottom Left: Stage 3 Recognition + MAP Lexicon -->
+  <g transform="translate(28, 214)">
+    <rect x="0" y="0" width="280" height="160" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="12" y="20" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#334155">3. 36-Class CNN + MAP Lexicon</text>
+    <!-- Glyph tiles -->
+    <g transform="translate(14, 34)">
+      <rect x="0" y="0" width="34" height="36" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+      <text x="17" y="26" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="700" fill="#0f172a">C</text>
+      <rect x="42" y="0" width="34" height="36" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+      <text x="59" y="26" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="700" fill="#b91c1c">1</text>
+      <rect x="84" y="0" width="34" height="36" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+      <text x="101" y="26" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="700" fill="#0f172a">E</text>
+      <rect x="126" y="0" width="34" height="36" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+      <text x="143" y="26" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="700" fill="#0f172a">A</text>
+      <rect x="168" y="0" width="34" height="36" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+      <text x="185" y="26" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" font-weight="700" fill="#0f172a">N</text>
+      <text x="214" y="24" font-family="system-ui, sans-serif" font-size="14" fill="#64748b">…</text>
+    </g>
+    <!-- Softmax posterior recovery callout -->
+    <rect x="14" y="84" width="252" height="62" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="24" y="103" font-family="ui-monospace, monospace" font-size="11" font-weight="600" fill="#b91c1c">Raw: C1EANING</text>
+    <text x="134" y="103" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f4c81">→</text>
+    <text x="150" y="103" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#15803d">MAP: CLEANING</text>
+    <text x="24" y="122" font-family="system-ui, sans-serif" font-size="9.2" fill="#475569">Dynamic-programming log-posterior decoding</text>
+    <text x="24" y="136" font-family="system-ui, sans-serif" font-size="9.2" fill="#475569">HOG + LogReg / SVM / MLP vs. Lightweight CNN</text>
+  </g>
+
+  <!-- Bottom Right: Oracle Ceiling Analysis Waterfall -->
+  <g transform="translate(332, 214)">
+    <rect x="0" y="0" width="280" height="160" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="12" y="20" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#334155">4. Oracle Ceiling Analysis</text>
+
+    <!-- Horizontal waterfall bars -->
+    <g font-family="system-ui, sans-serif" font-size="9.2" fill="#334155">
+      <text x="12" y="47">Overall E2E</text>
+      <rect x="92" y="36" width="110" height="16" rx="3" fill="#0f4c81"/>
+
+      <text x="12" y="75">+ Oracle Det.</text>
+      <rect x="92" y="64" width="110" height="16" rx="3" fill="#cbd5e1"/>
+      <rect x="202" y="64" width="38" height="16" rx="3" fill="#dc2626"/>
+      <text x="245" y="76" font-weight="700" fill="#b91c1c">+Δ₁</text>
+
+      <text x="12" y="103">+ Oracle Seg.</text>
+      <rect x="92" y="92" width="148" height="16" rx="3" fill="#cbd5e1"/>
+      <rect x="240" y="92" width="12" height="16" rx="3" fill="#0d9488"/>
+      <text x="256" y="104" font-weight="700" fill="#0f766e">+Δ₂</text>
+
+      <text x="12" y="131">+ Oracle Rec.</text>
+      <rect x="92" y="120" width="160" height="16" rx="3" fill="#cbd5e1"/>
+      <rect x="252" y="120" width="16" height="16" rx="3" fill="#2563eb"/>
+    </g>
+    <text x="12" y="151" font-family="system-ui, sans-serif" font-size="8.6" fill="#64748b">Error-budget decomposition across SVT &amp; Synthetic scenes</text>
+  </g>
+</svg>

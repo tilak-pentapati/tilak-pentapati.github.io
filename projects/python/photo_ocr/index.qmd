@@ -1,0 +1,784 @@
+---
+title: "End-to-End Photo OCR: Sliding-Window Detection, Artificial Data Synthesis & Quantitative Ceiling Analysis"
+description: "A mathematically grounded implementation and empirical audit of Andrew Ng's three-stage Photo OCR pipeline (2D sliding-window text detection with morphological expansion, 1D character segmentation, and 36-class recognition with MAP lexicon decoding), benchmarking classical HOG models against lightweight CNNs across synthetic street scenes and Google Street View Text (SVT)."
+date: "2023-12-19"
+image: photo_ocr.svg
+categories: [Python, Machine Learning]
+bibliography: references.bib
+code-annotations: below
+lightbox: true
+---
+
+## 1. Overview & Mathematical Formulation of the Photo OCR Pipeline
+
+Reading text embedded in unconstrained natural photographs—storefront signage, street plates, and building facades—decomposes naturally into a **cascaded machine learning system** rather than a single monolithic classifier [@ng2011photoocr; @coates2011text; @wang2011end]. Formally, given an input RGB photograph converted to luminance $I \in [0, 1]^{H \times W}$, the end-to-end Photo OCR system computes a set of localized transcriptions $\widehat{\mathcal{Y}} = \{(\hat{b}_m, \hat{w}_m)\}_{m=1}^M$ via the composition of four operators:
+
+$$
+\widehat{\mathcal{Y}} \;=\; \big(\mathcal{D}_{\text{lex}} \circ \mathcal{R} \circ \mathcal{S} \circ \mathcal{T}\big)(I)
+$$
+
+where:
+
+1. **Stage 1 — Text Detection ($\mathcal{T}$):** Maps the full scene $I$ to candidate word bounding boxes $\hat{b}_m = (x_m, y_m, w_m, h_m)$ via multi-scale 2D sliding-window patch classification, anisotropic **morphological expansion** [@serra1982image], connected-component grouping, and aspect-ratio filtering [@coates2011text; @ng2011photoocr].
+2. **Stage 2 — Character Segmentation ($\mathcal{S}$):** Rescales each detected word crop $I[\hat{b}_m]$ to canonical height $H_0 = 32\text{ px}$ and scans a 1D sliding window horizontally to predict inter-character split points $\{s_1, \dots, s_{K-1}\}$, yielding $K$ normalized glyph patches $\{g_1, \dots, g_K\} \subset [0, 1]^{32 \times 32}$ [@ng2011photoocr].
+3. **Stage 3 — Character Recognition ($\mathcal{R}$):** Assigns a calibrated 36-class posterior distribution $P_t(c) = P(c \mid g_t)$ over the alphanumeric alphabet $\Sigma = \{\text{0--9}, \text{A--Z}\}$ ($|\Sigma| = 36$) to every segmented glyph $g_t$, comparing classical **Histograms of Oriented Gradients (HOG)** [@dalal2005histograms] paired with $L_2$ Logistic Regression, Platt-calibrated Linear SVM [@platt1999probabilistic], and Multi-Layer Perceptrons against a lightweight **Convolutional Neural Network (CNN)** echoing Wang, Wu, Coates & Ng [@wang2012end].
+4. **Stage 4 — Lexicon Decoding ($\mathcal{D}_{\text{lex}}$):** Reconciles raw glyph predictions against a scene lexicon $\mathcal{L}$ via unweighted Levenshtein edit distance [@levenshtein1966binary] and a **confusion-aware dynamic-programming MAP decoder** operating directly on the full log-posterior matrix $-\ln P_t(c)$.
+
+Beyond building the working pipeline, this study empirically tests the two **ML systems engineering principles** at the heart of Stanford Lecture 18 [@ng2011photoocr]:
+
+- **Artificial Data Synthesis & Distortion Realism:** Using 37 system typefaces strictly split into **27 training families** and **10 unseen test families** composited onto real street-view non-text backgrounds, we run a controlled 4-way ablation contrasting **Simard et al. (2003) smooth elastic displacement fields** [@simard2003best] and realistic optical degradations against **additive Gaussian pixel noise** (Slide 23), alongside $1\times \to 33\times$ **bias–variance learning curves** (Slide 24) [@hastie2009elements; @bishop2006pattern].
+- **Quantitative Oracle Ceiling Analysis:** By evaluating on a **hybrid benchmark**—both **50 held-out synthetic street scenes** (exact ground truth at every stage: word boxes, character boundaries, and labels) and the official **Google Street View Text (`SVT`)** benchmark (`249` test scenes, `647` real storefront words, mean `48.7`-word per-image lexicons, including Andrew Ng's exact *LULA B'S ANTIQUE MALL* storefront `img/06_08.jpg`) [@wang2011end]—we measure the exact marginal error budget of each pipeline module and validate an iterative engineering upgrade (Round-2 hard-negative mining) against its ceiling prediction.
+
+### Environment & Cached Experiment Loader
+
+All heavy training, hard-negative mining, and multi-scale inference runs live in the modular reproducible pipeline (`scripts/synth_engine.py`, `scripts/models.py`, `scripts/run_experiments.py`) executed with fixed random seeds on Apple Silicon MPS. This page reads the verified JSON outputs directly to keep rendering fast and deterministic while exposing interactive Plotly diagnostics and an in-browser Observable JS explorer.
+
+```{python}
+#| label: setup
+#| code-summary: "Setup: load verified empirical outputs and theme-neutral Plotly helper"
+import json
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+from plotly.offline import get_plotlyjs_version
+from IPython.display import HTML, Markdown, display
+
+DATA = Path("../../../data/data_python/photo_ocr/results")
+if not DATA.exists():
+    DATA = Path("data/data_python/photo_ocr/results")
+
+M = json.loads((DATA / "metrics.json").read_text())
+OJS = json.loads((DATA / "ojs_demo_data.json").read_text())
+
+NAVY = "#0f4c81"
+BLUE = "#2563eb"
+TEAL = "#0d9488"
+AMBER = "#d97706"
+CRIMSON = "#dc2626"
+SLATE = "#64748b"
+
+def style_fig(fig, height=430, legend_y=1.04):
+    fig.update_layout(
+        template="none",
+        height=height,
+        margin=dict(l=62, r=28, t=58, b=54),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="system-ui, -apple-system, sans-serif", color="#334155", size=12),
+        hovermode="closest",
+        legend=dict(orientation="h", yanchor="bottom", y=legend_y, x=0, bgcolor="rgba(255,255,255,0.6)"),
+    )
+    fig.update_xaxes(gridcolor="rgba(148,163,184,0.22)", zeroline=False, linecolor="#cbd5e1")
+    fig.update_yaxes(gridcolor="rgba(148,163,184,0.22)", zeroline=False, linecolor="#cbd5e1")
+    return fig
+
+_plotly_loaded = False
+
+def show_fig(fig):
+    global _plotly_loaded
+    if not _plotly_loaded:
+        ver = get_plotlyjs_version()
+        display(HTML(f'<script src="https://cdn.plot.ly/plotly-{ver}.min.js"></script>'))
+        _plotly_loaded = True
+    display(HTML(fig.to_html(include_plotlyjs=False, full_html=False, config={"responsive": True, "displaylogo": False})))
+
+def show_table(df):
+    display(Markdown(df.to_markdown(index=False)))
+
+ds = M["dataset_summary"]
+summary_df = pd.DataFrame([
+    {"Benchmark Component": "SVT Train (Real Google Street View)", "Volume": f"{ds['svt_train_scenes']} scenes · {ds['svt_train_words']} words", "Role & Leakage Control": "Non-text BG bank (900 patches), Round-2 hard negatives (922), weak real glyphs (1,474)"},
+    {"Benchmark Component": "SVT Test (Official Held-Out Real)", "Volume": f"{ds['svt_test_scenes']} scenes · {ds['svt_test_words']} words (lex ≈ {ds['svt_avg_lexicon']})", "Role & Leakage Control": "Strictly unseen real-world transfer & ceiling analysis (Wang et al., ICCV 2011)"},
+    {"Benchmark Component": "Synthetic Glyph Corpus (36 Classes)", "Volume": f"Up to 36,000 train · {ds['glyph_test_size']:,} unseen-font test", "Role & Leakage Control": f"{ds['train_fonts']} train fonts vs. {ds['test_fonts']} strictly disjoint test fonts"},
+    {"Benchmark Component": "Synthetic Street Scenes (Held-Out)", "Volume": f"{ds['synth_scenes']} scenes · {ds['synth_scene_words']} words (50-word lex)", "Role & Leakage Control": "Unseen test fonts on SVT-test non-text backdrops; exact word + split + glyph GT"},
+])
+show_table(summary_df)
+```
+
+---
+
+## 2. Stage 1: Multi-Scale 2D Sliding-Window Detection & Morphological Expansion
+
+### 2.1 Feature Representations: Dalal–Triggs HOG vs. Lightweight CNN
+
+To detect text of unknown scale and aspect ratio inside natural photographs, Andrew Ng's pipeline [@ng2011photoocr] generalizes the fixed-aspect pedestrian detector of Dalal & Triggs [@dalal2005histograms] to a **patch-level text classifier** $f_{\text{det}}: [0, 1]^{32 \times 32} \to [0, 1]$ distinguishing text-containing windows ($y = 1$) from architectural, foliage, sky, and vehicle background windows ($y = 0$).
+
+For our classical baselines, we compute **Histograms of Oriented Gradients (HOG)** [@dalal2005histograms] via central spatial finite differences:
+
+$$
+G_x(u, v) = I(u, v+1) - I(u, v-1), \qquad G_y(u, v) = I(u+1, v) - I(u-1, v)
+$$
+
+$$
+m(u, v) = \sqrt{G_x^2 + G_y^2}, \qquad \theta(u, v) = \operatorname{atan2}(G_y, G_x) \bmod \pi
+$$
+
+Gradient magnitudes are bilinearly voted into $B = 8$ unsigned orientation bins across $8 \times 8$-pixel cells ($4 \times 4$ cell grid per $32 \times 32$ patch) and normalized over overlapping $2 \times 2$ cell blocks ($3 \times 3 = 9$ blocks) using clipped **$L_2\text{-Hys}$ normalization**:
+
+$$
+\tilde{\mathbf{v}}_b = \frac{\mathbf{v}_b}{\sqrt{\|\mathbf{v}_b\|_2^2 + \varepsilon}}, \qquad
+\mathbf{v}_b^{\text{Hys}} = \frac{\min(\tilde{\mathbf{v}}_b, 0.2)}{\sqrt{\|\min(\tilde{\mathbf{v}}_b, 0.2)\|_2^2 + \varepsilon}}
+$$
+
+yielding a compact $9 \times (2 \times 2 \times 8) = 288$-dimensional illumination-invariant descriptor. We compare three classical discriminants over $\mathbf{h}(x) \in \mathbb{R}^{288}$:
+
+- **$L_2$-Regularized Logistic Regression:** $\min_{\mathbf{w}, b} \frac{1}{N}\sum_i \ln(1 + e^{-y_i(\mathbf{w}^\top \mathbf{h}_i + b)}) + \frac{1}{2C}\|\mathbf{w}\|_2^2$ [@bishop2006pattern].
+- **Linear SVM with Platt Calibration:** Maximum-margin hinge loss $\max(0, 1 - y_i(\mathbf{w}^\top \mathbf{h}_i + b))$ mapped to calibrated probabilities via sigmoid fitting $P(y=1 \mid s) = (1 + e^{As+B})^{-1}$ [@platt1999probabilistic].
+- **ReLU Multi-Layer Perceptron (MLP):** Single hidden layer with $L_2$ weight decay and early stopping.
+
+Against these handcrafted descriptors, we benchmark a **lightweight 3-block CNN** (`32 → 64 → 128` channels, $3 \times 3$ kernels, BatchNorm, ReLU, MaxPool, $2 \times 2$ adaptive pooling, $128$-unit head; ~163k parameters) preceded by Coates et al.'s [@coates2011text] per-patch zero-mean contrast normalization $\tilde{x} = (x - \mu_x) / (\sigma_x + 0.08)$.
+
+### 2.2 Morphological Expansion, Aspect Filtering & Round-2 Hard-Negative Mining
+
+Running $f_{\text{det}}$ across a multi-scale image pyramid $\{s_k\}$ at stride $\delta = 6\text{ px}$ produces sparse per-scale probability maps $P_k(r, c) \in [0, 1]$. Following Lecture 18 (Slide 14) and Serra's mathematical morphology [@serra1982image], adjacent high-confidence text detections along a horizontal word line are fused by **anisotropic binary morphological dilation** with a horizontally elongated structuring element $B_{r_x, r_y}$ ($r_x = 2, r_y = 0$ in stride-grid cells):
+
+$$
+M_{\text{exp}}^{(k)} \;=\; \big(P_k \ge \tau_{\text{det}}\big) \oplus B_{r_x, r_y} \;=\; \Big\{ z \in \mathbb{Z}^2 \;\Big|\; (B_{r_x, r_y})_z \cap (P_k \ge \tau_{\text{det}}) \neq \emptyset \Big\}
+$$
+
+Connected components of $M_{\text{exp}}^{(k)}$ with fewer than two seed activations or tall-skinny geometry ($w/h < 1.15$, rejecting lamp posts and window mullions) are discarded, and surviving multi-scale boxes are reconciled via greedy **Non-Maximum Suppression (NMS)** ($\text{IoU} > 0.30$).
+
+Because real street scenes contain structured vertical-edge clutter (brickwork, car grilles, window blinds, tree branches) rarely captured by uniform random negative sampling, we implement Dalal & Triggs's **Round-2 Hard-Negative Mining** [@dalal2005histograms; @coates2011text]: scanning `svt_train` strictly outside ground-truth text boxes harvested **`922` high-scoring false-positive patches** ($P \ge 0.55$), which were added to the negative pool for Round-2 retraining.
+
+```{python}
+#| label: fig-stage1
+#| code-summary: "Stage 1 patch-level ROC/PR-AUC comparison and scene threshold sensitivity"
+det_df = pd.DataFrame(M["stage1_detection"]["patch_models"])
+sw_df = pd.DataFrame(M["stage1_detection"]["threshold_sweep"])
+
+fig = make_subplots(
+    rows=1, cols=2,
+    subplot_titles=(
+        "A. Patch Classification (3,000 Test Patches)",
+        "B. Box Detection vs. Threshold τ (CNN R2)"
+    ),
+    horizontal_spacing=0.14,
+)
+
+fig.add_trace(go.Bar(
+    x=det_df["model"], y=det_df["roc_auc"], name="ROC-AUC",
+    marker_color=NAVY, text=[f"{v:.4f}" for v in det_df["roc_auc"]], textposition="outside",
+), row=1, col=1)
+fig.add_trace(go.Bar(
+    x=det_df["model"], y=det_df["acc"], name="Patch Accuracy",
+    marker_color=TEAL, text=[f"{v:.3f}" for v in det_df["acc"]], textposition="outside",
+), row=1, col=1)
+
+fig.add_trace(go.Scatter(
+    x=sw_df["tau"], y=sw_df["precision"], mode="lines+markers", name="Precision",
+    line=dict(color=CRIMSON, width=2.5), marker=dict(size=7),
+), row=1, col=2)
+fig.add_trace(go.Scatter(
+    x=sw_df["tau"], y=sw_df["recall"], mode="lines+markers", name="Recall",
+    line=dict(color=BLUE, width=2.5), marker=dict(size=7),
+), row=1, col=2)
+fig.add_trace(go.Scatter(
+    x=sw_df["tau"], y=sw_df["f1"], mode="lines+markers", name="Box F₁ (IoU ≥ 0.4)",
+    line=dict(color=NAVY, width=3, dash="dash"), marker=dict(size=8, symbol="diamond"),
+), row=1, col=2)
+
+fig.update_yaxes(range=[0.90, 1.015], title_text="Score", row=1, col=1)
+fig.update_yaxes(range=[0.20, 0.80], title_text="Scene Detection Metric", row=1, col=2)
+fig.update_xaxes(tickangle=-18, row=1, col=1)
+fig.update_xaxes(title_text="Activation Threshold τ", row=1, col=2)
+style_fig(fig, height=440, legend_y=1.08)
+show_fig(fig)
+```
+
+Even though all five patch classifiers exceed **`0.983` ROC-AUC** in isolation—with **CNN Round 2 (+ Hard-Negative Mining)** reaching **`0.9994` ROC-AUC / `99.23%` patch accuracy**—evaluating over thousands of sliding windows per photograph amplifies even a `0.8%` false-positive rate into tens of spurious candidate boxes (the classic **base-rate fallacy** in object detection). Raising $\tau_{\text{det}}$ from `0.55` to `0.88` simultaneously lifts box Precision (`0.263 → 0.405`) and box Recall (`0.616 → 0.726`, because overly permissive dilation at low $\tau$ merges separate words into oversized boxes that fail the IoU match), pushing synthetic scene box $F_1$ from `0.369` to **`0.520`**.
+
+---
+
+## 3. Stage 2: 1D Sliding-Window Character Segmentation
+
+Once Stage 1 crops a candidate word region and resizes it to canonical height $H_0 = 32\text{ px}$ (preserving aspect ratio), Stage 2 slices the word strip into individual glyphs. Naive document-OCR systems rely on **vertical projection valleys** (column-wise intensity deviation minima), which break down immediately on street photography due to textured stonework, diagonal shadows, and tight kerning [@epshtein2010detecting].
+
+Following Lecture 18 (Slide 15) [@ng2011photoocr], we formulate segmentation as a **1D supervised sliding-window problem**: a narrow vertical patch $I[:, x-8:x+8] \in [0, 1]^{32 \times 16}$ steps horizontally across the strip at stride $2\text{ px}$, outputting a continuous split-probability profile $p_{\text{split}}(x) = P(\text{inter-character gap at } x \mid I)$. After mild Gaussian smoothing ($\sigma = 1.1\text{ px}$), candidate cuts are decoded via **1D Non-Maximum Suppression**:
+
+$$
+\mathcal{C} = \Big\{ x \in [m, W-m] \;\Big|\; \tilde{p}_{\text{split}}(x) \ge \tau_{\text{seg}},\;\; \tilde{p}_{\text{split}}(x) = \max_{|u-x| \le 1} \tilde{p}_{\text{split}}(u) \Big\}
+$$
+
+greedily enforcing a minimum inter-character pitch $w_{\min} = 8\text{ px}$. We trained three supervised split classifiers on `14,831` synthetic `32 × 16` vertical patches (`40%` positive split boundaries, `60%` mid-glyph/margin negatives) and evaluated boundary localization ($\pm 3\text{ px}$ tolerance) across `180` strictly held-out unseen-font word strips.
+
+```{python}
+#| label: fig-stage2
+#| code-summary: "Stage 2 1D character segmentation comparison: heuristic vs classical ML vs CNN"
+seg_df = pd.DataFrame(M["stage2_segmentation"])
+tbl_seg = pd.DataFrame({
+    "Segmentation Method": seg_df["method"],
+    "Patch ROC-AUC": [f"{v:.4f}" if pd.notna(v) else "—" for v in seg_df["patch_auc"]],
+    "Boundary Precision": [f"{v*100:.1f}%" for v in seg_df["precision"]],
+    "Boundary Recall": [f"{v*100:.1f}%" for v in seg_df["recall"]],
+    "Boundary F₁ (±3 px)": [f"**{v:.3f}**" for v in seg_df["f1"]],
+    "Exact Char-Count Acc.": [f"{v*100:.1f}%" for v in seg_df["exact_count_acc"]],
+    "Over-Seg. Rate": [f"{v*100:.1f}%" for v in seg_df["over_seg_rate"]],
+    "Under-Seg. Rate": [f"{v*100:.1f}%" for v in seg_df["under_seg_rate"]],
+})
+show_table(tbl_seg)
+
+fig = make_subplots(
+    rows=1, cols=2,
+    subplot_titles=("A. Boundary Detection Performance (±3 px)", "B. Strip-Level Character-Count Breakdown"),
+    horizontal_spacing=0.14,
+)
+short_names = ["Vertical Proj.\n(Heuristic)", "1D HOG +\nLogReg", "1D HOG +\nMLP", "1D Split\nCNN"]
+
+fig.add_trace(go.Bar(x=short_names, y=seg_df["precision"], name="Precision", marker_color=BLUE), row=1, col=1)
+fig.add_trace(go.Bar(x=short_names, y=seg_df["recall"], name="Recall", marker_color=TEAL), row=1, col=1)
+fig.add_trace(go.Bar(
+    x=short_names, y=seg_df["f1"], name="Boundary F₁", marker_color=NAVY,
+    text=[f"{v:.3f}" for v in seg_df["f1"]], textposition="outside",
+), row=1, col=1)
+
+fig.add_trace(go.Bar(
+    x=short_names, y=seg_df["exact_count_acc"], name="Exact Count", marker_color=TEAL,
+    text=[f"{v*100:.0f}%" for v in seg_df["exact_count_acc"]], textposition="inside",
+), row=1, col=2)
+fig.add_trace(go.Bar(
+    x=short_names, y=seg_df["over_seg_rate"], name="Over-Segmented", marker_color=AMBER,
+), row=1, col=2)
+fig.add_trace(go.Bar(
+    x=short_names, y=seg_df["under_seg_rate"], name="Under-Segmented", marker_color=CRIMSON,
+), row=1, col=2)
+
+fig.update_layout(barmode="group")
+fig.update_yaxes(range=[0, 1.06], title_text="Score", row=1, col=1)
+fig.update_yaxes(range=[0, 1.06], title_text="Fraction of Strips", row=1, col=2)
+style_fig(fig, height=420, legend_y=1.08)
+show_fig(fig)
+```
+
+The empirical separation is dramatic: replacing the vertical-projection heuristic (`F1 = 0.655`, exact character-count accuracy `17.3%`, over-segmentation `69.3%`) with Andrew Ng's supervised 1D sliding window immediately jumps to **`F1 = 0.813`** (`HOG + LogReg`) and **`F1 = 0.844`** (`HOG + MLP`), while the **1D-Split CNN** reaches **`F1 = 0.918`** (Precision `89.2%`, Recall `94.6%`, Patch ROC-AUC `0.9924`) and nearly **quadruples exact word-length recovery to `67.0%`** by slashing false splits inside wide glyphs (`M`, `W`, `H`, `U`) from `69.3%` down to `25.7%`.
+
+---
+
+## 4. Stage 3: 36-Class Character Recognition & Probabilistic MAP Lexicon Decoding
+
+### 4.1 Classical HOG Discriminants vs. Lightweight CNNs & Synthetic-to-Real Transfer
+
+Each segmented $32 \times 32$ glyph crop is classified over the 36 case-insensitive alphanumeric classes (`0–9, A–Z`, matching the standard SVT evaluation protocol [@wang2011end]). We train all classical models and our lightweight `163,204`-parameter `CompactOCRCNN` on `21,600` Coates–Wang–Simard synthetic glyphs (`600` per class from the 27 training fonts) and evaluate them on two strictly disjoint targets:
+
+1. **Unseen-Font Distorted Synthetic Glyphs (`3,600` crops, 10 unseen font families)** — measuring pure cross-font & distortion invariance.
+2. **All `647` Real Cropped Words in Official `SVT-test` (`249` Google Street View photos)** — measuring true **synthetic-to-real domain transfer**, and contrasting *Synth Only (Zero-Shot)* against *SVT-train Real Only* (`1,474` weakly-aligned real crops from `svt_train`'s 257 words) and *Synth + SVT-train Combined*.
+
+### 4.2 Confusion-Aware Dynamic-Programming MAP Lexicon Decoding
+
+As Slide 3 illustrates (`C1eaning → Cleaning`), raw argmax character strings suffer from both single-glyph ambiguity (`0/O`, `1/I/L`, `5/S`, `8/B`) and Stage 2 insertion/deletion jitter. While **unweighted Levenshtein distance** [@levenshtein1966binary] finds $\arg\min_{w \in \mathcal{L}} d_{\text{Lev}}(\hat{s}_{\text{raw}}, w)$, it discards the classifier's probability vector: confusing `1` for `I` when $P(\text{I}\mid x) = 0.42$ is penalized identically to replacing `A` with `Z` when $P(\text{Z}\mid x) = 10^{-5}$.
+
+To exploit the full $T \times 36$ softmax posterior matrix $\mathbf{P}$, we formulate **probabilistic MAP alignment** via dynamic programming. Let $D(i, j)$ denote the minimum negative log-posterior cost of aligning the first $i$ segmented crops to the prefix $w_{1:j}$ of lexicon word $w \in \mathcal{L}$:
+
+$$
+D(i, j) \;=\; \min\!\begin{cases}
+D(i-1, j-1) \;-\; \ln \max\big(P_i(w_j),\, \epsilon\big) & \text{(character substitution / match)} \\[4pt]
+D(i-1, j) \;+\; \gamma & \text{(over-segmentation deletion)} \\[4pt]
+D(i, j-1) \;+\; \gamma & \text{(under-segmentation insertion)}
+\end{cases}
+$$
+
+with boundary conditions $D(i, 0) = i\gamma$, $D(0, j) = j\gamma$ ($\gamma = 2.6\text{ nats}$), selecting the length-normalized MAP candidate $\hat{w}_{\text{MAP}} = \arg\min_{w \in \mathcal{L}} \frac{D(T, |w|)}{\max(T, |w|)}$.
+
+```{python}
+#| label: fig-stage3
+#| code-summary: "Stage 3 recognition benchmark (unseen fonts + all 647 real SVT-test words) and confusion analysis"
+rec_df = pd.DataFrame(M["stage3_recognition"]["models"])
+tbl_rec = pd.DataFrame({
+    "Model": rec_df["model"],
+    "Params": [f"{p:,}" for p in rec_df["params"]],
+    "Unseen-Font Top-1": [f"{v*100:.1f}%" for v in rec_df["unseen_font_top1"]],
+    "Unseen-Font Top-3": [f"{v*100:.1f}%" for v in rec_df["unseen_font_top3"]],
+    "SVT-test Raw (647)": [f"{v*100:.1f}%" for v in rec_df["svt_raw_word_acc"]],
+    "SVT-test Lev. Lex": [f"{v*100:.1f}%" for v in rec_df["svt_lev_lex_acc"]],
+    "SVT-test MAP Lex": [f"**{v*100:.1f}%**" for v in rec_df["svt_prob_lex_acc"]],
+    "Latency (ms/1k)": [f"{v:.1f}" for v in rec_df["ms_per_1k_glyphs"]],
+})
+show_table(tbl_rec)
+
+fig = make_subplots(
+    rows=1, cols=2,
+    subplot_titles=(
+        "A. HOG vs. CNN (Unseen Fonts & SVT-test)",
+        "B. Top Confusable Pairs (3,600 Unseen Glyphs)"
+    ),
+    horizontal_spacing=0.14,
+)
+
+short_m = [
+    "Raw+LR", "HOG+LR", "HOG+SVM", "HOG+MLP",
+    "CNN\n(Synth)", "CNN\n(Real Only)", "CNN\n(Synth+Real)"
+]
+fig.add_trace(go.Bar(
+    x=short_m, y=rec_df["unseen_font_top1"]*100, name="Unseen-Font Top-1 (%)",
+    marker_color=NAVY,
+), row=1, col=1)
+fig.add_trace(go.Bar(
+    x=short_m, y=rec_df["svt_lev_lex_acc"]*100, name="SVT-test Levenshtein (%)",
+    marker_color=AMBER,
+), row=1, col=1)
+fig.add_trace(go.Bar(
+    x=short_m, y=rec_df["svt_prob_lex_acc"]*100, name="SVT-test MAP DP (%)",
+    marker_color=TEAL,
+    text=[f"{v*100:.1f}%" for v in rec_df["svt_prob_lex_acc"]], textposition="outside",
+), row=1, col=1)
+
+conf_df = pd.DataFrame(M["stage3_recognition"]["top_confusions"][:10])
+conf_labels = [f"{r['true']} → {r['pred']}" for _, r in conf_df.iterrows()][::-1]
+conf_vals = list(conf_df["count"])[::-1]
+fig.add_trace(go.Bar(
+    y=conf_labels, x=conf_vals, orientation="h", name="Misclassifications",
+    marker_color=CRIMSON, text=conf_vals, textposition="outside", showlegend=False,
+), row=1, col=2)
+
+fig.update_yaxes(range=[0, 102], title_text="Accuracy (%)", row=1, col=1)
+fig.update_xaxes(title_text="Error Count (out of 100 per class)", row=1, col=2)
+style_fig(fig, height=450, legend_y=1.08)
+show_fig(fig)
+```
+
+Four research findings stand out immediately from the benchmark across all `647` real SVT-test words:
+
+1. **Handcrafted HOG transforms linear separability:** Switching from raw pixel intensities (`16.9%` unseen-font Top-1, `1.7%` SVT MAP) to `288`-dim HOG lifts linear Logistic Regression by **+55.4 pp** (`72.3%` Top-1, `37.6%` SVT Levenshtein), with Platt-calibrated SVM (`72.0%` / `38.2%`) and HOG+MLP (`74.7%` / `39.3%`) tracking closely behind.
+2. **Spatial weight sharing dominates cross-font invariance:** The lightweight CNN (`163k` params) outperforms HOG+MLP by **+11.7 pp** on unseen fonts (`86.4%` Top-1, **`96.3%` Top-3**) and **+12.4 pp** on zero-shot real SVT-test MAP decoding (`47.4%` vs. `35.1%`), while running faster per 1,000 glyphs (`21.6–47.4 ms`) on MPS.
+3. **Why synthetic data is indispensable under real-data scarcity:** Training the identical CNN solely on `svt_train`'s `1,474` weakly-aligned real glyphs yields severe under-coverage of rare alphanumeric classes (`28.6%` unseen-font Top-1, `19.8%` Macro-F1, `48.4%` SVT MAP). Combining `21,600` synthetic glyphs with `svt_train` unlocks **`86.7%`** unseen-font Top-1 (`96.8%` Top-3) and **`58.1%`** cropped real `SVT-test` word accuracy (**+9.7 pp over real-only** and **+10.7 pp over zero-shot synthetic**), surpassing Wang, Babenko & Belongie's seminal ICCV 2011 `PLEX` benchmark (`57.0%`) [@wang2011end].
+4. **Calibrated MAP DP beats unweighted Levenshtein whenever posteriors are well-calibrated:** Because `O ↔ 0` (`47` bidirectional errors), `1 → I` (`29`), `J → I` (`22`), and `G → 6` (`14`) dominate Top-1 errors yet keep the true class inside the Top-3 (`96.8%` Top-3 accuracy!), weighting substitutions by $-\ln P_i(w_j)$ adds **+7.0 pp** over unweighted Levenshtein (`51.2% → 58.1%`) on `CNN (Synth + SVT-train)`. By contrast, for overconfident or poorly calibrated linear/HOG classifiers under real-world domain shift, unweighted Levenshtein slightly edges MAP DP—confirming that probabilistic sequence decoding rewards probability calibration as much as raw accuracy.
+
+---
+
+## 5. Artificial Data Synthesis, Distortion Ablation & Bias–Variance Learning Curves
+
+### 5.1 Mathematical Model of Elastic & Optical Distortions
+
+Slide 21–23 of Lecture 18 [@ng2011photoocr], drawing on Coates et al. [@coates2011text] and Simard, Steinkraus & Platt [@simard2003best], articulates a foundational rule of data augmentation: *synthetic distortions must mirror the physical generative perturbations of the test domain; injecting independent random pixel noise rarely improves generalization.*
+
+We model realistic glyph deformation via a smooth 2D elastic displacement field $(\Delta_x, \Delta_y)$ convolving uniform random fields $U_x, U_y \sim \mathcal{U}(-1, 1)^{H \times W}$ with an isotropic Gaussian kernel $G_\sigma$:
+
+$$
+\Delta_x = \alpha \frac{G_\sigma * U_x}{\operatorname{RMS}(G_\sigma * \mathbf{U})}, \qquad
+\Delta_y = \alpha \frac{G_\sigma * U_y}{\operatorname{RMS}(G_\sigma * \mathbf{U})}, \qquad
+\tilde{M}(u, v) = M\big(u + \Delta_y(u, v),\, v + \Delta_x(u, v)\big)
+$$
+
+composed with small random affine warps (rotation $\theta \in [-11^\circ, 11^\circ]$, shear, anisotropic scale, sub-pixel shift), occasional adjacent-character crop bleed, alpha compositing onto real non-text SVT architectural textures, directional illumination ramps, and Gaussian defocus blur. As a direct empirical test of Slide 23, we construct a matched-budget control $\mathcal{T}_{\text{noise}}$ applying only independent additive Gaussian pixel noise $x_i \leftarrow \operatorname{clip}(x_i + \epsilon_i)$, $\epsilon_i \sim \mathcal{N}(0, \sigma_\epsilon^2)$.
+
+![Comparison of real Google Street View character crops (A), full Coates–Wang–Simard synthetic glyphs (B), clean uniform-background fonts (C), Slide 23 additive Gaussian pixel noise control (D), and Simard et al. (2003) smooth elastic displacement grids across increasing deformation amplitude α (E).](assets/fig_synthesis_grid.png){#fig-synthesis fig-alt="Five-panel comparison of real SVT character glyphs, Coates-Wang-Simard synthetic glyphs, clean fonts, random Gaussian pixel noise control, and a 3x3 grid of smooth elastic mesh warps applied to the letter A."}
+
+### 5.2 Controlled 4-Way Distortion Ablation & $1\times \to 33\times$ Learning Curves
+
+To isolate the exact contribution of each generative component, we hold the training budget strictly fixed at $N = 10{,}800$ glyphs (`300` per class, 27 train fonts) across all four synthesis regimes and evaluate zero-shot transfer on both unseen-font distorted glyphs and `301` real `SVT-test` words (`120` scenes). We then sweep synthetic training size across a **$33\times$ range** ($m \in \{1{,}080, 2{,}700, 5{,}400, 10{,}800, 21{,}600, 36{,}000\}$) for a **high-bias model** (`Raw Pixels + L2 LogReg`), an **intermediate model** (`HOG + MLP`), and a **low-bias model** (`Lightweight CNN`) to test Slide 24's bias–variance diagnostic [@ng2011photoocr; @hastie2009elements].
+
+```{python}
+#| label: fig-ablation-lc
+#| code-summary: "4-way distortion ablation (Slide 23) and 1x-33x bias-variance learning curves (Slide 24)"
+ab_df = pd.DataFrame(M["distortion_ablation"])
+lc_df = pd.DataFrame(M["learning_curves"])
+
+fig = make_subplots(
+    rows=1, cols=2,
+    subplot_titles=(
+        "A. 4-Way Distortion Ablation (N = 10,800)",
+        "B. Bias–Variance 1×→33× Learning Curves"
+    ),
+    horizontal_spacing=0.14,
+)
+
+ab_short = ["Clean Fonts\n(Uniform BG)", "+ Random\nPixel Noise", "+ Real SVT BG\n& Blur/Light", "Full Coates–\nWang–Simard"]
+fig.add_trace(go.Bar(
+    x=ab_short, y=ab_df["cnn_unseen_glyph"]*100, name="CNN: Unseen Fonts (%)",
+    marker_color=NAVY, text=[f"{v*100:.1f}%" for v in ab_df["cnn_unseen_glyph"]], textposition="outside",
+), row=1, col=1)
+fig.add_trace(go.Bar(
+    x=ab_short, y=ab_df["cnn_svt_lex"]*100, name="CNN: Real SVT MAP (%)",
+    marker_color=TEAL, text=[f"{v*100:.1f}%" for v in ab_df["cnn_svt_lex"]], textposition="outside",
+), row=1, col=1)
+fig.add_trace(go.Bar(
+    x=ab_short, y=ab_df["hog_mlp_svt_lex"]*100, name="HOG+MLP: Real SVT MAP (%)",
+    marker_color=AMBER,
+), row=1, col=1)
+
+# Learning curves (log-x axis)
+fig.add_trace(go.Scatter(
+    x=lc_df["m"], y=lc_df["cnn_train"]*100, mode="lines+markers", name="CNN Train",
+    line=dict(color=NAVY, width=1.8, dash="dot"), marker=dict(size=5),
+), row=1, col=2)
+fig.add_trace(go.Scatter(
+    x=lc_df["m"], y=lc_df["cnn_val"]*100, mode="lines+markers", name="CNN Val (Unseen Fonts)",
+    line=dict(color=NAVY, width=3), marker=dict(size=7),
+), row=1, col=2)
+fig.add_trace(go.Scatter(
+    x=lc_df["m"], y=lc_df["cnn_svt_lex"]*100, mode="lines+markers", name="CNN Real SVT MAP",
+    line=dict(color=TEAL, width=2.6), marker=dict(size=7, symbol="diamond"),
+), row=1, col=2)
+fig.add_trace(go.Scatter(
+    x=lc_df["m"], y=lc_df["hog_mlp_val"]*100, mode="lines+markers", name="HOG+MLP Val",
+    line=dict(color=AMBER, width=2.4), marker=dict(size=6),
+), row=1, col=2)
+fig.add_trace(go.Scatter(
+    x=lc_df["m"], y=lc_df["raw_lr_train"]*100, mode="lines", name="Raw+LR Train",
+    line=dict(color=CRIMSON, width=1.4, dash="dot"),
+), row=1, col=2)
+fig.add_trace(go.Scatter(
+    x=lc_df["m"], y=lc_df["raw_lr_val"]*100, mode="lines+markers", name="Raw+LR Val (High Bias)",
+    line=dict(color=CRIMSON, width=2.4), marker=dict(size=6, symbol="x"),
+), row=1, col=2)
+
+fig.update_yaxes(range=[0, 100], title_text="Accuracy (%)", row=1, col=1)
+fig.update_yaxes(range=[0, 105], title_text="Accuracy (%)", row=1, col=2)
+fig.update_xaxes(type="log", title_text="Synthetic Training Set Size m (log scale)", row=1, col=2)
+style_fig(fig, height=465, legend_y=1.08)
+show_fig(fig)
+```
+
+Both Lecture 18 hypotheses are confirmed with razor-sharp empirical clarity:
+
+- **Slide 23 Confirmed (Random Pixel Noise vs. Physical Distortions):** Adding i.i.d. Gaussian pixel noise to clean fonts yields a negligible **−0.3 pp** change on real Google Street View recognition (`17.9% → 17.6%` CNN SVT-MAP) and only `+3.0 pp` on unseen distorted glyphs (`41.5% → 44.5%`). By contrast, compositing multi-font glyphs onto real street backgrounds with optical blur/lighting ramps immediately drives CNN real-SVT MAP accuracy from **`17.9% → 46.8%` (+28.9 pp)**, and adding Simard elastic + affine warps lifts unseen-font accuracy to **`82.8%` (+41.3 pp over clean)** and real-SVT transfer to **`47.8%` (+29.9 pp)** (with HOG+MLP jumping `14.6% → 36.9%`, **+22.3 pp**).
+- **Slide 24 Confirmed (Verify Low Bias Before Scaling Data $10\times$):** Scaling synthetic data $33\times$ (`1,080 → 36,000`) causes the high-bias `Raw Pixels + L2 LogReg` model's training accuracy to collapse from `90.6% → 37.7%` while validation stalls at `9.8% → 22.6%`: its linear decision boundary cannot represent shifted/deformed glyphs regardless of sample size. Conversely, the low-bias **Lightweight CNN** holds `95–97%` training accuracy while unseen-font validation climbs steeply from **`60.4% → 88.6%` (+28.2 pp)** and zero-shot real SVT-test MAP rises from **`33.6% → 50.4%` (+16.8 pp)**—validating Jaderberg et al.'s [@jaderberg2014synthetic] finding that synthetic data scaling pays off super-linearly only when paired with a low-bias convolutional representation.
+
+---
+
+## 6. Live Storefront Trace & Quantitative Oracle Ceiling Analysis
+
+### 6.1 End-to-End Inspection on Andrew Ng's Exact Storefront (`SVT img/06_08.jpg`) & Galleries
+
+Before examining aggregate ceiling numbers, we trace our actual trained pipeline step-by-step on **Google Street View `img/06_08.jpg`**—the exact *LULA B'S ANTIQUE MALL* photograph featured in Slides 2, 3, 12, and 14 of Lecture 18—as well as held-out synthetic and real `SVT-test` scenes.
+
+![Live 3-stage Photo OCR trace on Andrew Ng's Lecture 18 storefront (SVT img/06_08.jpg): (1a) GT vs. multi-scale CNN+HNM boxes; (1b) 2D sliding-window probability heatmap with morphological expansion contours; (2) 1D CNN split-probability curve on low-contrast red "ANTIQUE" revealing two sub-threshold inner peaks at x=28 and x=40; (3) cascaded 36-class CNN softmax posteriors showing how under-segmentation fuses "NTIQ" into "M".](assets/fig_lula_pipeline.png){#fig-lula fig-alt="Four-panel end-to-end Photo OCR trace on the LULA B'S ANTIQUE MALL storefront showing Stage 1 bounding boxes, Stage 1 probability heatmap with morphological expansion contours, Stage 2 1D character split probability curve on ANTIQUE, and Stage 3 per-character CNN softmax top-3 predictions."}
+
+Inspecting @fig-lula exposes two real-world failure mechanics that aggregate metrics alone hide:
+
+1. **Stage 1 Scale & Clutter Sensitivity:** The 2D CNN heatmap peaks sharply over high-contrast `"LULA"` (`LULA B'S`) and the doorway signage, but generates false-positive boxes on structured car bumpers and roof trim while under-responding to faded low-contrast red `"ANTIQUE"`.
+2. **Stage 2 → Stage 3 Error Cascading:** On the height-normalized `"ANTIQUE"` crop (`82 × 32` px), the 1D CNN segmenter cleanly detects `A|N` ($x = 15$, $p = 0.81$), `Q|U` ($x = 55$, $p = 0.79$), and `U|E` ($x = 67$, $p = 0.72$), and even registers visible **sub-threshold peaks** at `N|T` ($x = 28$, $p = 0.09$) and `T|I` ($x = 40$, $p = 0.23$)—but because they fall below $\tau_{\text{seg}} = 0.48$, `"NTIQ"` fuses into a single wide chunk misclassified as `"M"` ($0.69$), cascading into `Raw: "AMOE" → MAP: "AVENUE"`. (You can interactively lower $\tau_{\text{seg}}$ in Section 7's OJS Explorer to watch those exact missed splits snap back into place!)
+
+::: {.panel-tabset}
+
+#### Real SVT-Test Gallery (6 Scenes)
+
+![Qualitative transfer on six held-out real Google Street View scenes (SVT-test): green dashed = GT word boxes, red solid = multi-scale CNN+HNM proposals; titles report GT → MAP Lexicon predictions (e.g., DOOR→DOOR, MOTIF→MOTIF, RESTAURANT→RESTAURANT, EVEREST→EVEREST, COLLEGE→COLLEGE, COLORADO→COLORADO).](assets/fig_svt_gallery.png){#fig-svt-gallery fig-alt="Six-panel gallery of real Google Street View Test scenes showing ground-truth green dashed word boxes, red solid CNN detected boxes, and MAP lexicon recognition outputs."}
+
+#### Held-Out Synthetic Street Scenes (4 Scenes)
+
+![Four held-out synthetic street scenes rendered with strictly unseen test fonts onto real SVT architectural backdrops, showing exact ground-truth word boxes (green dashed), exact ground-truth character splits (cyan ticks), and multi-scale CNN+HNM detections (red solid).](assets/fig_synth_scenes.png){#fig-synth-scenes fig-alt="Four-panel gallery of synthetic street scenes using unseen test fonts showing green dashed ground-truth word boxes, cyan ground-truth character split lines, and red solid CNN predicted boxes."}
+
+:::
+
+### 6.2 Formal Oracle Ceiling Analysis & Engineering Verification
+
+To allocate engineering effort scientifically rather than by intuition, **Ceiling Analysis** [@ng2011photoocr] defines a nested sequence of partially oracular pipelines $\mathcal{P}^{(0)}, \mathcal{P}^{(1)}, \dots, \mathcal{P}^{(K)}$ where stage $k$ is replaced with 100%-accurate ground truth while keeping all downstream stages learned. The exact **marginal error budget** attributable to stage $k$ is:
+
+$$
+\Delta_k \;=\; A\big(\mathcal{P}^{(k)}\big) - A\big(\mathcal{P}^{(k-1)}\big), \qquad \sum_{k=1}^{K} \Delta_k \;=\; 1 - A\big(\mathcal{P}^{(0)}\big)
+$$
+
+On our **50 held-out synthetic street scenes** (`141` words, 10 unseen fonts), exact ground truth exists at all three stages ($K = 3$: word boxes, character split coordinates, and glyph labels). On **80 held-out real `SVT-test` scenes** (`201` words), SVT provides exact word boxes and strings ($K = 2$: Stage 1 Detection vs. Joint Stage 2–3 Segmentation & Recognition).
+
+```{python}
+#| label: fig-ceiling
+#| code-summary: "Quantitative oracle ceiling analysis across synthetic street scenes and real SVT-test"
+ca = M["ceiling_analysis"]
+
+# Summary table comparing Synthetic (Exact 3-Stage) and Real SVT-test (2-Stage)
+def fmt_delta(v):
+    return "—" if v is None else f"+{v*100:.1f} pp"
+
+syn_cnn_lex = ca["synthetic_cnn_lex"]
+syn_cnn_raw = ca["synthetic_cnn_raw"]
+syn_hog_lex = ca["synthetic_classical_lex"]
+svt_mix = ca["svt_cnn_mix_lex"]
+svt_syn = ca["svt_cnn_synth_lex"]
+svt_hog = ca["svt_classical_lex"]
+
+ceil_tbl = pd.DataFrame([
+    {
+        "Pipeline Stage (Oracle Substituted)": syn_cnn_lex[0]["stage"],
+        "Synth HOG+MLP (MAP)": f"{syn_hog_lex[0]['accuracy']*100:.1f}%",
+        "Synth CNN+HNM (Raw)": f"{syn_cnn_raw[0]['accuracy']*100:.1f}%",
+        "Synth CNN+HNM (MAP)": f"**{syn_cnn_lex[0]['accuracy']*100:.1f}%**",
+        "Real SVT HOG+MLP (MAP)": f"{svt_hog[0]['accuracy']*100:.1f}%",
+        "Real SVT CNN+Mix (MAP)": f"**{svt_mix[0]['accuracy']*100:.1f}%**",
+    },
+    {
+        "Pipeline Stage (Oracle Substituted)": "+ Oracle Text Detection (Δ₁)",
+        "Synth HOG+MLP (MAP)": f"{syn_hog_lex[1]['accuracy']*100:.1f}% ({fmt_delta(syn_hog_lex[1]['marginal_gain'])})",
+        "Synth CNN+HNM (Raw)": f"{syn_cnn_raw[1]['accuracy']*100:.1f}% ({fmt_delta(syn_cnn_raw[1]['marginal_gain'])})",
+        "Synth CNN+HNM (MAP)": f"**{syn_cnn_lex[1]['accuracy']*100:.1f}% ({fmt_delta(syn_cnn_lex[1]['marginal_gain'])})**",
+        "Real SVT HOG+MLP (MAP)": f"{svt_hog[1]['accuracy']*100:.1f}% ({fmt_delta(svt_hog[1]['marginal_gain'])})",
+        "Real SVT CNN+Mix (MAP)": f"**{svt_mix[1]['accuracy']*100:.1f}% ({fmt_delta(svt_mix[1]['marginal_gain'])})**",
+    },
+    {
+        "Pipeline Stage (Oracle Substituted)": "+ Oracle Char. Segmentation (Δ₂)",
+        "Synth HOG+MLP (MAP)": f"{syn_hog_lex[2]['accuracy']*100:.1f}% ({fmt_delta(syn_hog_lex[2]['marginal_gain'])})",
+        "Synth CNN+HNM (Raw)": f"{syn_cnn_raw[2]['accuracy']*100:.1f}% ({fmt_delta(syn_cnn_raw[2]['marginal_gain'])})",
+        "Synth CNN+HNM (MAP)": f"**{syn_cnn_lex[2]['accuracy']*100:.1f}% ({fmt_delta(syn_cnn_lex[2]['marginal_gain'])})**",
+        "Real SVT HOG+MLP (MAP)": "*(joint with Rec.)*",
+        "Real SVT CNN+Mix (MAP)": "*(joint with Rec.)*",
+    },
+    {
+        "Pipeline Stage (Oracle Substituted)": "+ Oracle Char. Recognition (Δ₃)",
+        "Synth HOG+MLP (MAP)": f"100.0% ({fmt_delta(syn_hog_lex[3]['marginal_gain'])})",
+        "Synth CNN+HNM (Raw)": f"100.0% ({fmt_delta(syn_cnn_raw[3]['marginal_gain'])})",
+        "Synth CNN+HNM (MAP)": f"**100.0% ({fmt_delta(syn_cnn_lex[3]['marginal_gain'])})**",
+        "Real SVT HOG+MLP (MAP)": f"100.0% ({fmt_delta(svt_hog[2]['marginal_gain'])})",
+        "Real SVT CNN+Mix (MAP)": f"**100.0% ({fmt_delta(svt_mix[2]['marginal_gain'])})**",
+    },
+])
+show_table(ceil_tbl)
+
+fig = make_subplots(
+    rows=1, cols=2,
+    subplot_titles=(
+        "A. Synthetic Ceiling (CNN+HNM, MAP)",
+        "B. Real SVT-test Ceiling (80 Scenes)"
+    ),
+    horizontal_spacing=0.14,
+)
+
+# Panel A: Waterfall on Synthetic CNN+HNM MAP
+fig.add_trace(go.Waterfall(
+    name="Synth CNN+HNM",
+    orientation="v",
+    measure=["absolute", "relative", "relative", "relative", "total"],
+    x=["Overall E2E", "+ Oracle Det.", "+ Oracle Seg.", "+ Oracle Rec.", "Perfect"],
+    y=[
+        syn_cnn_lex[0]["accuracy"]*100,
+        syn_cnn_lex[1]["marginal_gain"]*100,
+        syn_cnn_lex[2]["marginal_gain"]*100,
+        syn_cnn_lex[3]["marginal_gain"]*100,
+        0,
+    ],
+    text=[
+        f"{syn_cnn_lex[0]['accuracy']*100:.1f}%",
+        f"+{syn_cnn_lex[1]['marginal_gain']*100:.1f} pp",
+        f"+{syn_cnn_lex[2]['marginal_gain']*100:.1f} pp",
+        f"+{syn_cnn_lex[3]['marginal_gain']*100:.1f} pp",
+        "100.0%",
+    ],
+    textposition="outside",
+    increasing=dict(marker=dict(color=CRIMSON)),
+    totals=dict(marker=dict(color=NAVY)),
+    connector=dict(line=dict(color="#94a3b8", width=1.2, dash="dot")),
+    showlegend=False,
+), row=1, col=1)
+
+# Panel B: Real SVT-test Waterfall (CNN+Mix) + Engineering Action comparison bars
+fig.add_trace(go.Waterfall(
+    name="SVT CNN+Mix",
+    orientation="v",
+    measure=["absolute", "relative", "relative", "total"],
+    x=["Overall E2E", "+ Oracle Det.", "+ Oracle Seg/Rec", "Perfect"],
+    y=[
+        svt_mix[0]["accuracy"]*100,
+        svt_mix[1]["marginal_gain"]*100,
+        svt_mix[2]["marginal_gain"]*100,
+        0,
+    ],
+    text=[
+        f"{svt_mix[0]['accuracy']*100:.1f}%",
+        f"+{svt_mix[1]['marginal_gain']*100:.1f} pp",
+        f"+{svt_mix[2]['marginal_gain']*100:.1f} pp",
+        "100.0%",
+    ],
+    textposition="outside",
+    increasing=dict(marker=dict(color=TEAL)),
+    totals=dict(marker=dict(color=NAVY)),
+    connector=dict(line=dict(color="#94a3b8", width=1.2, dash="dot")),
+    showlegend=False,
+), row=1, col=2)
+
+fig.update_yaxes(range=[0, 114], title_text="End-to-End Word Accuracy (%)", row=1, col=1)
+fig.update_yaxes(range=[0, 114], title_text="End-to-End Word Accuracy (%)", row=1, col=2)
+style_fig(fig, height=440)
+show_fig(fig)
+```
+
+### 6.3 Interpreting the Ceiling Budgets & Validating the Engineering Upgrade
+
+1. **Stage 1 Text Detection is the decisive bottleneck on BOTH benchmarks — mirroring Lecture 18 Slide 27:**
+   - On **Synthetic Street Scenes (CNN+HNM, MAP)**, end-to-end word accuracy stands at **`48.9%`**, and swapping in Oracle Text Detection immediately vaults accuracy to **`95.7%` ($\Delta_1 = +46.8\text{ pp}$ — `91.7%` of all remaining system error!)**. Once boxes are tight, Oracle Character Segmentation adds just **`+1.4 pp`** (`95.7% → 97.2%`), and Oracle Character Recognition adds **`+2.8 pp`** (`97.2% → 100.0%`). Spending weeks tuning Stage 2's 1D segmenter under MAP decoding can never buy more than `1.4 pp`!
+   - On **Real Google Street View (`SVT-test`, 80 scenes / 201 words)**, the same structural bottleneck governs production performance: Stage 1 accounts for **`+46.8 pp`** (`13.4% → 60.2%`), while Joint Stage 2–3 Segmentation & Recognition accounts for the remaining **`+39.8 pp`** (`60.2% → 100.0%`) driven by extreme perspective skew, neon/script fonts, and low-contrast signage.
+2. **Why Raw Unconstrained E2E Accuracy collapses to `0.0%` under Morphological Dilation:** Notice that without lexicon decoding (`Synth CNN+HNM Raw`), even when Stage 1 reaches `68.1%` box recall ($\text{IoU} \ge 0.40$), morphological dilation's horizontal halo leaves ~10–18 px of background margin on left/right edges, causing Stage 2 to emit 1–2 stray outer characters so exact raw string matching drops to `0.0%`—whereas **Oracle Detection** jumps raw exact-word accuracy straight to **`54.6%`** and **Oracle Segmentation** adds **`+12.8 pp`** (`67.4%`). Crucially, our **MAP DP lexicon decoder** absorbs those leading/trailing dilation artifacts via its insertion/deletion penalty $\gamma$, recovering **`48.9%`** end-to-end accuracy even from loose sliding-window boxes!
+3. **Closing the Loop — Realized Gain from Acting on Ceiling Analysis:** Guided directly by Stage 1's massive $\Delta_1$ ceiling, applying **Round-2 Hard-Negative Mining (`922` `svt_train` false positives)** to the Stage 1 CNN detector lifted:
+   - **Synthetic Street Scenes:** Box $F_1$ from `0.283 → 0.430` (**+14.7 pp**), Box Recall from `40.4% → 68.1%`, and **End-to-End MAP Word Accuracy from `27.7% → 48.9%` (+21.2 pp realized gain!)**.
+   - **Real SVT-test (80 scenes):** Box $F_1$ from `0.081 → 0.111` (**+37% relative**), Box Recall from `19.9% → 24.4%`, and **End-to-End MAP Accuracy** from `6.5%` (Classical HOG+MLP) → `7.5%` (CNN R1) → `8.5%` (CNN R2 Synth Only) → **`13.4%`** (CNN R2 + SVT-train mix, **2.1×** the classical pipeline).
+
+---
+
+## 7. Interactive Photo OCR & Ceiling Analysis Explorer (Observable JS)
+
+Explore our empirical data directly in the browser—zero server required:
+
+1. **Interactive Oracle Ceiling & Engineering ROI Simulator:** Pick any benchmark below and adjust hypothetical engineering improvement sliders (% of each stage's error budget closed) to see exact projected end-to-end accuracy and marginal gain per module.
+2. **Live 1D Character Segmentation Threshold Explorer (`LULA B'S ANTIQUE MALL` — `"ANTIQUE"`):** Slide the NMS split threshold $\tau_{\text{seg}}$ and minimum pitch $w_{\min}$ across our actual CNN split-probability curve $p_{\text{split}}(x)$ from `img/06_08.jpg` to observe the trade-off between recovering the missed inner cuts (`x = 28, 40`) and over-segmenting wide glyphs!
+
+```{python}
+#| echo: false
+#| output: asis
+ojs_json = json.dumps(OJS)
+print(f"<script>window.__PHOTO_OCR_OJS__ = {ojs_json};</script>")
+```
+
+```{ojs}
+//| echo: false
+ocrData = window.__PHOTO_OCR_OJS__
+
+viewof benchKey = Inputs.select(
+  new Map([
+    ["Synthetic Street Scenes — CNN+HNM (MAP Lexicon)", "synthetic_cnn_lex"],
+    ["Synthetic Street Scenes — CNN+HNM (Raw Unconstrained)", "synthetic_cnn_raw"],
+    ["Synthetic Street Scenes — Classical HOG+MLP (MAP Lexicon)", "synthetic_classical_lex"],
+    ["Real SVT-test (80 scenes) — CNN+HNM + SVT-train (MAP)", "svt_cnn_mix_lex"],
+    ["Real SVT-test (80 scenes) — CNN+HNM Zero-Shot (MAP)", "svt_cnn_synth_lex"],
+    ["Real SVT-test (80 scenes) — Classical HOG+MLP (MAP)", "svt_classical_lex"],
+  ]),
+  { label: "Ceiling Benchmark" }
+)
+
+viewof fixDet = Inputs.range([0, 100], { value: 50, step: 5, label: "Stage 1 (Detection) error reduced (%)" })
+viewof fixSeg = Inputs.range([0, 100], { value: 0, step: 5, label: "Stage 2 (Segmentation) error reduced (%)" })
+viewof fixRec = Inputs.range([0, 100], { value: 0, step: 5, label: "Stage 3 (Recognition) error reduced (%)" })
+
+ceilingSim = {
+  const rows = ocrData.ceiling[benchKey];
+  const base = rows[0].accuracy;
+  const d1 = rows[1].marginal_gain || 0;
+  const has3 = rows.length === 4;
+  const d2 = has3 ? (rows[2].marginal_gain || 0) : 0;
+  const d3 = has3 ? (rows[3].marginal_gain || 0) : (rows[2].marginal_gain || 0);
+
+  const g1 = d1 * (fixDet / 100);
+  const g2 = has3 ? d2 * (fixSeg / 100) : 0;
+  const g3 = d3 * ((has3 ? fixRec : Math.max(fixSeg, fixRec)) / 100);
+  const projected = Math.min(1.0, base + g1 + g2 + g3);
+
+  const w = 680, h = 230, padL = 165, padR = 68, barH = 26, gap = 16;
+  const scaleX = v => padL + v * (w - padL - padR);
+
+  const items = has3
+    ? [
+        { label: "Baseline E2E", start: 0, val: base, gain: 0, col: "#0f4c81", maxBud: base },
+        { label: "Stage 1 · Detection", start: base, val: g1, gain: g1, col: "#dc2626", maxBud: d1 },
+        { label: "Stage 2 · Segmentation", start: base + g1, val: g2, gain: g2, col: "#0d9488", maxBud: d2 },
+        { label: "Stage 3 · Recognition", start: base + g1 + g2, val: g3, gain: g3, col: "#2563eb", maxBud: d3 },
+      ]
+    : [
+        { label: "Baseline E2E", start: 0, val: base, gain: 0, col: "#0f4c81", maxBud: base },
+        { label: "Stage 1 · Detection", start: base, val: g1, gain: g1, col: "#dc2626", maxBud: d1 },
+        { label: "Stages 2–3 · Seg. & Rec.", start: base + g1, val: g3, gain: g3, col: "#0d9488", maxBud: d3 },
+      ];
+
+  const barsSvg = items.map((it, idx) => {
+    const y = 34 + idx * (barH + gap);
+    const xStart = scaleX(it.start);
+    const wMax = Math.max(1, scaleX(it.start + it.maxBud) - xStart);
+    const wAct = Math.max(0, scaleX(it.start + it.val) - xStart);
+    const note = idx === 0
+      ? `${(it.val * 100).toFixed(1)}%`
+      : `+${(it.val * 100).toFixed(1)} / ${(it.maxBud * 100).toFixed(1)} pp`;
+    return `
+      <text x="${padL - 10}" y="${y + 17}" text-anchor="end" font-size="12" font-weight="600" fill="#1e293b">${it.label}</text>
+      <rect x="${xStart}" y="${y}" width="${wMax}" height="${barH}" rx="4" fill="${it.col}" fill-opacity="0.16" stroke="${it.col}" stroke-dasharray="3 2" stroke-opacity="0.55"/>
+      <rect x="${xStart}" y="${y}" width="${wAct}" height="${barH}" rx="4" fill="${it.col}"/>
+      <text x="${xStart + Math.max(wMax, wAct) + 8}" y="${y + 17}" font-size="11.5" font-weight="700" fill="${it.col}">${note}</text>
+    `;
+  }).join("");
+
+  return html`
+    <div style="border:1px solid #cbd5e1; border-radius:10px; padding:14px 16px; background:#f8fafc; margin:10px 0 18px 0;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+        <strong style="color:#0f172a; font-size:0.98rem;">Projected End-to-End Word Accuracy</strong>
+        <span style="font-size:1.15rem; font-weight:800; color:#0f4c81;">
+          ${(base * 100).toFixed(1)}% → ${(projected * 100).toFixed(1)}%
+          <span style="color:#0d9488; font-size:0.92rem; font-weight:700;">(+${((projected - base) * 100).toFixed(1)} pp)</span>
+        </span>
+      </div>
+      <svg viewBox="0 0 ${w} ${h}" style="width:100%; max-width:${w}px; height:auto; display:block;">
+        ${[0, 0.25, 0.5, 0.75, 1.0].map(t => `
+          <line x1="${scaleX(t)}" y1="22" x2="${scaleX(t)}" y2="${h - 24}" stroke="#cbd5e1" stroke-width="1"/>
+          <text x="${scaleX(t)}" y="${h - 8}" text-anchor="middle" font-size="10.5" fill="#64748b">${Math.round(t*100)}%</text>
+        `).join("")}
+        ${barsSvg}
+      </svg>
+      <div style="font-size:0.82rem; color:#475569;">Dashed outlines indicate each stage's full oracle error ceiling (Δ<sub>k</sub>); solid bars show realized gain from your slider settings.</div>
+    </div>
+  `;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof tauSeg = Inputs.range([0.05, 0.85], { value: 0.48, step: 0.01, label: "Stage 2 NMS split threshold τ_seg" })
+viewof minPitch = Inputs.range([5, 16], { value: 8, step: 1, label: "Minimum char pitch w_min (px)" })
+
+lulaSegViz = {
+  const curve = ocrData.lula_curve;
+  const W = curve.length;
+  const margin = 6;
+  const cands = [];
+  for (let x = margin; x < W - margin; x++) {
+    if (curve[x] >= tauSeg && curve[x] >= curve[x - 1] && curve[x] >= curve[x + 1]) {
+      cands.push([curve[x], x]);
+    }
+  }
+  cands.sort((a, b) => b[0] - a[0]);
+  const splits = [];
+  for (const [val, x] of cands) {
+    if (splits.every(cx => Math.abs(x - cx) >= minPitch)) splits.push(x);
+  }
+  splits.sort((a, b) => a - b);
+
+  const svgW = 680, svgH = 215, pL = 46, pR = 20, pT = 20, pB = 34;
+  const sx = x => pL + (x / (W - 1)) * (svgW - pL - pR);
+  const sy = y => svgH - pB - y * (svgH - pT - pB);
+  const pts = curve.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+  const area = `${sx(0).toFixed(1)},${sy(0).toFixed(1)} ${pts} ${sx(W - 1).toFixed(1)},${sy(0).toFixed(1)}`;
+  const nGlyphs = splits.length + 1;
+  const statusColor = nGlyphs === 7 ? "#15803d" : (nGlyphs < 7 ? "#b45309" : "#b91c1c");
+  const statusTxt = nGlyphs === 7
+    ? "Exact 7-character match for ANTIQUE!"
+    : (nGlyphs < 7 ? `Under-segmented (${7 - nGlyphs} missed cut${7 - nGlyphs > 1 ? "s" : ""})` : `Over-segmented (+${nGlyphs - 7} extra cut${nGlyphs - 7 > 1 ? "s" : ""})`);
+
+  return html`
+    <div style="border:1px solid #cbd5e1; border-radius:10px; padding:14px 16px; background:#ffffff; margin:8px 0 18px 0;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:4px;">
+        <strong style="color:#0f172a; font-size:0.96rem;">Real SVT "ANTIQUE" (img/06_08.jpg) — 1D CNN Split Curve</strong>
+        <span style="font-weight:700; font-size:0.9rem; color:${statusColor};">${splits.length} cuts → ${nGlyphs} glyphs · ${statusTxt}</span>
+      </div>
+      <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; max-width:${svgW}px; height:auto; display:block;">
+        ${[0, 0.25, 0.5, 0.75, 1.0].map(t => `
+          <line x1="${pL}" y1="${sy(t)}" x2="${svgW - pR}" y2="${sy(t)}" stroke="#e2e8f0" stroke-width="1"/>
+          <text x="${pL - 6}" y="${sy(t) + 4}" text-anchor="end" font-size="10" fill="#64748b">${t.toFixed(2)}</text>
+        `).join("")}
+        <polygon points="${area}" fill="#2563eb" fill-opacity="0.14"/>
+        <polyline points="${pts}" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+        <line x1="${pL}" y1="${sy(tauSeg)}" x2="${svgW - pR}" y2="${sy(tauSeg)}" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 4"/>
+        <text x="${svgW - pR - 4}" y="${sy(tauSeg) - 5}" text-anchor="end" font-size="10.5" fill="#475569">τ = ${tauSeg.toFixed(2)}</text>
+        ${splits.map(x => `
+          <line x1="${sx(x)}" y1="${pT}" x2="${sx(x)}" y2="${sy(0)}" stroke="#dc2626" stroke-width="1.4" stroke-opacity="0.55"/>
+          <circle cx="${sx(x)}" cy="${sy(curve[x])}" r="4.2" fill="#dc2626"/>
+        `).join("")}
+        <text x="${(pL + svgW - pR) / 2}" y="${svgH - 8}" text-anchor="middle" font-size="11" fill="#475569">Horizontal coordinate x in H=32 normalised crop (split x = [${splits.join(", ")}])</text>
+      </svg>
+    </div>
+  `;
+}
+```
+
+---
+
+## 8. Methodological Caveats, Modern Context & Conclusion
+
+### Key Methodological Caveats
+
+- **Explicit sliding-window detection bottleneck:** Even with Round-2 hard-negative mining and `0.9994` patch-level ROC-AUC, fixed-stride 2D sliding windows plus morphological dilation struggle with extreme perspective tilt, curved signage, and large scale variations on unconstrained Street View imagery (`SVT-test` box Recall `24.4%`, Precision `7.2%`). This empirical bottleneck explains directly why modern scene-text detection migrated to single-shot dense regression and segmentation networks (e.g., EAST, CRAFT, DBNet) that predict rotated quadrangles or character-affinity heatmaps directly.
+- **Explicit 1D segmentation fragility:** As our live trace on `"ANTIQUE"` demonstrated, thresholding a 1D split curve forces a hard early decision that cannot easily recover when low contrast fuses adjacent characters—motivating modern segmentation-free sequence recognizers (CRNN + CTC loss and Vision Transformer / PARSeq decoders) that align convolutional feature sequences implicitly.
+- **Lexicon dependence:** Official SVT evaluation assumes a `50`-word per-image lexicon [@wang2011end]. Unconstrained raw word accuracy (`14.4%` on `SVT-test`, `54.6%` on cropped synthetic scenes) remains substantially lower than lexicon-guided MAP accuracy (`58.1%` / `95.7%`), underscoring the value of language-model priors when reading noisy wild text.
+
+### Synthesis & Takeaways
+
+By implementing Andrew Ng's complete Lecture 18 Photo OCR system in Python and auditing it across both synthetic street scenes and Google Street View Text (`SVT`), three quantitative conclusions emerge:
+
+1. **Realistic synthetic physics beats random noise by ~30 pp:** Matching real-world generative perturbations (multi-font diversity, real background textures, optical blur, illumination ramps, and Simard elastic displacement fields) drives zero-shot real-SVT MAP accuracy from `17.9% → 47.8%` (**+29.9 pp**), whereas additive Gaussian pixel noise yields **−0.3 pp**.
+2. **Low-bias capacity unlocks synthetic scaling & beats classical HOG:** Scaling synthetic data $33\times$ leaves high-bias raw-pixel logistic regression stranded at `22.6%`, while a `163k`-parameter CNN climbs to **`88.6%`** unseen-font accuracy and—combined with `svt_train` and calibrated MAP DP lexicon decoding—reaches **`58.1%`** on all `647` real `SVT-test` words (surpassing Wang et al.'s ICCV 2011 `57.0%` benchmark).
+3. **Ceiling analysis directs engineering ROI with mathematical precision:** Oracle error-budget decomposition pinpoints **Stage 1 text detection ($\Delta_1 = +46.8\text{ pp}$)** as the dominant bottleneck on both synthetic and real benchmarks, and acting on that diagnosis via Round-2 hard-negative mining immediately delivered **`+21.2 pp`** realized end-to-end accuracy on synthetic scenes and **`+37%`** relative detection $F_1$ on real Google Street View imagery.
+
+## References {.unnumbered}
