@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-0f05cba98e93abd5bfacabf37e46c573.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-20de49b5b0b5871113b328ac90e3356f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-98ec7b9b74436eccc3da85513f55531e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-20de49b5b0b5871113b328ac90e3356f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-4ad0a13d3d190f02d4ceb47a72b36e27.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-2525e2a1d13deba02c823caeb5b487b1.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-4ad0a13d3d190f02d4ceb47a72b36e27.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1078,7 +1078,8 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
     var isDocked = false;
     var isOverlay = false;
     var openOrigin = "home"; // "home" (next to LinkedIn/GitHub) or "dock" (bottom-left corner)
-    var flipTimer = null;
+    var morphRaf = null;
+    var morphSvg = null;
     var getNavBottom = function () {
       var header = document.getElementById("quarto-header") || document.querySelector("header .navbar");
       if (!header) return 68;
@@ -1099,34 +1100,271 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
       card.style.bottom = "";
       card.style.right = "";
     };
-    var flipAnimate = function (firstRect, mutateDom) {
-      if (flipTimer) {
-        clearTimeout(flipTimer);
-        flipTimer = null;
+    var cancelMorph = function () {
+      if (morphRaf) {
+        cancelAnimationFrame(morphRaf);
+        morphRaf = null;
       }
-      card.style.transition = "none";
+      if (morphSvg && morphSvg.parentNode) {
+        morphSvg.parentNode.removeChild(morphSvg);
+      }
+      morphSvg = null;
+      card.classList.remove("is-morphing");
+      card.style.opacity = "";
+      card.style.transition = "";
       card.style.transform = "";
+    };
+    // Cartographic TIN / Polygon Deconstruct -> Geodesic Flight -> Reconstruct animation
+    var geoMorphAnimate = function (firstRect, mutateDom) {
+      cancelMorph();
       mutateDom();
-      if (mqReduced.matches || !firstRect || firstRect.width === 0) {
-        card.style.transition = "";
-        return;
-      }
+      if (mqReduced.matches || !firstRect || firstRect.width === 0) return;
+      var clampedFirst = {
+        left: firstRect.left,
+        top: Math.max(getNavBottom() + 4, Math.min(window.innerHeight - 48, firstRect.top)),
+        width: firstRect.width,
+        height: firstRect.height
+      };
+      firstRect = clampedFirst;
       var lastRect = card.getBoundingClientRect();
-      var dx = firstRect.left - lastRect.left;
-      var dy = firstRect.top - lastRect.top;
-      if (Math.abs(dx) < 2 && Math.abs(dy) < 2) {
-        card.style.transition = "";
-        return;
+      var dx = lastRect.left - firstRect.left;
+      var dy = lastRect.top - firstRect.top;
+      if (Math.hypot(dx, dy) < 24) return;
+      var isDark = document.body.classList.contains("quarto-dark");
+      var primaryCol = getComputedStyle(card).backgroundColor || (isDark ? "#375a7f" : "#1f5a96");
+      var edgeCol = isDark ? "rgba(186, 230, 253, 0.92)" : "rgba(255, 255, 255, 0.94)";
+      var wireCol = isDark ? "rgba(125, 211, 252, 0.55)" : "rgba(31, 90, 150, 0.42)";
+      var nodeCol = isDark ? "#7dd3fc" : "#0f4c81";
+      // Hide live card while its triangulated vector geometry migrates across the viewport
+      card.classList.add("is-morphing");
+      card.style.opacity = "0";
+      var SVG_NS = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("class", "iq-geo-morph");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("viewBox", "0 0 " + window.innerWidth + " " + window.innerHeight);
+      document.body.appendChild(svg);
+      morphSvg = svg;
+      // Normalized 7-vertex triangulation (4 corners + top/bottom midpoints + interior centroid = 6 TIN facets)
+      var normPts = [
+        [0, 0], [0.5, 0], [1, 0],
+        [1, 1], [0.5, 1], [0, 1],
+        [0.5, 0.5]
+      ];
+      var triIndices = [
+        [0, 1, 6],
+        [1, 2, 6],
+        [2, 3, 6],
+        [3, 4, 6],
+        [4, 5, 6],
+        [5, 0, 6]
+      ];
+      var rectPt = function (r, uv) {
+        return [r.left + uv[0] * r.width, r.top + uv[1] * r.height];
+      };
+      var srcPts = normPts.map(function (uv) { return rectPt(firstRect, uv); });
+      var dstPts = normPts.map(function (uv) { return rectPt(lastRect, uv); });
+      var srcC = [firstRect.left + firstRect.width / 2, firstRect.top + firstRect.height / 2];
+      var dstC = [lastRect.left + lastRect.width / 2, lastRect.top + lastRect.height / 2];
+      var dist = Math.hypot(dstC[0] - srcC[0], dstC[1] - srcC[1]);
+      var perpX = -(dstC[1] - srcC[1]) / Math.max(dist, 1);
+      var perpY = (dstC[0] - srcC[0]) / Math.max(dist, 1);
+      var arcSign = (dstC[0] < srcC[0]) ? -1 : 1;
+      var baseBend = Math.min(130, dist * 0.20) * arcSign;
+      var ctrlC = [
+        (srcC[0] + dstC[0]) / 2 + perpX * baseBend,
+        (srcC[1] + dstC[1]) / 2 + perpY * baseBend
+      ];
+      // 1. Geodesic dashed survey trajectory path
+      var track = document.createElementNS(SVG_NS, "path");
+      track.setAttribute(
+        "d",
+        "M " + srcC[0].toFixed(1) + " " + srcC[1].toFixed(1) +
+        " Q " + ctrlC[0].toFixed(1) + " " + ctrlC[1].toFixed(1) +
+        " " + dstC[0].toFixed(1) + " " + dstC[1].toFixed(1)
+      );
+      track.setAttribute("fill", "none");
+      track.setAttribute("stroke", wireCol);
+      track.setAttribute("stroke-width", "1.35");
+      track.setAttribute("stroke-dasharray", "5 5");
+      track.setAttribute("stroke-linecap", "round");
+      svg.appendChild(track);
+      // Origin & destination coordinate reticles (subtle GIS crosshairs)
+      var makeReticle = function (cx, cy) {
+        var g = document.createElementNS(SVG_NS, "g");
+        var ring = document.createElementNS(SVG_NS, "circle");
+        ring.setAttribute("cx", cx.toFixed(1));
+        ring.setAttribute("cy", cy.toFixed(1));
+        ring.setAttribute("r", "6");
+        ring.setAttribute("fill", "none");
+        ring.setAttribute("stroke", wireCol);
+        ring.setAttribute("stroke-width", "1.2");
+        g.appendChild(ring);
+        var hLine = document.createElementNS(SVG_NS, "line");
+        hLine.setAttribute("x1", (cx - 10).toFixed(1));
+        hLine.setAttribute("x2", (cx + 10).toFixed(1));
+        hLine.setAttribute("y1", cy.toFixed(1));
+        hLine.setAttribute("y2", cy.toFixed(1));
+        hLine.setAttribute("stroke", wireCol);
+        hLine.setAttribute("stroke-width", "1");
+        g.appendChild(hLine);
+        var vLine = document.createElementNS(SVG_NS, "line");
+        vLine.setAttribute("x1", cx.toFixed(1));
+        vLine.setAttribute("x2", cx.toFixed(1));
+        vLine.setAttribute("y1", (cy - 10).toFixed(1));
+        vLine.setAttribute("y2", (cy + 10).toFixed(1));
+        vLine.setAttribute("stroke", wireCol);
+        vLine.setAttribute("stroke-width", "1");
+        g.appendChild(vLine);
+        svg.appendChild(g);
+        return { g: g, ring: ring };
+      };
+      var originRet = makeReticle(srcC[0], srcC[1]);
+      var targetRet = makeReticle(dstC[0], dstC[1]);
+      // 2. Dynamic topological mesh links connecting migrating facet centroids
+      var meshEdges = [];
+      for (var m = 0; m < triIndices.length; m++) {
+        var ln = document.createElementNS(SVG_NS, "line");
+        ln.setAttribute("stroke", wireCol);
+        ln.setAttribute("stroke-width", "1");
+        svg.appendChild(ln);
+        meshEdges.push(ln);
       }
-      card.style.transform = "translate3d(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px, 0)";
-      void card.offsetWidth; // commit starting transform
-      card.style.transition = "transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease";
-      card.style.transform = "translate3d(0, 0, 0)";
-      flipTimer = setTimeout(function () {
-        card.style.transition = "";
-        card.style.transform = "";
-        flipTimer = null;
-      }, 550);
+      // 3. Six triangulated polygon facets + coordinate vertex nodes
+      var facets = triIndices.map(function (idxs, i) {
+        var sTri = idxs.map(function (k) { return srcPts[k]; });
+        var dTri = idxs.map(function (k) { return dstPts[k]; });
+        var sCen = [
+          (sTri[0][0] + sTri[1][0] + sTri[2][0]) / 3,
+          (sTri[0][1] + sTri[1][1] + sTri[2][1]) / 3
+        ];
+        var dCen = [
+          (dTri[0][0] + dTri[1][0] + dTri[2][0]) / 3,
+          (dTri[0][1] + dTri[1][1] + dTri[2][1]) / 3
+        ];
+        // Local offsets relative to each triangle's own centroid (source & destination)
+        var sRel = sTri.map(function (p) { return [p[0] - sCen[0], p[1] - sCen[1]]; });
+        var dRel = dTri.map(function (p) { return [p[0] - dCen[0], p[1] - dCen[1]]; });
+        // Outward explosion vector from polygon center for deconstruction phase
+        var outX = sCen[0] - srcC[0];
+        var outY = sCen[1] - srcC[1];
+        var outLen = Math.hypot(outX, outY) || 1;
+        var explode = [(outX / outLen) * (16 + (i % 2) * 8), (outY / outLen) * (14 + ((i + 1) % 2) * 7)];
+        var rotMax = ((i % 2 === 0 ? 1 : -1) * (18 + (i % 3) * 10)) * (Math.PI / 180);
+        var bendOffset = ((i - 2.5) / 2.5) * 44;
+        var stagger = (i % 3) * 0.045 + Math.floor(i / 3) * 0.035;
+        var poly = document.createElementNS(SVG_NS, "polygon");
+        poly.setAttribute("fill", primaryCol);
+        poly.setAttribute("stroke", edgeCol);
+        poly.setAttribute("stroke-width", "1.15");
+        poly.setAttribute("stroke-linejoin", "round");
+        svg.appendChild(poly);
+        var node = document.createElementNS(SVG_NS, "circle");
+        node.setAttribute("r", "2.6");
+        node.setAttribute("fill", nodeCol);
+        node.setAttribute("stroke", edgeCol);
+        node.setAttribute("stroke-width", "1");
+        svg.appendChild(node);
+        return {
+          poly: poly,
+          node: node,
+          sCen: sCen,
+          dCen: dCen,
+          sRel: sRel,
+          dRel: dRel,
+          explode: explode,
+          rotMax: rotMax,
+          bendOffset: bendOffset,
+          stagger: stagger,
+          curCen: [sCen[0], sCen[1]]
+        };
+      });
+      // Destination reconstruction frame pulse
+      var lockFrame = document.createElementNS(SVG_NS, "rect");
+      lockFrame.setAttribute("x", lastRect.left.toFixed(1));
+      lockFrame.setAttribute("y", lastRect.top.toFixed(1));
+      lockFrame.setAttribute("width", lastRect.width.toFixed(1));
+      lockFrame.setAttribute("height", lastRect.height.toFixed(1));
+      lockFrame.setAttribute("rx", "6");
+      lockFrame.setAttribute("fill", "none");
+      lockFrame.setAttribute("stroke", primaryCol);
+      lockFrame.setAttribute("stroke-width", "2");
+      lockFrame.setAttribute("opacity", "0");
+      svg.appendChild(lockFrame);
+      var DURATION = 760;
+      var tStart = performance.now();
+      var easeInOutCubic = function (x) {
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      };
+      var step = function (now) {
+        var raw = Math.min(1, (now - tStart) / DURATION);
+        // Geodesic track fades in during flight and gently dissolves on arrival
+        var trackAlpha = Math.sin(raw * Math.PI);
+        track.setAttribute("opacity", (trackAlpha * 0.78).toFixed(3));
+        originRet.g.setAttribute("opacity", Math.max(0, 1 - raw * 2.2).toFixed(3));
+        targetRet.g.setAttribute("opacity", (raw < 0.35 ? 0 : Math.sin(((raw - 0.35) / 0.65) * Math.PI)).toFixed(3));
+        targetRet.ring.setAttribute("r", (14 - 8 * Math.min(1, Math.max(0, (raw - 0.45) / 0.55))).toFixed(1));
+        // Update each triangular facet along its curved geodesic trajectory
+        for (var i = 0; i < facets.length; i++) {
+          var f = facets[i];
+          var local = Math.min(1, Math.max(0, (raw - f.stagger) / (1 - f.stagger * 1.15)));
+          var u = easeInOutCubic(local);
+          // Bell envelope: 0 at start & finish, 1 in mid-flight (controls deconstruction spread & spin)
+          var mid = Math.sin(local * Math.PI);
+          var ctrlX = (f.sCen[0] + f.dCen[0]) / 2 + perpX * (baseBend + f.bendOffset);
+          var ctrlY = (f.sCen[1] + f.dCen[1]) / 2 + perpY * (baseBend + f.bendOffset);
+          var omt = 1 - u;
+          var cx = omt * omt * f.sCen[0] + 2 * omt * u * ctrlX + u * u * f.dCen[0] + f.explode[0] * mid;
+          var cy = omt * omt * f.sCen[1] + 2 * omt * u * ctrlY + u * u * f.dCen[1] + f.explode[1] * mid;
+          f.curCen[0] = cx;
+          f.curCen[1] = cy;
+          var ang = f.rotMax * mid;
+          var ca = Math.cos(ang), sa = Math.sin(ang);
+          var scale = 1 - 0.14 * mid;
+          var ptsStr = "";
+          for (var v = 0; v < 3; v++) {
+            var rx = (f.sRel[v][0] * (1 - u) + f.dRel[v][0] * u) * scale;
+            var ry = (f.sRel[v][1] * (1 - u) + f.dRel[v][1] * u) * scale;
+            var px = cx + rx * ca - ry * sa;
+            var py = cy + rx * sa + ry * ca;
+            ptsStr += (v ? " " : "") + px.toFixed(1) + "," + py.toFixed(1);
+          }
+          f.poly.setAttribute("points", ptsStr);
+          f.poly.setAttribute("fill-opacity", (0.94 - 0.24 * mid).toFixed(3));
+          f.poly.setAttribute("stroke-opacity", (0.25 + 0.75 * mid).toFixed(3));
+          f.node.setAttribute("cx", cx.toFixed(1));
+          f.node.setAttribute("cy", cy.toFixed(1));
+          f.node.setAttribute("opacity", (mid * 0.95).toFixed(3));
+        }
+        // Dynamic topological network connecting migrating facet centroids
+        var netAlpha = Math.sin(raw * Math.PI) * 0.45;
+        for (var e = 0; e < meshEdges.length; e++) {
+          var a = facets[e].curCen;
+          var b = facets[(e + 1) % facets.length].curCen;
+          meshEdges[e].setAttribute("x1", a[0].toFixed(1));
+          meshEdges[e].setAttribute("y1", a[1].toFixed(1));
+          meshEdges[e].setAttribute("x2", b[0].toFixed(1));
+          meshEdges[e].setAttribute("y2", b[1].toFixed(1));
+          meshEdges[e].setAttribute("opacity", netAlpha.toFixed(3));
+        }
+        // Crisp lock-on frame & live button cross-fade during final 22% reconstruction
+        if (raw > 0.78) {
+          var fin = (raw - 0.78) / 0.22;
+          card.style.opacity = fin.toFixed(3);
+          var pad = fin * 7;
+          lockFrame.setAttribute("x", (lastRect.left - pad).toFixed(1));
+          lockFrame.setAttribute("y", (lastRect.top - pad).toFixed(1));
+          lockFrame.setAttribute("width", (lastRect.width + pad * 2).toFixed(1));
+          lockFrame.setAttribute("height", (lastRect.height + pad * 2).toFixed(1));
+          lockFrame.setAttribute("opacity", ((1 - fin) * 0.72).toFixed(3));
+        }
+        if (raw < 1) {
+          morphRaf = requestAnimationFrame(step);
+        } else {
+          cancelMorph();
+        }
+      };
+      morphRaf = requestAnimationFrame(step);
     };
     var shouldDockNow = function (currentlyDocked) {
       var navBottom = getNavBottom();
@@ -1146,8 +1384,11 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
         if (card.parentNode !== slot) slot.appendChild(card);
         backdrop.classList.remove("is-visible");
       };
-      if (animate && first) flipAnimate(first, apply);
-      else apply();
+      if (animate && first) geoMorphAnimate(first, apply);
+      else {
+        cancelMorph();
+        apply();
+      }
     };
     var moveToDockClosed = function (animate) {
       var first = animate ? card.getBoundingClientRect() : null;
@@ -1163,16 +1404,14 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
         if (card.parentNode !== document.body) document.body.appendChild(card);
         backdrop.classList.remove("is-visible");
       };
-      if (animate && first) flipAnimate(first, apply);
-      else apply();
+      if (animate && first) geoMorphAnimate(first, apply);
+      else {
+        cancelMorph();
+        apply();
+      }
     };
     var openDesktopOverlay = function () {
-      if (flipTimer) {
-        clearTimeout(flipTimer);
-        flipTimer = null;
-      }
-      card.style.transition = "";
-      card.style.transform = "";
+      cancelMorph();
       isOverlay = true;
       if (isDocked) {
         openOrigin = "dock";
@@ -1212,6 +1451,7 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
       }
     };
     var syncResize = function () {
+      cancelMorph();
       if (!mqDesktop.matches) {
         isDocked = false;
         isOverlay = false;

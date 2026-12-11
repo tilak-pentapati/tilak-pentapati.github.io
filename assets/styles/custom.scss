@@ -997,6 +997,20 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
   }
 }
 
+.iq-geo-morph {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1035;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.inquiry-card.is-morphing {
+  pointer-events: none;
+}
+
 @media (min-width: 992px) {
   div.quarto-about-solana .about-links {
     align-items: center;
