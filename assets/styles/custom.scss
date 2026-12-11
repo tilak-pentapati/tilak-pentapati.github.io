@@ -973,8 +973,9 @@ dd code:not(.sourceCode) { background-color: rgba(233, 236, 239, 0.65); padding:
 body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0.65); }
 
 // ---------------------------------------------------------------------------
-// Home page Contact dropdown card (#contact):
-//   - Desktop (>= 992px): starts under portrait in .about-contact-slot;
+// Home page Contact trigger & overlay card (#contact):
+//   - Desktop (>= 992px): sits inline inside .about-links beside LinkedIn &
+//     GitHub with matching geometry and a distinct primary accent color;
 //     glides via FLIP to bottom-left corner (.is-docked) when scrolling away;
 //     opens above translucent backdrop (.iq-backdrop) with circular close btn.
 //   - Mobile (< 992px): stays cleanly at bottom of <main>.
@@ -997,45 +998,106 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
 }
 
 @media (min-width: 992px) {
-  div.quarto-about-solana .about-entity.has-about-rail {
-    align-items: stretch;
-  }
-
-  div.quarto-about-solana .about-rail {
-    flex: 0 0 10rem;
-    width: 10rem;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    position: relative;
-
-    img.about-image {
-      flex-shrink: 0;
-      width: 10rem !important;
-      height: auto;
-      margin-bottom: 1.15rem;
-      align-self: flex-start;
-    }
+  div.quarto-about-solana .about-links {
+    align-items: center;
   }
 
   .about-contact-slot {
-    position: relative;
-    width: 10rem;
-    min-height: 2.8rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.9em;
+    vertical-align: middle;
   }
 
-  // Shared compact desktop sizing for Home-slot, Bottom-left Dock, and Open Overlay
-  .about-contact-slot .inquiry-card,
-  .inquiry-card.is-docked,
-  .inquiry-card.is-overlay-home,
-  .inquiry-card.is-overlay-dock {
+  // Inline closed state right next to LinkedIn & GitHub (matches .about-link height & radius, distinct accent fill)
+  .inquiry-card.is-inline-btn:not([open]),
+  .inquiry-card.is-docked:not([open]) {
     margin: 0;
-    width: 10rem;
-    background: if(lightness($body-bg) < 50%, rgba($body-bg, 0.96), rgba(#ffffff, 0.98));
-    transition: width 0.22s ease, box-shadow 0.22s ease;
+    width: auto;
+    border: 1px solid $primary;
+    border-radius: 4px;
+    background: $primary;
+    backdrop-filter: none;
+    color: #ffffff;
+    transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.2s ease;
 
     .iq-summary {
-      padding: 0.58rem 0.78rem;
+      padding: 0.25em 0.62em;
+      font-size: 0.8em;
+      line-height: inherit;
+      gap: 0.35em;
+      color: #ffffff;
+
+      &:hover,
+      &:focus-visible {
+        background: rgba(#000000, 0.12);
+      }
+    }
+
+    .iq-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32em;
+    }
+
+    .iq-icon {
+      display: inline-block;
+      font-size: 0.92em;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .iq-badge {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #ffffff;
+      font-size: 1em;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .iq-summary-actions {
+      display: none;
+    }
+  }
+
+  // Floating closed button pinned in bottom-left corner
+  .inquiry-card.is-docked:not([open]) {
+    position: fixed;
+    z-index: 1020;
+    border-radius: 6px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.48, 0.18));
+
+    .iq-summary {
+      padding: 0.42rem 0.85rem;
+      font-size: 0.86rem;
+    }
+  }
+
+  // Open overlay card (either anchored at top beside links or expanding up from bottom-left)
+  .inquiry-card.is-overlay-home,
+  .inquiry-card.is-overlay-dock {
+    position: fixed;
+    z-index: 1050;
+    margin: 0;
+    width: 19.75rem;
+    max-height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+    border: 1px solid rgba($body-color, 0.14);
+    border-left: 4px solid $primary;
+    border-radius: $es-radius;
+    background: if(lightness($body-bg) < 50%, rgba($body-bg, 0.97), rgba(#ffffff, 0.99));
+    box-shadow: 0 18px 44px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.55, 0.18));
+
+    .iq-summary {
+      padding: 0.62rem 0.88rem;
+    }
+
+    .iq-form {
+      padding: 0.85rem 0.95rem 0.95rem;
     }
 
     .iq-topics {
@@ -1082,34 +1144,12 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
       width: 100%;
     }
   }
-
-  // Floating closed pill pinned in bottom-left corner
-  .inquiry-card.is-docked {
-    position: fixed;
-    z-index: 1020;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.44, 0.13));
-  }
-
-  // Open overlay card (either anchored under photo or expanding up from bottom-left)
-  .inquiry-card.is-overlay-home,
-  .inquiry-card.is-overlay-dock {
-    position: fixed;
-    z-index: 1050;
-    width: 18.25rem;
-    max-height: calc(100vh - 5.5rem);
-    overflow-y: auto;
-    box-shadow: 0 18px 44px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.55, 0.18));
-
-    .iq-form {
-      padding: 0.85rem 0.95rem 0.95rem;
-    }
-  }
 }
 
 @media (min-width: 992px) and (max-width: 1199.98px) {
   .inquiry-card.is-overlay-home,
   .inquiry-card.is-overlay-dock {
-    width: 15.5rem;
+    width: 17.5rem;
   }
 }
 
@@ -1118,14 +1158,7 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
     display: none !important;
   }
 
-  div.quarto-about-solana .about-rail {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-  }
-
-  .about-contact-slot:empty {
+  .about-contact-slot {
     display: none;
   }
 }
@@ -1157,6 +1190,16 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
       background: rgba($primary, 0.05);
       outline: none;
     }
+  }
+
+  .iq-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .iq-icon {
+    display: none;
   }
 
   .iq-summary-actions {
