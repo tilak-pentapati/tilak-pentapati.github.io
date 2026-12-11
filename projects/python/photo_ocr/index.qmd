@@ -9,7 +9,7 @@ code-annotations: below
 lightbox: true
 ---
 
-## 1. Overview & Mathematical Formulation of the Photo OCR Pipeline
+## Overview & Mathematical Formulation of the Photo OCR Pipeline
 
 Reading text embedded in unconstrained natural photographs—storefront signage, street plates, and building facades—decomposes naturally into a **cascaded machine learning system** rather than a single monolithic classifier [@ng2011photoocr; @coates2011text; @wang2011end]. Formally, given an input RGB photograph converted to luminance $I \in [0, 1]^{H \times W}$, the end-to-end Photo OCR system computes a set of localized transcriptions $\widehat{\mathcal{Y}} = \{(\hat{b}_m, \hat{w}_m)\}_{m=1}^M$ via the composition of four operators:
 
@@ -99,9 +99,9 @@ show_table(summary_df)
 
 ---
 
-## 2. Stage 1: Multi-Scale 2D Sliding-Window Detection & Morphological Expansion
+## Stage 1: Multi-Scale 2D Sliding-Window Detection & Morphological Expansion
 
-### 2.1 Feature Representations: Dalal–Triggs HOG vs. Lightweight CNN
+### Feature Representations: Dalal–Triggs HOG vs. Lightweight CNN
 
 To detect text of unknown scale and aspect ratio inside natural photographs, Andrew Ng's pipeline [@ng2011photoocr] generalizes the fixed-aspect pedestrian detector of Dalal & Triggs [@dalal2005histograms] to a **patch-level text classifier** $f_{\text{det}}: [0, 1]^{32 \times 32} \to [0, 1]$ distinguishing text-containing windows ($y = 1$) from architectural, foliage, sky, and vehicle background windows ($y = 0$).
 
@@ -130,7 +130,7 @@ yielding a compact $9 \times (2 \times 2 \times 8) = 288$-dimensional illuminati
 
 Against these handcrafted descriptors, we benchmark a **lightweight 3-block CNN** (`32 → 64 → 128` channels, $3 \times 3$ kernels, BatchNorm, ReLU, MaxPool, $2 \times 2$ adaptive pooling, $128$-unit head; ~163k parameters) preceded by Coates et al.'s [@coates2011text] per-patch zero-mean contrast normalization $\tilde{x} = (x - \mu_x) / (\sigma_x + 0.08)$.
 
-### 2.2 Morphological Expansion, Aspect Filtering & Round-2 Hard-Negative Mining
+### Morphological Expansion, Aspect Filtering & Round-2 Hard-Negative Mining
 
 Running $f_{\text{det}}$ across a multi-scale image pyramid $\{s_k\}$ at stride $\delta = 6\text{ px}$ produces sparse per-scale probability maps $P_k(r, c) \in [0, 1]$. Following Lecture 18 (Slide 14) and Serra's mathematical morphology [@serra1982image], adjacent high-confidence text detections along a horizontal word line are fused by **anisotropic binary morphological dilation** with a horizontally elongated structuring element $B_{r_x, r_y}$ ($r_x = 2, r_y = 0$ in stride-grid cells):
 
@@ -191,7 +191,7 @@ Even though all five patch classifiers exceed **`0.983` ROC-AUC** in isolation�
 
 ---
 
-## 3. Stage 2: 1D Sliding-Window Character Segmentation
+## Stage 2: 1D Sliding-Window Character Segmentation
 
 Once Stage 1 crops a candidate word region and resizes it to canonical height $H_0 = 32\text{ px}$ (preserving aspect ratio), Stage 2 slices the word strip into individual glyphs. Naive document-OCR systems rely on **vertical projection valleys** (column-wise intensity deviation minima), which break down immediately on street photography due to textured stonework, diagonal shadows, and tight kerning [@epshtein2010detecting].
 
@@ -255,16 +255,16 @@ The empirical separation is dramatic: replacing the vertical-projection heuristi
 
 ---
 
-## 4. Stage 3: 36-Class Character Recognition & Probabilistic MAP Lexicon Decoding
+## Stage 3: 36-Class Character Recognition & Probabilistic MAP Lexicon Decoding
 
-### 4.1 Classical HOG Discriminants vs. Lightweight CNNs & Synthetic-to-Real Transfer
+### Classical HOG Discriminants vs. Lightweight CNNs & Synthetic-to-Real Transfer
 
 Each segmented $32 \times 32$ glyph crop is classified over the 36 case-insensitive alphanumeric classes (`0–9, A–Z`, matching the standard SVT evaluation protocol [@wang2011end]). We train all classical models and our lightweight `163,204`-parameter `CompactOCRCNN` on `21,600` Coates–Wang–Simard synthetic glyphs (`600` per class from the 27 training fonts) and evaluate them on two strictly disjoint targets:
 
 1. **Unseen-Font Distorted Synthetic Glyphs (`3,600` crops, 10 unseen font families)** — measuring pure cross-font & distortion invariance.
 2. **All `647` Real Cropped Words in Official `SVT-test` (`249` Google Street View photos)** — measuring true **synthetic-to-real domain transfer**, and contrasting *Synth Only (Zero-Shot)* against *SVT-train Real Only* (`1,474` weakly-aligned real crops from `svt_train`'s 257 words) and *Synth + SVT-train Combined*.
 
-### 4.2 Confusion-Aware Dynamic-Programming MAP Lexicon Decoding
+### Confusion-Aware Dynamic-Programming MAP Lexicon Decoding
 
 As Slide 3 illustrates (`C1eaning → Cleaning`), raw argmax character strings suffer from both single-glyph ambiguity (`0/O`, `1/I/L`, `5/S`, `8/B`) and Stage 2 insertion/deletion jitter. While **unweighted Levenshtein distance** [@levenshtein1966binary] finds $\arg\min_{w \in \mathcal{L}} d_{\text{Lev}}(\hat{s}_{\text{raw}}, w)$, it discards the classifier's probability vector: confusing `1` for `I` when $P(\text{I}\mid x) = 0.42$ is penalized identically to replacing `A` with `Z` when $P(\text{Z}\mid x) = 10^{-5}$.
 
@@ -346,9 +346,9 @@ Four research findings stand out immediately from the benchmark across all `647`
 
 ---
 
-## 5. Artificial Data Synthesis, Distortion Ablation & Bias–Variance Learning Curves
+## Artificial Data Synthesis, Distortion Ablation & Bias–Variance Learning Curves
 
-### 5.1 Mathematical Model of Elastic & Optical Distortions
+### Mathematical Model of Elastic & Optical Distortions
 
 Slide 21–23 of Lecture 18 [@ng2011photoocr], drawing on Coates et al. [@coates2011text] and Simard, Steinkraus & Platt [@simard2003best], articulates a foundational rule of data augmentation: *synthetic distortions must mirror the physical generative perturbations of the test domain; injecting independent random pixel noise rarely improves generalization.*
 
@@ -364,7 +364,7 @@ composed with small random affine warps (rotation $\theta \in [-11^\circ, 11^\ci
 
 ![Comparison of real Google Street View character crops (A), full Coates–Wang–Simard synthetic glyphs (B), clean uniform-background fonts (C), Slide 23 additive Gaussian pixel noise control (D), and Simard et al. (2003) smooth elastic displacement grids across increasing deformation amplitude α (E).](assets/fig_synthesis_grid.png){#fig-synthesis fig-alt="Five-panel comparison of real SVT character glyphs, Coates-Wang-Simard synthetic glyphs, clean fonts, random Gaussian pixel noise control, and a 3x3 grid of smooth elastic mesh warps applied to the letter A."}
 
-### 5.2 Controlled 4-Way Distortion Ablation & $1\times \to 33\times$ Learning Curves
+### Controlled 4-Way Distortion Ablation & $1\times \to 33\times$ Learning Curves
 
 To isolate the exact contribution of each generative component, we hold the training budget strictly fixed at $N = 10{,}800$ glyphs (`300` per class, 27 train fonts) across all four synthesis regimes and evaluate zero-shot transfer on both unseen-font distorted glyphs and `301` real `SVT-test` words (`120` scenes). We then sweep synthetic training size across a **$33\times$ range** ($m \in \{1{,}080, 2{,}700, 5{,}400, 10{,}800, 21{,}600, 36{,}000\}$) for a **high-bias model** (`Raw Pixels + L2 LogReg`), an **intermediate model** (`HOG + MLP`), and a **low-bias model** (`Lightweight CNN`) to test Slide 24's bias–variance diagnostic [@ng2011photoocr; @hastie2009elements].
 
@@ -437,9 +437,9 @@ Both Lecture 18 hypotheses are confirmed with razor-sharp empirical clarity:
 
 ---
 
-## 6. Live Storefront Trace & Quantitative Oracle Ceiling Analysis
+## Live Storefront Trace & Quantitative Oracle Ceiling Analysis
 
-### 6.1 End-to-End Inspection on Andrew Ng's Exact Storefront (`SVT img/06_08.jpg`) & Galleries
+### End-to-End Inspection on Andrew Ng's Exact Storefront (`SVT img/06_08.jpg`) & Galleries
 
 Before examining aggregate ceiling numbers, we trace our actual trained pipeline step-by-step on **Google Street View `img/06_08.jpg`**—the exact *LULA B'S ANTIQUE MALL* photograph featured in Slides 2, 3, 12, and 14 of Lecture 18—as well as held-out synthetic and real `SVT-test` scenes.
 
@@ -462,7 +462,7 @@ Inspecting @fig-lula exposes two real-world failure mechanics that aggregate met
 
 :::
 
-### 6.2 Formal Oracle Ceiling Analysis & Engineering Verification
+### Formal Oracle Ceiling Analysis & Engineering Verification
 
 To allocate engineering effort scientifically rather than by intuition, **Ceiling Analysis** [@ng2011photoocr] defines a nested sequence of partially oracular pipelines $\mathcal{P}^{(0)}, \mathcal{P}^{(1)}, \dots, \mathcal{P}^{(K)}$ where stage $k$ is replaced with 100%-accurate ground truth while keeping all downstream stages learned. The exact **marginal error budget** attributable to stage $k$ is:
 
@@ -591,7 +591,7 @@ style_fig(fig, height=440)
 show_fig(fig)
 ```
 
-### 6.3 Interpreting the Ceiling Budgets & Validating the Engineering Upgrade
+### Interpreting the Ceiling Budgets & Validating the Engineering Upgrade
 
 1. **Stage 1 Text Detection is the decisive bottleneck on BOTH benchmarks — mirroring Lecture 18 Slide 27:**
    - On **Synthetic Street Scenes (CNN+HNM, MAP)**, end-to-end word accuracy stands at **`48.9%`**, and swapping in Oracle Text Detection immediately vaults accuracy to **`95.7%` ($\Delta_1 = +46.8\text{ pp}$ — `91.7%` of all remaining system error!)**. Once boxes are tight, Oracle Character Segmentation adds just **`+1.4 pp`** (`95.7% → 97.2%`), and Oracle Character Recognition adds **`+2.8 pp`** (`97.2% → 100.0%`). Spending weeks tuning Stage 2's 1D segmenter under MAP decoding can never buy more than `1.4 pp`!
@@ -603,7 +603,7 @@ show_fig(fig)
 
 ---
 
-## 7. Interactive Photo OCR & Ceiling Analysis Explorer (Observable JS)
+## Interactive Photo OCR & Ceiling Analysis Explorer (Observable JS)
 
 Explore our empirical data directly in the browser—zero server required:
 
@@ -765,7 +765,7 @@ lulaSegViz = {
 
 ---
 
-## 8. Methodological Caveats, Modern Context & Conclusion
+## Methodological Caveats, Modern Context & Conclusion
 
 ### Key Methodological Caveats
 
