@@ -678,19 +678,9 @@ skillNetwork = {
         if (card.parentNode !== document.body) document.body.appendChild(card);
       } else {
         openOrigin = "home";
-        var slotRect = slot.getBoundingClientRect();
-        var navBottom = getNavBottom();
-        var topPos = Math.max(navBottom + 10, Math.round(slotRect.top));
-        var cardW = window.innerWidth < 1200 ? 280 : 316;
-        var leftPos = Math.round(slotRect.left);
-        if (leftPos + cardW > window.innerWidth - 16) {
-          leftPos = Math.max(16, window.innerWidth - cardW - 16);
-        }
         card.classList.remove("is-inline-btn", "is-docked", "is-overlay-dock");
         card.classList.add("is-overlay-home");
         clearInlinePos();
-        card.style.top = topPos + "px";
-        card.style.left = leftPos + "px";
         if (card.parentNode !== document.body) document.body.appendChild(card);
       }
 

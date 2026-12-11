@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-0f05cba98e93abd5bfacabf37e46c573.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-b27c03935f924c7d3998129eef229b4e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-11167c575344aed6e8939d62351776e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-b27c03935f924c7d3998129eef229b4e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-20de49b5b0b5871113b328ac90e3356f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-98ec7b9b74436eccc3da85513f55531e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-20de49b5b0b5871113b328ac90e3356f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1185,19 +1185,9 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
         if (card.parentNode !== document.body) document.body.appendChild(card);
       } else {
         openOrigin = "home";
-        var slotRect = slot.getBoundingClientRect();
-        var navBottom = getNavBottom();
-        var topPos = Math.max(navBottom + 10, Math.round(slotRect.top));
-        var cardW = window.innerWidth < 1200 ? 280 : 316;
-        var leftPos = Math.round(slotRect.left);
-        if (leftPos + cardW > window.innerWidth - 16) {
-          leftPos = Math.max(16, window.innerWidth - cardW - 16);
-        }
         card.classList.remove("is-inline-btn", "is-docked", "is-overlay-dock");
         card.classList.add("is-overlay-home");
         clearInlinePos();
-        card.style.top = topPos + "px";
-        card.style.left = leftPos + "px";
         if (card.parentNode !== document.body) document.body.appendChild(card);
       }
       backdrop.classList.add("is-visible");
