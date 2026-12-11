@@ -466,7 +466,10 @@ skillNetwork = {
 ```{=html}
 <details id="contact" class="inquiry-card">
   <summary class="iq-summary" aria-label="Toggle contact inquiry form">
-    <span class="iq-badge">Contact</span>
+    <span class="iq-trigger">
+      <i class="bi bi-envelope-fill iq-icon" aria-hidden="true"></i>
+      <span class="iq-badge">Contact</span>
+    </span>
     <span class="iq-summary-actions">
       <i class="bi bi-chevron-down iq-chevron" aria-hidden="true"></i>
       <button type="button" id="iq-close" class="iq-close-btn" aria-label="Close contact form" title="Close">
@@ -534,19 +537,13 @@ skillNetwork = {
   if (!form || !card) return;
 
   var mountDesktopDock = function () {
-    var aboutEntity = document.querySelector("div.quarto-about-solana .about-entity");
-    var aboutImg = aboutEntity && aboutEntity.querySelector(":scope > img.about-image");
+    var aboutLinks = document.querySelector("div.quarto-about-solana .about-links");
     var mainHome = card.parentNode;
-    if (!aboutEntity || !aboutImg || !mainHome) return;
+    if (!aboutLinks || !mainHome) return;
 
-    var rail = document.createElement("aside");
-    rail.className = "about-rail";
-    var slot = document.createElement("div");
+    var slot = document.createElement("span");
     slot.className = "about-contact-slot";
-    aboutEntity.insertBefore(rail, aboutImg);
-    rail.appendChild(aboutImg);
-    rail.appendChild(slot);
-    aboutEntity.classList.add("has-about-rail");
+    aboutLinks.appendChild(slot);
 
     // Full-viewport translucent backdrop (scroll passes through; outside click closes card)
     var backdrop = document.createElement("div");
@@ -560,7 +557,7 @@ skillNetwork = {
 
     var isDocked = false;
     var isOverlay = false;
-    var openOrigin = "home"; // "home" (under photo) or "dock" (bottom-left corner)
+    var openOrigin = "home"; // "home" (next to LinkedIn/GitHub) or "dock" (bottom-left corner)
     var flipTimer = null;
 
     var getNavBottom = function () {
@@ -624,7 +621,7 @@ skillNetwork = {
       var navBottom = getNavBottom();
       var slotRect = slot.getBoundingClientRect();
       // Hysteresis prevents flicker around the viewport-exit threshold
-      var threshold = currentlyDocked ? (navBottom + 36) : (navBottom + 12);
+      var threshold = currentlyDocked ? (navBottom + 36) : (navBottom + 10);
       return slotRect.top < threshold;
     };
 
@@ -634,6 +631,7 @@ skillNetwork = {
         isDocked = false;
         isOverlay = false;
         card.classList.remove("is-docked", "is-overlay-home", "is-overlay-dock");
+        card.classList.add("is-inline-btn");
         clearInlinePos();
         if (card.parentNode !== slot) slot.appendChild(card);
         backdrop.classList.remove("is-visible");
@@ -648,7 +646,7 @@ skillNetwork = {
       var apply = function () {
         isDocked = true;
         isOverlay = false;
-        card.classList.remove("is-overlay-home", "is-overlay-dock");
+        card.classList.remove("is-inline-btn", "is-overlay-home", "is-overlay-dock");
         card.classList.add("is-docked");
         clearInlinePos();
         card.style.left = dockLeft + "px";
@@ -672,8 +670,8 @@ skillNetwork = {
       if (isDocked) {
         openOrigin = "dock";
         var dockLeft = getDockLeft();
+        card.classList.remove("is-inline-btn", "is-overlay-home");
         card.classList.add("is-docked", "is-overlay-dock");
-        card.classList.remove("is-overlay-home");
         clearInlinePos();
         card.style.left = dockLeft + "px";
         card.style.bottom = "24px";
@@ -683,12 +681,12 @@ skillNetwork = {
         var slotRect = slot.getBoundingClientRect();
         var navBottom = getNavBottom();
         var topPos = Math.max(navBottom + 10, Math.round(slotRect.top));
-        var cardW = window.innerWidth < 1200 ? 248 : 292;
+        var cardW = window.innerWidth < 1200 ? 280 : 316;
         var leftPos = Math.round(slotRect.left);
         if (leftPos + cardW > window.innerWidth - 16) {
           leftPos = Math.max(16, window.innerWidth - cardW - 16);
         }
-        card.classList.remove("is-docked", "is-overlay-dock");
+        card.classList.remove("is-inline-btn", "is-docked", "is-overlay-dock");
         card.classList.add("is-overlay-home");
         clearInlinePos();
         card.style.top = topPos + "px";
@@ -725,7 +723,7 @@ skillNetwork = {
       if (!mqDesktop.matches) {
         isDocked = false;
         isOverlay = false;
-        card.classList.remove("is-docked", "is-overlay-home", "is-overlay-dock");
+        card.classList.remove("is-inline-btn", "is-docked", "is-overlay-home", "is-overlay-dock");
         clearInlinePos();
         card.style.transition = "";
         card.style.transform = "";
