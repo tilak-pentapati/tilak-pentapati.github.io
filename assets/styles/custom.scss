@@ -973,8 +973,29 @@ dd code:not(.sourceCode) { background-color: rgba(233, 236, 239, 0.65); padding:
 body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0.65); }
 
 // ---------------------------------------------------------------------------
-// Home page Contact dropdown card (#contact) + desktop right rail below photo
+// Home page Contact dropdown card (#contact):
+//   - Desktop (>= 992px): starts under portrait in .about-contact-slot;
+//     glides via FLIP to bottom-left corner (.is-docked) when scrolling away;
+//     opens above translucent backdrop (.iq-backdrop) with circular close btn.
+//   - Mobile (< 992px): stays cleanly at bottom of <main>.
 // ---------------------------------------------------------------------------
+.iq-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1040;
+  background: rgba($body-bg, if(lightness($body-bg) < 50%, 0.74, 0.72));
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+
+  &.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
 @media (min-width: 992px) {
   div.quarto-about-solana .about-entity.has-about-rail {
     align-items: stretch;
@@ -998,85 +1019,105 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
   }
 
   .about-contact-slot {
-    position: sticky;
-    top: 5.25rem;
-    z-index: 20;
+    position: relative;
     width: 10rem;
+    min-height: 2.8rem;
+  }
 
-    .inquiry-card {
-      margin: 0;
-      width: 10rem;
-      transition: width 0.22s ease, box-shadow 0.22s ease;
+  // Shared compact desktop sizing for Home-slot, Bottom-left Dock, and Open Overlay
+  .about-contact-slot .inquiry-card,
+  .inquiry-card.is-docked,
+  .inquiry-card.is-overlay-home,
+  .inquiry-card.is-overlay-dock {
+    margin: 0;
+    width: 10rem;
+    background: if(lightness($body-bg) < 50%, rgba($body-bg, 0.96), rgba(#ffffff, 0.98));
+    transition: width 0.22s ease, box-shadow 0.22s ease;
 
-      .iq-summary {
-        padding: 0.58rem 0.78rem;
+    .iq-summary {
+      padding: 0.58rem 0.78rem;
+    }
+
+    .iq-topics {
+      gap: 0.32rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .iq-chip {
+      font-size: 0.76rem;
+      padding: 0.2rem 0.58rem;
+    }
+
+    .iq-grid {
+      grid-template-columns: 1fr;
+      gap: 0.55rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .iq-field {
+      input,
+      textarea {
+        font-size: 0.84rem;
+        padding: 0.38rem 0.58rem;
       }
 
-      &[open] {
-        width: 18.25rem;
-        max-height: calc(100vh - 6.25rem);
-        overflow-y: auto;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.42, 0.11));
-
-        .iq-form {
-          padding: 0.85rem 0.95rem 0.95rem;
-        }
+      textarea {
+        min-height: 4rem;
       }
+    }
 
-      .iq-topics {
-        gap: 0.32rem;
-        margin-bottom: 0.75rem;
-      }
+    .iq-footer {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+    }
 
-      .iq-chip {
-        font-size: 0.76rem;
-        padding: 0.2rem 0.58rem;
-      }
+    .iq-status {
+      flex: 0 0 auto;
+      font-size: 0.8rem;
+    }
 
-      .iq-grid {
-        grid-template-columns: 1fr;
-        gap: 0.55rem;
-        margin-bottom: 0.55rem;
-      }
+    .iq-submit {
+      width: 100%;
+    }
+  }
 
-      .iq-field {
-        input,
-        textarea {
-          font-size: 0.84rem;
-          padding: 0.38rem 0.58rem;
-        }
+  // Floating closed pill pinned in bottom-left corner
+  .inquiry-card.is-docked {
+    position: fixed;
+    z-index: 1020;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.44, 0.13));
+  }
 
-        textarea {
-          min-height: 4rem;
-        }
-      }
+  // Open overlay card (either anchored under photo or expanding up from bottom-left)
+  .inquiry-card.is-overlay-home,
+  .inquiry-card.is-overlay-dock {
+    position: fixed;
+    z-index: 1050;
+    width: 18.25rem;
+    max-height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.55, 0.18));
 
-      .iq-footer {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.45rem;
-        margin-top: 0.65rem;
-      }
-
-      .iq-status {
-        flex: 0 0 auto;
-        font-size: 0.8rem;
-      }
-
-      .iq-submit {
-        width: 100%;
-      }
+    .iq-form {
+      padding: 0.85rem 0.95rem 0.95rem;
     }
   }
 }
 
 @media (min-width: 992px) and (max-width: 1199.98px) {
-  .about-contact-slot .inquiry-card[open] {
-    width: 15.25rem;
+  .inquiry-card.is-overlay-home,
+  .inquiry-card.is-overlay-dock {
+    width: 15.5rem;
   }
 }
 
 @media (max-width: 991.98px) {
+  .iq-backdrop {
+    display: none !important;
+  }
+
   div.quarto-about-solana .about-rail {
     display: flex;
     flex-direction: column;
@@ -1118,6 +1159,12 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
     }
   }
 
+  .iq-summary-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
   .iq-badge {
     display: inline-block;
     font-size: 0.74rem;
@@ -1137,10 +1184,39 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
     transition: transform 0.2s ease, color 0.15s ease;
   }
 
+  .iq-close-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.55rem;
+    height: 1.55rem;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba($body-color, 0.22);
+    background: rgba($body-color, 0.05);
+    color: $secondary;
+    font-size: 0.72rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba($primary, 0.12);
+      border-color: $primary;
+      color: $primary;
+      transform: scale(1.06);
+      outline: none;
+    }
+  }
+
   &[open] {
     .iq-chevron {
-      transform: rotate(180deg);
-      color: $primary;
+      display: none;
+    }
+
+    .iq-close-btn {
+      display: inline-flex;
     }
 
     .iq-form {
