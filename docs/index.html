@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-0f05cba98e93abd5bfacabf37e46c573.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-894b8aa8d3afd30fe5d665c8b5ebaeba.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-3e1372dc7c93cd8104e50d4dfcdf8506.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-894b8aa8d3afd30fe5d665c8b5ebaeba.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-b12353f99c0c405f144f98739c56d3df.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-9a904d4b5980afcff36e041a396663cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-b12353f99c0c405f144f98739c56d3df.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1403,10 +1403,10 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
         apply();
       }
     };
-    var openDesktopOverlay = function () {
+    var openOverlay = function () {
       cancelMorph();
       isOverlay = true;
-      if (isDocked) {
+      if (mqDesktop.matches && isDocked) {
         openOrigin = "dock";
         var dockLeft = getDockLeft();
         card.classList.remove("is-inline-btn", "is-overlay-home");
@@ -1424,14 +1424,13 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
       }
       backdrop.classList.add("is-visible");
     };
-    var closeDesktopOverlay = function () {
-      if (!mqDesktop.matches) return;
+    var closeOverlay = function () {
       backdrop.classList.remove("is-visible");
       isOverlay = false;
-      if (shouldDockNow(openOrigin === "dock")) {
+      if (mqDesktop.matches && shouldDockNow(openOrigin === "dock")) {
         moveToDockClosed(openOrigin === "home");
       } else {
-        moveToHomeClosed(openOrigin === "dock");
+        moveToHomeClosed(mqDesktop.matches && openOrigin === "dock");
       }
     };
     var syncScroll = function () {
@@ -1445,31 +1444,20 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
     };
     var syncResize = function () {
       cancelMorph();
-      if (!mqDesktop.matches) {
-        isDocked = false;
-        isOverlay = false;
-        card.classList.remove("is-inline-btn", "is-docked", "is-overlay-home", "is-overlay-dock");
-        clearInlinePos();
-        card.style.transition = "";
-        card.style.transform = "";
-        backdrop.classList.remove("is-visible");
-        if (card.parentNode !== mainHome) mainHome.appendChild(card);
-        return;
-      }
       if (card.open) {
-        openDesktopOverlay();
-      } else if (shouldDockNow(isDocked)) {
+        if (!mqDesktop.matches) isDocked = false;
+        openOverlay();
+      } else if (mqDesktop.matches && shouldDockNow(isDocked)) {
         moveToDockClosed(false);
       } else {
         moveToHomeClosed(false);
       }
     };
     card.addEventListener("toggle", function () {
-      if (!mqDesktop.matches) return;
       if (card.open) {
-        openDesktopOverlay();
+        openOverlay();
       } else {
-        closeDesktopOverlay();
+        closeOverlay();
       }
     });
     var collapseCard = function () {

@@ -936,11 +936,11 @@ skillNetwork = {
       }
     };
 
-    var openDesktopOverlay = function () {
+    var openOverlay = function () {
       cancelMorph();
       isOverlay = true;
 
-      if (isDocked) {
+      if (mqDesktop.matches && isDocked) {
         openOrigin = "dock";
         var dockLeft = getDockLeft();
         card.classList.remove("is-inline-btn", "is-overlay-home");
@@ -960,15 +960,14 @@ skillNetwork = {
       backdrop.classList.add("is-visible");
     };
 
-    var closeDesktopOverlay = function () {
-      if (!mqDesktop.matches) return;
+    var closeOverlay = function () {
       backdrop.classList.remove("is-visible");
       isOverlay = false;
 
-      if (shouldDockNow(openOrigin === "dock")) {
+      if (mqDesktop.matches && shouldDockNow(openOrigin === "dock")) {
         moveToDockClosed(openOrigin === "home");
       } else {
-        moveToHomeClosed(openOrigin === "dock");
+        moveToHomeClosed(mqDesktop.matches && openOrigin === "dock");
       }
     };
 
@@ -984,21 +983,10 @@ skillNetwork = {
 
     var syncResize = function () {
       cancelMorph();
-      if (!mqDesktop.matches) {
-        isDocked = false;
-        isOverlay = false;
-        card.classList.remove("is-inline-btn", "is-docked", "is-overlay-home", "is-overlay-dock");
-        clearInlinePos();
-        card.style.transition = "";
-        card.style.transform = "";
-        backdrop.classList.remove("is-visible");
-        if (card.parentNode !== mainHome) mainHome.appendChild(card);
-        return;
-      }
-
       if (card.open) {
-        openDesktopOverlay();
-      } else if (shouldDockNow(isDocked)) {
+        if (!mqDesktop.matches) isDocked = false;
+        openOverlay();
+      } else if (mqDesktop.matches && shouldDockNow(isDocked)) {
         moveToDockClosed(false);
       } else {
         moveToHomeClosed(false);
@@ -1006,11 +994,10 @@ skillNetwork = {
     };
 
     card.addEventListener("toggle", function () {
-      if (!mqDesktop.matches) return;
       if (card.open) {
-        openDesktopOverlay();
+        openOverlay();
       } else {
-        closeDesktopOverlay();
+        closeOverlay();
       }
     });
 
