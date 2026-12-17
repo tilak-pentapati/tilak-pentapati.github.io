@@ -1014,74 +1014,149 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
 $iq-orange: if(lightness($body-bg) < 50%, #ea6a1f, #d95d1e);
 $iq-orange-hover: if(lightness($body-bg) < 50%, #f07d38, #bf4d14);
 
-@media (min-width: 992px) {
-  div.quarto-about-solana .about-links {
-    align-items: center;
+div.quarto-about-solana .about-links {
+  align-items: center;
+}
+
+.about-contact-slot {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.9em;
+  vertical-align: middle;
+}
+
+// Inline closed state right next to LinkedIn & GitHub (desktop & mobile) + desktop bottom-left dock
+.inquiry-card.is-inline-btn:not([open]),
+.inquiry-card.is-docked:not([open]) {
+  margin: 0;
+  width: auto;
+  border: 1px solid $iq-orange;
+  border-radius: 4px;
+  background: $iq-orange;
+  backdrop-filter: none;
+  color: #ffffff;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.2s ease;
+
+  .iq-summary {
+    padding: 0.25em 0.62em;
+    font-size: 0.8em;
+    line-height: inherit;
+    gap: 0.35em;
+    color: #ffffff;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(#000000, 0.12);
+    }
   }
 
-  .about-contact-slot {
+  .iq-trigger {
     display: inline-flex;
     align-items: center;
-    min-height: 1.9em;
-    vertical-align: middle;
+    gap: 0.32em;
   }
 
-  // Inline closed state right next to LinkedIn & GitHub (matches .about-link height & radius, distinct orange fill)
-  .inquiry-card.is-inline-btn:not([open]),
-  .inquiry-card.is-docked:not([open]) {
-    margin: 0;
-    width: auto;
-    border: 1px solid $iq-orange;
-    border-radius: 4px;
-    background: $iq-orange;
-    backdrop-filter: none;
+  .iq-icon {
+    display: inline-block;
+    font-size: 0.92em;
     color: #ffffff;
-    transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.2s ease;
+    line-height: 1;
+  }
 
-    .iq-summary {
-      padding: 0.25em 0.62em;
-      font-size: 0.8em;
-      line-height: inherit;
-      gap: 0.35em;
-      color: #ffffff;
+  .iq-badge {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #ffffff;
+    font-size: 1em;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
 
-      &:hover,
-      &:focus-visible {
-        background: rgba(#000000, 0.12);
-      }
+  .iq-summary-actions {
+    display: none;
+  }
+}
+
+// Open overlay card (centered modal from top row on desktop & mobile; upward from bottom-left on desktop dock)
+.inquiry-card.is-overlay-home,
+.inquiry-card.is-overlay-dock {
+  position: fixed;
+  z-index: 1050;
+  margin: 0;
+  width: 19.75rem;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  border: 1px solid rgba($body-color, 0.14);
+  border-left: 4px solid $iq-orange;
+  border-radius: $es-radius;
+  background: if(lightness($body-bg) < 50%, rgba($body-bg, 0.97), rgba(#ffffff, 0.99));
+  box-shadow: 0 18px 44px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.55, 0.18));
+
+  .iq-summary {
+    padding: 0.62rem 0.88rem;
+  }
+
+  .iq-form {
+    padding: 0.85rem 0.95rem 0.95rem;
+  }
+
+  .iq-topics {
+    gap: 0.32rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .iq-chip {
+    font-size: 0.76rem;
+    padding: 0.2rem 0.58rem;
+  }
+
+  .iq-grid {
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .iq-field {
+    input,
+    textarea {
+      font-size: 0.84rem;
+      padding: 0.38rem 0.58rem;
     }
 
-    .iq-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.32em;
-    }
-
-    .iq-icon {
-      display: inline-block;
-      font-size: 0.92em;
-      color: #ffffff;
-      line-height: 1;
-    }
-
-    .iq-badge {
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      color: #ffffff;
-      font-size: 1em;
-      font-weight: 500;
-      letter-spacing: 0;
-      text-transform: none;
-    }
-
-    .iq-summary-actions {
-      display: none;
+    textarea {
+      min-height: 4rem;
     }
   }
 
-  // Floating closed button pinned in bottom-left corner
+  .iq-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.45rem;
+    margin-top: 0.65rem;
+  }
+
+  .iq-status {
+    flex: 0 0 auto;
+    font-size: 0.8rem;
+  }
+
+  .iq-submit {
+    width: 100%;
+  }
+}
+
+.inquiry-card.is-overlay-home {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(26rem, calc(100vw - 1.75rem));
+}
+
+@media (min-width: 992px) {
+  // Floating closed button pinned in bottom-left corner (desktop only)
   .inquiry-card.is-docked:not([open]) {
     position: fixed;
     z-index: 1020;
@@ -1094,79 +1169,8 @@ $iq-orange-hover: if(lightness($body-bg) < 50%, #f07d38, #bf4d14);
     }
   }
 
-  // Open overlay card (centered modal when opened from top link row; expanding up from bottom-left when docked)
-  .inquiry-card.is-overlay-home,
   .inquiry-card.is-overlay-dock {
-    position: fixed;
-    z-index: 1050;
-    margin: 0;
-    width: 19.75rem;
     max-height: calc(100vh - 5.5rem);
-    overflow-y: auto;
-    border: 1px solid rgba($body-color, 0.14);
-    border-left: 4px solid $iq-orange;
-    border-radius: $es-radius;
-    background: if(lightness($body-bg) < 50%, rgba($body-bg, 0.97), rgba(#ffffff, 0.99));
-    box-shadow: 0 18px 44px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.55, 0.18));
-
-    .iq-summary {
-      padding: 0.62rem 0.88rem;
-    }
-
-    .iq-form {
-      padding: 0.85rem 0.95rem 0.95rem;
-    }
-
-    .iq-topics {
-      gap: 0.32rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .iq-chip {
-      font-size: 0.76rem;
-      padding: 0.2rem 0.58rem;
-    }
-
-    .iq-grid {
-      grid-template-columns: 1fr;
-      gap: 0.55rem;
-      margin-bottom: 0.55rem;
-    }
-
-    .iq-field {
-      input,
-      textarea {
-        font-size: 0.84rem;
-        padding: 0.38rem 0.58rem;
-      }
-
-      textarea {
-        min-height: 4rem;
-      }
-    }
-
-    .iq-footer {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0.45rem;
-      margin-top: 0.65rem;
-    }
-
-    .iq-status {
-      flex: 0 0 auto;
-      font-size: 0.8rem;
-    }
-
-    .iq-submit {
-      width: 100%;
-    }
-  }
-
-  .inquiry-card.is-overlay-home {
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: min(26rem, calc(100vw - 2rem));
   }
 }
 
@@ -1177,12 +1181,34 @@ $iq-orange-hover: if(lightness($body-bg) < 50%, #f07d38, #bf4d14);
 }
 
 @media (max-width: 991.98px) {
-  .iq-backdrop {
-    display: none !important;
+  // Compact single-row centered LinkedIn + GitHub + Contact below subtitle on mobile
+  div.quarto-about-solana .about-links {
+    flex-direction: row !important;
+    justify-content: center !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    column-gap: 0.55rem !important;
+    row-gap: 0.45rem !important;
+    padding-bottom: 1.1rem !important;
+  }
+
+  div.quarto-about-solana .about-link {
+    font-size: 0.82rem !important;
+    padding: 0.28rem 0.68rem !important;
+    border-radius: 4px !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+    line-height: 1.35 !important;
   }
 
   .about-contact-slot {
-    display: none;
+    min-height: 0;
+  }
+
+  .inquiry-card.is-inline-btn:not([open]) .iq-summary {
+    font-size: 0.82rem;
+    padding: 0.28rem 0.72rem;
+    line-height: 1.35;
   }
 }
 
