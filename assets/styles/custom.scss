@@ -1011,6 +1011,9 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
   pointer-events: none;
 }
 
+$iq-orange: if(lightness($body-bg) < 50%, #ea6a1f, #d95d1e);
+$iq-orange-hover: if(lightness($body-bg) < 50%, #f07d38, #bf4d14);
+
 @media (min-width: 992px) {
   div.quarto-about-solana .about-links {
     align-items: center;
@@ -1023,14 +1026,14 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
     vertical-align: middle;
   }
 
-  // Inline closed state right next to LinkedIn & GitHub (matches .about-link height & radius, distinct accent fill)
+  // Inline closed state right next to LinkedIn & GitHub (matches .about-link height & radius, distinct orange fill)
   .inquiry-card.is-inline-btn:not([open]),
   .inquiry-card.is-docked:not([open]) {
     margin: 0;
     width: auto;
-    border: 1px solid $primary;
+    border: 1px solid $iq-orange;
     border-radius: 4px;
-    background: $primary;
+    background: $iq-orange;
     backdrop-filter: none;
     color: #ffffff;
     transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.2s ease;
@@ -1101,7 +1104,7 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
     max-height: calc(100vh - 5.5rem);
     overflow-y: auto;
     border: 1px solid rgba($body-color, 0.14);
-    border-left: 4px solid $primary;
+    border-left: 4px solid $iq-orange;
     border-radius: $es-radius;
     background: if(lightness($body-bg) < 50%, rgba($body-bg, 0.97), rgba(#ffffff, 0.99));
     box-shadow: 0 18px 44px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.55, 0.18));
@@ -1186,7 +1189,7 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
 .inquiry-card {
   margin: 2rem 0 0.75rem;
   border: 1px solid rgba($body-color, 0.14);
-  border-left: 4px solid $primary;
+  border-left: 4px solid $iq-orange;
   border-radius: $es-radius;
   background: rgba($body-bg, 0.88);
   backdrop-filter: blur(4px);
@@ -1207,7 +1210,7 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
 
     &:hover,
     &:focus-visible {
-      background: rgba($primary, 0.05);
+      background: rgba($iq-orange, 0.06);
       outline: none;
     }
   }
@@ -1236,9 +1239,9 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
     text-transform: uppercase;
     padding: 0.18rem 0.68rem;
     border-radius: 999px;
-    color: $primary;
-    border: 1px solid rgba($primary, 0.45);
-    background: rgba($primary, 0.09);
+    color: $iq-orange;
+    border: 1px solid rgba($iq-orange, 0.48);
+    background: rgba($iq-orange, 0.1);
   }
 
   .iq-chevron {
@@ -1265,9 +1268,9 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
 
     &:hover,
     &:focus-visible {
-      background: rgba($primary, 0.12);
-      border-color: $primary;
-      color: $primary;
+      background: rgba($iq-orange, 0.12);
+      border-color: $iq-orange;
+      color: $iq-orange;
       transform: scale(1.06);
       outline: none;
     }
@@ -1310,13 +1313,13 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
 
     &:hover,
     &:focus-visible {
-      border-color: $primary;
-      color: $primary;
+      border-color: $iq-orange;
+      color: $iq-orange;
     }
 
     &.is-active {
-      background: $primary;
-      border-color: $primary;
+      background: $iq-orange;
+      border-color: $iq-orange;
       color: #ffffff;
     }
   }
@@ -1362,8 +1365,8 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
 
       &:focus {
         outline: none;
-        border-color: $primary;
-        box-shadow: 0 0 0 2px rgba($primary, 0.18);
+        border-color: $iq-orange;
+        box-shadow: 0 0 0 2px rgba($iq-orange, 0.2);
       }
     }
 
@@ -1406,6 +1409,16 @@ body.quarto-dark dd code:not(.sourceCode) { background-color: rgba(57, 60, 65, 0
     font-weight: 600;
     padding: 0.42rem 0.95rem;
     white-space: nowrap;
+    background-color: $iq-orange;
+    border-color: $iq-orange;
+    color: #ffffff;
+
+    &:hover,
+    &:focus-visible {
+      background-color: $iq-orange-hover;
+      border-color: $iq-orange-hover;
+      color: #ffffff;
+    }
   }
 }
 

@@ -620,10 +620,10 @@ skillNetwork = {
       if (Math.hypot(dx, dy) < 24) return;
 
       var isDark = document.body.classList.contains("quarto-dark");
-      var primaryCol = getComputedStyle(card).backgroundColor || (isDark ? "#375a7f" : "#1f5a96");
-      var edgeCol = isDark ? "rgba(186, 230, 253, 0.92)" : "rgba(255, 255, 255, 0.94)";
-      var wireCol = isDark ? "rgba(125, 211, 252, 0.55)" : "rgba(31, 90, 150, 0.42)";
-      var nodeCol = isDark ? "#7dd3fc" : "#0f4c81";
+      var primaryCol = getComputedStyle(card).backgroundColor || (isDark ? "#ea6a1f" : "#d95d1e");
+      var edgeCol = isDark ? "rgba(255, 237, 213, 0.92)" : "rgba(255, 255, 255, 0.94)";
+      var wireCol = isDark ? "rgba(251, 146, 60, 0.62)" : "rgba(217, 93, 30, 0.46)";
+      var nodeCol = isDark ? "#fdba74" : "#c24d12";
 
       // Hide live card while its triangulated vector geometry migrates across the viewport
       card.classList.add("is-morphing");

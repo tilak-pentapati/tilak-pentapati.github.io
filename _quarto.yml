@@ -36,15 +36,6 @@ website:
         text: Home
       - href: projects.qmd
         text: Projects
-    right:
-      - icon: github
-        href: https://github.com/tilak-pentapati
-        aria-label: GitHub
-        target: _blank
-      - icon: linkedin
-        href: https://linkedin.com/in/jay-tilak-pentapati
-        aria-label: LinkedIn
-        target: _blank
   page-footer:
     left: "© 2023–2026 Jay Tilak Pentapati"
     center: "Built with [Quarto](https://quarto.org)"
