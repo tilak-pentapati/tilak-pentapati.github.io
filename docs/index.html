@@ -1102,7 +1102,8 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
       card.style.transition = "";
       card.style.transform = "";
     };
-    // Cartographic TIN / Polygon Deconstruct -> Geodesic Flight -> Reconstruct animation
+    // Cartographic curved-thread spline: routes smoothly around the summary paragraph
+    // and Research interests chips while floating the deconstructed Contact facets into place.
     var geoMorphAnimate = function (firstRect, mutateDom) {
       cancelMorph();
       mutateDom();
@@ -1121,9 +1122,13 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
       var isDark = document.body.classList.contains("quarto-dark");
       var primaryCol = getComputedStyle(card).backgroundColor || (isDark ? "#ea6a1f" : "#d95d1e");
       var edgeCol = isDark ? "rgba(255, 237, 213, 0.92)" : "rgba(255, 255, 255, 0.94)";
-      var wireCol = isDark ? "rgba(251, 146, 60, 0.62)" : "rgba(217, 93, 30, 0.46)";
+      var wireCol = isDark ? "rgba(251, 146, 60, 0.68)" : "rgba(217, 93, 30, 0.54)";
       var nodeCol = isDark ? "#fdba74" : "#c24d12";
-      // Hide live card while its triangulated vector geometry migrates across the viewport
+      // Live DOM landmarks to curve gracefully around (summary paragraph + Research interests)
+      var summaryEl = document.querySelector("div.quarto-about-solana .about-contents main > p");
+      var interestsEl = document.querySelector("div.quarto-about-solana .interest-chips");
+      var goingDown = lastRect.top > firstRect.top;
+      // Hide live card while its triangulated vector geometry floats along the curved thread
       card.classList.add("is-morphing");
       card.style.opacity = "0";
       var SVG_NS = "http://www.w3.org/2000/svg";
@@ -1152,12 +1157,91 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
       };
       var srcPts = normPts.map(function (uv) { return rectPt(firstRect, uv); });
       var srcC = [firstRect.left + firstRect.width / 2, firstRect.top + firstRect.height / 2];
-      // 1. Geodesic dashed survey trajectory path (updated live each frame if destination scrolls)
+      // Build smooth C1 Catmull-Rom waypoints routing AROUND the summary + Research interests block
+      var buildCurvedWaypoints = function (startC, endC) {
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var navB = getNavBottom();
+        var sR = summaryEl ? summaryEl.getBoundingClientRect() : null;
+        var iR = interestsEl ? interestsEl.getBoundingClientRect() : null;
+        var cLeft = (sR && iR) ? Math.min(sR.left, iR.left) : (sR ? sR.left : vw * 0.22);
+        var cRight = (sR && iR) ? Math.max(sR.right, iR.right) : (sR ? sR.right : vw * 0.62);
+        var cTop = sR ? sR.top : navB + 90;
+        var cBottom = iR ? iR.bottom : (sR ? sR.bottom + 140 : vh * 0.56);
+        var rightCorridor = Math.min(vw - 44, cRight + 46);
+        var leftCorridor = Math.max(46, Math.min(cLeft - 46, vw * 0.16));
+        var midY = Math.max(navB + 32, Math.min(vh - 140, (Math.max(cTop, navB) + cBottom) * 0.52));
+        var belowInterestsY = Math.max(navB + 90, Math.min(vh - 84, cBottom + 26));
+        if (goingDown) {
+          // Sweep smoothly out right past summary & Research interests, curve cleanly underneath, glide into bottom-left
+          return [
+            startC,
+            [rightCorridor, Math.max(navB + 28, Math.min(midY, startC[1] + 95))],
+            [Math.min(vw - 56, cRight + 16), belowInterestsY],
+            [leftCorridor, Math.min(vh - 64, (belowInterestsY + endC[1]) * 0.56)],
+            endC
+          ];
+        }
+        // Reverse graceful thread around Research interests & summary back to live Contact slot
+        return [
+          startC,
+          [leftCorridor, Math.min(vh - 64, (belowInterestsY + startC[1]) * 0.56)],
+          [Math.min(vw - 56, cRight + 16), belowInterestsY],
+          [rightCorridor, Math.max(navB + 28, Math.min(midY, endC[1] + 95))],
+          endC
+        ];
+      };
+      // Convert waypoints into smooth Catmull-Rom cubic Bezier segments
+      var buildSplineSegments = function (pts) {
+        var segs = [];
+        for (var i = 0; i < pts.length - 1; i++) {
+          var p0 = pts[Math.max(0, i - 1)];
+          var p1 = pts[i];
+          var p2 = pts[i + 1];
+          var p3 = pts[Math.min(pts.length - 1, i + 2)];
+          var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+          var c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+          segs.push([p1, c1, c2, p2]);
+        }
+        return segs;
+      };
+      var splineToPathD = function (segs) {
+        var d = "M " + segs[0][0][0].toFixed(1) + " " + segs[0][0][1].toFixed(1);
+        for (var i = 0; i < segs.length; i++) {
+          var s = segs[i];
+          d += " C " + s[1][0].toFixed(1) + " " + s[1][1].toFixed(1) +
+               ", " + s[2][0].toFixed(1) + " " + s[2][1].toFixed(1) +
+               ", " + s[3][0].toFixed(1) + " " + s[3][1].toFixed(1);
+        }
+        return d;
+      };
+      // Evaluate position and unit normal along the multi-segment spline at u in [0, 1]
+      var sampleSpline = function (segs, u) {
+        var scaled = Math.min(segs.length - 1e-6, Math.max(0, u * segs.length));
+        var idx = Math.floor(scaled);
+        var t = scaled - idx;
+        var s = segs[idx];
+        var mt = 1 - t;
+        var x = mt * mt * mt * s[0][0] + 3 * mt * mt * t * s[1][0] + 3 * mt * t * t * s[2][0] + t * t * t * s[3][0];
+        var y = mt * mt * mt * s[0][1] + 3 * mt * mt * t * s[1][1] + 3 * mt * t * t * s[2][1] + t * t * t * s[3][1];
+        var tx = 3 * mt * mt * (s[1][0] - s[0][0]) + 6 * mt * t * (s[2][0] - s[1][0]) + 3 * t * t * (s[3][0] - s[2][0]);
+        var ty = 3 * mt * mt * (s[1][1] - s[0][1]) + 6 * mt * t * (s[2][1] - s[1][1]) + 3 * t * t * (s[3][1] - s[2][1]);
+        var tLen = Math.hypot(tx, ty) || 1;
+        return { x: x, y: y, nx: -ty / tLen, ny: tx / tLen };
+      };
+      // 1. Curved dashed thread path (glowing soft under-thread + crisp dashed thread)
+      var trackGlow = document.createElementNS(SVG_NS, "path");
+      trackGlow.setAttribute("fill", "none");
+      trackGlow.setAttribute("stroke", wireCol);
+      trackGlow.setAttribute("stroke-width", "3.2");
+      trackGlow.setAttribute("stroke-linecap", "round");
+      trackGlow.setAttribute("opacity", "0");
+      svg.appendChild(trackGlow);
       var track = document.createElementNS(SVG_NS, "path");
       track.setAttribute("fill", "none");
       track.setAttribute("stroke", wireCol);
-      track.setAttribute("stroke-width", "1.35");
-      track.setAttribute("stroke-dasharray", "5 5");
+      track.setAttribute("stroke-width", "1.6");
+      track.setAttribute("stroke-dasharray", "6 6");
       track.setAttribute("stroke-linecap", "round");
       svg.appendChild(track);
       // Origin & destination coordinate reticles (subtle GIS crosshairs)
@@ -1195,7 +1279,7 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
       };
       var originRet = makeReticle(srcC[0], srcC[1]);
       var targetRet = makeReticle(lastRect.left + lastRect.width / 2, lastRect.top + lastRect.height / 2);
-      // 2. Dynamic topological mesh links connecting migrating facet centroids
+      // 2. Dynamic topological mesh links connecting floating facet centroids
       var meshEdges = [];
       for (var m = 0; m < triIndices.length; m++) {
         var ln = document.createElementNS(SVG_NS, "line");
@@ -1204,23 +1288,19 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
         svg.appendChild(ln);
         meshEdges.push(ln);
       }
-      // 3. Six triangulated polygon facets + coordinate vertex nodes
+      // 3. Six triangulated polygon facets + coordinate vertex nodes floating along the curved thread
       var facets = triIndices.map(function (idxs, i) {
         var sTri = idxs.map(function (k) { return srcPts[k]; });
         var sCen = [
           (sTri[0][0] + sTri[1][0] + sTri[2][0]) / 3,
           (sTri[0][1] + sTri[1][1] + sTri[2][1]) / 3
         ];
-        // Local offsets relative to each triangle's own centroid (source)
         var sRel = sTri.map(function (p) { return [p[0] - sCen[0], p[1] - sCen[1]]; });
-        // Outward explosion vector from polygon center for deconstruction phase
-        var outX = sCen[0] - srcC[0];
-        var outY = sCen[1] - srcC[1];
-        var outLen = Math.hypot(outX, outY) || 1;
-        var explode = [(outX / outLen) * (16 + (i % 2) * 8), (outY / outLen) * (14 + ((i + 1) % 2) * 7)];
-        var rotMax = ((i % 2 === 0 ? 1 : -1) * (18 + (i % 3) * 10)) * (Math.PI / 180);
-        var bendOffset = ((i - 2.5) / 2.5) * 44;
-        var stagger = (i % 3) * 0.045 + Math.floor(i / 3) * 0.035;
+        var sFromCenter = [sCen[0] - srcC[0], sCen[1] - srcC[1]];
+        var floatAmp = ((i % 2 === 0 ? 1 : -1) * (10 + (i % 3) * 5));
+        var floatPhase = i * 1.05;
+        var rotMax = ((i % 2 === 0 ? 1 : -1) * (16 + (i % 3) * 9)) * (Math.PI / 180);
+        var stagger = (i % 3) * 0.032 + Math.floor(i / 3) * 0.026;
         var poly = document.createElementNS(SVG_NS, "polygon");
         poly.setAttribute("fill", primaryCol);
         poly.setAttribute("stroke", edgeCol);
@@ -1228,7 +1308,7 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
         poly.setAttribute("stroke-linejoin", "round");
         svg.appendChild(poly);
         var node = document.createElementNS(SVG_NS, "circle");
-        node.setAttribute("r", "2.6");
+        node.setAttribute("r", "2.5");
         node.setAttribute("fill", nodeCol);
         node.setAttribute("stroke", edgeCol);
         node.setAttribute("stroke-width", "1");
@@ -1237,11 +1317,11 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
           idxs: idxs,
           poly: poly,
           node: node,
-          sCen: sCen,
           sRel: sRel,
-          explode: explode,
+          sFromCenter: sFromCenter,
+          floatAmp: floatAmp,
+          floatPhase: floatPhase,
           rotMax: rotMax,
-          bendOffset: bendOffset,
           stagger: stagger,
           curCen: [sCen[0], sCen[1]]
         };
@@ -1254,40 +1334,32 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
       lockFrame.setAttribute("stroke-width", "2");
       lockFrame.setAttribute("opacity", "0");
       svg.appendChild(lockFrame);
-      var DURATION = 760;
+      var DURATION = 940;
       var tStart = performance.now();
       var easeInOutCubic = function (x) {
         return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
       };
       var step = function (now) {
         var raw = Math.min(1, (now - tStart) / DURATION);
-        // Track destination live every frame so upward scrolling never drifts off target
+        // Track destination & content landmarks live every frame so scrolling never drifts off target
         var liveDst = card.getBoundingClientRect();
         var dstPts = normPts.map(function (uv) { return rectPt(liveDst, uv); });
         var dstC = [liveDst.left + liveDst.width / 2, liveDst.top + liveDst.height / 2];
-        var dist = Math.hypot(dstC[0] - srcC[0], dstC[1] - srcC[1]);
-        var perpX = -(dstC[1] - srcC[1]) / Math.max(dist, 1);
-        var perpY = (dstC[0] - srcC[0]) / Math.max(dist, 1);
-        var arcSign = (dstC[0] < srcC[0]) ? -1 : 1;
-        var baseBend = Math.min(130, dist * 0.20) * arcSign;
-        var ctrlC = [
-          (srcC[0] + dstC[0]) / 2 + perpX * baseBend,
-          (srcC[1] + dstC[1]) / 2 + perpY * baseBend
-        ];
-        // Update geodesic path & destination reticle to exact live coordinates
-        track.setAttribute(
-          "d",
-          "M " + srcC[0].toFixed(1) + " " + srcC[1].toFixed(1) +
-          " Q " + ctrlC[0].toFixed(1) + " " + ctrlC[1].toFixed(1) +
-          " " + dstC[0].toFixed(1) + " " + dstC[1].toFixed(1)
-        );
+        var waypoints = buildCurvedWaypoints(srcC, dstC);
+        var segs = buildSplineSegments(waypoints);
+        var pathD = splineToPathD(segs);
+        track.setAttribute("d", pathD);
+        trackGlow.setAttribute("d", pathD);
+        // Gentle flowing dash motion along the curved thread
+        track.setAttribute("stroke-dashoffset", (-raw * 52).toFixed(1));
         targetRet.pos(dstC[0], dstC[1]);
         var trackAlpha = Math.sin(raw * Math.PI);
-        track.setAttribute("opacity", (trackAlpha * 0.78).toFixed(3));
-        originRet.g.setAttribute("opacity", Math.max(0, 1 - raw * 2.2).toFixed(3));
+        track.setAttribute("opacity", (trackAlpha * 0.85).toFixed(3));
+        trackGlow.setAttribute("opacity", (trackAlpha * 0.14).toFixed(3));
+        originRet.g.setAttribute("opacity", Math.max(0, 1 - raw * 2.4).toFixed(3));
         targetRet.g.setAttribute("opacity", (raw < 0.35 ? 0 : Math.sin(((raw - 0.35) / 0.65) * Math.PI)).toFixed(3));
         targetRet.ring.setAttribute("r", (14 - 8 * Math.min(1, Math.max(0, (raw - 0.45) / 0.55))).toFixed(1));
-        // Update each triangular facet along its curved geodesic trajectory
+        // Float each triangular facet smoothly along the curved thread around Research interests
         for (var i = 0; i < facets.length; i++) {
           var f = facets[i];
           var dTri = [dstPts[f.idxs[0]], dstPts[f.idxs[1]], dstPts[f.idxs[2]]];
@@ -1300,20 +1372,22 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
             [dTri[1][0] - dCen[0], dTri[1][1] - dCen[1]],
             [dTri[2][0] - dCen[0], dTri[2][1] - dCen[1]]
           ];
-          var local = Math.min(1, Math.max(0, (raw - f.stagger) / (1 - f.stagger * 1.15)));
+          var dFromCenter = [dCen[0] - dstC[0], dCen[1] - dstC[1]];
+          var local = Math.min(1, Math.max(0, (raw - f.stagger) / (1 - f.stagger * 1.12)));
           var u = easeInOutCubic(local);
-          // Bell envelope: 0 at start & finish, 1 in mid-flight (controls deconstruction spread & spin)
           var mid = Math.sin(local * Math.PI);
-          var ctrlX = (f.sCen[0] + dCen[0]) / 2 + perpX * (baseBend + f.bendOffset);
-          var ctrlY = (f.sCen[1] + dCen[1]) / 2 + perpY * (baseBend + f.bendOffset);
-          var omt = 1 - u;
-          var cx = omt * omt * f.sCen[0] + 2 * omt * u * ctrlX + u * u * dCen[0] + f.explode[0] * mid;
-          var cy = omt * omt * f.sCen[1] + 2 * omt * u * ctrlY + u * u * dCen[1] + f.explode[1] * mid;
+          var sp = sampleSpline(segs, u);
+          // Base polygon centroid offset + gentle perpendicular floating weave along the thread
+          var baseOx = f.sFromCenter[0] * (1 - u) + dFromCenter[0] * u;
+          var baseOy = f.sFromCenter[1] * (1 - u) + dFromCenter[1] * u;
+          var drift = Math.sin(local * Math.PI * 2 + f.floatPhase) * f.floatAmp * mid;
+          var cx = sp.x + baseOx * (1 + 0.35 * mid) + sp.nx * drift;
+          var cy = sp.y + baseOy * (1 + 0.35 * mid) + sp.ny * drift;
           f.curCen[0] = cx;
           f.curCen[1] = cy;
           var ang = f.rotMax * mid;
           var ca = Math.cos(ang), sa = Math.sin(ang);
-          var scale = 1 - 0.14 * mid;
+          var scale = 1 - 0.12 * mid;
           var ptsStr = "";
           for (var v = 0; v < 3; v++) {
             var rx = (f.sRel[v][0] * (1 - u) + dRel[v][0] * u) * scale;
@@ -1323,14 +1397,14 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
             ptsStr += (v ? " " : "") + px.toFixed(1) + "," + py.toFixed(1);
           }
           f.poly.setAttribute("points", ptsStr);
-          f.poly.setAttribute("fill-opacity", (0.94 - 0.24 * mid).toFixed(3));
+          f.poly.setAttribute("fill-opacity", (0.94 - 0.22 * mid).toFixed(3));
           f.poly.setAttribute("stroke-opacity", (0.25 + 0.75 * mid).toFixed(3));
           f.node.setAttribute("cx", cx.toFixed(1));
           f.node.setAttribute("cy", cy.toFixed(1));
-          f.node.setAttribute("opacity", (mid * 0.95).toFixed(3));
+          f.node.setAttribute("opacity", (mid * 0.92).toFixed(3));
         }
-        // Dynamic topological network connecting migrating facet centroids
-        var netAlpha = Math.sin(raw * Math.PI) * 0.45;
+        // Dynamic topological network connecting floating facet centroids
+        var netAlpha = Math.sin(raw * Math.PI) * 0.42;
         for (var e = 0; e < meshEdges.length; e++) {
           var a = facets[e].curCen;
           var b = facets[(e + 1) % facets.length].curCen;
@@ -1340,9 +1414,9 @@ plus projects/external.yml. Regenerate and commit after metadata changes:
           meshEdges[e].setAttribute("y2", b[1].toFixed(1));
           meshEdges[e].setAttribute("opacity", netAlpha.toFixed(3));
         }
-        // Crisp lock-on frame & live button cross-fade during final 22% reconstruction
-        if (raw > 0.78) {
-          var fin = (raw - 0.78) / 0.22;
+        // Crisp lock-on frame & live button cross-fade during final 20% reconstruction
+        if (raw > 0.80) {
+          var fin = (raw - 0.80) / 0.20;
           card.style.opacity = fin.toFixed(3);
           var pad = fin * 7;
           lockFrame.setAttribute("x", (liveDst.left - pad).toFixed(1));
