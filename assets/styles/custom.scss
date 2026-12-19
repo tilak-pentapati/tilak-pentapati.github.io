@@ -1108,22 +1108,20 @@ div.quarto-about-solana .about-links {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 0.34rem;
-    margin-bottom: 0.85rem;
-    padding: 2px 2px 5px;
-    overflow-x: auto;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
+    justify-content: space-between;
+    gap: 0.22rem;
+    margin-bottom: 0.9rem;
+    padding: 4px;
+    border-radius: 999px;
+    overflow: visible;
   }
 
   .iq-chip {
-    flex: 0 0 auto;
+    flex: 1 1 auto;
+    text-align: center;
     white-space: nowrap;
-    font-size: 0.74rem;
-    padding: 0.28rem 0.64rem;
+    font-size: 0.75rem;
+    padding: 0.3rem 0.62rem;
   }
 
   .iq-grid {
@@ -1334,79 +1332,105 @@ div.quarto-about-solana .about-links {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 0.36rem;
+    justify-content: space-between;
+    gap: 0.22rem;
     margin-bottom: 0.95rem;
-    padding: 2px 2px 5px;
-    overflow-x: auto;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
+    padding: 4px;
+    border-radius: 999px;
+    background: if(
+      lightness($body-bg) < 50%,
+      linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%),
+      linear-gradient(180deg, rgba(15, 23, 42, 0.055) 0%, rgba(15, 23, 42, 0.025) 100%)
+    );
+    border: 1px solid if(lightness($body-bg) < 50%, rgba(255, 255, 255, 0.14), rgba(15, 23, 42, 0.08));
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.32, 0.06)),
+      inset 0 -1px 0 rgba(255, 255, 255, if(lightness($body-bg) < 50%, 0.08, 0.85));
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
   }
 
   .iq-chip {
     appearance: none;
-    flex: 0 0 auto;
+    -webkit-appearance: none;
+    flex: 1 1 auto;
+    text-align: center;
     white-space: nowrap;
-    padding: 0.28rem 0.68rem;
+    padding: 0.3rem 0.64rem;
     border-radius: 999px;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.3;
     position: relative;
-    color: $body-color;
+    overflow: hidden;
+    color: rgba($body-color, 0.82);
     cursor: pointer;
-    border: 1px solid if(lightness($body-bg) < 50%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.86));
-    background: if(
-      lightness($body-bg) < 50%,
-      linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.10) 100%),
-      linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(226, 232, 240, 0.38) 55%, rgba(255, 255, 255, 0.76) 100%)
-    );
-    backdrop-filter: blur(14px) saturate(180%);
-    -webkit-backdrop-filter: blur(14px) saturate(180%);
-    box-shadow:
-      0 2px 8px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.28, 0.07)),
-      0 0 0 0.5px rgba($body-color, if(lightness($body-bg) < 50%, 0.14, 0.11)),
-      inset 0 1px 0 rgba(255, 255, 255, if(lightness($body-bg) < 50%, 0.28, 0.96)),
-      inset 0 -1px 1px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.18, 0.05));
-    transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, color 0.15s ease, box-shadow 0.18s ease;
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.16s ease, box-shadow 0.18s ease;
 
-    &:hover,
-    &:focus-visible {
-      transform: translateY(-0.5px);
-      border-color: rgba($iq-orange, 0.45);
-      color: $iq-orange;
+    // Subtle specular liquid-glass dome highlight (revealed on hover & active)
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 1px 2px 50% 2px;
+      border-radius: 999px 999px 60% 60%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.04) 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    &:hover {
+      color: $body-color;
       background: if(
         lightness($body-bg) < 50%,
-        linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba($iq-orange, 0.12) 60%, rgba(255, 255, 255, 0.14) 100%),
-        linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba($iq-orange, 0.08) 58%, rgba(255, 255, 255, 0.85) 100%)
+        rgba(255, 255, 255, 0.10),
+        rgba(255, 255, 255, 0.72)
       );
+      border-color: if(lightness($body-bg) < 50%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.9));
       box-shadow:
-        0 4px 12px rgba($iq-orange, if(lightness($body-bg) < 50%, 0.22, 0.13)),
-        inset 0 1px 0 rgba(255, 255, 255, if(lightness($body-bg) < 50%, 0.36, 1));
+        0 1px 3px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.22, 0.06)),
+        inset 0 1px 0 rgba(255, 255, 255, if(lightness($body-bg) < 50%, 0.22, 0.95));
+
+      &::before {
+        opacity: if(lightness($body-bg) < 50%, 0.35, 0.7);
+      }
+    }
+
+    &:focus {
       outline: none;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba($iq-orange, 0.35);
     }
 
     &.is-active {
       color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.44);
+      font-weight: 600;
+      border-color: rgba(255, 255, 255, 0.38);
       background: linear-gradient(
-        155deg,
-        rgba(lighten($iq-orange, 10%), 0.88) 0%,
-        rgba($iq-orange, 0.82) 55%,
-        rgba(darken($iq-orange, 6%), 0.92) 100%
+        180deg,
+        rgba(lighten($iq-orange, 9%), 0.92) 0%,
+        rgba($iq-orange, 0.95) 52%,
+        rgba(darken($iq-orange, 6%), 0.96) 100%
       );
       box-shadow:
-        0 4px 14px rgba($iq-orange, 0.34),
-        0 0 0 0.5px rgba($iq-orange, 0.42),
-        inset 0 1px 1px rgba(255, 255, 255, 0.56),
-        inset 0 -1px 1px rgba(0, 0, 0, 0.14);
+        0 1px 3px rgba(0, 0, 0, if(lightness($body-bg) < 50%, 0.38, 0.16)),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.62),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.16);
+
+      &::before {
+        opacity: 0.75;
+      }
 
       &:hover,
       &:focus-visible {
         color: #ffffff;
-        border-color: rgba(255, 255, 255, 0.55);
+        border-color: rgba(255, 255, 255, 0.48);
       }
     }
   }
@@ -1518,6 +1542,20 @@ div.quarto-about-solana .about-links {
 
     &[open] .iq-form {
       padding: 0.9rem 1rem 1.05rem;
+    }
+
+    .iq-topics {
+      justify-content: flex-start;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .iq-chip {
+      flex: 0 0 auto;
     }
 
     .iq-grid {
