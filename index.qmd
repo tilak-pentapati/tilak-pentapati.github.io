@@ -664,7 +664,8 @@ skillNetwork = {
       var srcPts = normPts.map(function (uv) { return rectPt(firstRect, uv); });
       var srcC = [firstRect.left + firstRect.width / 2, firstRect.top + firstRect.height / 2];
 
-      // Build smooth C1 Catmull-Rom waypoints routing AROUND the summary + Research interests block
+      // Build smooth C1 Catmull-Rom waypoints turning LEFT into the open left contour space
+      // around the summary paragraph and Research interests, then floating down to bottom-left.
       var buildCurvedWaypoints = function (startC, endC) {
         var vw = window.innerWidth;
         var vh = window.innerHeight;
@@ -673,31 +674,32 @@ skillNetwork = {
         var iR = interestsEl ? interestsEl.getBoundingClientRect() : null;
 
         var cLeft = (sR && iR) ? Math.min(sR.left, iR.left) : (sR ? sR.left : vw * 0.22);
-        var cRight = (sR && iR) ? Math.max(sR.right, iR.right) : (sR ? sR.right : vw * 0.62);
         var cTop = sR ? sR.top : navB + 90;
         var cBottom = iR ? iR.bottom : (sR ? sR.bottom + 140 : vh * 0.56);
 
-        var rightCorridor = Math.min(vw - 44, cRight + 46);
-        var leftCorridor = Math.max(46, Math.min(cLeft - 46, vw * 0.16));
-        var midY = Math.max(navB + 32, Math.min(vh - 140, (Math.max(cTop, navB) + cBottom) * 0.52));
-        var belowInterestsY = Math.max(navB + 90, Math.min(vh - 84, cBottom + 26));
+        // Open empty left margin to the left of the text column
+        var leftOuter = Math.max(44, Math.min(cLeft - 95, cLeft * 0.52));
+        var leftInner = Math.max(58, Math.min(cLeft - 42, cLeft * 0.78));
+        var upperTurnY = Math.max(navB + 28, Math.min(vh * 0.34, Math.max(cTop, navB + 26) + 28));
+        var midLeftY = Math.max(upperTurnY + 90, Math.min(vh - 170, (upperTurnY + Math.max(cBottom, vh * 0.52)) * 0.62));
+        var lowerLeftY = Math.max(midLeftY + 80, Math.min(vh - 68, (midLeftY + vh - 44) * 0.54));
 
         if (goingDown) {
-          // Sweep smoothly out right past summary & Research interests, curve cleanly underneath, glide into bottom-left
+          // Turn smoothly left into the empty left space, float in a gentle S-wave down to bottom-left
           return [
             startC,
-            [rightCorridor, Math.max(navB + 28, Math.min(midY, startC[1] + 95))],
-            [Math.min(vw - 56, cRight + 16), belowInterestsY],
-            [leftCorridor, Math.min(vh - 64, (belowInterestsY + endC[1]) * 0.56)],
+            [leftInner, upperTurnY],
+            [leftOuter, midLeftY],
+            [Math.max(42, leftInner - 28), lowerLeftY],
             endC
           ];
         }
-        // Reverse graceful thread around Research interests & summary back to live Contact slot
+        // Reverse graceful S-thread up through the empty left space and curving right into live Contact slot
         return [
           startC,
-          [leftCorridor, Math.min(vh - 64, (belowInterestsY + startC[1]) * 0.56)],
-          [Math.min(vw - 56, cRight + 16), belowInterestsY],
-          [rightCorridor, Math.max(navB + 28, Math.min(midY, endC[1] + 95))],
+          [Math.max(42, leftInner - 28), lowerLeftY],
+          [leftOuter, midLeftY],
+          [leftInner, Math.max(navB + 28, Math.min(upperTurnY, endC[1] + 55))],
           endC
         ];
       };
