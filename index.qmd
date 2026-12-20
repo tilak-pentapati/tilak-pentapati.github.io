@@ -1048,24 +1048,11 @@ skillNetwork = {
     var openOverlay = function () {
       cancelMorph();
       isOverlay = true;
-
-      if (mqDesktop.matches && isDocked) {
-        openOrigin = "dock";
-        var dockLeft = getDockLeft();
-        card.classList.remove("is-inline-btn", "is-overlay-home");
-        card.classList.add("is-docked", "is-overlay-dock");
-        clearInlinePos();
-        card.style.left = dockLeft + "px";
-        card.style.bottom = "24px";
-        if (card.parentNode !== document.body) document.body.appendChild(card);
-      } else {
-        openOrigin = "home";
-        card.classList.remove("is-inline-btn", "is-docked", "is-overlay-dock");
-        card.classList.add("is-overlay-home");
-        clearInlinePos();
-        if (card.parentNode !== document.body) document.body.appendChild(card);
-      }
-
+      openOrigin = (mqDesktop.matches && isDocked) ? "dock" : "home";
+      card.classList.remove("is-inline-btn", "is-docked", "is-overlay-dock");
+      card.classList.add("is-overlay-home");
+      clearInlinePos();
+      if (card.parentNode !== document.body) document.body.appendChild(card);
       backdrop.classList.add("is-visible");
     };
 
@@ -1074,9 +1061,9 @@ skillNetwork = {
       isOverlay = false;
 
       if (mqDesktop.matches && shouldDockNow(openOrigin === "dock")) {
-        moveToDockClosed(openOrigin === "home");
+        moveToDockClosed(false);
       } else {
-        moveToHomeClosed(mqDesktop.matches && openOrigin === "dock");
+        moveToHomeClosed(false);
       }
     };
 
