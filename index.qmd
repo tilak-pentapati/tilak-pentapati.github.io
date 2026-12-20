@@ -719,15 +719,36 @@ skillNetwork = {
         return segs;
       };
 
-      var splineToPathD = function (segs) {
-        var d = "M " + segs[0][0][0].toFixed(1) + " " + segs[0][0][1].toFixed(1);
-        for (var i = 0; i < segs.length; i++) {
-          var s = segs[i];
-          d += " C " + s[1][0].toFixed(1) + " " + s[1][1].toFixed(1) +
-               ", " + s[2][0].toFixed(1) + " " + s[2][1].toFixed(1) +
-               ", " + s[3][0].toFixed(1) + " " + s[3][1].toFixed(1);
+      // Build a trimmed SVG path from uStart..1.0 along the spline and return the
+      // exact consumed arc length so remaining dashes stay spatially anchored as
+      // the thread disappears right behind the moving pieces.
+      var buildTrimmedThread = function (segs, uStart) {
+        var SAMPLES = 96;
+        var consumedLen = 0;
+        var prev = sampleSpline(segs, 0);
+        var started = (uStart <= 0.001);
+        var d = started ? ("M " + prev.x.toFixed(1) + " " + prev.y.toFixed(1)) : "";
+        for (var k = 1; k <= SAMPLES; k++) {
+          var u = k / SAMPLES;
+          var cur = sampleSpline(segs, u);
+          var segDist = Math.hypot(cur.x - prev.x, cur.y - prev.y);
+          if (!started) {
+            if (u >= uStart) {
+              var frac = (uStart - (k - 1) / SAMPLES) * SAMPLES;
+              var sx = prev.x + (cur.x - prev.x) * frac;
+              var sy = prev.y + (cur.y - prev.y) * frac;
+              consumedLen += segDist * frac;
+              d = "M " + sx.toFixed(1) + " " + sy.toFixed(1) + " L " + cur.x.toFixed(1) + " " + cur.y.toFixed(1);
+              started = true;
+            } else {
+              consumedLen += segDist;
+            }
+          } else {
+            d += " L " + cur.x.toFixed(1) + " " + cur.y.toFixed(1);
+          }
+          prev = cur;
         }
-        return d;
+        return { d: d, consumedLen: consumedLen };
       };
 
       // Evaluate position and unit normal along the multi-segment spline at u in [0, 1]
@@ -876,14 +897,17 @@ skillNetwork = {
 
         var waypoints = buildCurvedWaypoints(srcC, dstC);
         var segs = buildSplineSegments(waypoints);
-        var pathD = splineToPathD(segs);
-        track.setAttribute("d", pathD);
-        trackGlow.setAttribute("d", pathD);
-        // Gentle flowing dash motion along the curved thread
-        track.setAttribute("stroke-dashoffset", (-raw * 52).toFixed(1));
+        // Erase the dashed thread progressively right behind the moving pieces
+        var leadU = easeInOutCubic(raw);
+        var trimStart = Math.min(0.995, Math.max(0, leadU - 0.03));
+        var trimmed = buildTrimmedThread(segs, trimStart);
+        track.setAttribute("d", trimmed.d);
+        trackGlow.setAttribute("d", trimmed.d);
+        // Offset dashes by consumed arc length so remaining dashes stay spatially anchored
+        track.setAttribute("stroke-dashoffset", (-trimmed.consumedLen).toFixed(1));
         targetRet.pos(dstC[0], dstC[1]);
 
-        var trackAlpha = Math.sin(raw * Math.PI);
+        var trackAlpha = Math.min(1, raw * 6.0) * Math.max(0, 1 - Math.max(0, (raw - 0.86) / 0.14));
         track.setAttribute("opacity", (trackAlpha * 0.85).toFixed(3));
         trackGlow.setAttribute("opacity", (trackAlpha * 0.14).toFixed(3));
         originRet.g.setAttribute("opacity", Math.max(0, 1 - raw * 2.4).toFixed(3));
