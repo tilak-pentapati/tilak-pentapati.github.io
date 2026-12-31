@@ -273,7 +273,7 @@
   },
   {
    "id": "wall_following_robot",
-   "title": "First-Principles Wall-Following Robot Navigation: Ultrasonic Kinematics, Causal Sequence Control & Closed-Loop Simulation",
+   "title": "Wall-Following Robot Navigation: Ultrasonic Kinematics, Causal Sequence Control & Closed-Loop Simulation",
    "short_title": "Wall-following robot",
    "href": "projects/python/wall_following_robot/brief.html",
    "external": false,

@@ -1,5 +1,5 @@
 ---
-title: "First-Principles Wall-Following Robot Navigation: Ultrasonic Kinematics, Causal Sequence Control & Closed-Loop Simulation"
+title: "Wall-Following Robot Navigation: Ultrasonic Kinematics, Causal Sequence Control & Closed-Loop Simulation"
 description: "A first-principles physics and machine learning study of the SCITOS G5 wall-following robot benchmark (5,456 ultrasonic range steps at 9 Hz), contrasting analytical corridor geometry, causal Kalman filtering, real-time unidirectional LSTMs, and MATLAB's non-causal BiLSTM across 4-fold leave-one-lap-out validation, ultrasonic noise stress tests, and closed-loop 2D differential-drive unicycle rollouts."
 date: "2026-12-15"
 image: wall_following_robot.svg
