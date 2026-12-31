@@ -1,0 +1,29 @@
+# Per-page metadata for this project (kept out of index.qmd so its
+# _freeze/ hash is unaffected). Read by assets/filters/summary-card.lua.
+brief: brief.html
+date-modified: 2026-12-31
+keywords:
+  - wall-following robot
+  - SCITOS G5
+  - ultrasonic rangefinder physics
+  - differential-drive kinematics
+  - unicycle model
+  - Kalman filter
+  - causal LSTM
+  - bidirectional LSTM
+  - covariate shift
+  - mobile robotics
+code-links:
+  - text: Page source (.qmd)
+    icon: github
+    href: https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/wall_following_robot/index.qmd
+summary:
+  problem: "When does autonomous wall-following require temporal memory versus pure geometric control, and how do physical causality, ultrasonic sensor noise, and closed-loop unicycle kinematics separate offline sequence accuracy from real-world navigation stability?"
+  data: "UCI SCITOS G5 Wall-Following Robot Navigation dataset: 4 sequential clockwise room laps (5,456 time steps, 606.2 s at 9 Hz) recording 60°-arc minimum front and left ultrasonic distances paired with 4 discrete steering commands."
+  methods: "First-principles ultrasonic & differential-drive unicycle kinematics → 4-fold leave-one-lap-out CV comparing Multinomial LogReg, RBF-SVM, 3-parameter Analytical Physics Corridor, Causal Uni-LSTM (raw vs. physics-augmented), and Non-Causal BiLSTM (MATLAB replication) → 0–15 cm sonar noise stress test with 1D causal Kalman filtering → closed-loop 2D L-room kinematic simulation."
+  result: "On clean sonar, the 3-parameter geometric corridor attains 100.00% 4-fold CV (vs. 94.12% non-causal BiLSTM and 95.14% causal physics-LSTM); under 15 cm sonar noise, memoryless geometry collapses to 70.73% with 6.1× chatter, whereas causal Kalman filtering cuts chatter by 73% and a noise-regularized causal Uni-LSTM reaches 88.84% at 0.054 ms/step (2,050× faster than the 9 Hz budget)."
+  stack: ["Python", "PyTorch", "scikit-learn", "SciPy", "NumPy", "Plotly", "Observable JS"]
+short_title: "Wall-following robot control"
+study_area:
+  label: "2D indoor robotics & SCITOS G5 ultrasonic navigation (non-spatial)"
+  scope: non-spatial

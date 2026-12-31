@@ -272,6 +272,32 @@
    }
   },
   {
+   "id": "wall_following_robot",
+   "title": "First-Principles Wall-Following Robot Navigation: Ultrasonic Kinematics, Causal Sequence Control & Closed-Loop Simulation",
+   "short_title": "Wall-following robot",
+   "href": "projects/python/wall_following_robot/brief.html",
+   "external": false,
+   "date": "2026-12-15",
+   "blurb": "When does autonomous wall-following require temporal memory versus pure geometric control under ultrasonic noise and closed-loop unicycle kinematics?",
+   "categories": [
+    "Python",
+    "Machine Learning"
+   ],
+   "stack": [
+    "Python",
+    "PyTorch",
+    "scikit-learn",
+    "SciPy",
+    "NumPy",
+    "Plotly",
+    "Observable JS"
+   ],
+   "study_area": {
+    "label": "2D indoor robotics & SCITOS G5 ultrasonic navigation (non-spatial)",
+    "scope": "non-spatial"
+   }
+  },
+  {
    "id": "GCH_census",
    "title": "Ordinary Least Squares Regression for modelling Green Central Heating in Census 2021",
    "short_title": "Green heating",

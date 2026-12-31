@@ -2,6 +2,7 @@
   {
     "listing": "/projects.html",
     "items": [
+      "/projects/python/wall_following_robot/brief.html",
       "/projects/python/flood_risk_oxford/brief.html",
       "/projects/python/anomaly_recommender/brief.html",
       "/projects/python/energy_inequality/brief.html",

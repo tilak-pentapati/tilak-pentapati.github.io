@@ -1,0 +1,153 @@
+---
+title: "First-Principles Wall-Following Robot Navigation: Ultrasonic Kinematics, Causal Sequence Control & Closed-Loop Simulation"
+description: "A first-principles physics and machine learning study of the SCITOS G5 wall-following robot benchmark (5,456 ultrasonic range steps at 9 Hz), contrasting analytical corridor geometry, causal Kalman filtering, real-time unidirectional LSTMs, and MATLAB's non-causal BiLSTM across 4-fold leave-one-lap-out validation, ultrasonic noise stress tests, and closed-loop 2D differential-drive unicycle rollouts."
+date: "2026-12-15"
+image: wall_following_robot.svg
+categories: [Python, Machine Learning]
+bibliography: references.bib
+is_brief: true
+number-sections: false
+toc: true
+toc-depth: 2
+lightbox: true
+format:
+  html:
+    code-tools: false
+---
+
+::: {.brief-banner}
+<div>
+[Technical Brief]{.brief-badge} First-principles physics, kinematics, and causal sequence-learning audit of autonomous wall-following on the **SCITOS G5** ultrasonic navigation benchmark (`5,456` steps across `4` laps at `9 Hz`), evaluating analytical safety-corridor geometry, causal 1D Kalman filtering, physics-augmented unidirectional LSTMs, and MATLAB's non-causal BiLSTM in both offline cross-validation and closed-loop 2D differential-drive unicycle simulation.
+</div>
+
+[Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
+:::
+
+::: {.brief-kpis role="region" aria-label="Headline study metrics"}
+::: {.brief-kpi}
+[100% vs. 94.1%]{.bk-num}
+[4-fold leave-one-lap-out accuracy of the 3-parameter Analytical Physics Corridor vs. MATLAB's Non-Causal BiLSTM on clean sonar]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[95.1% (+3.1 pp)]{.bk-num}
+[Physics-augmented Causal Uni-LSTM ($d, \dot{d}, \text{iTTC}$) outperforms both Raw Uni-LSTM (92.1%) and Non-Causal BiLSTM (94.1%)]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[88.8% @ 15 cm]{.bk-num}
+[Noise-regularized Causal Uni-LSTM beats memoryless geometry by +18.1 pp (70.7%) and slashes boundary chatter by 72%]{.bk-label}
+:::
+
+::: {.brief-kpi}
+[0.054 ms/step]{.bk-num}
+[Single-step causal CPU latency (2,050× faster than the 9 Hz budget), with −47.8% closed-loop noisy chatter via Kalman filtering]{.bk-label}
+:::
+:::
+
+## 1. Research Scope & Questions
+
+Autonomous wall-following is a foundational reactive navigation primitive in mobile robotics [@braitenberg1984vehicles; @siegwart2011introduction]. Using the **UCI Wall-Following Robot Navigation** recordings collected by Freire et al. [@freire2009short; @freire2010uci] on a **SCITOS G5** differential-drive robot (`5,456` samples across `4` complete clockwise room laps at $f_s = 9\text{ Hz}$, reducing a 24-transducer circular ultrasonic belt to $60^\circ$-arc front and left minimum distances), this study investigates *what* mathematical structure governs the steering law, *why* standard deep-learning tutorials (such as MathWorks' `RobotExperiment.mlx` BiLSTM) can misdiagnose the physics, and *when* temporal memory becomes genuinely indispensable on real hardware. Four research questions guide the investigation:
+
+::: {.brief-rqs}
+::: {.brief-rq}
+[RQ1 · Phase-Space Geometry & Linear Separability]{.rq-tag}
+
+What exact geometric control law partitions the $(d_{\text{front}}, d_{\text{left}})$ ultrasonic sensor plane, and why do linear classifiers struggle even though only two range readings are observed [@freire2009short]?
+:::
+
+::: {.brief-rq}
+[RQ2 · Physical Causality vs. MATLAB's Non-Causal BiLSTM]{.rq-tag}
+
+Why does a Bidirectional LSTM [@schuster1997bidirectional; @graves2005framewise] violate real-time robotic causality, and can a strictly causal unidirectional LSTM [@hochreiter1997long] augmented with kinematic derivatives ($\dot{d}, \text{iTTC}$) outperform it under leak-free 4-fold leave-one-lap-out validation?
+:::
+
+::: {.brief-rq}
+[RQ3 · Ultrasonic Noise, Chatter & Why Temporal Memory Matters]{.rq-tag}
+
+How rapidly do memoryless geometric rules and static SVMs degrade under realistic acoustic range jitter ($\sigma = 2\text{--}15\text{ cm}$), and how effectively do a causal 1D Kalman filter [@kalman1960new] and a noise-regularized causal LSTM suppress boundary chatter?
+:::
+
+::: {.brief-rq}
+[RQ4 · Offline Frame Accuracy vs. Closed-Loop 2D Unicycle Stability]{.rq-tag}
+
+When controllers are coupled to a 2D differential-drive unicycle ODE ($\dot{x}=v\cos\theta, \dot{y}=v\sin\theta, \dot{\theta}=\omega$) with ray-cast 24-beam sonar inside a non-convex room, does high offline frame accuracy guarantee collision-free, limit-cycle-free navigation [@ross2011reduction]?
+:::
+:::
+
+---
+
+## 2. Empirical Findings, Visualisations & Literature Justification
+
+Click any figure below to inspect it full-screen.
+
+::: {.brief-finding}
+### Finding 1: Clean Wall-Following Is an Exact Non-Linear 3-Threshold Corridor—Not a Bidirectional Sequence Problem (RQ1 & RQ2)
+
+Projecting all `5,456` SCITOS G5 readings into $(d_{\text{front}}, d_{\text{left}})$ phase space exposes an exact, piecewise-rectangular **safety corridor**: `Sharp-Right-Turn` whenever $d_{\text{front}} \le 0.9005\text{ m}$ (front collision avoidance), and for $d_{\text{front}} > 0.9005\text{ m}$, a three-band left-wall controller (`Slight-Right-Turn` for $d_{\text{left}} < 0.4945\text{ m}$, `Move-Forward` for $0.4945 \le d_{\text{left}} \le 0.9010\text{ m}$, and `Slight-Left-Turn` for $d_{\text{left}} > 0.9010\text{ m}$). Because `Move-Forward` is bounded on **three sides**, the partition is **non-linearly separable**—explaining Freire et al.'s [@freire2009short] finding that linear perceptrons fail (`Multinomial LogReg` drops to `95.34%` OOF accuracy and `88.82%` `Slight-Left-Turn` F₁).
+
+Under strict **4-fold leave-one-lap-out cross-validation** (eliminating the MATLAB script's reuse of `turn4.csv` as both validation and test set), the 3-parameter **Analytical Physics Corridor** attains **`100.00%`** accuracy and **`100.00%`** transition accuracy across every held-out lap. By contrast, replicating MATLAB's 100-unit **Non-Causal BiLSTM** (`Adam`, gradient threshold `1.0` [@kingma2015adam; @pascanu2013difficulty]) achieves only **`94.12%`** accuracy (`82.91%` at $\pm 2$-step action transitions) despite illegally peeking at future sonar readings $x_{t+1:T}$. Injecting strictly causal kinematic features—range rates $\dot{d}_{\text{front}}, \dot{d}_{\text{left}}$ and inverse time-to-collision $\text{iTTC}_{\text{front}} = \max(0, -\dot{d}_{\text{front}}/d_{\text{front}})$—lifts a real-time **Causal Uni-LSTM** from `92.06% → 95.14%` (`+3.08 pp`, `88.21%` transition accuracy), outperforming the non-causal BiLSTM without future lookahead.
+
+::: {.bf-metrics}
+[Analytical Corridor (3 params): 100.00% OOF / 100.00% Trans]{}
+[Causal Uni-LSTM (+Physics): 95.14% OOF (beats BiLSTM 94.12%)]{}
+[Multinomial LogReg (Linear): 95.34% OOF / 88.82% Slight-Left F₁]{}
+[RBF-SVM (Static): 98.75% OOF / 96.19% Transition Acc]{}
+:::
+
+![](brief_figures/fig_phase_cv.png){fig-alt="Two-panel chart: Panel A plots all 5,456 SCITOS G5 ultrasonic samples in (d_front, d_left) phase space showing the exact three-threshold geometric corridor; Panel B compares 4-fold leave-one-lap-out accuracy and Macro-F1 across six models."}
+:::
+
+::: {.brief-finding}
+### Finding 2: Temporal Memory Becomes Essential Under Realistic Ultrasonic Noise (RQ3)
+
+Real ultrasonic time-of-flight transducers suffer acoustic jitter, temperature drift, specular reflections, and beam crosstalk [@thrun2005probabilistic; @siegwart2011introduction]. Injecting zero-mean Gaussian range noise $\sigma \in [0, 15]\text{ cm}$ onto held-out Lap 4 (`94` ground-truth steering switches) completely reverses the clean-data ranking: both the **memoryless Analytical Corridor** and static **RBF-SVM** collapse from `100.0% / 98.3%` down to **`70.73% / 70.97%`**, while control switching explodes to **`572.4` switches (`6.1×` ground truth)** as noisy pings bounce across the `0.495 m` and `0.900 m` thresholds.
+
+Introducing temporal state estimation solves this chatter directly. Cascading a strictly causal **1D constant-velocity Kalman filter** [@kalman1960new] ahead of the analytical corridor recovers **`+9.76 pp`** accuracy at $\sigma = 15\text{ cm}$ (`80.49%`) and cuts switching chatter by **`73.1%`** (`572.4 → 154.0`). Training a **noise-regularized Causal Uni-LSTM** ($\sigma_{\text{aug}} = 5\text{ cm}$) goes even further, holding **`88.84%`** accuracy at $\sigma = 15\text{ cm}$ (**`+18.11 pp`** over memoryless geometry, even surpassing MATLAB's non-causal BiLSTM at `88.13%`) while executing in **`0.054 ms/step`** on CPU—**`2,050×` faster** than the `111.11 ms` (`9 Hz`) real-time budget.
+
+::: {.bf-metrics}
+[Memoryless @ σ=15 cm: 70.73% Acc, 572.4 switches (6.1×)]{}
+[Kalman + Corridor @ σ=15 cm: 80.49% Acc, 154.0 switches (−73.1%)]{}
+[Noise-Reg Causal LSTM @ σ=15 cm: 88.84% Acc (beats BiLSTM 88.13%)]{}
+[Causal CPU latency: 0.054 ms/step vs. 111.11 ms budget]{}
+:::
+
+![](brief_figures/fig_noise_chatter.png){fig-alt="Two-panel ultrasonic noise stress test on Lap 4 from 0 to 15 cm standard deviation: Panel A plots classification accuracy; Panel B plots steering-action switching chatter against the 94 ground-truth switches."}
+:::
+
+::: {.brief-finding}
+### Finding 3: Closed-Loop 2D Unicycle Simulation Exposes Covariate-Shift Limit Cycles Invisible Offline (RQ4)
+
+Offline imitation accuracy evaluates every step on expert-visited states, hiding compounding distribution shift [@pomerleau1989alvinn; @ross2011reduction]. Embedding each causal controller inside a 100-second (`900`-step, RK2-integrated) **2D differential-drive unicycle simulator** equipped with a ray-cast 24-beam SCITOS G5 ultrasonic ring navigating a non-convex L-shaped room with an interior pillar yields two critical operational insights:
+
+1. **Covariate-shift limit cycle:** Despite achieving `94.01%` offline accuracy on clean Lap 4, the noise-regularized Causal Uni-LSTM gets trapped in a **closed circular orbit** in the open room interior under clean sonar (`28.6%` corridor adherence) when the left wall vanishes behind the pillar—a state distribution rarely sustained in the 4 training laps [@ross2011reduction].
+2. **Physics-filtered geometry wins closed-loop reliability:** Under realistic `5 cm` noisy sonar, **Kalman + Analytical Corridor** completes `32.1 m` with **zero collisions**, **`75.0%`** nominal corridor tracking, and cuts closed-loop steering switches nearly in **half** relative to the memoryless corridor (`161 → 84` switches, **`−47.8%`**).
+
+::: {.bf-metrics}
+[Noisy closed-loop chatter: 161 → 84 switches (−47.8% via Kalman)]{}
+[Kalman + Corridor (5 cm noise): 32.1 m, 75.0% corridor, 0 crashes]{}
+[Clean-sonar LSTM limit cycle: 28.6% corridor (covariate shift)]{}
+[Integration: 900 steps (100 s) RK2 unicycle + 24-beam ray-cast]{}
+:::
+
+![](brief_figures/fig_closed_loop.png){fig-alt="Two-panel 2D L-shaped room trajectories for four causal controllers under clean (0 cm) and noisy (5 cm) 24-beam ultrasonic sensing, showing zero-collision tracking for Kalman+Corridor and a covariate-shift circular limit cycle for the clean-sonar noise-regularized LSTM."}
+:::
+
+---
+
+## 3. Methodology, Architecture & Full Study Contents
+
+The [Full Technical Study](index.html) derives every physical equation and machine learning layer from first principles and documents all reproducible Python experiments:
+
+1. **Ultrasonic Time-of-Flight & Differential-Drive Kinematics:** Speed-of-sound acoustics $d = \frac{1}{2} c(T)\Delta t$, 24-sensor $60^\circ$-arc aggregation, non-holonomic unicycle ODEs, and why $(d_{\text{front}}, d_{\text{left}})$ forms a non-linearly separable 3-threshold corridor.
+2. **Causal vs. Non-Causal Sequence Learning:** Full LSTM gating equations, why `bilstmLayer` violates physical causality, gradient clipping [@pascanu2013difficulty], physics-derived features ($\dot{d}, \text{iTTC}$), and 4-fold leave-one-lap-out CV with interactive Plotly confusion matrices and Lap 4 waveform diagnostics.
+3. **Sensor Noise, 1D Kalman Filtering & Real-Time Latency:** State-space derivation of the constant-velocity Kalman filter [@kalman1960new], $0\text{--}15\text{ cm}$ noise/chatter sweeps, and CPU timing against the `111.11 ms` control budget.
+4. **Closed-Loop 2D Unicycle Simulation & Interactive Explorer:** Ray-segment intersection physics, RK2 closed-loop trajectory comparison, covariate-shift analysis [@ross2011reduction], and an **Observable JS** interactive phase-space corridor & sonar-noise explorer.
+
+::: {.brief-cta-bottom}
+<div>
+**Explore the complete derivations, interactive Plotly diagnostics, and live Observable JS corridor simulator** in the full technical notebook.
+</div>
+
+[Open Full Technical Study →](index.html){.btn .btn-primary}
+:::

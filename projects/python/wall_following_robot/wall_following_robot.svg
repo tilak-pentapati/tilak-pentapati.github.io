@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.7"/>
+    </pattern>
+    <linearGradient id="frontArc" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#0f4c81" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#0f4c81" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="leftArc" x1="100%" y1="0%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#0d9488" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#0d9488" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Clean white background -->
+  <rect width="640" height="360" fill="#ffffff"/>
+  <rect width="640" height="360" fill="url(#grid)" opacity="0.65"/>
+
+  <!-- Header kicker -->
+  <text x="28" y="34" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#0f4c81">AUTONOMOUS MOBILE ROBOTICS · SCITOS G5 (9 Hz)</text>
+  <text x="28" y="54" font-family="Georgia, serif" font-size="18" font-weight="700" fill="#0f172a">Wall-Following Kinematics &amp; Causal Sequence Control</text>
+
+  <!-- Left panel: 2D L-shaped room with ultrasonic sensing cones -->
+  <g transform="translate(28, 76)">
+    <rect x="0" y="0" width="286" height="254" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="14" y="22" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#334155">A. 2D Unicycle Room &amp; 60° Sonar Arcs</text>
+
+    <!-- L-shaped room boundary -->
+    <polygon points="32,226 32,48 254,48 254,146 154,146 154,226" fill="#ffffff" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>
+    <!-- Interior pillar -->
+    <rect x="110" y="92" width="30" height="24" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+
+    <!-- Closed-loop trajectory -->
+    <path d="M 54,212 L 54,74 Q 54,66 64,66 L 228,66 Q 236,66 236,76 L 236,120 Q 236,128 226,128 L 142,128 Q 134,128 134,140 L 134,206 Q 134,214 124,214 L 64,214"
+          fill="none" stroke="#0d9488" stroke-width="2.2" stroke-dasharray="5 4"/>
+
+    <!-- Robot at (54, 152) heading North -->
+    <!-- 60-deg front ultrasonic arc -->
+    <path d="M 54,152 L 24,100 A 60,60 0 0,1 84,100 Z" fill="url(#frontArc)" stroke="#0f4c81" stroke-width="1" stroke-dasharray="3 2"/>
+    <!-- 60-deg left ultrasonic arc -->
+    <path d="M 54,152 L 32,139 L 32,165 Z" fill="url(#leftArc)" stroke="#0d9488" stroke-width="1"/>
+    <!-- Robot chassis -->
+    <circle cx="54" cy="152" r="10.5" fill="#0f4c81" stroke="#ffffff" stroke-width="2"/>
+    <!-- Heading arrow -->
+    <line x1="54" y1="152" x2="54" y2="136" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    <polygon points="54,132 50.5,139 57.5,139" fill="#ffffff"/>
+
+    <!-- Annotations -->
+    <text x="88" y="114" font-family="system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#0f4c81">d_front</text>
+    <text x="68" y="168" font-family="system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#0d9488">d_left</text>
+    <text x="164" y="196" font-family="system-ui, sans-serif" font-size="9" fill="#64748b">ẋ = v cos θ</text>
+    <text x="164" y="210" font-family="system-ui, sans-serif" font-size="9" fill="#64748b">ẏ = v sin θ, θ̇ = ω</text>
+  </g>
+
+  <!-- Right panel: (d_front, d_left) Phase-Space Safety Corridor -->
+  <g transform="translate(332, 76)">
+    <rect x="0" y="0" width="280" height="254" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="14" y="22" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#334155">B. Sensor Phase-Space Corridor</text>
+
+    <!-- Plot area: x=42..262 (width 220), y=42..216 (height 174) -->
+    <!-- Sharp-Right-Turn: d_front <= 0.90m (left column) -->
+    <rect x="42" y="42" width="54" height="174" fill="#fee2e2" opacity="0.85"/>
+    <!-- Slight-Left-Turn: d_front > 0.90, d_left > 0.90 (top right) -->
+    <rect x="96" y="42" width="166" height="72" fill="#e0e7ff" opacity="0.80"/>
+    <!-- Move-Forward: d_front > 0.90, 0.495 <= d_left <= 0.90 (middle band) -->
+    <rect x="96" y="114" width="166" height="54" fill="#ccfbf1" opacity="0.88"/>
+    <!-- Slight-Right-Turn: d_front > 0.90, d_left < 0.495 (bottom band) -->
+    <rect x="96" y="168" width="166" height="48" fill="#fef3c7" opacity="0.88"/>
+
+    <!-- Threshold boundaries -->
+    <line x1="96" y1="42" x2="96" y2="216" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <line x1="96" y1="114" x2="262" y2="114" stroke="#0f4c81" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <line x1="96" y1="168" x2="262" y2="168" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3"/>
+
+    <!-- Axes -->
+    <line x1="42" y1="216" x2="262" y2="216" stroke="#334155" stroke-width="1.4"/>
+    <line x1="42" y1="42" x2="42" y2="216" stroke="#334155" stroke-width="1.4"/>
+
+    <!-- Region labels -->
+    <text x="69" y="124" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#991b1b">Sharp</text>
+    <text x="69" y="136" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#991b1b">Right</text>
+    <text x="179" y="82" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#3730a3">Slight-Left-Turn</text>
+    <text x="179" y="145" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#115e59">Move-Forward Corridor</text>
+    <text x="179" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#92400e">Slight-Right-Turn</text>
+
+    <!-- Axis captions -->
+    <text x="96" y="230" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8.5" font-weight="600" fill="#dc2626">0.90 m</text>
+    <text x="180" y="244" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#334155">Front ultrasonic distance d_front (m)</text>
+    <text x="16" y="132" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#334155" transform="rotate(-90 16 132)">Left distance d_left (m)</text>
+  </g>
+</svg>
