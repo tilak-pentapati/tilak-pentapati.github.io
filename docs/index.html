@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-0f05cba98e93abd5bfacabf37e46c573.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-b95b408ec432f77516735e4e72d17c25.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-c898a310c7bcca4dec826a812ba6e1ce.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-b95b408ec432f77516735e4e72d17c25.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-0087eb245365d87657dc9c08dc53b93d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-0fed2273918fbaab2dd5f6e8b14557ac.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-0087eb245365d87657dc9c08dc53b93d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1767,15 +1767,30 @@ document.addEventListener("DOMContentLoaded", function () {
     switcher.setAttribute("role", "group");
     switcher.setAttribute("aria-label", "Color mode");
 
+    var sunSvg =
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="4"></circle>' +
+      '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>' +
+      '</svg>';
+
+    var moonSvg =
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
+      '</svg>';
+
     var btnLight = document.createElement("button");
     btnLight.type = "button";
     btnLight.className = "ts-btn";
-    btnLight.textContent = "Light";
+    btnLight.setAttribute("aria-label", "Light mode");
+    btnLight.setAttribute("title", "Light mode");
+    btnLight.innerHTML = sunSvg;
 
     var btnDark = document.createElement("button");
     btnDark.type = "button";
     btnDark.className = "ts-btn";
-    btnDark.textContent = "Dark";
+    btnDark.setAttribute("aria-label", "Dark mode");
+    btnDark.setAttribute("title", "Dark mode");
+    btnDark.innerHTML = moonSvg;
 
     switcher.appendChild(btnLight);
     switcher.appendChild(btnDark);

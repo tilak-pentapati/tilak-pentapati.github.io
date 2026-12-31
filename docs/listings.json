@@ -1,5 +1,14 @@
 [
   {
+    "listing": "/index.html",
+    "items": [
+      "/projects/python/energy_inequality/brief.html",
+      "/projects/r/stm_covid/brief.html",
+      "/projects/python/satellites_overhead/brief.html",
+      "/projects/r/StrokePredictionModel/brief.html"
+    ]
+  },
+  {
     "listing": "/projects.html",
     "items": [
       "/projects/python/wall_following_robot/brief.html",
@@ -19,15 +28,6 @@
       "/projects/r/aps_eda/brief.html",
       "/projects/python/bd_gps/brief.html",
       "/projects/python/stPopLCR/brief.html"
-    ]
-  },
-  {
-    "listing": "/index.html",
-    "items": [
-      "/projects/python/energy_inequality/brief.html",
-      "/projects/r/stm_covid/brief.html",
-      "/projects/python/satellites_overhead/brief.html",
-      "/projects/r/StrokePredictionModel/brief.html"
     ]
   }
 ]

@@ -88,7 +88,7 @@ div.csl-indent {
 }</style>
 
 
-<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
 <script src="../../../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -107,9 +107,9 @@ div.csl-indent {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-b46a57a36d86032215ac6a5cfb49d821.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../../site_libs/bootstrap/bootstrap-dark-0b2137b118dfd43b724dc18de24abdde.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../../site_libs/bootstrap/bootstrap-b46a57a36d86032215ac6a5cfb49d821.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-2003d48aff5664a128e702e830eb71cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-05e6bf198f5cad9e20d0f9b0ac743409.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-2003d48aff5664a128e702e830eb71cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -142,9 +142,6 @@ div.csl-indent {
 }</script>
 <script type="module" src="../../../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
 <link href="../../../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
-
-<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
   <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
@@ -541,7 +538,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="project-summary" class="eng-summary" role="note" aria-label="Project summary">
+<div id="project-summary" class="eng-summary" aria-label="Project summary" role="note">
 <div class="es-title">
 <i class="bi bi-clipboard-data" aria-hidden="true"></i>At a glance<a href="brief.html" class="es-brief-link" title="Read the technical brief with key research questions, maps, and cited findings">← Technical Brief</a>
 </div>
@@ -615,7 +612,7 @@ Code
 <section id="environment-cached-experiment-loader" class="level3" data-number="1.1">
 <h3 data-number="1.1" class="anchored" data-anchor-id="environment-cached-experiment-loader"><span class="header-section-number">1.1</span> Environment &amp; Cached Experiment Loader</h3>
 <p>All heavy training, hard-negative mining, and multi-scale inference runs live in the modular reproducible pipeline (<code>scripts/synth_engine.py</code>, <code>scripts/models.py</code>, <code>scripts/run_experiments.py</code>) executed with fixed random seeds on Apple Silicon MPS. This page reads the verified JSON outputs directly to keep rendering fast and deterministic while exposing interactive Plotly diagnostics and an in-browser Observable JS explorer.</p>
-<div id="cell-setup" class="cell" data-execution_count="1">
+<div id="setup" class="cell">
 <details class="code-fold">
 <summary>Setup: load verified empirical outputs and theme-neutral Plotly helper</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
@@ -678,44 +675,6 @@ Code
 <span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>])</span>
 <span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>show_table(summary_df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div id="setup" class="cell-output cell-output-display cell-output-markdown">
-<table class="caption-top table table-sm table-striped small">
-<colgroup>
-<col style="width: 21%">
-<col style="width: 26%">
-<col style="width: 51%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Benchmark Component</th>
-<th style="text-align: left;">Volume</th>
-<th style="text-align: left;">Role &amp; Leakage Control</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">SVT Train (Real Google Street View)</td>
-<td style="text-align: left;">100 scenes · 257 words</td>
-<td style="text-align: left;">Non-text BG bank (900 patches), Round-2 hard negatives (922), weak real glyphs (1,474)</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">SVT Test (Official Held-Out Real)</td>
-<td style="text-align: left;">249 scenes · 647 words (lex ≈ 48.7)</td>
-<td style="text-align: left;">Strictly unseen real-world transfer &amp; ceiling analysis (Wang et al., ICCV 2011)</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Synthetic Glyph Corpus (36 Classes)</td>
-<td style="text-align: left;">Up to 36,000 train · 3,600 unseen-font test</td>
-<td style="text-align: left;">27 train fonts vs.&nbsp;10 strictly disjoint test fonts</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Synthetic Street Scenes (Held-Out)</td>
-<td style="text-align: left;">50 scenes · 141 words (50-word lex)</td>
-<td style="text-align: left;">Unseen test fonts on SVT-test non-text backdrops; exact word + split + glyph GT</td>
-</tr>
-</tbody>
-</table>
-</div>
 </div>
 <hr>
 </section>
@@ -753,7 +712,9 @@ M_{\text{exp}}^{(k)} \;=\; \big(P_k \ge \tau_{\text{det}}\big) \oplus B_{r_x, r_
 </span></p>
 <p>Connected components of <span class="math inline">M_{\text{exp}}^{(k)}</span> with fewer than two seed activations or tall-skinny geometry (<span class="math inline">w/h &lt; 1.15</span>, rejecting lamp posts and window mullions) are discarded, and surviving multi-scale boxes are reconciled via greedy <strong>Non-Maximum Suppression (NMS)</strong> (<span class="math inline">\text{IoU} &gt; 0.30</span>).</p>
 <p>Because real street scenes contain structured vertical-edge clutter (brickwork, car grilles, window blinds, tree branches) rarely captured by uniform random negative sampling, we implement Dalal &amp; Triggs’s <strong>Round-2 Hard-Negative Mining</strong> <span class="citation" data-cites="dalal2005histograms coates2011text"><a href="#ref-coates2011text" role="doc-biblioref">[2]</a>, <a href="#ref-dalal2005histograms" role="doc-biblioref">[5]</a></span>: scanning <code>svt_train</code> strictly outside ground-truth text boxes harvested <strong><code>922</code> high-scoring false-positive patches</strong> (<span class="math inline">P \ge 0.55</span>), which were added to the negative pool for Round-2 retraining.</p>
-<div class="cell" data-execution_count="2">
+<div id="fig-stage1" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-stage1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <details class="code-fold">
 <summary>Stage 1 patch-level ROC/PR-AUC comparison and scene threshold sensitivity</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>det_df <span class="op">=</span> pd.DataFrame(M[<span class="st">"stage1_detection"</span>][<span class="st">"patch_models"</span>])</span>
@@ -797,35 +758,11 @@ M_{\text{exp}}^{(k)} \;=\; \big(P_k \ge \tau_{\text{det}}\big) \oplus B_{r_x, r_
 <span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>style_fig(fig, height<span class="op">=</span><span class="dv">440</span>, legend_y<span class="op">=</span><span class="fl">1.08</span>)</span>
 <span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>show_fig(fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div id="fig-stage1" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-stage1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div id="fig-stage1-1" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-subfloat-fig figure">
-<div aria-describedby="fig-stage1-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<script src="https://cdn.plot.ly/plotly-4.1.1.min.js"></script>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-stage1-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(a)
-</figcaption>
-</figure>
-</div>
-<div id="fig-stage1-2" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-subfloat-fig figure">
-<div aria-describedby="fig-stage1-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div style="height:440px; width:100%;">                            <div id="398cea76-d746-4ba2-b2f3-64ed7e07cb41" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("398cea76-d746-4ba2-b2f3-64ed7e07cb41")) {                    Plotly.newPlot(                        "398cea76-d746-4ba2-b2f3-64ed7e07cb41",                        [{"marker":{"color":"#0f4c81"},"name":"ROC-AUC","text":["0.9837","0.9836","0.9955","0.9992","0.9994"],"textposition":"outside","x":["HOG + L2 LogReg","HOG + Linear SVM","HOG + MLP","CNN (Round 1 \u2014 Random Negs)","CNN (Round 2 \u2014 + Hard-Neg Mining)"],"y":{"dtype":"f8","bdata":"CmgibHh67z8oDwu1pnnvP0Jg5dAi2+8\u002f7zhFR3L57z+z6nO1FfvvPw=="},"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#0d9488"},"name":"Patch Accuracy","text":["0.940","0.939","0.970","0.990","0.992"],"textposition":"outside","x":["HOG + L2 LogReg","HOG + Linear SVM","HOG + MLP","CNN (Round 1 \u2014 Random Negs)","CNN (Round 2 \u2014 + Hard-Neg Mining)"],"y":{"dtype":"f8","bdata":"u7iNBvAW7j+ZKhiV1AnuP7Hh6ZWyDO8\u002fCD2bVZ+r7z\u002f+Q\u002frt68DvPw=="},"type":"bar","xaxis":"x","yaxis":"y"},{"line":{"color":"#dc2626","width":2.5},"marker":{"size":7},"mode":"lines+markers","name":"Precision","x":{"dtype":"f8","bdata":"mpmZmZmZ4T\u002fNzMzMzMzkPwrXo3A9Cuc\u002fUrgehetR6D89CtejcD3qPylcj8L1KOw\u002f"},"y":{"dtype":"f8","bdata":"KqkT0ETY0D\u002fDZKpgVFLTP\u002fhT46WbxNQ\u002faW\u002fwhclU1T9PHhZqTfPWP9uK\u002fWX35Nk\u002f"},"type":"scatter","xaxis":"x2","yaxis":"y2"},{"line":{"color":"#2563eb","width":2.5},"marker":{"size":7},"mode":"lines+markers","name":"Recall","x":{"dtype":"f8","bdata":"mpmZmZmZ4T\u002fNzMzMzMzkPwrXo3A9Cuc\u002fUrgehetR6D89CtejcD3qPylcj8L1KOw\u002f"},"y":{"dtype":"f8","bdata":"CyQofoy54z8K16NwPQrlPwpoImx4euU\u002fCfmgZ7Pq5T8JG55eKcvmPwisHFpkO+c\u002f"},"type":"scatter","xaxis":"x2","yaxis":"y2"},{"line":{"color":"#0f4c81","dash":"dash","width":3},"marker":{"size":8,"symbol":"diamond"},"mode":"lines+markers","name":"Box F\u2081 (IoU \u2265 0.4)","x":{"dtype":"f8","bdata":"mpmZmZmZ4T\u002fNzMzMzMzkPwrXo3A9Cuc\u002fUrgehetR6D89CtejcD3qPylcj8L1KOw\u002f"},"y":{"dtype":"f8","bdata":"QKTfvg6c1z9dbcX+snvaPwAAAAAAANw\u002firDh6ZWy3D9\u002f+zpwzojePxsN4C2QoOA\u002f"},"type":"scatter","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"scatter":[{"type":"scatter"}]},"layout":{"margin":{"b":0,"l":0,"r":0,"t":30}}},"xaxis":{"anchor":"y","domain":[0.0,0.43],"tickangle":-18,"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"Score"},"range":[0.9,1.015],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"xaxis2":{"anchor":"y2","domain":[0.5700000000000001,1.0],"title":{"text":"Activation Threshold \u03c4"},"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"title":{"text":"Scene Detection Metric"},"range":[0.2,0.8],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"annotations":[{"font":{"size":16},"showarrow":false,"text":"A. Patch Classification (3,000 Test Patches)","x":0.215,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"B. Box Detection vs. Threshold \u03c4 (CNN R2)","x":0.785,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"margin":{"l":62,"r":28,"t":58,"b":54},"font":{"family":"system-ui, -apple-system, sans-serif","color":"#334155","size":12},"legend":{"orientation":"h","yanchor":"bottom","y":1.08,"x":0,"bgcolor":"rgba(255,255,255,0.6)"},"height":440,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","hovermode":"closest"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-stage1-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(b)
-</figcaption>
-</figure>
-</div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-stage1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1
 </figcaption>
 </figure>
-</div>
 </div>
 <p>Even though all five patch classifiers exceed <strong><code>0.983</code> ROC-AUC</strong> in isolation—with <strong>CNN Round 2 (+ Hard-Negative Mining)</strong> reaching <strong><code>0.9994</code> ROC-AUC / <code>99.23%</code> patch accuracy</strong>—evaluating over thousands of sliding windows per photograph amplifies even a <code>0.8%</code> false-positive rate into tens of spurious candidate boxes (the classic <strong>base-rate fallacy</strong> in object detection). Raising <span class="math inline">\tau_{\text{det}}</span> from <code>0.55</code> to <code>0.88</code> simultaneously lifts box Precision (<code>0.263 → 0.405</code>) and box Recall (<code>0.616 → 0.726</code>, because overly permissive dilation at low <span class="math inline">\tau</span> merges separate words into oversized boxes that fail the IoU match), pushing synthetic scene box <span class="math inline">F_1</span> from <code>0.369</code> to <strong><code>0.520</code></strong>.</p>
 <hr>
@@ -839,7 +776,9 @@ Figure&nbsp;1
 \mathcal{C} = \Big\{ x \in [m, W-m] \;\Big|\; \tilde{p}_{\text{split}}(x) \ge \tau_{\text{seg}},\;\; \tilde{p}_{\text{split}}(x) = \max_{|u-x| \le 1} \tilde{p}_{\text{split}}(u) \Big\}
 </span></p>
 <p>greedily enforcing a minimum inter-character pitch <span class="math inline">w_{\min} = 8\text{ px}</span>. We trained three supervised split classifiers on <code>14,831</code> synthetic <code>32 × 16</code> vertical patches (<code>40%</code> positive split boundaries, <code>60%</code> mid-glyph/margin negatives) and evaluated boundary localization (<span class="math inline">\pm 3\text{ px}</span> tolerance) across <code>180</code> strictly held-out unseen-font word strips.</p>
-<div class="cell" data-execution_count="3">
+<div id="fig-stage2" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-stage2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <details class="code-fold">
 <summary>Stage 2 1D character segmentation comparison: heuristic vs classical ML vs CNN</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>seg_df <span class="op">=</span> pd.DataFrame(M[<span class="st">"stage2_segmentation"</span>])</span>
@@ -886,100 +825,11 @@ Figure&nbsp;1
 <span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>style_fig(fig, height<span class="op">=</span><span class="dv">420</span>, legend_y<span class="op">=</span><span class="fl">1.08</span>)</span>
 <span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>show_fig(fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div id="fig-stage2" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="3">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-stage2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div id="fig-stage2-1" class="cell-output cell-output-display cell-output-markdown quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-subfloat-fig figure">
-<div aria-describedby="fig-stage2-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table table-sm table-striped small">
-<colgroup>
-<col style="width: 19%">
-<col style="width: 9%">
-<col style="width: 12%">
-<col style="width: 10%">
-<col style="width: 12%">
-<col style="width: 14%">
-<col style="width: 10%">
-<col style="width: 10%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Segmentation Method</th>
-<th style="text-align: left;">Patch ROC-AUC</th>
-<th style="text-align: left;">Boundary Precision</th>
-<th style="text-align: left;">Boundary Recall</th>
-<th style="text-align: left;">Boundary F₁ (±3 px)</th>
-<th style="text-align: left;">Exact Char-Count Acc.</th>
-<th style="text-align: left;">Over-Seg. Rate</th>
-<th style="text-align: left;">Under-Seg. Rate</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Vertical Projection (Heuristic)</td>
-<td style="text-align: left;">—</td>
-<td style="text-align: left;">56.0%</td>
-<td style="text-align: left;">78.9%</td>
-<td style="text-align: left;"><strong>0.655</strong></td>
-<td style="text-align: left;">17.3%</td>
-<td style="text-align: left;">69.3%</td>
-<td style="text-align: left;">13.4%</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">1D Sliding Window (HOG + LogReg)</td>
-<td style="text-align: left;">0.9732</td>
-<td style="text-align: left;">74.9%</td>
-<td style="text-align: left;">89.0%</td>
-<td style="text-align: left;"><strong>0.813</strong></td>
-<td style="text-align: left;">35.8%</td>
-<td style="text-align: left;">55.3%</td>
-<td style="text-align: left;">8.9%</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">1D Sliding Window (HOG + MLP)</td>
-<td style="text-align: left;">0.9922</td>
-<td style="text-align: left;">76.4%</td>
-<td style="text-align: left;">94.3%</td>
-<td style="text-align: left;"><strong>0.844</strong></td>
-<td style="text-align: left;">30.2%</td>
-<td style="text-align: left;">64.2%</td>
-<td style="text-align: left;">5.6%</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">1D Sliding Window (CNN)</td>
-<td style="text-align: left;">0.9924</td>
-<td style="text-align: left;">89.2%</td>
-<td style="text-align: left;">94.6%</td>
-<td style="text-align: left;"><strong>0.918</strong></td>
-<td style="text-align: left;">67.0%</td>
-<td style="text-align: left;">25.7%</td>
-<td style="text-align: left;">7.3%</td>
-</tr>
-</tbody>
-</table>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-stage2-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(a)
-</figcaption>
-</figure>
-</div>
-<div id="fig-stage2-2" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-subfloat-fig figure">
-<div aria-describedby="fig-stage2-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div style="height:420px; width:100%;">                            <div id="46cf16bd-c33e-4647-bd5a-9dcfda1287d8" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("46cf16bd-c33e-4647-bd5a-9dcfda1287d8")) {                    Plotly.newPlot(                        "46cf16bd-c33e-4647-bd5a-9dcfda1287d8",                        [{"marker":{"color":"#2563eb"},"name":"Precision","x":["Vertical Proj.\n(Heuristic)","1D HOG +\nLogReg","1D HOG +\nMLP","1D Split\nCNN"],"y":{"dtype":"f8","bdata":"RUdy+Q\u002fp4T8N4C2QoPjnP2pN845TdOg\u002fB1+YTBWM7D8="},"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#0d9488"},"name":"Recall","x":["Vertical Proj.\n(Heuristic)","1D HOG +\nLogReg","1D HOG +\nMLP","1D Split\nCNN"],"y":{"dtype":"f8","bdata":"c2iR7Xw\u002f6T\u002fVCWgibHjsPxx8YTJVMO4\u002f1zTvOEVH7j8="},"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#0f4c81"},"name":"Boundary F\u2081","text":["0.655","0.813","0.844","0.918"],"textposition":"outside","x":["Vertical Proj.\n(Heuristic)","1D HOG +\nLogReg","1D HOG +\nMLP","1D Split\nCNN"],"y":{"dtype":"f8","bdata":"MnctIR\u002f05D\u002fzH9JvXwfqP77BFyZTBes\u002fbVZ9rrZi7T8="},"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#0d9488"},"name":"Exact Count","text":["17%","36%","30%","67%"],"textposition":"inside","x":["Vertical Proj.\n(Heuristic)","1D HOG +\nLogReg","1D HOG +\nMLP","1D Split\nCNN"],"y":{"dtype":"f8","bdata":"z2bV52orxj\u002fhehSuR+HWPzsBTYQNT9M\u002f+aBns+pz5T8="},"type":"bar","xaxis":"x2","yaxis":"y2"},{"marker":{"color":"#d97706"},"name":"Over-Segmented","x":["Vertical Proj.\n(Heuristic)","1D HOG +\nLogReg","1D HOG +\nMLP","1D Split\nCNN"],"y":{"dtype":"f8","bdata":"7Q2+MJkq5j\u002f7XG3F\u002frLhP4\u002fC9Shcj+Q\u002fppvEILBy0D8="},"type":"bar","xaxis":"x2","yaxis":"y2"},{"marker":{"color":"#dc2626"},"name":"Under-Segmented","x":["Vertical Proj.\n(Heuristic)","1D HOG +\nLogReg","1D HOG +\nMLP","1D Split\nCNN"],"y":{"dtype":"f8","bdata":"fGEyVTAqwT+lLEMc6+K2P1dbsb\u002fsnqw\u002foImw4emVsj8="},"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"scatter":[{"type":"scatter"}]},"layout":{"margin":{"b":0,"l":0,"r":0,"t":30}}},"xaxis":{"anchor":"y","domain":[0.0,0.43],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"Score"},"range":[0,1.06],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"xaxis2":{"anchor":"y2","domain":[0.5700000000000001,1.0],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"title":{"text":"Fraction of Strips"},"range":[0,1.06],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"annotations":[{"font":{"size":16},"showarrow":false,"text":"A. Boundary Detection Performance (\u00b13 px)","x":0.215,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"B. Strip-Level Character-Count Breakdown","x":0.785,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"barmode":"group","margin":{"l":62,"r":28,"t":58,"b":54},"font":{"family":"system-ui, -apple-system, sans-serif","color":"#334155","size":12},"legend":{"orientation":"h","yanchor":"bottom","y":1.08,"x":0,"bgcolor":"rgba(255,255,255,0.6)"},"height":420,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","hovermode":"closest"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-stage2-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(b)
-</figcaption>
-</figure>
-</div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-stage2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2
 </figcaption>
 </figure>
-</div>
 </div>
 <p>The empirical separation is dramatic: replacing the vertical-projection heuristic (<code>F1 = 0.655</code>, exact character-count accuracy <code>17.3%</code>, over-segmentation <code>69.3%</code>) with Andrew Ng’s supervised 1D sliding window immediately jumps to <strong><code>F1 = 0.813</code></strong> (<code>HOG + LogReg</code>) and <strong><code>F1 = 0.844</code></strong> (<code>HOG + MLP</code>), while the <strong>1D-Split CNN</strong> reaches <strong><code>F1 = 0.918</code></strong> (Precision <code>89.2%</code>, Recall <code>94.6%</code>, Patch ROC-AUC <code>0.9924</code>) and nearly <strong>quadruples exact word-length recovery to <code>67.0%</code></strong> by slashing false splits inside wide glyphs (<code>M</code>, <code>W</code>, <code>H</code>, <code>U</code>) from <code>69.3%</code> down to <code>25.7%</code>.</p>
 <hr>
@@ -1006,7 +856,9 @@ D(i, j-1) \;+\; \gamma &amp; \text{(under-segmentation insertion)}
 \end{cases}
 </span></p>
 <p>with boundary conditions <span class="math inline">D(i, 0) = i\gamma</span>, <span class="math inline">D(0, j) = j\gamma</span> (<span class="math inline">\gamma = 2.6\text{ nats}</span>), selecting the length-normalized MAP candidate <span class="math inline">\hat{w}_{\text{MAP}} = \arg\min_{w \in \mathcal{L}} \frac{D(T, |w|)}{\max(T, |w|)}</span>.</p>
-<div class="cell" data-execution_count="4">
+<div id="fig-stage3" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-stage3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <details class="code-fold">
 <summary>Stage 3 recognition benchmark (unseen fonts + all 647 real SVT-test words) and confusion analysis</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>rec_df <span class="op">=</span> pd.DataFrame(M[<span class="st">"stage3_recognition"</span>][<span class="st">"models"</span>])</span>
@@ -1062,130 +914,11 @@ D(i, j-1) \;+\; \gamma &amp; \text{(under-segmentation insertion)}
 <span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>style_fig(fig, height<span class="op">=</span><span class="dv">450</span>, legend_y<span class="op">=</span><span class="fl">1.08</span>)</span>
 <span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>show_fig(fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div id="fig-stage3" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="4">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-stage3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div id="fig-stage3-1" class="cell-output cell-output-display cell-output-markdown quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-subfloat-fig figure">
-<div aria-describedby="fig-stage3-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table table-sm table-striped small">
-<colgroup>
-<col style="width: 22%">
-<col style="width: 5%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 11%">
-<col style="width: 10%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Model</th>
-<th style="text-align: right;">Params</th>
-<th style="text-align: left;">Unseen-Font Top-1</th>
-<th style="text-align: left;">Unseen-Font Top-3</th>
-<th style="text-align: left;">SVT-test Raw (647)</th>
-<th style="text-align: left;">SVT-test Lev. Lex</th>
-<th style="text-align: left;">SVT-test MAP Lex</th>
-<th style="text-align: right;">Latency (ms/1k)</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Raw Pixels + L2 LogReg</td>
-<td style="text-align: right;">36,900</td>
-<td style="text-align: left;">16.9%</td>
-<td style="text-align: left;">30.6%</td>
-<td style="text-align: left;">0.1%</td>
-<td style="text-align: left;">13.6%</td>
-<td style="text-align: left;"><strong>1.7%</strong></td>
-<td style="text-align: right;">3</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">HOG + L2 LogReg</td>
-<td style="text-align: right;">10,404</td>
-<td style="text-align: left;">72.3%</td>
-<td style="text-align: left;">88.0%</td>
-<td style="text-align: left;">2.8%</td>
-<td style="text-align: left;">37.6%</td>
-<td style="text-align: left;"><strong>33.1%</strong></td>
-<td style="text-align: right;">46.3</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">HOG + Linear SVM (Platt)</td>
-<td style="text-align: right;">10,404</td>
-<td style="text-align: left;">72.0%</td>
-<td style="text-align: left;">86.6%</td>
-<td style="text-align: left;">3.1%</td>
-<td style="text-align: left;">38.2%</td>
-<td style="text-align: left;"><strong>36.5%</strong></td>
-<td style="text-align: right;">37.6</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">HOG + MLP (224 hidden)</td>
-<td style="text-align: right;">72,836</td>
-<td style="text-align: left;">74.7%</td>
-<td style="text-align: left;">89.8%</td>
-<td style="text-align: left;">4.0%</td>
-<td style="text-align: left;">39.3%</td>
-<td style="text-align: left;"><strong>35.1%</strong></td>
-<td style="text-align: right;">36.5</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Lightweight CNN (Synth Only)</td>
-<td style="text-align: right;">163,204</td>
-<td style="text-align: left;">86.4%</td>
-<td style="text-align: left;">96.3%</td>
-<td style="text-align: left;">8.8%</td>
-<td style="text-align: left;">45.0%</td>
-<td style="text-align: left;"><strong>47.4%</strong></td>
-<td style="text-align: right;">47.4</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Lightweight CNN (SVT-train Real Only)</td>
-<td style="text-align: right;">163,204</td>
-<td style="text-align: left;">28.6%</td>
-<td style="text-align: left;">44.7%</td>
-<td style="text-align: left;">3.9%</td>
-<td style="text-align: left;">43.6%</td>
-<td style="text-align: left;"><strong>48.4%</strong></td>
-<td style="text-align: right;">29.1</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Lightweight CNN (Synth + SVT-train)</td>
-<td style="text-align: right;">163,204</td>
-<td style="text-align: left;">86.7%</td>
-<td style="text-align: left;">96.8%</td>
-<td style="text-align: left;">14.4%</td>
-<td style="text-align: left;">51.2%</td>
-<td style="text-align: left;"><strong>58.1%</strong></td>
-<td style="text-align: right;">21.6</td>
-</tr>
-</tbody>
-</table>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-stage3-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(a)
-</figcaption>
-</figure>
-</div>
-<div id="fig-stage3-2" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-subfloat-fig figure">
-<div aria-describedby="fig-stage3-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div style="height:450px; width:100%;">                            <div id="b79ed426-f5a4-4754-9144-506d04f10d76" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("b79ed426-f5a4-4754-9144-506d04f10d76")) {                    Plotly.newPlot(                        "b79ed426-f5a4-4754-9144-506d04f10d76",                        [{"marker":{"color":"#0f4c81"},"name":"Unseen-Font Top-1 (%)","x":["Raw+LR","HOG+LR","HOG+SVM","HOG+MLP","CNN\n(Synth)","CNN\n(Real Only)","CNN\n(Synth+Real)"],"y":{"dtype":"f8","bdata":"61G4HoXrMECkcD0K1xNSQFK4HoXrAVJAXI\u002fC9SisUkDXo3A9CpdVQJDC9ShcjzxAexSuR+GqVUA="},"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#d97706"},"name":"SVT-test Levenshtein (%)","x":["Raw+LR","HOG+LR","HOG+SVM","HOG+MLP","CNN\n(Synth)","CNN\n(Real Only)","CNN\n(Synth+Real)"],"y":{"dtype":"f8","bdata":"NDMzMzMzK0BI4XoUrsdCQNejcD0KF0NA4XoUrkehQ0A9CtejcH1GQOxRuB6Fy0VAFa5H4XqUSUA="},"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#0d9488"},"name":"SVT-test MAP DP (%)","text":["1.7%","33.1%","36.5%","35.1%","47.4%","48.4%","58.1%"],"textposition":"outside","x":["Raw+LR","HOG+LR","HOG+SVM","HOG+MLP","CNN\n(Synth)","CNN\n(Real Only)","CNN\n(Synth+Real)"],"y":{"dtype":"f8","bdata":"NDMzMzMz+z8K16NwPYpAQD4K16NwPUJA61G4HoWLQUCZmZmZmblHQHE9CtejMEhArUfhehQOTUA="},"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#dc2626"},"name":"Misclassifications","orientation":"h","showlegend":false,"text":["10","10","10","11","12","13","14","22","29","34"],"textposition":"outside","x":[10,10,10,11,12,13,14,22,29,34],"y":["D \u2192 0","7 \u2192 1","Z \u2192 1","L \u2192 I","T \u2192 I","0 \u2192 O","G \u2192 6","J \u2192 I","1 \u2192 I","O \u2192 0"],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"scatter":[{"type":"scatter"}]},"layout":{"margin":{"b":0,"l":0,"r":0,"t":30}}},"xaxis":{"anchor":"y","domain":[0.0,0.43],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"Accuracy (%)"},"range":[0,102],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"xaxis2":{"anchor":"y2","domain":[0.5700000000000001,1.0],"title":{"text":"Error Count (out of 100 per class)"},"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"annotations":[{"font":{"size":16},"showarrow":false,"text":"A. HOG vs. CNN (Unseen Fonts & SVT-test)","x":0.215,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"B. Top Confusable Pairs (3,600 Unseen Glyphs)","x":0.785,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"margin":{"l":62,"r":28,"t":58,"b":54},"font":{"family":"system-ui, -apple-system, sans-serif","color":"#334155","size":12},"legend":{"orientation":"h","yanchor":"bottom","y":1.08,"x":0,"bgcolor":"rgba(255,255,255,0.6)"},"height":450,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","hovermode":"closest"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-stage3-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(b)
-</figcaption>
-</figure>
-</div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-stage3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;3
 </figcaption>
 </figure>
-</div>
 </div>
 <p>Four research findings stand out immediately from the benchmark across all <code>647</code> real SVT-test words:</p>
 <ol type="1">
@@ -1223,7 +956,9 @@ Figure&nbsp;4: Comparison of real Google Street View character crops (A), full C
 <section id="controlled-4-way-distortion-ablation-1times-to-33times-learning-curves" class="level3" data-number="5.2">
 <h3 data-number="5.2" class="anchored" data-anchor-id="controlled-4-way-distortion-ablation-1times-to-33times-learning-curves"><span class="header-section-number">5.2</span> Controlled 4-Way Distortion Ablation &amp; <span class="math inline">1\times \to 33\times</span> Learning Curves</h3>
 <p>To isolate the exact contribution of each generative component, we hold the training budget strictly fixed at <span class="math inline">N = 10{,}800</span> glyphs (<code>300</code> per class, 27 train fonts) across all four synthesis regimes and evaluate zero-shot transfer on both unseen-font distorted glyphs and <code>301</code> real <code>SVT-test</code> words (<code>120</code> scenes). We then sweep synthetic training size across a <strong><span class="math inline">33\times</span> range</strong> (<span class="math inline">m \in \{1{,}080, 2{,}700, 5{,}400, 10{,}800, 21{,}600, 36{,}000\}</span>) for a <strong>high-bias model</strong> (<code>Raw Pixels + L2 LogReg</code>), an <strong>intermediate model</strong> (<code>HOG + MLP</code>), and a <strong>low-bias model</strong> (<code>Lightweight CNN</code>) to test Slide 24’s bias–variance diagnostic <span class="citation" data-cites="ng2011photoocr hastie2009elements"><a href="#ref-ng2011photoocr" role="doc-biblioref">[1]</a>, <a href="#ref-hastie2009elements" role="doc-biblioref">[10]</a></span>.</p>
-<div id="cell-fig-ablation-lc" class="cell" data-execution_count="5">
+<div id="fig-ablation-lc" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ablation-lc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <details class="code-fold">
 <summary>4-way distortion ablation (Slide 23) and 1x-33x bias-variance learning curves (Slide 24)</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ab_df <span class="op">=</span> pd.DataFrame(M[<span class="st">"distortion_ablation"</span>])</span>
@@ -1284,16 +1019,11 @@ Figure&nbsp;4: Comparison of real Google Street View character crops (A), full C
 <span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>style_fig(fig, height<span class="op">=</span><span class="dv">465</span>, legend_y<span class="op">=</span><span class="fl">1.08</span>)</span>
 <span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>show_fig(fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div id="fig-ablation-lc" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-ablation-lc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div style="height:465px; width:100%;">                            <div id="9f16cee3-6b91-468d-a2b4-54758785644e" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("9f16cee3-6b91-468d-a2b4-54758785644e")) {                    Plotly.newPlot(                        "9f16cee3-6b91-468d-a2b4-54758785644e",                        [{"marker":{"color":"#0f4c81"},"name":"CNN: Unseen Fonts (%)","text":["41.5%","44.5%","73.8%","82.8%"],"textposition":"outside","x":["Clean Fonts\n(Uniform BG)","+ Random\nPixel Noise","+ Real SVT BG\n& Blur\u002fLight","Full Coates\u2013\nWang\u2013Simard"],"y":{"dtype":"f8","bdata":"pHA9CtfDREAAAAAAAEBGQKRwPQrXc1JAAAAAAACwVEA="},"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#0d9488"},"name":"CNN: Real SVT MAP (%)","text":["17.9%","17.6%","46.8%","47.8%"],"textposition":"outside","x":["Clean Fonts\n(Uniform BG)","+ Random\nPixel Noise","+ Real SVT BG\n& Blur\u002fLight","Full Coates\u2013\nWang\u2013Simard"],"y":{"dtype":"f8","bdata":"cT0K16PwMUBcj8L1KJwxQOtRuB6Fa0dA61G4HoXrR0A="},"type":"bar","xaxis":"x","yaxis":"y"},{"marker":{"color":"#d97706"},"name":"HOG+MLP: Real SVT MAP (%)","x":["Clean Fonts\n(Uniform BG)","+ Random\nPixel Noise","+ Real SVT BG\n& Blur\u002fLight","Full Coates\u2013\nWang\u2013Simard"],"y":{"dtype":"f8","bdata":"PQrXo3A9LUBI4XoUrkcxQD0K16NwPTxAcT0K16NwQkA="},"type":"bar","xaxis":"x","yaxis":"y"},{"line":{"color":"#0f4c81","dash":"dot","width":1.8},"marker":{"size":5},"mode":"lines+markers","name":"CNN Train","x":{"dtype":"i4","bdata":"OAQAAIwKAAAYFQAAMCoAAGBUAACgjAAA"},"y":{"dtype":"f8","bdata":"UrgehetRVUBSuB6F67FWQK5H4XoU3ldAXI\u002fC9SjMV0CF61G4HhVYQHsUrkfhOlhA"},"type":"scatter","xaxis":"x2","yaxis":"y2"},{"line":{"color":"#0f4c81","width":3},"marker":{"size":7},"mode":"lines+markers","name":"CNN Val (Unseen Fonts)","x":{"dtype":"i4","bdata":"OAQAAIwKAAAYFQAAMCoAAGBUAACgjAAA"},"y":{"dtype":"f8","bdata":"9Shcj8I1TkBSuB6F63FSQHsUrkfhKlRAKVyPwvXoVEAAAAAAAJBVQIXrUbgeJVZA"},"type":"scatter","xaxis":"x2","yaxis":"y2"},{"line":{"color":"#0d9488","width":2.6},"marker":{"size":7,"symbol":"diamond"},"mode":"lines+markers","name":"CNN Real SVT MAP","x":{"dtype":"i4","bdata":"OAQAAIwKAAAYFQAAMCoAAGBUAACgjAAA"},"y":{"dtype":"f8","bdata":"zczMzMzMQECamZmZmZlDQJqZmZmZmUVAAAAAAAAAR0AzMzMzMzNJQDMzMzMzM0lA"},"type":"scatter","xaxis":"x2","yaxis":"y2"},{"line":{"color":"#d97706","width":2.4},"marker":{"size":6},"mode":"lines+markers","name":"HOG+MLP Val","x":{"dtype":"i4","bdata":"OAQAAIwKAAAYFQAAMCoAAGBUAACgjAAA"},"y":{"dtype":"f8","bdata":"pHA9CtdjTkApXI\u002fC9ahQQKRwPQrXg1FApHA9CtczUkB7FK5H4ZpSQK5H4XoU\u002flJA"},"type":"scatter","xaxis":"x2","yaxis":"y2"},{"line":{"color":"#dc2626","dash":"dot","width":1.4},"mode":"lines","name":"Raw+LR Train","x":{"dtype":"i4","bdata":"OAQAAIwKAAAYFQAAMCoAAGBUAACgjAAA"},"y":{"dtype":"f8","bdata":"pHA9CtejVkBxPQrXo5BRQEfhehSu50xAH4XrUbj+R0BmZmZmZoZEQPUoXI\u002fC1UJA"},"type":"scatter","xaxis":"x2","yaxis":"y2"},{"line":{"color":"#dc2626","width":2.4},"marker":{"size":6,"symbol":"x"},"mode":"lines+markers","name":"Raw+LR Val (High Bias)","x":{"dtype":"i4","bdata":"OAQAAIwKAAAYFQAAMCoAAGBUAACgjAAA"},"y":{"dtype":"f8","bdata":"j8L1KFyPI0AfhetRuJ4nQHA9Ctej8CxAXI\u002fC9SjcMUBwPQrXo3AzQBSuR+F6lDZA"},"type":"scatter","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"scatter":[{"type":"scatter"}]},"layout":{"margin":{"b":0,"l":0,"r":0,"t":30}}},"xaxis":{"anchor":"y","domain":[0.0,0.43],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"Accuracy (%)"},"range":[0,100],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"xaxis2":{"anchor":"y2","domain":[0.5700000000000001,1.0],"title":{"text":"Synthetic Training Set Size m (log scale)"},"type":"log","gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"title":{"text":"Accuracy (%)"},"range":[0,105],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"annotations":[{"font":{"size":16},"showarrow":false,"text":"A. 4-Way Distortion Ablation (N = 10,800)","x":0.215,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"B. Bias\u2013Variance 1\u00d7\u219233\u00d7 Learning Curves","x":0.785,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"margin":{"l":62,"r":28,"t":58,"b":54},"font":{"family":"system-ui, -apple-system, sans-serif","color":"#334155","size":12},"legend":{"orientation":"h","yanchor":"bottom","y":1.08,"x":0,"bgcolor":"rgba(255,255,255,0.6)"},"height":465,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","hovermode":"closest"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-ablation-lc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;5
 </figcaption>
 </figure>
-</div>
 </div>
 <p>Both Lecture 18 hypotheses are confirmed with razor-sharp empirical clarity:</p>
 <ul>
@@ -1360,7 +1090,9 @@ Figure&nbsp;8: Four held-out synthetic street scenes rendered with strictly unse
 \Delta_k \;=\; A\big(\mathcal{P}^{(k)}\big) - A\big(\mathcal{P}^{(k-1)}\big), \qquad \sum_{k=1}^{K} \Delta_k \;=\; 1 - A\big(\mathcal{P}^{(0)}\big)
 </span></p>
 <p>On our <strong>50 held-out synthetic street scenes</strong> (<code>141</code> words, 10 unseen fonts), exact ground truth exists at all three stages (<span class="math inline">K = 3</span>: word boxes, character split coordinates, and glyph labels). On <strong>80 held-out real <code>SVT-test</code> scenes</strong> (<code>201</code> words), SVT provides exact word boxes and strings (<span class="math inline">K = 2</span>: Stage 1 Detection vs.&nbsp;Joint Stage 2–3 Segmentation &amp; Recognition).</p>
-<div class="cell" data-execution_count="6">
+<div id="fig-ceiling" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ceiling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <details class="code-fold">
 <summary>Quantitative oracle ceiling analysis across synthetic street scenes and real SVT-test</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>ca <span class="op">=</span> M[<span class="st">"ceiling_analysis"</span>]</span>
@@ -1478,88 +1210,11 @@ Figure&nbsp;8: Four held-out synthetic street scenes rendered with strictly unse
 <span id="cb6-113"><a href="#cb6-113" aria-hidden="true" tabindex="-1"></a>style_fig(fig, height<span class="op">=</span><span class="dv">440</span>)</span>
 <span id="cb6-114"><a href="#cb6-114" aria-hidden="true" tabindex="-1"></a>show_fig(fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div id="fig-ceiling" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="6">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-ceiling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div id="fig-ceiling-1" class="cell-output cell-output-display cell-output-markdown quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-subfloat-fig figure">
-<div aria-describedby="fig-ceiling-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table table-sm table-striped small">
-<colgroup>
-<col style="width: 24%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Pipeline Stage (Oracle Substituted)</th>
-<th style="text-align: left;">Synth HOG+MLP (MAP)</th>
-<th style="text-align: left;">Synth CNN+HNM (Raw)</th>
-<th style="text-align: left;">Synth CNN+HNM (MAP)</th>
-<th style="text-align: left;">Real SVT HOG+MLP (MAP)</th>
-<th style="text-align: left;">Real SVT CNN+Mix (MAP)</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Overall System (End-to-End)</td>
-<td style="text-align: left;">54.6%</td>
-<td style="text-align: left;">0.0%</td>
-<td style="text-align: left;"><strong>48.9%</strong></td>
-<td style="text-align: left;">6.5%</td>
-<td style="text-align: left;"><strong>13.4%</strong></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">+ Oracle Text Detection (Δ₁)</td>
-<td style="text-align: left;">86.5% (+31.9 pp)</td>
-<td style="text-align: left;">54.6% (+54.6 pp)</td>
-<td style="text-align: left;"><strong>95.7% (+46.8 pp)</strong></td>
-<td style="text-align: left;">42.3% (+35.8 pp)</td>
-<td style="text-align: left;"><strong>60.2% (+46.8 pp)</strong></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">+ Oracle Char. Segmentation (Δ₂)</td>
-<td style="text-align: left;">89.4% (+2.8 pp)</td>
-<td style="text-align: left;">67.4% (+12.8 pp)</td>
-<td style="text-align: left;"><strong>97.2% (+1.4 pp)</strong></td>
-<td style="text-align: left;"><em>(joint with Rec.)</em></td>
-<td style="text-align: left;"><em>(joint with Rec.)</em></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">+ Oracle Char. Recognition (Δ₃)</td>
-<td style="text-align: left;">100.0% (+10.6 pp)</td>
-<td style="text-align: left;">100.0% (+32.6 pp)</td>
-<td style="text-align: left;"><strong>100.0% (+2.8 pp)</strong></td>
-<td style="text-align: left;">100.0% (+57.7 pp)</td>
-<td style="text-align: left;"><strong>100.0% (+39.8 pp)</strong></td>
-</tr>
-</tbody>
-</table>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-ceiling-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(a)
-</figcaption>
-</figure>
-</div>
-<div id="fig-ceiling-2" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-subfloat-fig figure">
-<div aria-describedby="fig-ceiling-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div style="height:440px; width:100%;">                            <div id="9c3ddf0a-59c5-4e58-bd07-83bf0db5d530" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("9c3ddf0a-59c5-4e58-bd07-83bf0db5d530")) {                    Plotly.newPlot(                        "9c3ddf0a-59c5-4e58-bd07-83bf0db5d530",                        [{"connector":{"line":{"color":"#94a3b8","dash":"dot","width":1.2}},"increasing":{"marker":{"color":"#dc2626"}},"measure":["absolute","relative","relative","relative","total"],"name":"Synth CNN+HNM","orientation":"v","showlegend":false,"text":["48.9%","+46.8 pp","+1.4 pp","+2.8 pp","100.0%"],"textposition":"outside","totals":{"marker":{"color":"#0f4c81"}},"x":["Overall E2E","+ Oracle Det.","+ Oracle Seg.","+ Oracle Rec.","Perfect"],"y":[48.94,46.81,1.4200000000000002,2.8400000000000003,0],"type":"waterfall","xaxis":"x","yaxis":"y"},{"connector":{"line":{"color":"#94a3b8","dash":"dot","width":1.2}},"increasing":{"marker":{"color":"#0d9488"}},"measure":["absolute","relative","relative","total"],"name":"SVT CNN+Mix","orientation":"v","showlegend":false,"text":["13.4%","+46.8 pp","+39.8 pp","100.0%"],"textposition":"outside","totals":{"marker":{"color":"#0f4c81"}},"x":["Overall E2E","+ Oracle Det.","+ Oracle Seg\u002fRec","Perfect"],"y":[13.43,46.77,39.800000000000004,0],"type":"waterfall","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"scatter":[{"type":"scatter"}]},"layout":{"margin":{"b":0,"l":0,"r":0,"t":30}}},"xaxis":{"anchor":"y","domain":[0.0,0.43],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"End-to-End Word Accuracy (%)"},"range":[0,114],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"xaxis2":{"anchor":"y2","domain":[0.5700000000000001,1.0],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"title":{"text":"End-to-End Word Accuracy (%)"},"range":[0,114],"gridcolor":"rgba(148,163,184,0.22)","zeroline":false,"linecolor":"#cbd5e1"},"annotations":[{"font":{"size":16},"showarrow":false,"text":"A. Synthetic Ceiling (CNN+HNM, MAP)","x":0.215,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"B. Real SVT-test Ceiling (80 Scenes)","x":0.785,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"margin":{"l":62,"r":28,"t":58,"b":54},"font":{"family":"system-ui, -apple-system, sans-serif","color":"#334155","size":12},"legend":{"orientation":"h","yanchor":"bottom","y":1.04,"x":0,"bgcolor":"rgba(255,255,255,0.6)"},"height":440,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","hovermode":"closest"},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-ceiling-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(b)
-</figcaption>
-</figure>
-</div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-ceiling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;9
 </figcaption>
 </figure>
-</div>
 </div>
 </section>
 <section id="interpreting-the-ceiling-budgets-validating-the-engineering-upgrade" class="level3" data-number="6.3">
@@ -1587,7 +1242,6 @@ Figure&nbsp;9
 <li><strong>Interactive Oracle Ceiling &amp; Engineering ROI Simulator:</strong> Pick any benchmark below and adjust hypothetical engineering improvement sliders (% of each stage’s error budget closed) to see exact projected end-to-end accuracy and marginal gain per module.</li>
 <li><strong>Live 1D Character Segmentation Threshold Explorer (<code>LULA B'S ANTIQUE MALL</code> — <code>"ANTIQUE"</code>):</strong> Slide the NMS split threshold <span class="math inline">\tau_{\text{seg}}</span> and minimum pitch <span class="math inline">w_{\min}</span> across our actual CNN split-probability curve <span class="math inline">p_{\text{split}}(x)</span> from <code>img/06_08.jpg</code> to observe the trade-off between recovering the missed inner cuts (<code>x = 28, 40</code>) and over-segmenting wide glyphs!</li>
 </ol>
-<script>window.__PHOTO_OCR_OJS__ = {"ceiling": {"synthetic_classical_raw": [{"stage": "Overall System (End-to-End)", "accuracy": 0.0, "marginal_gain": null}, {"stage": "+ Oracle Text Detection", "accuracy": 0.2482, "marginal_gain": 0.2482}, {"stage": "+ Oracle Character Segmentation", "accuracy": 0.4965, "marginal_gain": 0.2482}, {"stage": "+ Oracle Character Recognition", "accuracy": 1.0, "marginal_gain": 0.5035}], "synthetic_classical_lex": [{"stage": "Overall System (End-to-End)", "accuracy": 0.5461, "marginal_gain": null}, {"stage": "+ Oracle Text Detection", "accuracy": 0.8652, "marginal_gain": 0.3191}, {"stage": "+ Oracle Character Segmentation", "accuracy": 0.8936, "marginal_gain": 0.0284}, {"stage": "+ Oracle Character Recognition", "accuracy": 1.0, "marginal_gain": 0.1064}], "synthetic_cnn_raw": [{"stage": "Overall System (End-to-End)", "accuracy": 0.0, "marginal_gain": null}, {"stage": "+ Oracle Text Detection", "accuracy": 0.5461, "marginal_gain": 0.5461}, {"stage": "+ Oracle Character Segmentation", "accuracy": 0.6738, "marginal_gain": 0.1277}, {"stage": "+ Oracle Character Recognition", "accuracy": 1.0, "marginal_gain": 0.3262}], "synthetic_cnn_lex": [{"stage": "Overall System (End-to-End)", "accuracy": 0.4894, "marginal_gain": null}, {"stage": "+ Oracle Text Detection", "accuracy": 0.9574, "marginal_gain": 0.4681}, {"stage": "+ Oracle Character Segmentation", "accuracy": 0.9716, "marginal_gain": 0.0142}, {"stage": "+ Oracle Character Recognition", "accuracy": 1.0, "marginal_gain": 0.0284}], "svt_classical_lex": [{"stage": "Overall System (End-to-End)", "accuracy": 0.0647, "marginal_gain": null}, {"stage": "+ Oracle Text Detection", "accuracy": 0.4229, "marginal_gain": 0.3582}, {"stage": "+ Oracle Seg. & Recognition", "accuracy": 1.0, "marginal_gain": 0.5771}], "svt_cnn_synth_lex": [{"stage": "Overall System (End-to-End)", "accuracy": 0.0846, "marginal_gain": null}, {"stage": "+ Oracle Text Detection", "accuracy": 0.5075, "marginal_gain": 0.4229}, {"stage": "+ Oracle Seg. & Recognition", "accuracy": 1.0, "marginal_gain": 0.4925}], "svt_cnn_mix_lex": [{"stage": "Overall System (End-to-End)", "accuracy": 0.1343, "marginal_gain": null}, {"stage": "+ Oracle Text Detection", "accuracy": 0.602, "marginal_gain": 0.4677}, {"stage": "+ Oracle Seg. & Recognition", "accuracy": 1.0, "marginal_gain": 0.398}]}, "threshold_sweep": [{"tau": 0.55, "precision": 0.2632, "recall": 0.6164, "f1": 0.3689}, {"tau": 0.65, "precision": 0.3019, "recall": 0.6575, "f1": 0.4138}, {"tau": 0.72, "precision": 0.3245, "recall": 0.6712, "f1": 0.4375}, {"tau": 0.76, "precision": 0.3333, "recall": 0.6849, "f1": 0.4484}, {"tau": 0.82, "precision": 0.3586, "recall": 0.7123, "f1": 0.4771}, {"tau": 0.88, "precision": 0.4046, "recall": 0.726, "f1": 0.5196}], "lula_curve": [0.0003, 0.0009, 0.0024, 0.005, 0.0073, 0.0077, 0.0063, 0.0038, 0.0015, 0.0005, 0.0039, 0.0341, 0.1545, 0.3955, 0.6583, 0.8071, 0.7516, 0.4899, 0.1983, 0.0447, 0.0052, 0.0003, 0.0001, 0.0007, 0.0038, 0.0134, 0.0365, 0.0708, 0.0883, 0.068, 0.0324, 0.0102, 0.0025, 0.0005, 0.0002, 0.0007, 0.0039, 0.0212, 0.0801, 0.1797, 0.2339, 0.1769, 0.0785, 0.0255, 0.0134, 0.0092, 0.0045, 0.0015, 0.0005, 0.0013, 0.0092, 0.0538, 0.2089, 0.4937, 0.7436, 0.789, 0.6372, 0.3803, 0.1481, 0.0326, 0.0038, 0.0015, 0.0088, 0.0517, 0.2021, 0.4756, 0.7026, 0.7166, 0.5514, 0.3179, 0.1219, 0.0269, 0.0064, 0.0313, 0.1417, 0.3657, 0.6229, 0.8185, 0.9269, 0.9332, 0.7903, 0.4994, 0.2424], "lula_splits": [15, 55, 67], "ablation": [{"regime": "clean", "label": "Clean Fonts Only (Uniform BG)", "hog_mlp_unseen_glyph": 0.3183, "cnn_unseen_glyph": 0.4153, "hog_mlp_svt_lex": 0.1462, "cnn_svt_raw": 0.0066, "cnn_svt_lex": 0.1794}, {"regime": "pixel_noise", "label": "Clean + Random Gaussian Pixel Noise (Slide 23)", "hog_mlp_unseen_glyph": 0.5747, "cnn_unseen_glyph": 0.445, "hog_mlp_svt_lex": 0.1728, "cnn_svt_raw": 0.01, "cnn_svt_lex": 0.1761}, {"regime": "bg_photometric", "label": "Multi-Font + Real SVT BG + Blur/Lighting", "hog_mlp_unseen_glyph": 0.625, "cnn_unseen_glyph": 0.7381, "hog_mlp_svt_lex": 0.2824, "cnn_svt_raw": 0.0731, "cnn_svt_lex": 0.4684}, {"regime": "full", "label": "Full Coates\u2013Wang\u2013Simard (+ Elastic & Affine)", "hog_mlp_unseen_glyph": 0.7222, "cnn_unseen_glyph": 0.8275, "hog_mlp_svt_lex": 0.3688, "cnn_svt_raw": 0.0963, "cnn_svt_lex": 0.4784}], "learning_curves": [{"m": 1080, "per_class": 30, "raw_lr_train": 0.9056, "raw_lr_val": 0.0978, "hog_mlp_train": 0.975, "hog_mlp_val": 0.6078, "cnn_train": 0.8528, "cnn_val": 0.6042, "cnn_svt_lex": 0.336}, {"m": 2700, "per_class": 75, "raw_lr_train": 0.7026, "raw_lr_val": 0.1181, "hog_mlp_train": 0.9656, "hog_mlp_val": 0.6664, "cnn_train": 0.9078, "cnn_val": 0.7378, "cnn_svt_lex": 0.392}, {"m": 5400, "per_class": 150, "raw_lr_train": 0.5781, "raw_lr_val": 0.1447, "hog_mlp_train": 0.93, "hog_mlp_val": 0.7006, "cnn_train": 0.9547, "cnn_val": 0.8067, "cnn_svt_lex": 0.432}, {"m": 10800, "per_class": 300, "raw_lr_train": 0.4799, "raw_lr_val": 0.1786, "hog_mlp_train": 0.9719, "hog_mlp_val": 0.7281, "cnn_train": 0.9519, "cnn_val": 0.8364, "cnn_svt_lex": 0.46}, {"m": 21600, "per_class": 600, "raw_lr_train": 0.4105, "raw_lr_val": 0.1944, "hog_mlp_train": 0.9387, "hog_mlp_val": 0.7442, "cnn_train": 0.9633, "cnn_val": 0.8625, "cnn_svt_lex": 0.504}, {"m": 36000, "per_class": 1000, "raw_lr_train": 0.3767, "raw_lr_val": 0.2258, "hog_mlp_train": 0.9153, "hog_mlp_val": 0.7597, "cnn_train": 0.9692, "cnn_val": 0.8858, "cnn_svt_lex": 0.504}]};</script>
 <div class="cell">
 <details class="code-fold hidden">
 <summary>Code</summary>
@@ -1964,15 +1618,30 @@ document.addEventListener("DOMContentLoaded", function () {
     switcher.setAttribute("role", "group");
     switcher.setAttribute("aria-label", "Color mode");
 
+    var sunSvg =
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="4"></circle>' +
+      '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>' +
+      '</svg>';
+
+    var moonSvg =
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
+      '</svg>';
+
     var btnLight = document.createElement("button");
     btnLight.type = "button";
     btnLight.className = "ts-btn";
-    btnLight.textContent = "Light";
+    btnLight.setAttribute("aria-label", "Light mode");
+    btnLight.setAttribute("title", "Light mode");
+    btnLight.innerHTML = sunSvg;
 
     var btnDark = document.createElement("button");
     btnDark.type = "button";
     btnDark.className = "ts-btn";
-    btnDark.textContent = "Dark";
+    btnDark.setAttribute("aria-label", "Dark mode");
+    btnDark.setAttribute("title", "Dark mode");
+    btnDark.innerHTML = moonSvg;
 
     switcher.appendChild(btnLight);
     switcher.appendChild(btnDark);

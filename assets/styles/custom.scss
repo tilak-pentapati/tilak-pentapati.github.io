@@ -79,14 +79,22 @@ a.quarto-color-scheme-toggle {
     border: 0;
     background: transparent;
     color: $secondary;
-    font-family: $font-family-sans-serif, system-ui, sans-serif;
-    font-size: 0.78rem;
-    font-weight: 600;
-    line-height: 1.2;
-    padding: 0.24rem 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.85rem;
+    height: 1.65rem;
+    padding: 0;
+    line-height: 1;
     border-radius: 0.35rem;
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
+
+    svg {
+      display: block;
+      width: 15px;
+      height: 15px;
+    }
 
     &:hover,
     &:focus-visible {
@@ -123,8 +131,13 @@ a.quarto-color-scheme-toggle {
     margin-left: 0.45rem;
 
     .ts-btn {
-      font-size: 0.72rem;
-      padding: 0.2rem 0.42rem;
+      width: 1.65rem;
+      height: 1.5rem;
+
+      svg {
+        width: 14px;
+        height: 14px;
+      }
     }
   }
 }

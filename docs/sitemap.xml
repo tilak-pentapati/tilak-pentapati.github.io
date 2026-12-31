@@ -1,116 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://tilak-pentapati.github.io/projects/r/stm_covid/index.html</loc>
-    <lastmod>2026-12-06T23:06:48.931Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/r/se_m_airbnb/index.html</loc>
-    <lastmod>2026-12-06T23:06:48.926Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/r/aps_eda/index.html</loc>
-    <lastmod>2026-12-06T23:06:48.923Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/r/airbnb_sf/index.html</loc>
-    <lastmod>2026-12-05T20:10:14.530Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/r/StrokePredictionModel/index.html</loc>
-    <lastmod>2026-12-06T23:24:39.379Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/r/GCH_census/index.html</loc>
-    <lastmod>2026-12-06T23:06:48.915Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/stPopLCR/index.html</loc>
-    <lastmod>2026-12-06T23:06:48.912Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/satellites_overhead/index.html</loc>
-    <lastmod>2026-12-09T01:07:48.978Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/retail_site_select/index.html</loc>
-    <lastmod>2026-12-06T23:06:48.896Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/photo_ocr/index.html</loc>
-    <lastmod>2026-12-11T23:39:00.282Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/logistic_regression/index.html</loc>
-    <lastmod>2026-12-09T01:07:48.977Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/flood_risk_oxford/index.html</loc>
-    <lastmod>2026-12-09T01:07:48.977Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/energy_inequality/index.html</loc>
-    <lastmod>2026-12-09T01:07:48.976Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/bd_gps/index.html</loc>
-    <lastmod>2026-12-06T23:06:48.867Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/anomaly_recommender/index.html</loc>
-    <lastmod>2026-12-09T01:07:48.976Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/SP500_comp/index.html</loc>
-    <lastmod>2026-12-05T20:10:14.508Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects.html</loc>
-    <lastmod>2026-12-31T14:58:48.286Z</lastmod>
-  </url>
-  <url>
     <loc>https://tilak-pentapati.github.io/index.html</loc>
     <lastmod>2026-12-31T14:58:48.286Z</lastmod>
   </url>
   <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/SP500_comp/brief.html</loc>
-    <lastmod>2026-12-06T23:06:48.867Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/anomaly_recommender/brief.html</loc>
-    <lastmod>2026-12-09T01:07:48.976Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/bd_gps/brief.html</loc>
-    <lastmod>2026-12-06T23:06:48.867Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/energy_inequality/brief.html</loc>
-    <lastmod>2026-12-09T01:07:48.976Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/flood_risk_oxford/brief.html</loc>
-    <lastmod>2026-12-09T01:07:48.977Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/logistic_regression/brief.html</loc>
-    <lastmod>2026-12-09T01:07:48.977Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/photo_ocr/brief.html</loc>
-    <lastmod>2026-12-11T23:39:00.281Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/retail_site_select/brief.html</loc>
-    <lastmod>2026-12-06T23:06:48.878Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/satellites_overhead/brief.html</loc>
-    <lastmod>2026-12-09T01:07:48.978Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/stPopLCR/brief.html</loc>
-    <lastmod>2026-12-06T23:06:48.900Z</lastmod>
+    <loc>https://tilak-pentapati.github.io/projects.html</loc>
+    <lastmod>2026-12-31T14:58:48.286Z</lastmod>
   </url>
   <url>
     <loc>https://tilak-pentapati.github.io/projects/r/GCH_census/brief.html</loc>
@@ -135,13 +31,5 @@
   <url>
     <loc>https://tilak-pentapati.github.io/projects/r/stm_covid/brief.html</loc>
     <lastmod>2026-12-06T23:06:48.926Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/wall_following_robot/index.html</loc>
-    <lastmod>2026-12-31T15:19:15.877Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tilak-pentapati.github.io/projects/python/wall_following_robot/brief.html</loc>
-    <lastmod>2026-12-31T15:19:15.861Z</lastmod>
   </url>
 </urlset>
