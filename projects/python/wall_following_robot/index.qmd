@@ -560,7 +560,7 @@ html`
 
 ---
 
-## Methodological Caveats & Engineering Conclusion
+## Methodological Caveats & Conclusion
 
 Three practical boundaries qualify these results:
 
