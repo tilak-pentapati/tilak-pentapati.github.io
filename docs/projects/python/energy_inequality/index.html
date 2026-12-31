@@ -9,7 +9,7 @@
 <meta name="author" content="Jay Tilak Pentapati">
 <meta name="dcterms.date" content="2025-04-09">
 <meta name="keywords" content="energy inequality, domestic electricity, spatial Markov chains, club convergence, place mobility, MGWR, LSOA, England and Wales">
-<meta name="description" content="A neighbourhood-scale study of 35,672 LSOAs over fifteen years: spatial clustering, inequality decomposition, spatial Markov chains, place-mobility decomposition, Phillips–Sul convergence clubs and multiscale geographically weighted models of what drives domestic electricity use per meter.">
+<meta name="description" content="Neighbourhood-level study of domestic electricity use per meter across 35,672 England and Wales LSOAs from 2010 to 2024, examining spatial clustering, inequality, mobility, convergence clubs, and local drivers.">
 
 <title>Spatial Inequality and Distribution Dynamics of Domestic Electricity Consumption in England and Wales, 2010–2024 – Jay Tilak Pentapati</title>
 <style>
@@ -107,9 +107,9 @@ div.csl-indent {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-b46a57a36d86032215ac6a5cfb49d821.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../../site_libs/bootstrap/bootstrap-dark-0b2137b118dfd43b724dc18de24abdde.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../../site_libs/bootstrap/bootstrap-b46a57a36d86032215ac6a5cfb49d821.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-2003d48aff5664a128e702e830eb71cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-05e6bf198f5cad9e20d0f9b0ac743409.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-2003d48aff5664a128e702e830eb71cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -188,11 +188,11 @@ window.Quarto = {
 </script>
 
 <meta property="og:title" content="Spatial Inequality and Distribution Dynamics of Domestic Electricity Consumption in England and Wales, 2010–2024 – Jay Tilak Pentapati">
-<meta property="og:description" content="A neighbourhood-scale study of 35,672 LSOAs over fifteen years: spatial clustering, inequality decomposition, spatial Markov chains, place-mobility decomposition, Phillips–Sul convergence clubs and multiscale geographically weighted models of what drives domestic electricity use per meter.">
+<meta property="og:description" content="Neighbourhood-level study of domestic electricity use per meter across 35,672 England and Wales LSOAs from 2010 to 2024, examining spatial clustering, inequality, mobility, convergence clubs, and local drivers.">
 <meta property="og:image" content="https://tilak-pentapati.github.io/projects/python/energy_inequality/thumbnail.svg">
 <meta property="og:site_name" content="Jay Tilak Pentapati">
 <meta name="twitter:title" content="Spatial Inequality and Distribution Dynamics of Domestic Electricity Consumption in England and Wales, 2010–2024 – Jay Tilak Pentapati">
-<meta name="twitter:description" content="A neighbourhood-scale study of 35,672 LSOAs over fifteen years: spatial clustering, inequality decomposition, spatial Markov chains, place-mobility decomposition, Phillips–Sul convergence clubs and multiscale geographically weighted models of what drives domestic electricity use per meter.">
+<meta name="twitter:description" content="Neighbourhood-level study of domestic electricity use per meter across 35,672 England and Wales LSOAs from 2010 to 2024, examining spatial clustering, inequality, mobility, convergence clubs, and local drivers.">
 <meta name="twitter:image" content="https://tilak-pentapati.github.io/projects/python/energy_inequality/thumbnail.svg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://tilak-pentapati.github.io/projects/python/energy_inequality/">
@@ -494,7 +494,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    A neighbourhood-scale study of 35,672 LSOAs over fifteen years: spatial clustering, inequality decomposition, spatial Markov chains, place-mobility decomposition, Phillips–Sul convergence clubs and multiscale geographically weighted models of what drives domestic electricity use per meter.
+    Neighbourhood-level study of domestic electricity use per meter across 35,672 England and Wales LSOAs from 2010 to 2024, examining spatial clustering, inequality, mobility, convergence clubs, and local drivers.
   </div>
 </div>
 
@@ -559,7 +559,7 @@ window.Quarto = {
 Problem
 </div>
 <div class="es-value">
-Is domestic electricity use spatially unequal across England and Wales neighbourhoods, and do places converge, diverge or hold their positions over time?
+How unevenly is domestic electricity used across neighbourhoods in England and Wales, and do places converge, diverge, or keep their relative positions over time?
 </div>
 </div>
 <div class="es-row">
@@ -567,7 +567,7 @@ Is domestic electricity use spatially unequal across England and Wales neighbour
 Data
 </div>
 <div class="es-value">
-DESNZ domestic electricity (and gas) per meter for 35,672 LSOAs, 2010–2024, harmonised to 2021 boundaries; Census 2021, EPC, IMD and population covariates.
+DESNZ domestic electricity (and gas) use per meter for 35,672 LSOAs from 2010 to 2024 on 2021 boundaries, paired with Census 2021, EPC, IMD, and population data.
 </div>
 </div>
 <div class="es-row">
@@ -575,7 +575,7 @@ DESNZ domestic electricity (and gas) per meter for 35,672 LSOAs, 2010–2024, ha
 Methods
 </div>
 <div class="es-value">
-Moran’s I and FDR-corrected LISA, Theil and spatial Gini decompositions, classic, spatial and LISA Markov chains, Van Kerm mobility decomposition, Phillips–Sul convergence clubs, spatial econometric models, MGWR, event study and basis-function trend surface.
+Moran’s I and FDR-adjusted LISA, Theil and spatial Gini decompositions, classic, spatial, and LISA Markov chains, Van Kerm mobility decomposition, Phillips–Sul convergence clubs, spatial regression, MGWR, event study, and basis-function trend surface.
 </div>
 </div>
 <div class="es-row es-result">
@@ -583,7 +583,7 @@ Moran’s I and FDR-corrected LISA, Theil and spatial Gini decompositions, class
 Key result
 </div>
 <div class="es-value">
-Consumption is clustered (I ≈ 0.58) and persistent; three quarters of inequality lies within local authorities; no national convergence but twelve spatially clustered clubs; heating fuel and dwelling size drive levels at distinct spatial scales.
+Consumption is strongly clustered (I ≈ 0.58) and persistent; three quarters of inequality lies within local authorities; national convergence is rejected in favour of twelve spatially clustered clubs; heating fuel and home size explain most variation at distinct spatial scales.
 </div>
 </div>
 <div class="es-row">
@@ -1745,7 +1745,7 @@ Table&nbsp;6: Phillips–Sul log <em>t</em> tests and club clustering by scale a
 </figure>
 </div>
 </div>
-<p>There is no evidence of national convergence. The log <em>t</em> test rejects it decisively at every scale and in every window (<a href="#tbl-clubs" class="quarto-xref">Table&nbsp;6</a>): before COVID-19, after the processing break, and when common proportional shocks are removed by working in levels. Relative dispersion rose (σ-divergence: the cross-LAD CV went from 0.117 in 2010 to 0.129 in 2024), so the absolute fall in consumption did not narrow relative gaps. Local authorities instead sort into twelve ordered clubs whose relative transition paths were largely fixed by 2010 (<a href="#fig-paths" class="quarto-xref">Figure&nbsp;13</a>): the top clubs drift slowly upwards and the bottom clubs slowly downwards. The <em>ordering</em> of clubs is robust across windows, scales and transformations (rank correlations 0.85–0.98); exact club boundaries are not (adjusted Rand 0.14–0.37), so clubs should be read as ordinal strata.</p>
+<p>There is no evidence of national convergence. The log <em>t</em> test rejects it at every scale and in every window (<a href="#tbl-clubs" class="quarto-xref">Table&nbsp;6</a>): before COVID-19, after the processing break, and when common proportional shocks are removed by working in levels. Relative dispersion rose (σ-divergence: the cross-LAD CV went from 0.117 in 2010 to 0.129 in 2024), so the absolute fall in consumption did not narrow relative gaps. Local authorities instead sort into twelve ordered clubs whose relative transition paths were largely fixed by 2010 (<a href="#fig-paths" class="quarto-xref">Figure&nbsp;13</a>): the top clubs drift slowly upwards and the bottom clubs slowly downwards. The <em>ordering</em> of clubs is robust across windows, scales and transformations (rank correlations 0.85–0.98); exact club boundaries are not (adjusted Rand 0.14–0.37), so clubs should be read as ordinal strata.</p>
 <div class="quarto-layout-panel" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
@@ -2567,7 +2567,7 @@ Table&nbsp;10: Hypotheses and verdicts.
 </figure>
 </div>
 </div>
-<p>The geography of domestic electricity use in England and Wales is remarkably durable (<a href="#tbl-hypotheses" class="quarto-xref">Table&nbsp;10</a>). Over fifteen years in which consumption per meter fell by a fifth and the system absorbed a pandemic and a price shock, the spatial pattern, its level of clustering and the relative positions of places barely changed. Inequality between neighbourhoods rose slowly, and it rose <em>within</em> places rather than between regions. This matters for policy. Area-based support allocated at local-authority level will miss most of the variation, because three quarters of it lies inside authorities, and the most internally unequal authorities are precisely the high-consumption rural districts where electrically heated, off-gas neighbourhoods sit beside gas-heated towns. Targeting at LSOA or MSOA scale, informed by heating fuel and dwelling size, is far better matched to where consumption differs.</p>
+<p>The geography of domestic electricity use in England and Wales changed very little over fifteen years (<a href="#tbl-hypotheses" class="quarto-xref">Table&nbsp;10</a>). Over a period in which consumption per meter fell by a fifth and the system absorbed a pandemic and a price shock, the spatial pattern, its level of clustering and the relative positions of places barely moved. Inequality between neighbourhoods rose slowly, and it rose <em>within</em> places rather than between regions. This matters for policy. Area-based support allocated at local-authority level will miss most of the variation, because three quarters of it lies inside authorities, and the most internally unequal authorities are precisely the high-consumption rural districts where electrically heated, off-gas neighbourhoods sit beside gas-heated towns. Targeting at LSOA or MSOA scale, informed by heating fuel and dwelling size, is far better matched to where consumption differs.</p>
 <p>The dynamics add a second message: persistence is spatially clustered. Places surrounded by low-consumption neighbourhoods are less than half as likely to move up, and high-consumption places among high-consumption neighbours almost never move down. Combined with the convergence-club evidence of graded, spatially clustered strata, this is consistent with local housing and heating systems locking in consumption levels, in which case changing them requires changing the stock, not waiting for diffusion. The shocks of 2020–2022 moved the whole distribution, with only brief and partial compression of relative differences; deprived areas cut least in 2022, consistent with households that had little discretionary use left <span class="citation" data-cites="zapatawebborn2024winter fawcett2024using"><a href="#ref-fawcett2024using" role="doc-biblioref">[19]</a>, <a href="#ref-zapatawebborn2024winter" role="doc-biblioref">[67]</a></span>. Finally, electrification is already visible: heat-pump areas have drifted steadily upwards relative to the rest of the country. As heat pumps spread, per-meter electricity will increasingly measure the decarbonisation of heat rather than affluence or need, and analyses of energy inequality will have to read high consumption more carefully.</p>
 <div class="callout callout-style-default callout-note callout-titled" title="What this means in practice">
 <div class="callout-header d-flex align-content-center">
@@ -2976,15 +2976,30 @@ document.addEventListener("DOMContentLoaded", function () {
     switcher.setAttribute("role", "group");
     switcher.setAttribute("aria-label", "Color mode");
 
+    var sunSvg =
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="4"></circle>' +
+      '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>' +
+      '</svg>';
+
+    var moonSvg =
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
+      '</svg>';
+
     var btnLight = document.createElement("button");
     btnLight.type = "button";
     btnLight.className = "ts-btn";
-    btnLight.textContent = "Light";
+    btnLight.setAttribute("aria-label", "Light mode");
+    btnLight.setAttribute("title", "Light mode");
+    btnLight.innerHTML = sunSvg;
 
     var btnDark = document.createElement("button");
     btnDark.type = "button";
     btnDark.className = "ts-btn";
-    btnDark.textContent = "Dark";
+    btnDark.setAttribute("aria-label", "Dark mode");
+    btnDark.setAttribute("title", "Dark mode");
+    btnDark.innerHTML = moonSvg;
 
     switcher.appendChild(btnLight);
     switcher.appendChild(btnDark);
@@ -3671,7 +3686,7 @@ window._ojs.runtime.interpretFromScriptTags();
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Spatial Inequality and Distribution Dynamics of Domestic Electricity Consumption in England and Wales, 2010–2024"</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "A neighbourhood-scale study of 35,672 LSOAs over fifteen years: spatial clustering, inequality decomposition, spatial Markov chains, place-mobility decomposition, Phillips–Sul convergence clubs and multiscale geographically weighted models of what drives domestic electricity use per meter."</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Neighbourhood-level study of domestic electricity use per meter across 35,672 England and Wales LSOAs from 2010 to 2024, examining spatial clustering, inequality, mobility, convergence clubs, and local drivers."</span></span>
 <span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2025-04-09"</span></span>
 <span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="an">image:</span><span class="co"> thumbnail.svg</span></span>
 <span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [Python, Spatial Analysis, Spatial Econometrics, Energy]</span></span>
@@ -4033,7 +4048,7 @@ window._ojs.runtime.interpretFromScriptTags();
 <span id="cb13-374"><a href="#cb13-374" aria-hidden="true" tabindex="-1"></a>show_table(t, floatfmt<span class="op">=</span>(<span class="va">None</span>, <span class="va">None</span>, <span class="st">",.0f"</span>, <span class="st">".2f"</span>, <span class="st">".1f"</span>, <span class="st">".0f"</span>, <span class="st">".0f"</span>, <span class="st">".0f"</span>))</span>
 <span id="cb13-375"><a href="#cb13-375" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb13-376"><a href="#cb13-376" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-377"><a href="#cb13-377" aria-hidden="true" tabindex="-1"></a>There is no evidence of national convergence. The log *t* test rejects it decisively at every scale and in every window (@tbl-clubs): before COVID-19, after the processing break, and when common proportional shocks are removed by working in levels. Relative dispersion rose (σ-divergence: the cross-LAD CV went from 0.117 in 2010 to 0.129 in 2024), so the absolute fall in consumption did not narrow relative gaps. Local authorities instead sort into twelve ordered clubs whose relative transition paths were largely fixed by 2010 (@fig-paths): the top clubs drift slowly upwards and the bottom clubs slowly downwards. The *ordering* of clubs is robust across windows, scales and transformations (rank correlations 0.85–0.98); exact club boundaries are not (adjusted Rand 0.14–0.37), so clubs should be read as ordinal strata.</span>
+<span id="cb13-377"><a href="#cb13-377" aria-hidden="true" tabindex="-1"></a>There is no evidence of national convergence. The log *t* test rejects it at every scale and in every window (@tbl-clubs): before COVID-19, after the processing break, and when common proportional shocks are removed by working in levels. Relative dispersion rose (σ-divergence: the cross-LAD CV went from 0.117 in 2010 to 0.129 in 2024), so the absolute fall in consumption did not narrow relative gaps. Local authorities instead sort into twelve ordered clubs whose relative transition paths were largely fixed by 2010 (@fig-paths): the top clubs drift slowly upwards and the bottom clubs slowly downwards. The *ordering* of clubs is robust across windows, scales and transformations (rank correlations 0.85–0.98); exact club boundaries are not (adjusted Rand 0.14–0.37), so clubs should be read as ordinal strata.</span>
 <span id="cb13-378"><a href="#cb13-378" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-379"><a href="#cb13-379" aria-hidden="true" tabindex="-1"></a>::: {layout-ncol=2}</span>
 <span id="cb13-380"><a href="#cb13-380" aria-hidden="true" tabindex="-1"></a><span class="al">![Relative transition paths of LAD convergence clubs, 2010–2024 (HP-filtered; bold lines are club medians).](figures/clubs_paths_lad_full.png)</span>{#fig-paths fig-alt="Line chart of relative transition paths for 318 local authorities, with bold median lines for twelve clubs stacked in order from about 1.03 down to 0.97. The top clubs slope gently upwards and the bottom clubs gently downwards between 2010 and 2024."}</span>
@@ -4251,7 +4266,7 @@ window._ojs.runtime.interpretFromScriptTags();
 <span id="cb13-604"><a href="#cb13-604" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-605"><a href="#cb13-605" aria-hidden="true" tabindex="-1"></a>:::</span>
 <span id="cb13-606"><a href="#cb13-606" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-607"><a href="#cb13-607" aria-hidden="true" tabindex="-1"></a>The geography of domestic electricity use in England and Wales is remarkably durable (@tbl-hypotheses). Over fifteen years in which consumption per meter fell by a fifth and the system absorbed a pandemic and a price shock, the spatial pattern, its level of clustering and the relative positions of places barely changed. Inequality between neighbourhoods rose slowly, and it rose *within* places rather than between regions. This matters for policy. Area-based support allocated at local-authority level will miss most of the variation, because three quarters of it lies inside authorities, and the most internally unequal authorities are precisely the high-consumption rural districts where electrically heated, off-gas neighbourhoods sit beside gas-heated towns. Targeting at LSOA or MSOA scale, informed by heating fuel and dwelling size, is far better matched to where consumption differs.</span>
+<span id="cb13-607"><a href="#cb13-607" aria-hidden="true" tabindex="-1"></a>The geography of domestic electricity use in England and Wales changed very little over fifteen years (@tbl-hypotheses). Over a period in which consumption per meter fell by a fifth and the system absorbed a pandemic and a price shock, the spatial pattern, its level of clustering and the relative positions of places barely moved. Inequality between neighbourhoods rose slowly, and it rose *within* places rather than between regions. This matters for policy. Area-based support allocated at local-authority level will miss most of the variation, because three quarters of it lies inside authorities, and the most internally unequal authorities are precisely the high-consumption rural districts where electrically heated, off-gas neighbourhoods sit beside gas-heated towns. Targeting at LSOA or MSOA scale, informed by heating fuel and dwelling size, is far better matched to where consumption differs.</span>
 <span id="cb13-608"><a href="#cb13-608" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-609"><a href="#cb13-609" aria-hidden="true" tabindex="-1"></a>The dynamics add a second message: persistence is spatially clustered. Places surrounded by low-consumption neighbourhoods are less than half as likely to move up, and high-consumption places among high-consumption neighbours almost never move down. Combined with the convergence-club evidence of graded, spatially clustered strata, this is consistent with local housing and heating systems locking in consumption levels, in which case changing them requires changing the stock, not waiting for diffusion. The shocks of 2020–2022 moved the whole distribution, with only brief and partial compression of relative differences; deprived areas cut least in 2022, consistent with households that had little discretionary use left <span class="co">[</span><span class="ot">@zapatawebborn2024winter; @fawcett2024using</span><span class="co">]</span>. Finally, electrification is already visible: heat-pump areas have drifted steadily upwards relative to the rest of the country. As heat pumps spread, per-meter electricity will increasingly measure the decarbonisation of heat rather than affluence or need, and analyses of energy inequality will have to read high consumption more carefully.</span>
 <span id="cb13-610"><a href="#cb13-610" aria-hidden="true" tabindex="-1"></a></span>

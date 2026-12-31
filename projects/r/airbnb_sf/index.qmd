@@ -1,6 +1,6 @@
 ---
 title: "Exploring Various Datasets of Bay Area and Finding Useful Insights for Policymakers"
-description: "Spatial autocorrelation (Moran's I & LISA) and multivariate K-means geodemographic clustering of Airbnb listings and census indicators across San Francisco Bay Area ZIP codes."
+description: "Spatial analysis and K-means clustering of Airbnb listings, census income, broadband access, vehicle counts, and electricity rates across San Francisco Bay Area ZIP codes."
 date: "2024-01-10"
 image: Bay_Airbnb.jpg
 categories: [R, Spatial Analysis, Airbnb]
@@ -10,7 +10,7 @@ editor: visual
 
 ## Installing Packages
 
-Below code will check whether packages listed within variable (packages_required) are installed and not. If not installed, It will automatically installs and loaded all required packages for the Analysis.
+The code below checks whether the packages listed in `packages_required` are installed and loads them for the analysis.
 
 ```{r packages_installation, echo=TRUE, results='hide'}
 #| code-fold: true
@@ -50,17 +50,17 @@ print(message_1)
 
 ### Rationale for CRS
 
-According to USGS Website, all maps in USA uses some projection in the State Plane Coordinate System (United States Geological Survey, 2023). It is plane coordinate system in which each state is divided up to six zones, depending on geometry of the state (United States Geological Survey, 2023). These zones use a Mercator or Lambert conic projection which preserves the shape and scale over smaller areas like zcta's or tracts. 
+Maps in the United States commonly use projections from the State Plane Coordinate System (United States Geological Survey, 2023), which divides each state into up to six zones depending on its shape. Each zone uses a Mercator or Lambert conic projection that preserves local shape and scale across smaller areas such as ZCTAs or census tracts.
 
-By looking into Map of USA State Plane Zones NAD83 in ArcGIS website (ArcGIS Hub, 2020), we can identify that Bay Area is in California Zone 3. Therefore, we are going to use *EPSG: 2227 -- NAD 83 California zone 3* (ftUS).  
+From the USA State Plane Zones NAD83 map (ArcGIS Hub, 2020), the San Francisco Bay Area falls in California Zone 3. This analysis therefore uses *EPSG:2227 — NAD83 / California zone 3 (ftUS)*.
 
 ### Description of Data
 
-Airbnb Listings Data of San Francisco, Oakland and San Mateo are extracted from Inside Airbnb Website. Chosen Variables from the list of socio-economic metrics of the ACS are Median Household Income (B19013_001E) and No. Of People aged 18-64 who has computer and Broadband Internet Subscription (B28005_011E). We also use Bay Area Zip Code Areas.
+Airbnb listing data for San Francisco, Oakland, and San Mateo come from Inside Airbnb. Two socio-economic variables are pulled from the American Community Survey (ACS): Median Household Income (`B19013_001E`) and the number of people aged 18–64 with a computer and broadband internet subscription (`B28005_011E`). These are joined to Bay Area ZIP Code Tabulation Area (ZCTA) boundaries.
 
-For additional Datasets, we are going to use No. of Vehicles (light-duty) 2020 per zip code and Average Electricity Utility Rate 2020 (Commerical Rate) per zip code, both investors owned and non-investor owned utilities. 
+Two supplementary 2020 datasets are also included by ZIP code: the count of light-duty vehicles and the average commercial electricity rate across investor-owned and non-investor-owned utilities.
 
-Note: API Key can be obtained by signing up at <http://api.census.gov/data/key_signup.html> for Census Data. We, then use tidycensus package to get ACS data from US Census Bureau.
+Note: A U.S. Census API key can be requested at <http://api.census.gov/data/key_signup.html> and used with the `tidycensus` package to retrieve ACS tables.
 
 ```{r setup_api_a, echo=TRUE, results='hide'}
 #| code-fold: true
@@ -89,11 +89,11 @@ print(message_text)
 
 ### Data Extraction and Pre-Processing
 
-We are making two API calls to retrieve Median Household Income (B19013_001E) and the No. of people aged 18-64 who have a computer and Broadband Internet Subscription (B28005_011E) from ACS 2016-2020 separately. This approach is more efficient and straight-forward than making a single API call with two variables. The latter can results in a spatial or non-spatial file with a long-format attribute table, which, in turn, needs to be converted into a wide-format table for analysis.
+We make two separate API calls to retrieve Median Household Income (`B19013_001E`) and the number of people aged 18–64 with a computer and broadband internet subscription (`B28005_011E`) from the 2016–2020 ACS. Pulling each variable separately avoids reshaping a long-format table into wide format before joining.
 
-We are extracting values of two variables for entire US. Then Later, we filter out zip codes specific to Bay Area. This is because, some califorina zcta's extends into other states, Which results in error while extracting zcta's related data for specific states ('zip-Determining which US zipcodes map to more than one state or more than one city?-Geographic Information Systems', 2021). According to US Census Bureau, All ZCTA's codes are valid US Zip Codes(United States Census Bureau, 2023).
+Both variables are downloaded for all U.S. ZCTAs and then filtered to Bay Area ZIP codes, because some California ZCTAs cross state borders and cause errors when queried by state ('zip-Determining which US zipcodes map to more than one state or more than one city?-Geographic Information Systems', 2021). According to the U.S. Census Bureau, all ZCTA codes correspond to valid U.S. ZIP codes (United States Census Bureau, 2023).
 
-- Spatial Resolution: zcta's level
+- Spatial Resolution: ZCTA level
 - Time: 2020
 
 ```{r us_zip_data, echo=TRUE, results='hide'}
@@ -128,7 +128,7 @@ us_zip <- left_join(median_hh_income, internet_use, by = "GEOID") # simply join 
 head(us_zip)  #showing first six rows of Dataset
 ```
 
-We downloaded the Bay Area listings data (San Francisco, Oakland and San Mateo) from Airbnb Website and Bay Area Zip-Code Areas from Berkeley Library. Loading all .csv files by using `read.csv` function from `utils` package (Loading process can be found in source code of this file).
+We load the Inside Airbnb CSV files for San Francisco, Oakland, and San Mateo along with the Bay Area ZIP code boundary shapefile from the UC Berkeley GeoData Repository.
 
 ```{r essential_data, include=FALSE}
 # Loading airbnb Listings downloaded from AIRBNB website for areas(san francisco, oakland and san mateo)
@@ -145,9 +145,7 @@ listings_bayarea <- rbind(listings_sanfrancisco, listings_sanmateo, listings_oak
 bayarea_zipcodes <- read_sf("../../../data/data_r/airbnb_sf/bayarea_zipcodes/bayarea_zipcodes.shp")
 ```
 
-Two Additional Datasets:
-
-We will be using Commerical Electricity Rates Dataset for Both investor-owned and non-investor owned utilities per ZIP Code.
+Two additional datasets are loaded and cleaned by ZIP code: 2020 commercial electricity rates (covering both investor-owned and non-investor-owned utilities) and 2020 light-duty vehicle counts.
 
 ```{r additional_data, include=FALSE}
 # We are using Commerical Electricity Rate Dataset for Both investor-owned and non-investor owned utilities per ZIP Code
@@ -197,11 +195,11 @@ vc_califorina <- vehicle_count_2020 %>%
 
 ## Methodology
 
-### No. of AIRBNB Listings with Mean Price per ZIP Code Areas
+### No. of Airbnb Listings and Mean Price per ZIP Code
 
-Bay Area Airbnb's Listings, We downloaded have Longitude and Longitude coordinates, So initially, We set CRS of Listings to *EPSG: 4326 - WGS84*. Then, We perform CRS re-projection into *EPSG: 2227 -- NAD 83 California zone 3* (ft-US).
+The Airbnb listings include longitude and latitude coordinates, so we first assign them `EPSG:4326` (WGS84) and then reproject them to `EPSG:2227` (NAD83 / California zone 3, ftUS).
 
-We then, perform spatial join for Bay Area ZIP Code Areas and AIRBNB Listings, which results in Overlay Shape-file. This will enable us to understand geographical distribution of AIRBNB Listings and their charactertics over Bay Area ZIP Code Areas.
+Next, we spatially join the Bay Area ZIP code polygons with the Airbnb point layer so we can summarize listing counts and prices by ZIP code.
 
 ```{r shpf, echo=TRUE, results='asis'}
 #| code-fold: true
@@ -216,7 +214,7 @@ overlay_listings <- st_join(bayarea_zipcodes, listings_bayarea_sf_transform)    
 st_crs(overlay_listings) == st_crs(listings_bayarea_sf_transform)                # Verifying CRS of New shapefile
 ```
 
-We need to plot No. of Airbnb's and their mean price per zipcode in Bay Area. To find out necessary variables, we group by Zip Code and count no. of non-NA price rows of listings in each zip code and use function(mean) to find mean price of those listings.
+To map listing counts and mean nightly prices per ZIP code, we group by ZIP code, count non-missing price entries, and compute the mean price.
 
 ```{r vars, echo=TRUE, results='hide'}
 listings_bayarea_zip <- overlay_listings  %>%  # creating new dataframe with no.of Airbnb's per ZIP and Mean Price per ZIP
@@ -286,13 +284,11 @@ web_basemap <- tm_basemap("Esri.WorldGrayCanvas", group.control = "none")
 web_view <- tm_view(set_view = c(center_lon, center_lat, zoom_level), control.collapse = FALSE)
 ```
 
-Based on standard statistics for both Count and Mean Price variables of AIRBNB's per zip code, Minimum value of count variable is 1 and first quartile is 71, so first class is divided accordingly. Median of count variable is 172 and standard deviation is 162.5, so, second and third class is divided as defined. Finally to identify outliers, As Third quartile is 257, standard deviation is 162.5 and Maximum Value is 794, last class has 500 as its lower boundary.
+Class breaks are chosen from the summary statistics of each variable. For Airbnb counts per ZIP code, the minimum is 1, the first quartile is 71, the median is 172, the third quartile is 257, the standard deviation is 162.5, and the maximum is 794; the upper class starts at 500 to isolate high-volume outliers.
 
-Minimum value of Mean Price variable is 71 and first quartile is 154, so first class is divided accordingly. Median of Mean Price is 204 and standard deviation is 297.9, so, second and third class is divided as defined. Finally to identify outliers, As Third quartile is 282.6, standard deviation is 297.9 and Maximum Value is 1818, last two classes have been divided 1000 and 1800 as their lower boundaries respectively.
+For mean nightly price per ZIP code, the minimum is 74 (first quartile 154, median 204, third quartile 282.6, standard deviation 297.9, maximum 1,818); the top two classes start at 1,000 and 1,800 to separate extreme price outliers.
 
-New forms of spatial data like Airbnb data can offer latest snaphots of how people are are using spaces and leads to real-time insights. There will generally have high Heteroskedasticity and also provide detailed data at granular level such as individual Airbnbs. On other hand, New form of spatial data like Airbnb data never represent all segments of markets. Collection of Data can introduce measurement errors due to less standard methodologies.
-
-Airbnb data is dynamic and reflects real-time changes in market, like social media or GPS data. Like social Media or GPS data, Airbnb data is user-generated. This is quite different from census-type of data.
+Platform data such as Airbnb listings provide recent, listing-level snapshots of how urban spaces are used, much like social media or GPS data. Unlike census data, however, platform data are user-generated, show high variance across areas (heteroskedasticity), do not cover all housing segments, and can contain measurement errors from non-standard collection methods.
 
 ```{r map_1, echo=TRUE, results='asis'}
 #| code-fold: true
@@ -357,9 +353,9 @@ tmap_arrange(map1.11, map1.12, ncol = 2)
 ::: {style="margin-bottom: 40px;"}
 :::
 
-### Median Household Income and No.of People aged 18-64 who has Computer and Internet Subscription per ZIP Code Areas
+### Median Household Income and Broadband Internet Use per ZIP Code
 
-We filter Median Household Income and Internet Use Variable for Bay Area Zip Codes. Then we join ACS Dataset to Bay Area ZIP Code Areas shapefile. As an additional step, we remove all ZIP codes where Internet Use variable is missing.
+We filter Median Household Income and Broadband Internet Use to Bay Area ZIP codes, join them to the Bay Area ZIP code shapefile, and drop ZIP codes missing the broadband variable.
 
 ```{r bayarea_zip, echo=TRUE, results='hide'}
 #| code-fold: true
@@ -377,7 +373,7 @@ bayarea_zip_vars <- bayarea_zipcodes %>% left_join(bayarea_zip_vars_data, by = "
 head(bayarea_zip_vars)
 ```
 
-We remove all ZIP codes where Median Household Income variable is missing.
+Next, we remove ZIP codes where Median Household Income is missing.
 
 ```{r bayarea_filter, echo=FALSE, results='hide'}
 bayarea_zip_vars1 <- bayarea_zip_vars %>%
@@ -403,11 +399,9 @@ cat("\n")
 cat("Standard Deviation of Variable(estimate_InternetUse):  ", std_dev_iu, "\n")
 ```
 
-Based on standard statistics for both variables of ACS per zip code, Range and Standard Deviation for both variables are large, We use Fisher-Jenks Data Classification method, because of highly-skewed data.
+Because both ACS variables have wide ranges and large standard deviations, we classify them with the Fisher–Jenks natural-breaks method.
 
-Bay Area ZIP Code Areas is Mixed-Use Type of Neighborhood. Most of neighborhoods have medium Household Incomes and High Internet Subscriptions. Socio-Economic Indicators like Median Household Income and Internet Use helps in delineating this typology of Neighborhood. San Francisco and Oakland have more-affulent neighborhoods due to High Internet Usage and medium Household Income, whereas San Mateo have High Household Income Neighborhoods and Medium Internet Usage.
-
-Based on the given Classification, Reasonable Hypothesis will be that AIRBNB would cluster in San Francisco and Oakland, due to High Internet Usage and Medium Household Income (Middle to High-Class Residential Areas). AIRBNB listings would also cluster in Areas with low commercial electricity rate and High No.of Vehicles.
+Across the Bay Area, most urban ZIP codes are mixed-use neighbourhoods with medium-to-high household incomes and large working-age broadband populations. San Francisco and Oakland combine high broadband counts with moderate-to-high household incomes, whereas San Mateo pairs higher household incomes with lower per-ZIP broadband counts. Based on these patterns, a reasonable hypothesis is that Airbnb listings cluster in San Francisco and Oakland—and in areas with higher vehicle counts and lower commercial electricity rates.
 
 ::: {style="overflow: auto; max-height: 700px;"}
 ```{r map2_code, echo=TRUE, results='hide'}
@@ -463,13 +457,11 @@ tmap_arrange(map2.1, map2.2, ncol = 2)
 
 <!-- Made review till here. All abve code works. Issue to display maps in vscode bcz of httpgd, 19 aug 2025   -->
 
-### MAP 3: Average AIRBNB Price and Internet Use Variable per ZIP Code
+### MAP 3: Mean Airbnb Price and Broadband Internet Use per ZIP Code
 
-We compare the Average Price of Airbnb Listings per ZIP code with the estimated Internet Usage to observe any spatial relationships.
+We compare mean Airbnb nightly price and broadband internet subscriptions across the ZIP codes present in both datasets, using Fisher–Jenks breaks for the skewed broadband variable.
 
-Based on standard statistics for Internet Usage (People) per zip code, we use Fisher-Jenks Data Classification method because of highly-skewed data.
-
-Apparently in San Francisco, ZIP Code areas with High Internet Usage have High AIRBNB Listings. ZIP Code Areas with 5,500 people or more using internet, have high price for AIRBNB Listings.
+In San Francisco, ZIP codes with high broadband usage also tend to have high Airbnb activity, and high-price ZIP codes generally have at least 5,500 working-age broadband subscribers.
 
 ```{r map3, echo=TRUE, fig.align='center'}
 #| code-fold: true
@@ -496,9 +488,9 @@ map3.2 <- tm_shape(map3.2_data) +
 tmap_arrange(map3.1, map3.2, ncol = 2)
 ```
 
-### MAP 4: Spatial Auto-Correlation
+### MAP 4: Spatial Autocorrelation
 
-Calculating list of neighbors(Neighborhoods) and Queen-based Spatial Weights Matrix for Bay Area ZIP Code areas which have Median Household Income:
+First, we build the neighbour list and Queen-contiguity spatial weights for Bay Area ZIP codes with non-missing Median Household Income, and remove island polygons with zero neighbours:
 
 ```{r spatial_bayarea, echo=TRUE, results='hide'}
 #| code-fold: true
@@ -511,7 +503,7 @@ bayarea_zip_vars1_NoZero <- bayarea_zip_vars1[-c(isolates1),] # shapefile where 
 
 ```
 
-Calculating list of neighbors(Neighborhoods) and Queen-based Spatial Weights Matrix for Bay Area ZIP Code areas which have Internet Usage:
+We repeat the same step for Bay Area ZIP codes with non-missing Broadband Internet Use:
 
 ```{r spatial_bay2, echo=TRUE, results='hide'}
 #| code-fold: true
@@ -524,9 +516,9 @@ isolates2 <- which(w_queen2$neighbours == "0")
 bayarea_zip_vars_NoZero <- bayarea_zip_vars[-c(isolates2),] # shapefile where there are no observation with zero neighbours based on queen-contiguity
 ```
 
-#### Global Spatial Auto-Correlation:
+#### Global Spatial Autocorrelation
 
-Calculating list of neighbors(Neighborhoods) and Queen-based Standardized Spatial Weights Matrix for Bay Area ZIP Code areas which have Median Household Income or/and Internet Usage(People) :
+After removing zero-neighbour polygons, we build row-standardised Queen-contiguity spatial weights matrices for both variables:
 
 ```{r spatial_update, echo=TRUE, results='hide'}
 #| code-fold: true
@@ -538,7 +530,7 @@ nb_q2 <- poly2nb(bayarea_zip_vars_NoZero, queen = TRUE) # Constructing neighbour
 w_queen_std2 <- nb2listw(nb_q2, style = "W") # creating spatial weights matrix using queen contiguity and row-standardardised weights
 ```
 
-Calculating Spatial Lag for Median Household Income and Internet Usage(People):
+Next, we compute the spatial lag (the weighted average of neighbouring ZIP codes) for Median Household Income and Broadband Internet Use:
 
 ```{r spatial_lag, echo=TRUE, results='hide'}
 #| code-fold: true
@@ -558,7 +550,7 @@ bayarea_zip_vars_NoZero$InternetUse_std <- (bayarea_zip_vars_NoZero$estimate_Int
 bayarea_zip_vars_NoZero$sl_InternetUse_std <- lag.listw(w_queen_std2, bayarea_zip_vars_NoZero$InternetUse_std)
 ```
 
-Moran I's for Median Household Income in Bay Area ZIP Code Areas:
+Global Moran's *I* for Median Household Income across Bay Area ZIP codes:
 
 ```{r moran_median, echo=TRUE}
 #| code-fold: true
@@ -567,9 +559,9 @@ set.seed(42)
 moran.mc(bayarea_zip_vars1_NoZero$estimate_MedianHhI, w_queen_std1, nsim=1000, alternative="greater") # Moran's I statistic for Median Household Income Variable in Bay Area
 ```
 
-Moran I's for Median Household Income in Bay Area is 0.396 and p-value is 0.000999. So, Observed Spatial Pattern is statistically Significant. P-value means chances of obtaining Moran I's value greater than original, given random spatial distribution. If it is less than 0.05, We reject Null Hypothesis i.e, observed spatial pattern is due to random chance. Moran I's is analogous to Chi-Square Statistic. Spatial distribution of Median Household Income is spatially concentrated than random spatial distribution.
+Moran's *I* for Median Household Income is 0.396 with $p = 0.000999$. Under a random spatial distribution, the chance of observing a Moran's *I* this large is less than 0.05, so we reject the null hypothesis of spatial randomness. Median Household Income is significantly clustered across Bay Area ZIP codes.
 
-Moran I's for Internet Usage(People) in Bay Area ZIP Code Areas:
+Global Moran's *I* for Broadband Internet Use across Bay Area ZIP codes:
 
 ```{r moran_internet, echo=TRUE}
 #| code-fold: true
@@ -578,11 +570,11 @@ set.seed(42)
 moran.mc(bayarea_zip_vars_NoZero$estimate_InternetUse, w_queen_std2, nsim=1000, alternative="greater") # Moran's I statistic for Interent Use Variable in Bay Area
 ```
 
-Moran I's for Internet Usage (People) in Bay Area is 0.23313 and p-value is 0.000999. So, Observed Spatial Pattern is statistically Significant. Spatial distribution of Internet Usage (People) is mild spatially concentrated than random spatial distribution.
+Moran's *I* for Broadband Internet Use is 0.23313 with $p = 0.000999$. This is also statistically significant, showing mild-to-moderate positive spatial clustering compared with a random spatial pattern.
 
-#### Local Spatial Auto-Correlation:
+#### Local Spatial Autocorrelation
 
-Calculating LISAs for Bay Area ZIP COde Areas for both Median Household Income and Internet Usage(People):
+Next, we compute Local Indicators of Spatial Association (LISA) for both Median Household Income and Broadband Internet Use:
 
 ```{r lisa, echo=TRUE, results='hide'}
 #| code-fold: true
@@ -594,7 +586,7 @@ set.seed(42)
 lisa_perm2 <- localmoran_perm(bayarea_zip_vars_NoZero$estimate_InternetUse, w_queen_std2, nsim=1000, alternative="two.sided") # Lisa Clustering for Internet Use Variable in Bay Area
 ```
 
-Calculating Quadrants where local moran I's for observation, with significance cutoff at 0.2. As there are no quadrants at significance level 0.1, it is set by seeing to have least no.of levels for at least one variable:
+We assign each ZIP code to a LISA cluster quadrant using a significance cutoff of 0.20, because no polygons were classified as significant at the 0.10 level:
 
 ```{r lisa_q, echo=TRUE}
 #| code-fold: true
@@ -611,7 +603,7 @@ cat("\n\nLevels of Quadrant 2 :\n")
 cat(levels(quadrants2), sep = ", ") # Significant Levels of Quadrant 2
 ```
 
-Adding Quadrants back to Bay Area ZIP Code Areas Shapefile:
+We add the LISA quadrant labels back onto the Bay Area ZIP code shapefiles:
 
 ```{r lisa_q_update, echo=TRUE, results='hide'}
 #| code-fold: true
@@ -686,11 +678,7 @@ ns_map2 <- tm_shape(ns2) +
 ::: {style="margin-top: 40px;"}
 :::
 
-To view complete chunks, see Source code.
-
-As There were no quadrants when cutoff is at 0.1, We set cutoff at 0.2 to have minimum no. of Quadrants for atleast one variable. These LISA clusters are likely to arranged by random chance. It means Observed Clustering at whole Bay Area Level has Spatial Structure, whereas LISA Clusters observed are, may be due to random chance. Observed Spatial Pattern in LISA clusters is not statistically significant.
-
-But, also, It is very highly unlikely to say that observed spatial pattern in LISA clusters is just by random chance. This requires further and more advanced analysis.
+Because no local quadrants cleared significance at the 0.10 level, the cutoff was relaxed to 0.20 for exploratory mapping. While global Moran's *I* confirms regional spatial clustering across the Bay Area, individual local LISA clusters at $p < 0.20$ are not statistically significant under conventional thresholds and should be treated as exploratory results.
 
 ::: {style="overflow: auto; max-height: 700px;"}
 ```{r map_4, echo=TRUE, results='asis'}
@@ -783,9 +771,9 @@ tmap_arrange(lisa_map_cluster1, lisa_map_cluster2)
 
 :::
 
-### Geo-Demographic Classification in Bay Area
+### Geodemographic Classification in the Bay Area
 
-We create overlay shapefile by spatial join of Bay Area ZIP Code Areas and AIRBNB Listings. Then, we group by to calculate all variables. Also, Join Average Commercial Electricity rate and No.of Light-Duty Vehicles per Zip Code.
+We spatially join the Bay Area ZIP code polygons with the Airbnb listings, aggregate the listing and ACS variables by ZIP code, and join the 2020 light-duty vehicle counts and average commercial electricity rates.
 
 ```{r geodemo, echo=TRUE, results='hide'}
 #| code-fold: true
@@ -811,7 +799,7 @@ overlay_listings_zip <- na.omit(overlay_listings_zip) # removing NA values
 
 ```
 
-We create 8-tuple Vector for multi-variate classification:
+We select eight variables for multivariate clustering:
 
 ```{r geo_names, echo=TRUE, results='hide'}
 #| code-fold: true
@@ -821,7 +809,7 @@ airbnb_ra <- c('count_airbnb', 'mean_price', 'mean_review', 'mean_min_nights', '
 
 ```
 
-Subsetting Overlay Listings Shapefile without geometry attribute:
+We drop the geometry column and retain complete cases:
 
 ```{r geo_pre, echo=TRUE, results='hide'}
 #| code-fold: true
@@ -833,7 +821,7 @@ overlay_listings_zip_NoGeo <- overlay_listings_zip_NoGeo[complete.cases(overlay_
 
 ```
 
-K-Means Clustering:
+We fit a 6-cluster *k*-means model:
 
 ```{r geodemo_setting, echo=TRUE, results='hide'}
 set.seed(12345)  # setting seed
@@ -847,11 +835,9 @@ overlay_listings_zip$k6cls <- k6cls$cluster   # Type of cluster assigned bacnk t
 k6cls$centers # centres of 6 clusters, six 8-tuple vectors defines centre of each cluster
 ```
 
-By observing centers of different clusters, Main types of Neighborhoods can be identified as Tourist-focused areas, Residential Areas, Economically-diverse areas and Vehicle-dependent areas etc. Tourist-Focused Areas can be identified by High Count, High Internet Usage, Low Median Household Income. Residential Areas can be identified by High Median Household Income, High Internet Usage, High No.of Light-duty Vehicles etc. Economically Diverse ares can be identified by mediummedian household income (Median_HhI) and internet usage (Internet_Use). Vehicle-dependent areas can be identified by High Vehile count.
+Comparing the six cluster centres separates Bay Area ZIP codes into distinct groups: tourist-heavy areas (high listing counts, high broadband use, lower median household income), affluent residential areas (high median household income, moderate-to-high broadband and vehicle counts), mixed middle-income areas, and vehicle-heavy outliers.
 
-Characteristics helping to delineate typology are AIRBNB Metrics('count_airbnb', 'mean_price', 'mean_review', 'mean_min_nights'), Median Household Income, Internet Usage(People), No. of Light-Duty vehicles, Average Electricity Commercial Rate.
-
-Using this Classification, We can target areas most in need, by, like supporting Economically weak Neighborhoods which can be identified by Low Median Household Income, Internet Usage(People) for Development Programs and Infrastructure Improvements. For Managing Tourist Activity, Neighborhoods with high Airbnb count, urban planning committees can focus on minimizing impact of Tourism on local communities, like affordable housing. For Transportation and urban planning, Neighborhoods with High Vehicle count might benefit from improved Public Transportation and Development of Local Amenities to reduce travelling. For Community Services like Digital Hubs, Which might improve overall livelihood in Neighborhoods with Low Internet Usage and Varied Median Hosehold Income.
+The eight clustering inputs—four Airbnb metrics (`count_airbnb`, `mean_price`, `mean_review`, `mean_min_nights`), median household income, broadband users, light-duty vehicle counts, and average commercial electricity rate—highlight different local policy needs. Lower-income ZIP codes with lower broadband counts are candidates for economic development and digital-access programs; ZIP codes with high Airbnb counts warrant housing and short-term rental oversight; and ZIP codes with high vehicle counts are strong candidates for transit upgrades and local EV charging infrastructure.
 
 ::: {style="overflow: auto; max-height: 700px;"}
 ```{r geodemo_map_pre, echo=TRUE, results='asis'}
@@ -961,9 +947,9 @@ tmap_arrange(map_cluster1, map_veh, map_electric, nrow =1, ncol= 3)
 
 ## Conclusion
 
-Geo-Demographic Classification allows for making data-informed decisions for various policy making and Societal Improvements. In Reality, It is much more nuanced, we need to have understanding of different neighborhood dynamics, real-estate markets and other Socio-Economic Factors. But, With target areas based on neighborhood charactertistics, Policymakers can very effectively address local issues and enhance overall community well-being.
+Geodemographic classification helps policymakers group neighbourhoods by shared housing, income, and infrastructure traits so local programs can be targeted more clearly. In practice, urban policy also requires accounting for local real-estate dynamics and socio-economic context beyond a single clustering run.
 
-Though Multi-Variate Clustering is performed, we neglected timeline factor, which introduces temporal inconsistencies. There can be biases introduced because of New forms of spatial data like AIRBNB Data. However, Apart from above insights in geodemographic classifcation, To make well-informed decisions for policymakers, We need more sophisticated approaches and Real-Time Verification procedures.
+Two limitations apply here. First, combining datasets from different years without a time dimension introduces temporal mismatch. Second, user-generated platform data like Airbnb can carry coverage and measurement bias. For operational policy decisions, these exploratory clusters should be paired with standardized clustering inputs and up-to-date local verification.
 
 ::: callout-note
 ## Note:

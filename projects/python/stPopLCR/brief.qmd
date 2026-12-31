@@ -1,6 +1,6 @@
 ---
 title: "Spatial and Temporal Population Trends in the Liverpool City Region"
-description: "Spatial and temporal analysis of daytime workplace and nighttime residential population dynamics, commuting corridors, and 1991–2011 decadal demographic shifts across the Liverpool City Region using Python and GeoPandas."
+description: "Spatial and temporal analysis of daytime workplace population, nighttime residential population, commuting patterns, and 1991–2011 population change across the Liverpool City Region in Python."
 date: "2023-10-26"
 image: PopLCR.svg
 categories: [Python, Spatial Analysis]
@@ -16,7 +16,7 @@ format:
 
 ::: {.brief-banner}
 <div>
-[Technical Brief]{.brief-badge} Structured synthesis of research questions, daytime–nighttime population surfaces, multi-decadal gridded change, and GIScience conclusions.
+[Technical Brief]{.brief-badge} Summary of research questions, daytime and nighttime population maps, 1991–2011 gridded population change, and GIS findings.
 </div>
 
 [Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
@@ -35,7 +35,7 @@ format:
 
 ::: {.brief-kpi}
 [−1.05%]{.bk-num}
-[LCR mean density shift (1991–2011) vs. +10.35% national rise]{.bk-label}
+[LCR mean density change (1991–2011) vs. +10.35% national rise]{.bk-label}
 :::
 
 ::: {.brief-kpi}
@@ -46,125 +46,97 @@ format:
 
 ## 1. Research Scope & Questions
 
-Conventional small-area demography relies heavily on night-time residential census counts, overlooking the pronounced diurnal redistribution of urban populations between home and work [1]. Across the **Liverpool City Region (LCR)**—a six-district Combined Authority (*Liverpool, Wirral, Sefton, St. Helens, Knowsley, and Halton*) spanning roughly $726\text{ km}^2$ in North-West England with over 1.5 million residents and more than 37,000 active businesses [2]—understanding metropolitan structure requires pairing night-time residential geographies (**Lower Layer Super Output Areas, LSOAs**) with daytime employment geographies (**Workplace Zones, WZs**) and boundary-invariant historical grids [3], [4].
+Standard small-area population data come from night-time residential census counts, which miss how people move between home and work each day [1]. Across the **Liverpool City Region (LCR)**—a six-district Combined Authority (*Liverpool, Wirral, Sefton, St. Helens, Knowsley, and Halton*) covering about $726\text{ km}^2$ in North-West England with over 1.5 million residents and more than 37,000 active businesses [2]—understanding where people actually are requires pairing night-time residential units (**Lower Layer Super Output Areas, LSOAs**) with daytime employment units (**Workplace Zones, WZs**) and fixed-grid historical population surfaces [3], [4].
 
-Reproducing a full QGIS analytical workflow in reproducible Python (`GeoPandas`, `Rasterio`, `Matplotlib`) on `EPSG:27700` (British National Grid) vector and raster layers from the 2011 UK Census, Ordnance Survey VectorMap District, and the UK Data Service *PopChange* project, this study addresses four core research questions:
+Reproducing a full QGIS workflow in Python (`GeoPandas`, `Rasterio`, `Matplotlib`) on `EPSG:27700` (British National Grid) vector and raster data from the 2011 UK Census, Ordnance Survey VectorMap District, and the UK Data Service *PopChange* project, this study answers four questions:
 
 ::: {.brief-rqs}
 ::: {.brief-rq}
 [RQ1 · Daytime Employment Geography]{.rq-tag}
 
-How is the **daytime workplace population** distributed across the LCR's 1,122 Workplace Zones, and which institutional, maritime, and transport anchors structure high-density employment clusters?
+How is the **daytime workplace population** distributed across the LCR's 1,122 Workplace Zones, and which hospitals, ports, universities, and transport sites anchor the main employment clusters?
 :::
 
 ::: {.brief-rq}
 [RQ2 · Nighttime Residence & Commuting]{.rq-tag}
 
-Where do the region's **1.51 million nighttime residents** concentrate across 989 LSOAs, and what daily **commute corridors** emerge between dense residential rings and core employment hubs?
+Where do the region's **1.51 million nighttime residents** live across 989 LSOAs, and what daily **commute corridors** link dense residential rings to major employment hubs?
 :::
 
 ::: {.brief-rq}
-[RQ3 · Multi-Decadal Gridded Shifts]{.rq-tag}
+[RQ3 · 1991–2011 Gridded Population Change]{.rq-tag}
 
-How did population redistribute across the LCR between **1991 and 2011** on boundary-invariant $1\text{ km} \times 1\text{ km}$ grids, and how does the regional trajectory compare with the Great Britain average?
+How did population shift across the LCR between **1991 and 2011** on consistent $1\text{ km} \times 1\text{ km}$ grids, and how does the regional trend compare with Great Britain as a whole?
 :::
 
 ::: {.brief-rq}
-[RQ4 · Workplace Social Grade Structure]{.rq-tag}
+[RQ4 · Workplace Social Grade]{.rq-tag}
 
-How does **approximated occupational social grade** (`WP613EW`) vary spatially across Workplace Zones, and where do manual industrial concentrations diverge from regional service-sector patterns?
+How does **approximated occupational social grade** (`WP613EW`) vary across Workplace Zones, and where do manual industrial jobs concentrate compared with service-sector areas?
 :::
 :::
 
 ---
 
-## 2. Empirical Findings, Maps & Literature Justification
+## 2. Findings, Maps & Evidence
 
-Click any map below to inspect it full-screen.
+Click any map below to view it full-screen.
 
 ::: {.brief-finding}
-### Finding 1: Polycentric Daytime Employment Anchored by Institutional, Port & Transport Hubs (RQ1)
+### Finding 1: Multi-Centre Daytime Employment Anchored by Hospitals, Ports & Transport Hubs (RQ1)
 
-Spatiotemporal population geography demonstrates that static residential counts systematically misrepresent daytime service demand, transit loading, and hazard exposure [1]. To capture daytime labour geography, ONS 2011 **Workplace Zones (WZs)** re-aggregate census output areas to roughly 400 workers per zone with consistent business intensity [3]. Across the LCR's **1,122 WZs** (`431` in Liverpool alone), daytime worker counts total **987,208** and exhibit an extreme right-skewed distribution ($113\text{–}5,754$ workers per zone). Applying **Jenks natural breaks** [5] across six classes minimises within-class variance and isolates extreme employment concentrations without flattening urban–suburban contrasts [6].
+Static residential census counts do not reflect daytime demand for transit, local services, or emergency response [1]. To measure daytime employment, ONS 2011 **Workplace Zones (WZs)** regroup census output areas so each zone holds roughly 400 workers with similar business density [3]. Across the LCR's **1,122 WZs** (`431` in Liverpool alone), daytime employment totals **987,208** workers and is heavily right-skewed ($113\text{–}5,754$ workers per zone). Grouping counts into six classes with **Jenks natural breaks** [5] keeps within-class variance low and separates major employment hubs from suburban areas [6].
 
-Overlaying **24 major employer sites** extracted from Ordnance Survey `FunctionalSite` polygons shows that regional daytime activity is anchored by maritime logistics (**Port of Liverpool**, **Liverpool Docks**, **Stalbridge Dock**, **Ship Ferry Terminal**), international aviation (**Liverpool John Lennon Airport**), higher education (**Liverpool John Moores University**), and major NHS hospital campuses (**University Hospital Aintree**, **Whiston**, **Arrowe Park**, **Clatterbridge**, **Broadgreen**, **Mossley Hill**, **St Helens**, **Ashworth**, and **Halton General**)—consistent with the LCR Local Enterprise Partnership's sectoral profile [2]. Normalising counts to density ($\text{workers/ha}$) and applying a dual threshold ($\text{Density} > 51\text{ workers/ha}$ AND $\text{WorkPop} > 250$) pinpoints the primary daytime employment cores in **Liverpool City Centre**, **Birkenhead (Conway Street–Tranmere)**, **Vauxhall/Bootle**, **St. Helens town centre**, **Southport**, **Arrowe Park**, and **Liverpool John Lennon Airport**.
-
-::: {.bf-metrics}
-[Daytime workers: 987,208 (1,122 WZs)]{}
-[WZ count range: 113–5,754 (Jenks, 6 classes)]{}
-[24 major employer functional sites]{}
-[Core threshold: >51 workers/ha & >250 pop]{}
-:::
+Overlaying **24 major employer sites** from Ordnance Survey `FunctionalSite` polygons shows that daytime jobs cluster around maritime logistics (**Port of Liverpool**, **Liverpool Docks**, **Stalbridge Dock**, **Ship Ferry Terminal**), aviation (**Liverpool John Lennon Airport**), higher education (**Liverpool John Moores University**), and major NHS hospitals (**University Hospital Aintree**, **Whiston**, **Arrowe Park**, **Clatterbridge**, **Broadgreen**, **Mossley Hill**, **St Helens**, **Ashworth**, and **Halton General**), matching the LCR Local Enterprise Partnership's sectoral profile [2]. Converting counts to density ($\text{workers/ha}$) and filtering for high-intensity zones ($\text{Density} > 51\text{ workers/ha}$ AND $\text{WorkPop} > 250$) highlights the main daytime hubs in **Liverpool City Centre**, **Birkenhead (Conway Street–Tranmere)**, **Vauxhall/Bootle**, **St. Helens town centre**, **Southport**, **Arrowe Park**, and **Liverpool John Lennon Airport**.
 
 ![](brief_figures/workplace_daytime_population_2011.png){fig-alt="Choropleth map of 2011 daytime workplace population across 1,122 Liverpool City Region Workplace Zones classified by six Jenks natural breaks, overlaid with 24 major institutional, hospital, port, university, and airport employers."}
 :::
 
 ::: {.brief-finding}
-### Finding 2: Nighttime Residential Rings, Day–Night Asymmetry & Commute Corridors (RQ2)
+### Finding 2: Nighttime Residential Rings, Day–Night Gap & Commute Corridors (RQ2)
 
-Across the LCR's **989 residential LSOAs**, total 2011 night-time population stands at **1,506,938**—exceeding daytime workplace population by **519,730** (a workplace-to-resident ratio of **65.5%**), reflecting non-working dependents, retirees, students, and net daily out-commuting beyond Combined Authority boundaries [1], [2]. Liverpool alone accounts for **31.0%** of regional residents (`466,415` across `298` LSOAs; mean density **62.8 persons/ha**, peaking at **176.0 persons/ha** in `E01033766`), followed by Wirral (`319,683`, `21.2%`), Sefton (`272,101`, `18.1%`), St. Helens (`176,474`, `11.7%`), Knowsley (`146,339`, `9.7%`), and Halton (`125,926`, `8.4%`). Under Jenks count breaks ($988\text{–}3,552$), extreme single-zone population spikes ($>3,000$ residents) isolate student and institutional halls flanking the **University of Liverpool** and **Royal Liverpool University Hospital**.
+Across the LCR's **989 residential LSOAs**, total 2011 night-time population is **1,506,938**—**519,730** higher than the daytime workplace total (a workplace-to-resident ratio of **65.5%**). This gap reflects non-working dependents, retirees, students, and daily out-commuters working outside the Combined Authority [1], [2]. Liverpool holds **31.0%** of regional residents (`466,415` across `298` LSOAs; mean density **62.8 persons/ha**, peaking at **176.0 persons/ha** in `E01033766`), followed by Wirral (`319,683`, `21.2%`), Sefton (`272,101`, `18.1%`), St. Helens (`176,474`, `11.7%`), Knowsley (`146,339`, `9.7%`), and Halton (`125,926`, `8.4%`). Under Jenks count breaks ($988\text{–}3,552$), the highest-population zones ($>3,000$ residents) pick out student halls and institutional accommodation around the **University of Liverpool** and **Royal Liverpool University Hospital**.
 
-Because LSOAs are engineered around homogeneous population targets (~1,500 residents) [3], areal density ($\text{residents/ha}$) classified via **equal-count quantiles** provides an unbiased ordinal comparison against daytime workplace density [6], [7]. Isolating the densest residential neighbourhoods ($\text{Density} > 73\text{ persons/ha}$) reveals intense inner-urban rings across **Upper Parliament Street–Sefton Park/Wavertree**, **Anfield/Everton**, **Bootle/Litherland**, **New Brighton/Egremont**, **Tranmere/Bebington**, and **Stockbridge Village**. Juxtaposing these nighttime residential concentrations against daytime employment clusters in Liverpool City Centre, the Mersey docks, and Birkenhead exposes the region's structural commuting bottlenecks: the **Queensway (Birkenhead) Mersey Tunnel**, **Edge Lane (A5047)**, and **Liverpool Road (A57)**.
-
-::: {.bf-metrics}
-[Nighttime residents: 1,506,938 (989 LSOAs)]{}
-[Day–night gap: −519,730 (65.5% ratio)]{}
-[Liverpool peak LSOA: 176.0 persons/ha]{}
-[Dense residential rings: >73 persons/ha]{}
-:::
+Because LSOAs are designed to have roughly similar populations (~1,500 residents) [3], mapping residential density ($\text{residents/ha}$) with **equal-count quantiles** gives a fair rank-order comparison against daytime workplace density [6], [7]. Filtering for the densest residential areas ($\text{Density} > 73\text{ persons/ha}$) shows tight inner-urban rings in **Upper Parliament Street–Sefton Park/Wavertree**, **Anfield/Everton**, **Bootle/Litherland**, **New Brighton/Egremont**, **Tranmere/Bebington**, and **Stockbridge Village**. Comparing these night-time residential areas with daytime employment hubs in Liverpool City Centre, the Mersey docks, and Birkenhead points directly to the region's main daily commuting bottlenecks: the **Queensway (Birkenhead) Mersey Tunnel**, **Edge Lane (A5047)**, and **Liverpool Road (A57)**.
 
 ![](brief_figures/residential_nighttime_density_2011.png){fig-alt="Side-by-side map of 2011 nighttime residential population density across 989 Liverpool City Region LSOAs using five quantile classes (left) and contextual background map circling six high-density residential clusters exceeding 73 persons per hectare (right)."}
 :::
 
 ::: {.brief-finding}
-### Finding 3: Divergent Regional–National Trajectories & Urban Core Re-Densification (1991–2011) (RQ3)
+### Finding 3: Regional vs. National Population Trends & Urban Core Growth (1991–2011) (RQ3)
 
-Longitudinal comparison across UK censuses using administrative polygons is fundamentally compromised by changing enumeration boundaries and the **Modifiable Areal Unit Problem (MAUP)** [8], [6]. Adopting the UK Data Service ***PopChange*** $1\text{ km} \times 1\text{ km}$ harmonised population surfaces (`TP91Bs` and `URPopAll`) resolves inter-censal zonal incompatibility by reallocating counts onto a temporally invariant raster lattice [4]. Across the LCR's **720 gridded cells**, mean population density edged downward by **−1.05%** between 1991 and 2011 (**2,087.17 → 2,065.31 persons/km²**), diverging sharply from the Great Britain national mean, which rose **+10.35%** (**223.10 → 246.20 persons/km²**) over the same twenty-year period.
+Comparing UK censuses across administrative polygons is difficult because enumeration boundaries change over time and results depend on the **Modifiable Areal Unit Problem (MAUP)** [8], [6]. Using the UK Data Service ***PopChange*** $1\text{ km} \times 1\text{ km}$ harmonised population grids (`TP91Bs` and `URPopAll`) avoids boundary mismatches by placing both 1991 and 2011 counts onto the same grid [4]. Across the LCR's **720 grid cells**, mean population density fell slightly by **−1.05%** between 1991 and 2011 (**2,087.17 → 2,065.31 persons/km²**), whereas the Great Britain mean grew by **+10.35%** (**223.10 → 246.20 persons/km²**) over the same period.
 
-Crucially, the flat aggregate regional total masks pronounced intra-metropolitan restructuring. Classifying cell-level net change into five ordinal growth–decline tiers reveals widespread post-industrial and outer-suburban population contraction across inner Wirral, central Sefton, and north-eastern Liverpool, counterbalanced by five concentrated **re-densification and expansion clusters**: (1) **Liverpool City Centre, Waterfront & Wavertree** (city-centre apartment regeneration and student-housing expansion), (2) **Litherland / Thornton** (south Sefton corridor), (3) **New Boston / Haydock** (north-eastern St. Helens along the M6/A580), (4) **Sutton / Eccleston** (central/southern St. Helens), and (5) **North Widnes / Upton Rocks** (northern Halton suburban growth).
-
-::: {.bf-metrics}
-[LCR mean density: 2,087 → 2,065 /km² (−1.05%)]{}
-[National mean: 223 → 246 /km² (+10.35%)]{}
-[720 harmonised 1 km² PopChange cells]{}
-[5 concentrated urban/corridor growth clusters]{}
-:::
+That nearly flat regional average hides large local shifts. Grouping cell-level net change into five tiers shows population decline across inner Wirral, central Sefton, and north-eastern Liverpool, offset by five concentrated **growth clusters**: (1) **Liverpool City Centre, Waterfront & Wavertree** (city-centre apartments and student housing), (2) **Litherland / Thornton** (south Sefton), (3) **New Boston / Haydock** (north-eastern St. Helens along the M6/A580), (4) **Sutton / Eccleston** (central/southern St. Helens), and (5) **North Widnes / Upton Rocks** (northern Halton).
 
 ![](brief_figures/popchange_grid_1991_2011.png){fig-alt="Gridded 1 km by 1 km PopChange map showing net population change between 1991 and 2011 across 720 cells in the Liverpool City Region classified into five diverging categories from very negative decline in red to very positive growth in dark green."}
 :::
 
 ::: {.brief-finding}
-### Finding 4: Spatial Stratification of Workplace Social Grade Across LCR Districts (RQ4)
+### Finding 4: Spatial Pattern of Workplace Social Grade Across LCR Districts (RQ4)
 
-Analysing Census 2011 Workplace Table `WP613EW` (*Approximated Social Grade of Workplace Population*, spanning `AB` Higher/Intermediate Professional, `C1` Supervisory/Clerical, `C2` Skilled Manual, and `DE` Semi-Skilled/Unskilled Manual) partitioned via **equal intervals** into three dominant occupational profiles (*Skilled Manual*, *Semi-Skilled*, and *Professional*) reveals a clear spatial division of labour across the Combined Authority [2], [6].
+Census 2011 Workplace Table `WP613EW` (*Approximated Social Grade of Workplace Population*: `AB` Higher/Intermediate Professional, `C1` Supervisory/Clerical, `C2` Skilled Manual, and `DE` Semi-Skilled/Unskilled Manual) grouped by **equal intervals** into three tiers (*Skilled Manual*, *Semi-Skilled*, and *Professional*) shows a clear geographic split in job types across the Combined Authority [2], [6].
 
-Across **Liverpool, Wirral, Sefton, St. Helens, and Halton**, workplace zones exhibit an interspersed mix of *Professional*, *Semi-Skilled*, and *Skilled Manual* specialisations—with *Professional* zones heavily represented across Liverpool's central commercial, civic, hospital, and university core as well as suburban Wirral and coastal Sefton. In sharp contrast, **Knowsley** exhibits a contiguous belt of **Skilled Manual** workplace zones centred on its large-scale manufacturing, automotive, and freight-logistics estates around Kirkby and Halewood. Mapping social grade at the *workplace* rather than *residential* level exposes industrial-cluster specialisations that residential socio-economic indices routinely obscure because manual workers commute across borough lines.
-
-::: {.bf-metrics}
-[Census table: WP613EW (1,122 WZs)]{}
-[3 equal-interval occupational tiers]{}
-[Knowsley: concentrated Skilled Manual belt]{}
-[Liverpool/Wirral/Sefton: mixed & Professional hubs]{}
-:::
+In **Liverpool, Wirral, Sefton, St. Helens, and Halton**, workplace zones contain a mix of *Professional*, *Semi-Skilled*, and *Skilled Manual* profiles, with *Professional* zones concentrated in Liverpool's commercial, civic, hospital, and university centre, suburban Wirral, and coastal Sefton. **Knowsley**, by contrast, has a continuous belt of **Skilled Manual** workplace zones centred on its manufacturing, automotive, and freight-logistics estates around Kirkby and Halewood. Measuring social grade at the *workplace* rather than *residential* level brings out industrial clusters that residential maps often miss because workers commute across borough boundaries.
 
 ![](brief_figures/workplace_social_grade_2011.png){fig-alt="Choropleth map of 2011 Workplace Zone Approximated Social Grade (WP613EW) across the Liverpool City Region classified into Skilled Manual, Semi-Skilled, and Professional tiers, highlighting Knowsley's concentrated Skilled Manual industrial belt."}
 :::
 
 ---
 
-## 3. Policy Implications & Methodological Caveats
+## 3. Policy Implications & Limitations
 
-- **Plan transport and emergency services for ambient, not just residential, populations:** With **987,208** daytime workers concentrated into compact commercial, port, and hospital hubs while **1,506,938** residents sleep in surrounding high-density rings, daytime infrastructure capacity—particularly across the **Queensway Tunnel**, **Edge Lane (A5047)**, and **Liverpool Road (A57)**—must be calibrated to diurnal workplace–residential flows rather than static night-time census counts [1], [2].
-- **Align regeneration and skills policy with sub-regional bifurcation:** Aggregate near-zero population change (**−1.05%** mean density) conceals simultaneous urban-core regeneration in Liverpool and post-industrial shrinkage in outer estates; economic strategy should pair city-centre housing and transit investment with industrial-skills transition across Knowsley's **Skilled Manual** employment corridors [2].
-- **MAUP and non-nested zonal geometry limitations:** Direct polygon-to-polygon subtraction between daytime and nighttime surfaces is structurally invalid because Workplace Zones (**1,122** across LCR; **431** in Liverpool) and Residential LSOAs (**989** across LCR; **298** in Liverpool) are non-nested statistical geographies subject to the **Modifiable Areal Unit Problem (MAUP)** [6], [8]. Exact day–night differencing requires dasymetric or gridded redistribution comparable to the *PopChange* framework [1], [4].
-- **Classification sensitivity and temporal baseline:** Visual cluster salience shifts materially between **Jenks natural breaks**, **equal-count quantiles**, and **equal intervals**, especially on skewed count distributions [5], [6], [7]. Moreover, these layers capture the 1991–2011 census baseline prior to Census 2021 and post-2020 hybrid-work shifts, making them a structural pre-pandemic benchmark for evaluating contemporary commuting change.
+- **Plan transport and emergency services around daytime populations too:** With **987,208** daytime workers concentrated in compact commercial, port, and hospital hubs while **1,506,938** residents live in surrounding high-density rings, daytime infrastructure—especially the **Queensway Tunnel**, **Edge Lane (A5047)**, and **Liverpool Road (A57)**—needs to be planned around daily home-to-work flows rather than night-time census totals alone [1], [2].
+- **Match local economic policy to local trends:** Near-zero regional population change (**−1.05%** mean density) hides simultaneous growth in central Liverpool and decline in outer estates. Regional planning should pair city-centre housing and transit investment with workforce and industrial support in Knowsley's **Skilled Manual** corridors [2].
+- **MAUP and non-nested boundaries:** Direct polygon-by-polygon subtraction of daytime and nighttime maps is not valid because Workplace Zones (**1,122** across LCR; **431** in Liverpool) and Residential LSOAs (**989** across LCR; **298** in Liverpool) do not nest inside one another and are affected by the **Modifiable Areal Unit Problem (MAUP)** [6], [8]. Exact day–night differencing requires reallocating both counts to a common grid, as in the *PopChange* dataset [1], [4].
+- **Classification choices and census vintage:** Map patterns depend on whether **Jenks natural breaks**, **equal-count quantiles**, or **equal intervals** are used, especially for skewed counts [5], [6], [7]. These layers also reflect the 1991–2011 census period before Census 2021 and post-2020 hybrid working, so they serve as a pre-pandemic baseline for measuring later commuting changes.
 
 ---
 
 ::: {.brief-cta}
 ### Explore the Full Technical Study
 
-View the complete reproducible Python GIS study including `.gpkg` vs. 6-file `.shp` geospatial data inspection, all seven cartographic figures with code, district-level summary tables, an interactive Folium 1 km change map, and a searchable Observable JS / DataTable explorer of all 989 LSOAs.
+Read the full Python GIS study, including `.gpkg` vs. 6-file `.shp` data checks, all seven maps with code, district summary tables, an interactive Folium 1 km population-change map, and a searchable Observable JS / DataTable explorer of all 989 LSOAs.
 
 ::: {.brief-cta-actions}
 [Open Full Technical Study →](index.html){.btn .btn-primary}

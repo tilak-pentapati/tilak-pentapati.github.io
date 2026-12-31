@@ -1,6 +1,6 @@
 ---
 title: "Wall-Following Robot Navigation: Ultrasonic Kinematics, Causal Sequence Control & Closed-Loop Simulation"
-description: "A first-principles physics and machine learning study of the SCITOS G5 wall-following robot benchmark (5,456 ultrasonic range steps at 9 Hz), contrasting analytical corridor geometry, causal Kalman filtering, real-time unidirectional LSTMs, and MATLAB's non-causal BiLSTM across 4-fold leave-one-lap-out validation, ultrasonic noise stress tests, and closed-loop 2D differential-drive unicycle rollouts."
+description: "Comparing simple distance thresholds, a Kalman filter, real-time LSTMs, and MATLAB's bidirectional LSTM on the SCITOS G5 wall-following robot dataset (5,456 readings at 9 Hz) and in a 2D room simulator."
 date: "2026-12-15"
 image: wall_following_robot.svg
 categories: [Python, Machine Learning]
@@ -9,35 +9,36 @@ code-annotations: below
 lightbox: true
 ---
 
-## First-Principles Physics & Problem Formulation
+## How the Robot Senses and Moves
 
-Autonomous wall-following is one of the oldest and cleanest benchmark problems in mobile robotics [@braitenberg1984vehicles; @khatib1986real; @siegwart2011introduction]: a wheeled robot must navigate an unknown indoor perimeter at a safe standoff distance without colliding into concave corners or losing contact around convex corners. Before choosing *any* machine learning architecture, a robotics engineer must answer two first-principles questions:
+A wall-following robot has a simple job: drive around a room keeping a safe distance from the wall on its left, turn right before hitting a wall in front, and steer back left if the left wall disappears around a corner [@braitenberg1984vehicles; @khatib1986real; @siegwart2011introduction].
 
-1. **What physical quantities are we actually measuring, and what are their failure modes?**
-2. **What kinematic equations govern the robot's motion, and what information is physically available at decision time $t$?**
+Before reaching for a deep neural network, it helps to understand **what the sensors actually measure**, **how the wheels move the robot**, and **what information is available at the moment the robot has to steer**.
 
-### Ultrasonic Time-of-Flight Sensing & 60° Arc Aggregation
+### Ultrasonic Distance Sensors and 60° Sectors
 
-The dataset analyzed in this study—collected by Freire, Barreto, Veloso & Varela [@freire2009short; @freire2010uci] on a **SCITOS G5** differential-drive mobile robot—was recorded over **4 complete clockwise laps** around a room at a fixed control frequency of $f_s = 9\text{ Hz}$ ($\Delta t = 1/9 \approx 0.1111\text{ s}$, yielding $N = 5{,}456$ time steps or $606.2\text{ s}$ of continuous navigation).
+The data in this project comes from Freire, Barreto, Veloso & Varela [@freire2009short; @freire2010uci], recorded on a real **SCITOS G5** wheeled robot completing **4 full clockwise laps** around a room. The robot logged its sensors `9` times per second ($f_s = 9\text{ Hz}$, so each step is $\Delta t = 1/9 \approx 0.111\text{ s}$), giving `5,456` steps (`~10.1` minutes of driving).
 
-The SCITOS G5 carries a circular belt of **24 ultrasonic rangefinders** spaced every $15^\circ$ around its waist. Each transducer emits a short acoustic pulse and measures the round-trip **time of flight** $\Delta t_{\text{tof}}$ to the nearest reflecting surface [@siegwart2011introduction]:
+Around its waist, the SCITOS G5 has **24 ultrasonic sensors** spaced every $15^\circ$. Each sensor sends out a high-frequency sound pulse, times how long the echo takes to bounce back ($\Delta t_{\text{tof}}$), and turns that time into a distance [@siegwart2011introduction]:
 
 $$
 d \;=\; \frac{1}{2}\,c(T)\,\Delta t_{\text{tof}}, \qquad c(T) \approx 331.3 + 0.606\,T\;[\text{m/s}]
 $$
 
-where $c(20^\circ\text{C}) \approx 343.4\text{ m/s}$ is the acoustic speed of sound in dry air and the factor $\frac{1}{2}$ accounts for the outbound-and-return path. Rather than feeding all 24 raw cones directly into the controller, the simplified 2-sensor representation aggregates two $60^\circ$ angular sectors by taking the **closest obstacle** in each arc [@freire2010uci]:
+At room temperature ($T = 20^\circ\text{C}$), sound travels at $c \approx 343.4\text{ m/s}$, and the factor of $\frac{1}{2}$ accounts for the sound travelling out to the wall and back.
+
+Instead of feeding all `24` beams into a model, the simplified dataset reduces them to just **two numbers** by taking the *closest* reading inside a $60^\circ$ arc in front of the robot and a $60^\circ$ arc to its left [@freire2010uci]:
 
 $$
 d_{\text{front}}(t) \;=\; \min_{\phi_i \in [-30^\circ, +30^\circ]} r_i(t), \qquad
 d_{\text{left}}(t) \;=\; \min_{\phi_i \in [+60^\circ, +120^\circ]} r_i(t)
 $$
 
-**Why is this reduction physically useful—and where is it fragile?** Taking the arc minimum acts as a conservative collision-envelope filter: any protrusion entering the $60^\circ$ forward or left cone immediately shrinks $d_{\text{front}}$ or $d_{\text{left}}$. However, ultrasonic beams have finite cone width, suffer specular multipath reflections on oblique walls, and exhibit range jitter $\varepsilon_t \sim \mathcal{N}(0, \sigma^2)$ [@thrun2005probabilistic]. Because $\min(\cdot)$ is sensitive to downward noise spikes, a memoryless threshold rule can chatter rapidly whenever a noisy reading hovers near a decision boundary.
+**Why take the minimum?** Taking the smallest distance in each $60^\circ$ cone is a built-in safety margin: if *any* corner or chair leg enters the front cone, `front` immediately drops. The downside is that ultrasonic sensors are noisy—sound bounces off angled walls, and individual readings jitter [@thrun2005probabilistic]. Because a minimum reacts to the lowest noisy spike, a simple threshold rule can rapidly flip back and forth when the robot is near a boundary.
 
-### Differential-Drive Unicycle Kinematics & Causal Control
+### Two-Wheeled Robot Motion and Why Future Readings Are Off-Limits
 
-On a flat indoor floor, a differential-drive robot with wheel radii $r_w$, axle track $L$, and wheel angular velocities $(\omega_R, \omega_L)$ obeys the **non-holonomic unicycle kinematics** [@siegwart2011introduction; @thrun2005probabilistic]:
+A standard two-wheeled robot (a **differential-drive unicycle**) steers by spinning its left and right wheels at different speeds $(\omega_L, \omega_R)$. If the wheels have radius $r_w$ and sit a distance $L$ apart, the robot's position $(x, y)$ and heading angle $\theta$ evolve according to [@siegwart2011introduction; @thrun2005probabilistic]:
 
 $$
 \begin{aligned}
@@ -47,21 +48,17 @@ $$
 \end{aligned}
 $$
 
-At each $9\text{ Hz}$ tick $t$, the high-level controller selects one of four discrete steering primitives $u_t \in \{\text{Move-Forward},\ \text{Sharp-Right-Turn},\ \text{Slight-Right-Turn},\ \text{Slight-Left-Turn}\}$. Crucially, **physical causality** imposes a strict information constraint: any controller deployable on a live robot can depend *only* on current and past observations,
+At each `9 Hz` tick $t$, the controller picks one of four steering commands: `Move-Forward`, `Sharp-Right-Turn`, `Slight-Right-Turn`, or `Slight-Left-Turn`.
 
-$$
-u_t \;=\; \pi\big(x_1, x_2, \dots, x_t\big), \qquad x_\tau = \big(d_{\text{front}}(\tau),\, d_{\text{left}}(\tau)\big)^\top \in \mathbb{R}^2.
-$$
+There is one hard rule for any real robot: **the controller at time $t$ can only see sensor readings up to time $t$**—meaning $(x_1, x_2, \dots, x_t)$. A **Bidirectional LSTM** (used in MATLAB's `RobotExperiment.mlx` template) reads the entire recording both forwards and backwards, using future readings $(x_{t+1}, \dots, x_T)$ to guess what the robot should do *now*. That works for labelling a finished recording, but you cannot run it on a moving robot that has not seen the next corner yet.
 
-A **Bidirectional LSTM** (as used in the reference MATLAB `RobotExperiment.mlx` template) computes $u_t = \pi(x_1, \dots, x_t, \mathbf{x_{t+1}, \dots, x_T})$, peering arbitrarily far into the future. It is therefore an **offline sequence-labelling oracle**, *not* a real-time robotic controller.
+### Experiment Setup & Data Loader
 
-### Environment & Cached Experiment Loader
-
-All 4-fold cross-validation fits, PyTorch sequence trainings, ultrasonic noise stress tests, CPU latency benchmarks, and 2D unicycle simulations are executed deterministically in `scripts/physics_models.py` and `scripts/run_experiments.py` and stored in `metrics.json`. The cells below load those verified outputs to render interactive diagnostics.
+The heavy work—4-fold cross-validation, PyTorch LSTM/BiLSTM training, `0–15 cm` noise sweeps, CPU timing, and the 2D driving simulator—runs in `scripts/physics_models.py` and `scripts/run_experiments.py` with fixed random seeds and saves the results to `metrics.json`. The code below loads those saved outputs to build the tables and interactive charts.
 
 ```{python}
 #| label: setup
-#| code-summary: "Setup: load verified empirical outputs and Plotly helpers"
+#| code-summary: "Setup: load saved experiment results and Plotly helpers"
 import json
 from pathlib import Path
 import numpy as np
@@ -116,7 +113,6 @@ def style_fig(fig, height=460, legend_y=-0.20, bottom=96, top=68):
     fig.update_yaxes(gridcolor="rgba(148,163,184,0.22)", zeroline=False, linecolor="#cbd5e1")
     return fig
 
-# Load Plotly.js once in setup so fig-* chunks emit a single clean figure div
 display(HTML(f'<script src="https://cdn.plot.ly/plotly-{get_plotlyjs_version()}.min.js"></script>'))
 
 def show_fig(fig):
@@ -131,20 +127,20 @@ corr = ds["fitted_corridor_full"]
 
 ---
 
-## Sensor Phase-Space Geometry & Why Linear Classifiers Fail
+## Looking at the Raw Data First: Why Linear Models Struggle
 
-Before fitting any neural network, plotting the four laps in the 2D **sensor phase plane** $(d_{\text{front}}, d_{\text{left}})$ immediately reveals the underlying physical control law.
+Before training any model, let's check the numbers in the four lap files (`turn1.csv` to `turn4.csv`) and see where each steering command lives on the `(front, left)` plane.
 
 ```{python}
 #| label: tbl-dataset
-#| code-summary: "Table: SCITOS G5 four-lap summary and class range bounds"
+#| code-summary: "Table: summary of the four SCITOS G5 laps and distance bounds per command"
 lap_rows = []
 for l in ds["laps"]:
     lap_rows.append({
         "Lap": l["lap"],
         "Steps (9 Hz)": l["n_samples"],
         "Duration (s)": l["duration_s"],
-        "Action Switches": f"{l['transitions']} ({l['transition_rate_pct']:.2f}%)",
+        "Steering Switches": f"{l['transitions']} ({l['transition_rate_pct']:.2f}%)",
         "Front Range (m)": f"[{l['front_min']:.3f}, {l['front_max']:.3f}]",
         "Left Range (m)": f"[{l['left_min']:.3f}, {l['left_max']:.3f}]",
     })
@@ -163,23 +159,27 @@ for c in ds["classes"]:
 show_table(pd.DataFrame(cls_rows))
 ```
 
-Look closely at the exact minimum and maximum bounds in the second table—they are **completely disjoint** across all `5,456` samples, defining a crisp **3-parameter piecewise-geometric safety corridor**:
+Look at the min and max columns in the second table—they tell the whole story of the clean dataset. There is **zero overlap** between the four classes. Every single one of the `5,456` commands follows three simple distance cutoffs:
 
 $$
-\pi_{\text{geo}}\big(d_{\text{front}}, d_{\text{left}}\big) \;=\;
+\text{Command}\big(d_{\text{front}}, d_{\text{left}}\big) \;=\;
 \begin{cases}
-\text{Sharp-Right-Turn}, & d_{\text{front}} \le d_{\text{front}}^* \;(\approx 0.9005\text{ m}), \\[4pt]
-\text{Slight-Right-Turn}, & d_{\text{front}} > d_{\text{front}}^* \;\wedge\; d_{\text{left}} < d_{\text{left,min}} \;(\approx 0.4945\text{ m}), \\[4pt]
-\text{Move-Forward}, & d_{\text{front}} > d_{\text{front}}^* \;\wedge\; d_{\text{left,min}} \le d_{\text{left}} \le d_{\text{left,max}} \;(\approx 0.9010\text{ m}), \\[4pt]
-\text{Slight-Left-Turn}, & d_{\text{front}} > d_{\text{front}}^* \;\wedge\; d_{\text{left}} > d_{\text{left,max}}.
+\text{Sharp-Right-Turn}, & d_{\text{front}} \le 0.9005\text{ m}, \\[4pt]
+\text{Slight-Right-Turn}, & d_{\text{front}} > 0.9005\text{ m} \;\text{ and }\; d_{\text{left}} < 0.4945\text{ m}, \\[4pt]
+\text{Move-Forward}, & d_{\text{front}} > 0.9005\text{ m} \;\text{ and }\; 0.4945 \le d_{\text{left}} \le 0.9010\text{ m}, \\[4pt]
+\text{Slight-Left-Turn}, & d_{\text{front}} > 0.9005\text{ m} \;\text{ and }\; d_{\text{left}} > 0.9010\text{ m}.
 \end{cases}
 $$
 
-**Why is this geometrically non-linearly separable?** In $\mathbb{R}^2$, a linear classifier assigns each class $k$ a convex polygon $\{x : w_k^\top x + b_k \ge w_j^\top x + b_j\ \forall j\}$. Here, `Move-Forward` is sandwiched inside a three-sided horizontal corridor ($d_{\text{front}} > 0.90\text{ m},\ 0.495 \le d_{\text{left}} \le 0.90\text{ m}$), while `Sharp-Right-Turn` spans *every* value of $d_{\text{left}} \in [0.354, 5.000]\text{ m}$ once $d_{\text{front}} \le 0.90\text{ m}$. No four linear hyperplanes can cleanly separate an L-shaped safety wall from a three-sided interior band without slicing across the corners—which directly explains Freire et al.'s [@freire2009short] observation that linear perceptrons fail while non-linear models succeed.
+In plain terms:
+1. If something is closer than **`0.90 m` in front**, turn sharply right immediately (regardless of where the left wall is).
+2. Otherwise, check the **left wall**: if you are closer than `0.495 m`, nudge slightly right; if you are further than `0.90 m`, nudge slightly left; anywhere in between, drive straight.
+
+**Why does a linear classifier fail on such a simple rule?** A linear model (like multinomial logistic regression or a single perceptron) can only carve the `(front, left)` plane with straight lines that extend all the way across the plot. Here, `Move-Forward` is boxed in on **three sides** while `Sharp-Right-Turn` takes the entire vertical strip on the left. Straight lines inevitably clip the corners—which is why Freire et al. [@freire2009short] found that linear perceptrons could not solve this task without non-linear layers.
 
 ```{python}
 #| label: fig-phase-space
-#| code-summary: "Interactive Plotly: SCITOS G5 (d_front, d_left) phase space with exact safety corridor"
+#| code-summary: "Interactive Plotly: all 5,456 readings plotted in (front, left) sensor space"
 raw_dfs = [pd.read_csv(DATA / f"raw/turn{i}.csv") for i in range(1, 5)]
 all_df = pd.concat(raw_dfs, ignore_index=True)
 
@@ -189,7 +189,7 @@ for cls in ds["classes"]:
     fig.add_trace(go.Scattergl(
         x=sub["front"], y=sub["left"], mode="markers", name=cls,
         marker=dict(size=4.5, color=CLS_COLORS[cls], opacity=0.55),
-        hovertemplate=f"<b>{cls}</b><br>d_front: %{{x:.3f}} m<br>d_left: %{{y:.3f}} m<extra></extra>",
+        hovertemplate=f"<b>{cls}</b><br>front: %{{x:.3f}} m<br>left: %{{y:.3f}} m<extra></extra>",
     ))
 
 fig.add_shape(type="line", x0=corr["d_front_crit"], x1=corr["d_front_crit"], y0=0.25, y1=2.6,
@@ -199,25 +199,24 @@ fig.add_shape(type="line", x0=corr["d_front_crit"], x1=3.8, y0=corr["d_left_min"
 fig.add_shape(type="line", x0=corr["d_front_crit"], x1=3.8, y0=corr["d_left_max"], y1=corr["d_left_max"],
               line=dict(color=INDIGO, width=1.8, dash="dash"))
 
-fig.add_annotation(x=0.63, y=2.25, text="d_front ≤ 0.9005 m<br>(Collision Avoidance)", showarrow=False, font=dict(color=CRIMSON, size=11))
-fig.add_annotation(x=2.45, y=0.70, text="Nominal Move-Forward Corridor<br>[0.4945, 0.9010] m", showarrow=False, font=dict(color="#115e59", size=11))
+fig.add_annotation(x=0.63, y=2.25, text="front ≤ 0.9005 m<br>(Sharp Right)", showarrow=False, font=dict(color=CRIMSON, size=11))
+fig.add_annotation(x=2.45, y=0.70, text="Move-Forward Band<br>[0.4945, 0.9010] m", showarrow=False, font=dict(color="#115e59", size=11))
 
-fig.update_xaxes(title="Front ultrasonic distance d_front (m)", range=[0.35, 3.8])
-fig.update_yaxes(title="Left ultrasonic distance d_left (m)", range=[0.25, 2.55])
-fig.update_layout(title="SCITOS G5 Sensor Phase Space & 3-Threshold Corridor (n = 5,456)")
+fig.update_xaxes(title="Front ultrasonic distance (m)", range=[0.35, 3.8])
+fig.update_yaxes(title="Left ultrasonic distance (m)", range=[0.25, 2.55])
+fig.update_layout(title="All 5,456 Sensor Readings and the 3 Exact Distance Thresholds")
 show_fig(style_fig(fig, height=490, legend_y=-0.18, bottom=92))
 ```
 
 ---
 
-## Causal vs. Non-Causal Sequence Models (4-Fold Leave-One-Lap-Out CV)
+## Testing Six Controllers on Clean Data (4-Fold Leave-One-Lap-Out CV)
 
-### Why Temporal Features & Causal Gating Matter
+The reference MATLAB script (`RobotExperiment.mlx`) trained a 100-unit **Bidirectional LSTM** (`Adam` optimizer [@kingma2015adam], gradient clipping at `1.0` [@pascanu2013difficulty]) on laps 1–3 and used Lap 4 as both the validation set and the final test set.
 
-The original MATLAB project (`RobotExperiment.mlx`) trained a 100-unit **Bidirectional LSTM** (`sequenceInputLayer(2)` → `bilstmLayer(100)` → `fullyConnectedLayer(4)` → `softmax`) with Adam [@kingma2015adam] and $L_2$ gradient clipping (`GradientThreshold = 1` [@pascanu2013difficulty]), using laps 1–3 for training and lap 4 simultaneously as validation and test set. That setup introduces two subtle methodological issues:
-
-1. **Evaluation leakage:** Holding out only `turn4.csv` and using it for both validation and final testing leaves `75%` of the dataset unassessed out-of-fold. We replace this with strict **4-fold Leave-One-Lap-Out (LOLO) Cross-Validation**, so every single one of the `5,456` time steps is scored strictly out-of-sample.
-2. **Physical causality violation:** A unidirectional **LSTM** [@hochreiter1997long] updates its cell state $c_t$ and hidden state $h_t$ using only past and current measurements:
+We fix two weaknesses in that setup:
+1. **Honest cross-validation:** Instead of testing only on Lap 4, we run **4-fold leave-one-lap-out cross-validation**—holding out one entire lap at a time so every one of the `5,456` steps is scored out-of-sample.
+2. **Real-time vs. lookahead comparison:** A standard forward-only **LSTM** [@hochreiter1997long] updates its memory $(c_t, h_t)$ using only the current reading $x_t$ and the previous state:
    $$
    \begin{aligned}
    i_t &= \sigma(W_i x_t + U_i h_{t-1} + b_i), & f_t &= \sigma(W_f x_t + U_f h_{t-1} + b_f), \\
@@ -225,9 +224,9 @@ The original MATLAB project (`RobotExperiment.mlx`) trained a 100-unit **Bidirec
    c_t &= f_t \odot c_{t-1} + i_t \odot \tilde{c}_t, & h_t &= o_t \odot \tanh(c_t).
    \end{aligned}
    $$
-   A **BiLSTM** [@schuster1997bidirectional; @graves2005framewise] concatenates $[\overrightarrow{h}_t;\, \overleftarrow{h}_t]$, where $\overleftarrow{h}_t$ integrates backwards from $T$ down to $t$. Because a moving robot cannot observe future sonar reflections, $\overleftarrow{h}_t$ cannot be computed online.
+   A **BiLSTM** [@schuster1997bidirectional; @graves2005framewise] adds a second LSTM running backwards from the end of the lap, which a real robot cannot use online.
 
-To test whether **physics-informed kinematic features** close (or reverse) the gap between a real-time causal LSTM and the non-causal BiLSTM, we augment $(d_{\text{front}}, d_{\text{left}})$ with three strictly causal finite-difference quantities available at tick $t$:
+To see whether simple physics helps a forward-only LSTM anticipate corners *without* peeking at the future, we also test a 5-feature version that adds how fast the front and left walls are approaching plus the **inverse time-to-collision** ($\text{iTTC}_{\text{front}}$):
 
 $$
 \dot{d}_{\text{front}}(t) = \frac{d_{\text{front}}(t) - d_{\text{front}}(t-1)}{\Delta t}, \qquad
@@ -235,7 +234,7 @@ $$
 \text{iTTC}_{\text{front}}(t) = \max\!\left(0,\; -\frac{\dot{d}_{\text{front}}(t)}{\max(d_{\text{front}}(t),\, 0.25)}\right).
 $$
 
-Here $\text{iTTC}_{\text{front}}$ is the **inverse time-to-collision** ($\text{s}^{-1}$): it equals $0$ when the robot is opening distance from a front wall and rises sharply as closing velocity increases at small range—giving a causal recurrent network an explicit physical cue that a corner switch is imminent.
+Because these only compare the current tick $t$ with the previous tick $t-1$, they are `100%` usable on a live robot. When the robot closes quickly on a wall, $\text{iTTC}_{\text{front}}$ spikes before $d_{\text{front}}$ crosses `0.90 m`, giving the LSTM an early cue that a turn is coming.
 
 ```{python}
 #| label: tbl-cv
@@ -245,8 +244,8 @@ rows = []
 for m, v in cv.items():
     rows.append({
         "Model": m,
-        "Causal?": "Yes" if v["causal"] else "No (Oracle)",
-        "OOF Accuracy (%)": f"{v['accuracy']:.2f}",
+        "Usable Live?": "Yes" if v["causal"] else "No (looks ahead)",
+        "Accuracy (%)": f"{v['accuracy']:.2f}",
         "Macro-F1 (%)": f"{v['macro_f1']:.2f}",
         "Slight-Left F1 (%)": f"{v['slight_left_f1']:.2f}",
         "Steady Acc (%)": f"{v['steady_acc']:.2f}",
@@ -257,32 +256,32 @@ show_table(pd.DataFrame(rows))
 
 ```{python}
 #| label: fig-cv-compare
-#| code-summary: "Interactive Plotly: Steady-state vs. Transition-boundary accuracy across all 6 models"
+#| code-summary: "Interactive Plotly: overall accuracy vs. steady stretches vs. steering transitions"
 models = list(cv.keys())
-short = ["LogReg<br>(Linear)", "RBF-SVM<br>(Static)", "Analytical<br>Corridor", "Causal LSTM<br>(Raw 2D)", "Causal LSTM<br>(+Physics 5D)", "Non-Causal<br>BiLSTM*"]
+short = ["LogReg<br>(Linear)", "RBF-SVM<br>(Static)", "3-Threshold<br>Rule", "Real-Time LSTM<br>(Raw 2D)", "Real-Time LSTM<br>(+Rates 5D)", "BiLSTM*<br>(Lookahead)"]
 
 fig = go.Figure()
-fig.add_trace(go.Bar(name="Overall OOF Accuracy", x=short, y=[cv[m]["accuracy"] for m in models], marker_color=NAVY))
+fig.add_trace(go.Bar(name="Overall Accuracy", x=short, y=[cv[m]["accuracy"] for m in models], marker_color=NAVY))
 fig.add_trace(go.Bar(name="Steady-State Accuracy", x=short, y=[cv[m]["steady_acc"] for m in models], marker_color=TEAL))
-fig.add_trace(go.Bar(name="Transition Accuracy (±2 steps)", x=short, y=[cv[m]["transition_acc"] for m in models], marker_color=AMBER))
+fig.add_trace(go.Bar(name="Around Turns (±2 steps)", x=short, y=[cv[m]["transition_acc"] for m in models], marker_color=AMBER))
 
 fig.update_layout(
     barmode="group",
-    title="4-Fold LOLO CV: Overall vs. Steady-State vs. Transition Accuracy",
+    title="4-Fold Cross-Validation: Overall vs. Steady Stretches vs. Corner Transitions",
     yaxis=dict(title="Accuracy (%)", range=[70, 104]),
 )
 show_fig(style_fig(fig, height=470, legend_y=-0.25, bottom=118))
 ```
 
-Three findings stand out immediately:
+Three clear takeaways emerge from the clean-data benchmark:
 
-1. **Exact geometric recovery (`100.00%`):** Estimating the three corridor thresholds strictly on each 3-lap training fold reproduces `100.00%` of steering actions on every held-out lap—including `100.00%` on the sharp $\pm 2$-step transition boundaries.
-2. **Physics features beat non-causal lookahead:** Adding causal range-rate kinematics $(\dot{d}_{\text{front}}, \dot{d}_{\text{left}}, \text{iTTC}_{\text{front}})$ lifts the real-time **Causal Uni-LSTM** by **`+3.08 pp`** overall (`92.06% → 95.14%`) and **`+7.28 pp`** on corner transitions (`80.93% → 88.21%`), outperforming MATLAB's **Non-Causal BiLSTM** (`94.12%` overall, `82.91%` transitions) without ever peeking at future steps.
-3. **Why sequence models lose accuracy on clean transitions:** Recurrent networks apply smooth temporal filtering across their hidden states $h_t$. When the true underlying policy is a discontinuous step function at $d_{\text{front}} = 0.90\text{ m}$ and sensors are noiseless, temporal inertia introduces a `1–2` step phase lag right at the corner switch—precisely where `Steady Acc` (`98.0%`) diverges from `Transition Acc` (`82.9%`).
+1. **Three thresholds get every single step right (`100.00%`):** Estimating the three distance cutoffs from the 3 training laps predicts `100.00%` of the held-out lap—including `100.00%` right at the sharp turns.
+2. **Simple rate-of-change features beat looking into the future:** Adding closing speeds and $\text{iTTC}_{\text{front}}$ lifts the real-time forward-only LSTM from `92.06%` to **`95.14%`** (`+3.08 pp`), and lifts its accuracy around turns from `80.93%` to **`88.21%`**. That beats MATLAB's non-causal BiLSTM (`94.12%` overall, `82.91%` around turns) without ever needing future data.
+3. **Why do both LSTMs miss sharp turns?** Recurrent networks naturally smooth their inputs over time. When the true command flips instantaneously the moment `front` crosses `0.90 m`, that smoothing creates a `1–2` step lag right at the boundary. Plotting the errors on Lap 4 below confirms that almost every LSTM mistake sits right on top of the dashed threshold lines.
 
 ```{python}
 #| label: fig-turn4-trace
-#| code-summary: "Interactive Plotly: Held-out Lap 4 sensor waveform and misclassification audit"
+#| code-summary: "Interactive Plotly: held-out Lap 4 sensor trace showing where LSTM errors happen"
 tr = M["turn4_trace"]
 t_s = np.array(tr["t_sec"])
 front = np.array(tr["front"])
@@ -295,49 +294,51 @@ err_uni = y_true != p_uni
 err_bi = y_true != p_bi
 
 fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08,
-                    subplot_titles=("Front Ultrasonic Range d_front(t) on Held-Out Lap 4",
-                                    "Left Ultrasonic Range d_left(t) on Held-Out Lap 4"))
+                    subplot_titles=("Front Distance on Held-Out Lap 4",
+                                    "Left Distance on Held-Out Lap 4"))
 
-fig.add_trace(go.Scatter(x=t_s, y=front, mode="lines", name="d_front (m)", line=dict(color=NAVY, width=1.4)), row=1, col=1)
-fig.add_trace(go.Scatter(x=t_s[err_uni], y=front[err_uni], mode="markers", name="Causal Physics-LSTM errors",
+fig.add_trace(go.Scatter(x=t_s, y=front, mode="lines", name="front (m)", line=dict(color=NAVY, width=1.4)), row=1, col=1)
+fig.add_trace(go.Scatter(x=t_s[err_uni], y=front[err_uni], mode="markers", name="Real-Time LSTM (+Rates) errors",
                          marker=dict(color=AMBER, size=6, symbol="circle-open", line=dict(width=1.6))), row=1, col=1)
-fig.add_trace(go.Scatter(x=t_s[err_bi], y=front[err_bi], mode="markers", name="Non-Causal BiLSTM errors",
+fig.add_trace(go.Scatter(x=t_s[err_bi], y=front[err_bi], mode="markers", name="BiLSTM errors",
                          marker=dict(color=CRIMSON, size=5, symbol="x")), row=1, col=1)
 fig.add_hline(y=corr["d_front_crit"], line=dict(color=CRIMSON, dash="dash", width=1.2), row=1, col=1)
 
-fig.add_trace(go.Scatter(x=t_s, y=left, mode="lines", name="d_left (m)", line=dict(color=TEAL, width=1.4)), row=2, col=1)
+fig.add_trace(go.Scatter(x=t_s, y=left, mode="lines", name="left (m)", line=dict(color=TEAL, width=1.4)), row=2, col=1)
 fig.add_hline(y=corr["d_left_min"], line=dict(color=AMBER, dash="dash", width=1.2), row=2, col=1)
 fig.add_hline(y=corr["d_left_max"], line=dict(color=INDIGO, dash="dash", width=1.2), row=2, col=1)
 
-fig.update_yaxes(title_text="d_front (m)", row=1, col=1)
-fig.update_yaxes(title_text="d_left (m)", row=2, col=1)
-fig.update_xaxes(title_text="Elapsed Time on Lap 4 (s, sampled at 9 Hz)", row=2, col=1)
-fig.update_layout(title="Lap 4 Trace: Misclassifications Cluster at Corridor Thresholds")
+fig.update_yaxes(title_text="front (m)", row=1, col=1)
+fig.update_yaxes(title_text="left (m)", row=2, col=1)
+fig.update_xaxes(title_text="Elapsed Time on Lap 4 (s, at 9 Hz)", row=2, col=1)
+fig.update_layout(title="Lap 4 Sensor Trace: Almost Every Error Sits on a Threshold Crossing")
 show_fig(style_fig(fig, height=560, legend_y=-0.14, bottom=108, top=76))
 ```
 
 ---
 
-## Ultrasonic Noise Stress Test, Causal Kalman Filtering & Latency
+## What Happens When the Sensors Get Noisy?
 
-If a 3-parameter geometric rule scores `100.00%` on clean readings, **why would a real robot ever need temporal memory?** The answer lies in **sensor physics**: real ultrasonic transducers are never noiseless [@thrun2005probabilistic; @siegwart2011introduction]. When Gaussian range jitter $\varepsilon_t \sim \mathcal{N}(0, \sigma^2)$ perturbs $d_{\text{front}}$ and $d_{\text{left}}$ near the corridor thresholds, a memoryless rule flips steering commands back and forth on every single $9\text{ Hz}$ tick—inducing mechanical **chatter**, actuator wear, and erratic heading oscillations.
+If a 3-number rule scores `100.00%` on clean readings, it is fair to ask: **why bother with memory or filtering at all?**
 
-### First-Principles 1D Constant-Velocity Kalman Filter
+Real ultrasonic sensors are never that clean [@thrun2005probabilistic; @siegwart2011introduction]. When random range noise ($\varepsilon_t \sim \mathcal{N}(0, \sigma^2)$) pushes readings a few centimetres up or down near the `0.495 m` or `0.900 m` lines, a memoryless rule flips the steering command back and forth on every `9 Hz` tick. On a physical robot, that constant twitching—known as **chatter**—wastes power, shakes the chassis, and makes the robot wobble along the wall.
 
-To test whether classical state estimation resolves chatter without black-box neural weights, we model each range channel $d(t)$ with a strictly causal **1D constant-velocity Kalman filter** [@kalman1960new] tracking state $s_k = [d_k,\, \dot{d}_k]^\top$:
+### Adding a 1D Kalman Filter Before the Thresholds
+
+To smooth out noisy readings without using a black-box neural network, we can track each sensor channel with a simple **1D constant-velocity Kalman filter** [@kalman1960new]. Its state is just the estimated distance and how fast that distance is changing, $s_k = [d_k,\, \dot{d}_k]^\top$:
 
 $$
 s_k = \underbrace{\begin{bmatrix} 1 & \Delta t \\ 0 & 1 \end{bmatrix}}_{F} s_{k-1} + w_k, \qquad
-z_k = \underbrace{\begin{bmatrix} 1 & 0 \end{bmatrix}}_{H} s_k + v_k,
+z_k = \underbrace{\begin{bmatrix} 1 & 0 \end{bmatrix}}_{H} s_k + v_k.
 $$
 
-with white acceleration process covariance $Q = q \begin{bmatrix} \frac{1}{4}\Delta t^4 & \frac{1}{2}\Delta t^3 \\ \frac{1}{2}\Delta t^3 & \Delta t^2 \end{bmatrix}$ and measurement variance $R = \sigma^2$. At each tick $k$, the Kalman gain $K_k = P_{k|k-1} H^\top (H P_{k|k-1} H^\top + R)^{-1}$ optimally balances kinematic prediction against the noisy sonar ping before passing the denoised state $\hat{d}_k$ into the exact 3-threshold corridor.
+At every `9 Hz` tick, the filter predicts where the wall should be based on the previous speed, compares that prediction to the noisy sensor reading $z_k$, and blends the two using the Kalman gain $K_k = P_{k|k-1} H^\top (H P_{k|k-1} H^\top + R)^{-1}$ (where $R = \sigma^2$ is the sensor noise variance). The smoothed distance $\hat{d}_k$ then goes into the same 3-threshold rule.
 
-We benchmark this physics filter against the memoryless corridor, static RBF-SVM, clean-trained Causal Uni-LSTM, a **noise-regularized Causal Uni-LSTM** (trained with $\sigma_{\text{aug}} = 5\text{ cm}$ Gaussian sensor perturbations on laps 1–3), and MATLAB's non-causal BiLSTM across $\sigma \in \{0, 2, 5, 8, 12, 15\}\text{ cm}$ (averaged over 5 random seeds per noise level on held-out Lap 4).
+We tested all six controllers—plus a **noise-trained real-time LSTM** (trained with `5 cm` Gaussian jitter added to laps 1–3)—on held-out Lap 4 across noise levels from `0 cm` up to `15 cm` (averaged over `5` random seeds per noise level).
 
 ```{python}
 #| label: fig-noise-stress
-#| code-summary: "Interactive Plotly: Accuracy & Steering Chatter under 0–15 cm Ultrasonic Noise"
+#| code-summary: "Interactive Plotly: accuracy and steering chatter under 0–15 cm sensor noise"
 ns = M["noise_stress"]
 sig_cm = [s * 100.0 for s in ns["accuracy"]["sigmas"]]
 order = [
@@ -348,15 +349,23 @@ order = [
     ("Causal Uni-LSTM (Noise-Regularized)", NAVY, "solid"),
     ("Non-Causal BiLSTM (MATLAB)", CRIMSON, "dashdot"),
 ]
+pretty = {
+    "Analytical Corridor (Memoryless)": "3-Threshold Rule (Raw)",
+    "Kalman + Analytical Corridor": "Kalman + 3-Threshold Rule",
+    "RBF-SVM (Static)": "RBF-SVM (Static)",
+    "Causal Uni-LSTM (Clean-Trained)": "Real-Time LSTM (Clean-Trained)",
+    "Causal Uni-LSTM (Noise-Regularized)": "Real-Time LSTM (Noise-Trained)",
+    "Non-Causal BiLSTM (MATLAB)": "BiLSTM (MATLAB, Lookahead)",
+}
 
 fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.11,
                     subplot_titles=("A. Lap 4 Accuracy vs. Sonar Noise",
-                                    "B. Steering Chatter (vs. 94 Truth)"))
+                                    "B. Steering Switches (vs. 94 Truth)"))
 
 for name, col, dash in order:
-    fig.add_trace(go.Scatter(x=sig_cm, y=ns["accuracy"][name], mode="lines+markers", name=name,
+    fig.add_trace(go.Scatter(x=sig_cm, y=ns["accuracy"][name], mode="lines+markers", name=pretty[name],
                              line=dict(color=col, dash=dash, width=2.2), marker=dict(size=6)), row=1, col=1)
-    fig.add_trace(go.Scatter(x=sig_cm, y=ns["switches"][name], mode="lines+markers", name=name,
+    fig.add_trace(go.Scatter(x=sig_cm, y=ns["switches"][name], mode="lines+markers", name=pretty[name],
                              line=dict(color=col, dash=dash, width=2.2), marker=dict(size=6), showlegend=False), row=1, col=2)
 
 fig.add_hline(y=ns["true_switches_turn4"], line=dict(color="#0f172a", dash="dot", width=1.4),
@@ -366,55 +375,64 @@ fig.update_xaxes(title_text="Ultrasonic range noise σ (cm)", row=1, col=1)
 fig.update_xaxes(title_text="Ultrasonic range noise σ (cm)", row=1, col=2)
 fig.update_yaxes(title_text="Accuracy (%)", range=[66, 103], row=1, col=1)
 fig.update_yaxes(title_text="Action Switches on Lap 4", row=1, col=2)
-fig.update_layout(title="Ultrasonic Noise Robustness: Why Temporal Memory Is Required")
+fig.update_layout(title="Under Sensor Noise, Memoryless Rules Chatter Wildly While Filters & LSTMs Hold Steady")
 show_fig(style_fig(fig, height=490, legend_y=-0.22, bottom=122, top=78))
 ```
 
 ```{python}
 #| label: tbl-latency
-#| code-summary: "Table: Real-time single-step CPU latency vs. 9 Hz (111.11 ms) control budget"
+#| code-summary: "Table: single-step CPU runtime vs. the 9 Hz (111.11 ms) control budget"
 lat = M["latency"]
 lat_df = pd.DataFrame([
-    {"Controller": "Analytical Physics Corridor", "Causal Deployable": "Yes", "CPU Latency (ms/step)": f"{lat['analytical_corridor_ms']:.5f}", "Headroom vs. 9 Hz Budget": f"{lat['control_budget_ms']/lat['analytical_corridor_ms']:,.0f}×"},
-    {"Controller": "Causal Uni-LSTM (Raw 2D)", "Causal Deployable": "Yes", "CPU Latency (ms/step)": f"{lat['causal_uni_lstm_raw_ms']:.4f}", "Headroom vs. 9 Hz Budget": f"{lat['control_budget_ms']/lat['causal_uni_lstm_raw_ms']:,.0f}×"},
-    {"Controller": "Causal Uni-LSTM (Physics 5D)", "Causal Deployable": "Yes", "CPU Latency (ms/step)": f"{lat['causal_uni_lstm_phys_ms']:.4f}", "Headroom vs. 9 Hz Budget": f"{lat['control_budget_ms']/lat['causal_uni_lstm_phys_ms']:,.0f}×"},
-    {"Controller": "Non-Causal BiLSTM (MATLAB)", "Causal Deployable": "No (requires future x_{t+1:T})", "CPU Latency (ms/step)": "N/A (offline)", "Headroom vs. 9 Hz Budget": "Infeasible online"},
+    {"Controller": "3-Threshold Distance Rule", "Usable Live?": "Yes", "CPU Time (ms/step)": f"{lat['analytical_corridor_ms']:.5f}", "Speed vs. 9 Hz Budget": f"{lat['control_budget_ms']/lat['analytical_corridor_ms']:,.0f}×"},
+    {"Controller": "Real-Time LSTM (Raw 2D)", "Usable Live?": "Yes", "CPU Time (ms/step)": f"{lat['causal_uni_lstm_raw_ms']:.4f}", "Speed vs. 9 Hz Budget": f"{lat['control_budget_ms']/lat['causal_uni_lstm_raw_ms']:,.0f}×"},
+    {"Controller": "Real-Time LSTM (+Rates 5D)", "Usable Live?": "Yes", "CPU Time (ms/step)": f"{lat['causal_uni_lstm_phys_ms']:.4f}", "Speed vs. 9 Hz Budget": f"{lat['control_budget_ms']/lat['causal_uni_lstm_phys_ms']:,.0f}×"},
+    {"Controller": "BiLSTM (MATLAB)", "Usable Live?": "No (needs future readings)", "CPU Time (ms/step)": "N/A (offline)", "Speed vs. 9 Hz Budget": "Cannot run live"},
 ])
 show_table(lat_df)
 ```
 
-The crossover in the figure above is the centerpiece of this study:
+This is where the clean-data ranking flips completely:
 
-- At **$\sigma = 0\text{ cm}$**, memoryless geometry is exact (`100.0%`, `94` switches).
-- By **$\sigma = 5\text{ cm}$**, memoryless geometry and static RBF-SVM drop to `~89.2%` while chatter nearly triples (`263.6` switches). Both **Kalman + Corridor** (`114.4` switches) and **Noise-Regularized Causal Uni-LSTM** (`94.04%`, `85.6` switches) already dominate.
-- At **$\sigma = 15\text{ cm}$**, memoryless geometry collapses to **`70.73%`** with **`572.4` switches (`6.1×` ground truth)**. The causal **Kalman filter** recovers **`+9.76 pp`** (`80.49%`) and eliminates **`73.1%`** of chatter, while the **Noise-Regularized Causal Uni-LSTM** reaches **`88.84%`** (**`+18.11 pp`** over memoryless geometry, even beating MATLAB's non-causal BiLSTM at `88.13%`) in just **`0.054 ms/step`**.
+- At **`0 cm` noise**, the raw 3-threshold rule is unbeatable (`100.0%`, `94` switches).
+- By **`5 cm` noise**, the raw threshold rule and RBF-SVM both drop to `~89.2%` while their switching jumps from `94` to `~260`. Both the Kalman-filtered rule (`114` switches) and the noise-trained LSTM (`94.04%`, `85.6` switches) are already steadier.
+- At **`15 cm` noise**, the raw threshold rule falls to **`70.73%`** and chatters **`572` times (`6.1×` the true turns)**. Adding the **1D Kalman filter** brings accuracy back up to **`80.49%`** and cuts switching by **`73%`** (`154` switches). The **noise-trained real-time LSTM** stays at **`88.84%`**—beating even MATLAB's lookahead BiLSTM (`88.13%`)—while taking only **`0.054 ms` per step** on a standard CPU.
 
 ---
 
-## Closed-Loop 2D Kinematic Room Simulation & Covariate Shift
+## Handing Over the Steering Wheel: 2D Room Simulation
 
-Offline imitation accuracy evaluates every step on states visited by the human/expert trajectory. In real robotics, however, every small steering error changes the robot's pose $(x, y, \theta)$, which alters its *next* ultrasonic readings—causing **compounding covariate shift** [@pomerleau1989alvinn; @ross2011reduction].
+Offline accuracy is like testing a student driver with flashcards taken from a pro driver's dashcam: *"The robot is here—turn left or right?"* The noise-trained LSTM scored **`94.01%`** on clean Lap 4 flashcards.
 
-To test true closed-loop stability, we build a first-principles **2D differential-drive unicycle simulator** (`scripts/physics_models.py`):
+**Closed-loop simulation** is actually handing the controller the steering wheel. On a real robot, one small steering mistake changes the robot's position and heading, which changes its *next* sensor reading. Small mistakes can snowball into situations the controller never saw during training [@pomerleau1989alvinn; @ross2011reduction].
 
-- **Environment:** A non-convex $10\text{ m} \times 8\text{ m}$ L-shaped room containing both concave $90^\circ$ corners (requiring `Sharp-Right-Turn`), a convex outer corner (requiring `Slight-Left-Turn` to re-acquire the left wall), and an interior rectangular pillar.
-- **Sensor ray-casting:** At every $9\text{ Hz}$ tick, all 24 ultrasonic beams ($15^\circ$ spacing) are ray-cast via exact 2D ray-segment intersections from the robot's chassis ($R = 0.25\text{ m}$), aggregated into $60^\circ$ front and left arc minima, and perturbed with $\sigma = 0\text{ cm}$ or $\sigma = 5\text{ cm}$ noise.
-- **Kinematic integration:** Discrete commands map to unicycle velocities—`Move-Forward` $(0.35\text{ m/s}, 0)$, `Sharp-Right-Turn` $(0.10\text{ m/s}, -1.25\text{ rad/s})$, `Slight-Right-Turn` $(0.28\text{ m/s}, -0.45\text{ rad/s})$, `Slight-Left-Turn` $(0.28\text{ m/s}, +0.45\text{ rad/s})$—integrated over `900` steps (`100 s`) with second-order midpoint Runge–Kutta (RK2).
+To see how each real-time controller actually drives, we put them into a 2D physics simulator (`scripts/physics_models.py`) for **`100` seconds (`900` steps at `9 Hz`)**:
+
+- **The room:** A $10\text{ m} \times 8\text{ m}$ L-shaped room with inner $90^\circ$ corners (requiring a `Sharp-Right-Turn`), an outer corner (requiring a `Slight-Left-Turn` to re-find the wall), and a rectangular pillar in the middle.
+- **Simulated sonar:** At every step, `24` rays are cast around the robot's `0.25 m` chassis ($15^\circ$ spacing) to find exact wall intersections, collapsed into the same $60^\circ$ `front` and `left` minimums, and tested with both `0 cm` and `5 cm` noise.
+- **Wheel motion:** Each command maps to a fixed forward speed $v$ and turn rate $\omega$—`Move-Forward` $(0.35\text{ m/s}, 0)$, `Sharp-Right-Turn` $(0.10\text{ m/s}, -1.25\text{ rad/s})$, `Slight-Right-Turn` $(0.28\text{ m/s}, -0.45\text{ rad/s})$, `Slight-Left-Turn` $(0.28\text{ m/s}, +0.45\text{ rad/s})$—stepped forward with second-order midpoint (RK2) integration.
 
 ```{python}
 #| label: tbl-sim
-#| code-summary: "Table: Closed-loop 2D unicycle rollout metrics under clean (0 cm) and noisy (5 cm) sonar"
+#| code-summary: "Table: 2D room driving results under clean (0 cm) and noisy (5 cm) sonar"
 sim = M["closed_loop_sim"]
+name_map = {
+    "Multinomial LogReg (Linear)": "Logistic Regression (Linear)",
+    "Analytical Corridor (Memoryless)": "3-Threshold Rule (Raw)",
+    "Kalman + Analytical Corridor": "Kalman + 3-Threshold Rule",
+    "Causal Uni-LSTM (Clean-Trained)": "Real-Time LSTM (Clean-Trained)",
+    "Causal Uni-LSTM (Noise-Regularized)": "Real-Time LSTM (Noise-Trained)",
+}
 sim_rows = []
-for reg_key, reg_lbl in [("clean_sonar", "Clean (σ = 0 cm)"), ("noisy_sonar_5cm", "Noisy (σ = 5 cm)")]:
+for reg_key, reg_lbl in [("clean_sonar", "Clean (0 cm noise)"), ("noisy_sonar_5cm", "Noisy (5 cm noise)")]:
     for cname, r in sim[reg_key].items():
         sim_rows.append({
-            "Regime": reg_lbl,
-            "Controller": cname,
-            "Collision": "Yes" if r["collided"] else "No",
+            "Sonar": reg_lbl,
+            "Controller": name_map.get(cname, cname),
+            "Crashed?": "Yes" if r["collided"] else "No",
             "Distance (m)": f"{r['distance_m']:.1f}",
-            "Min Clearance (m)": f"{r['min_clearance_m']:.3f}",
-            "In Corridor (%)": f"{r['in_corridor_pct']:.1f}%",
+            "Min Wall Gap (m)": f"{r['min_clearance_m']:.3f}",
+            "Time in Wall Band (%)": f"{r['in_corridor_pct']:.1f}%",
             "Switches (Rate)": f"{r['action_switches']} ({r['switch_rate_pct']:.1f}%)",
         })
 show_table(pd.DataFrame(sim_rows))
@@ -422,13 +440,13 @@ show_table(pd.DataFrame(sim_rows))
 
 ```{python}
 #| label: fig-closed-loop-plotly
-#| code-summary: "Interactive Plotly: Closed-loop 2D unicycle trajectories under clean and 5 cm noisy sonar"
+#| code-summary: "Interactive Plotly: 2D room driving paths under clean and 5 cm noisy sonar"
 segs = M["room_segments"]
 plot_specs = [
-    ("Multinomial LogReg (Linear)", CRIMSON, "dash"),
-    ("Analytical Corridor (Memoryless)", AMBER, "dot"),
-    ("Kalman + Analytical Corridor", TEAL, "solid"),
-    ("Causal Uni-LSTM (Noise-Regularized)", NAVY, "solid"),
+    ("Multinomial LogReg (Linear)", "Logistic Regression (Linear)", CRIMSON, "dash"),
+    ("Analytical Corridor (Memoryless)", "3-Threshold Rule (Raw)", AMBER, "dot"),
+    ("Kalman + Analytical Corridor", "Kalman + 3-Threshold Rule", TEAL, "solid"),
+    ("Causal Uni-LSTM (Noise-Regularized)", "Real-Time LSTM (Noise-Trained)", NAVY, "solid"),
 ]
 
 fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.10,
@@ -436,43 +454,42 @@ fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.10,
                                     "B. Noisy Sonar (σ = 5 cm)"))
 
 for col_idx, reg in enumerate(["clean_sonar", "noisy_sonar_5cm"], start=1):
-    # Room walls
     wx, wy = [], []
     for (x1, y1), (x2, y2) in segs:
         wx.extend([x1, x2, None])
         wy.extend([y1, y2, None])
     fig.add_trace(go.Scatter(x=wx, y=wy, mode="lines", name="Room Walls",
                              line=dict(color="#0f172a", width=2.8), showlegend=(col_idx == 1)), row=1, col=col_idx)
-    fig.add_trace(go.Scatter(x=[0.95], y=[1.2], mode="markers", name="Start Pose",
+    fig.add_trace(go.Scatter(x=[0.95], y=[1.2], mode="markers", name="Start",
                              marker=dict(color="#16a34a", size=9), showlegend=(col_idx == 1)), row=1, col=col_idx)
 
-    for mname, col, dash in plot_specs:
-        r = sim[reg][mname]
+    for mkey, mlbl, col, dash in plot_specs:
+        r = sim[reg][mkey]
         fig.add_trace(go.Scatter(
-            x=r["traj_x"], y=r["traj_y"], mode="lines", name=mname,
+            x=r["traj_x"], y=r["traj_y"], mode="lines", name=mlbl,
             line=dict(color=col, dash=dash, width=2.2),
             showlegend=(col_idx == 1),
-            hovertemplate=f"<b>{mname}</b><br>x=%{{x:.2f}} m, y=%{{y:.2f}} m<extra></extra>",
+            hovertemplate=f"<b>{mlbl}</b><br>x=%{{x:.2f}} m, y=%{{y:.2f}} m<extra></extra>",
         ), row=1, col=col_idx)
 
     fig.update_xaxes(title_text="Room X (m)", range=[-0.4, 10.4], row=1, col=col_idx)
     fig.update_yaxes(title_text="Room Y (m)" if col_idx == 1 else "", range=[-0.4, 8.4],
                      scaleanchor=f"x{col_idx if col_idx > 1 else ''}", scaleratio=1, row=1, col=col_idx)
 
-fig.update_layout(title="Closed-Loop 2D Unicycle Rollouts (100 s at 9 Hz)")
+fig.update_layout(title="2D Room Driving Simulator: 100 Seconds (900 Steps) at 9 Hz")
 show_fig(style_fig(fig, height=520, legend_y=-0.18, bottom=118, top=78))
 ```
 
-The closed-loop trajectories uncover a phenomenon that offline tables completely miss:
+Watching the robots actually drive reveals something the offline tables hid:
 
-- **Covariate-shift limit cycle (Panel A):** Although the noise-regularized Causal Uni-LSTM scores `94.01%` offline on clean Lap 4, once it passes the interior pillar and temporarily loses the left wall, its recurrent hidden state enters an **unseen open-space regime** and locks into a steady circular orbit (`28.6%` corridor adherence). This is a textbook empirical demonstration of Ross, Gordon & Bagnell's [@ross2011reduction] covariate-shift theorem in behavioral cloning.
-- **Kalman-filtered geometry delivers the best closed-loop reliability (Panel B):** Under realistic `5 cm` ultrasonic noise, **Kalman + Analytical Corridor** achieves **zero collisions**, the longest travel distance (`32.1 m`), strong nominal corridor adherence (`75.0%`), and cuts closed-loop steering switches nearly in **half** compared to the memoryless corridor (`161 → 84` switches, **`−47.8%`**).
+- **The LSTM gets stuck in a circle (Panel A):** Even though the noise-trained LSTM scored `94.01%` on clean Lap 4 flashcards, once it drives past the middle pillar and loses the left wall for a few seconds, it drifts into open space—a situation it rarely spent time in during the 4 recorded laps—and gets stuck driving in a steady circle (`28.6%` of time in the wall band). This is the exact failure mode Ross, Gordon & Bagnell [@ross2011reduction] proved for offline imitation learning.
+- **Kalman filter + 3 thresholds is the steadiest driver (Panel B):** Under `5 cm` sonar noise, the raw threshold rule survives without crashing but twitches `161` times. Adding the 1D Kalman filter cuts steering switches nearly in half (`161 → 84`, `−47.8%`), travels the farthest (`32.1 m`), never collides, and stays inside the wall corridor `75.0%` of the time.
 
 ---
 
-## Interactive Phase-Space Corridor & Sonar-Noise Explorer (Observable JS)
+## Try It Yourself: Threshold & Sonar-Noise Explorer
 
-Use the sliders below to vary the three physical corridor thresholds $(d_{\text{front}}^*, d_{\text{left,min}}, d_{\text{left,max}})$ and inject live ultrasonic range noise $\sigma$ onto held-out Lap 4. Watch how shrinking the corridor width or raising $\sigma$ immediately degrades accuracy and multiplies boundary switching chatter.
+Drag the sliders below to move the three distance thresholds or dial up ultrasonic sensor noise on held-out Lap 4. Notice how quickly steering switches multiply once noise rises above `3–5 cm`.
 
 ```{python}
 #| label: ojs-bridge
@@ -482,10 +499,10 @@ ojs_define(ROBOT_DEMO=OJS)
 
 ```{ojs}
 //| echo: false
-viewof dFrontCrit = Inputs.range([0.60, 1.30], {value: 0.90, step: 0.01, label: "Front safety threshold d_front* (m)"})
-viewof dLeftMin   = Inputs.range([0.30, 0.70], {value: 0.495, step: 0.005, label: "Left inner wall bound d_left,min (m)"})
-viewof dLeftMax   = Inputs.range([0.70, 1.40], {value: 0.90, step: 0.01, label: "Left outer wall bound d_left,max (m)"})
-viewof sonarSigma = Inputs.range([0, 15], {value: 0, step: 1, label: "Simulated ultrasonic jitter σ (cm)"})
+viewof dFrontCrit = Inputs.range([0.60, 1.30], {value: 0.90, step: 0.01, label: "Front turn threshold (m)"})
+viewof dLeftMin   = Inputs.range([0.30, 0.70], {value: 0.495, step: 0.005, label: "Left inner wall limit (m)"})
+viewof dLeftMax   = Inputs.range([0.70, 1.40], {value: 0.90, step: 0.01, label: "Left outer wall limit (m)"})
+viewof sonarSigma = Inputs.range([0, 15], {value: 0, step: 1, label: "Ultrasonic sensor noise σ (cm)"})
 ```
 
 ```{ojs}
@@ -497,7 +514,6 @@ simEval = {
   const n = y.length;
   const sig = sonarSigma / 100.0;
 
-  // Deterministic Box-Muller PRNG so slider updates are flicker-free
   let seed = 1337;
   function randn() {
     seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -511,16 +527,14 @@ simEval = {
   let switches = 0;
   let trueSwitches = 0;
   let prevPred = -1;
-  const preds = new Array(n);
 
   for (let i = 0; i < n; i++) {
     const df = Math.max(0.15, Math.min(5.0, f[i] + sig * randn()));
     const dl = Math.max(0.15, Math.min(5.0, l[i] + sig * randn()));
-    let p = 0; // Move-Forward
-    if (df <= dFrontCrit) p = 1;           // Sharp-Right-Turn
-    else if (dl < dLeftMin) p = 2;         // Slight-Right-Turn
-    else if (dl > dLeftMax) p = 3;         // Slight-Left-Turn
-    preds[i] = p;
+    let p = 0;
+    if (df <= dFrontCrit) p = 1;
+    else if (dl < dLeftMin) p = 2;
+    else if (dl > dLeftMax) p = 3;
     if (p === y[i]) correct++;
     if (i > 0) {
       if (p !== prevPred) switches++;
@@ -545,14 +559,14 @@ html`
     <div style="font-size:0.78rem; color:#475569;">at σ = ${sonarSigma} cm sonar noise</div>
   </div>
   <div style="padding:0.85rem 1rem; border-radius:0.55rem; border:1px solid #cbd5e1; background:#f8fafc;">
-    <div style="font-size:0.76rem; font-weight:700; text-transform:uppercase; color:#64748b;">Control Switches</div>
+    <div style="font-size:0.76rem; font-weight:700; text-transform:uppercase; color:#64748b;">Steering Switches</div>
     <div style="font-size:1.55rem; font-weight:700; color:${simEval.chatterRatio > 2 ? '#dc2626' : '#0d9488'};">${simEval.switches}</div>
-    <div style="font-size:0.78rem; color:#475569;">vs. ${simEval.trueSwitches} ground-truth (${simEval.chatterRatio}×)</div>
+    <div style="font-size:0.78rem; color:#475569;">vs. ${simEval.trueSwitches} true (${simEval.chatterRatio}×)</div>
   </div>
   <div style="padding:0.85rem 1rem; border-radius:0.55rem; border:1px solid #cbd5e1; background:#f8fafc;">
-    <div style="font-size:0.76rem; font-weight:700; text-transform:uppercase; color:#64748b;">Corridor Width</div>
+    <div style="font-size:0.76rem; font-weight:700; text-transform:uppercase; color:#64748b;">Wall Band Width</div>
     <div style="font-size:1.55rem; font-weight:700; color:#0f172a;">${Math.max(0, dLeftMax - dLeftMin).toFixed(3)} m</div>
-    <div style="font-size:0.78rem; color:#475569;">[${dLeftMin.toFixed(3)}, ${dLeftMax.toFixed(2)}] m left band</div>
+    <div style="font-size:0.78rem; color:#475569;">[${dLeftMin.toFixed(3)}, ${dLeftMax.toFixed(2)}] m</div>
   </div>
 </div>
 `
@@ -562,10 +576,10 @@ html`
 
 ## Methodological Caveats & Conclusion
 
-Three practical boundaries qualify these results:
+Three limitations are worth keeping in mind:
 
-1. **Discrete vs. continuous actuation:** The SCITOS G5 benchmark discretizes steering into four symbolic classes; modern mobile robots typically output continuous $(v, \omega)$ commands via proportional-derivative (PD) wall-following or Model Predictive Control (MPC) [@siegwart2011introduction].
-2. **2-sensor simplification:** Compressing 24 ultrasonic beams into two $60^\circ$-arc minima discards rear and right-side clearance, so tight dead-end corridors require restoring the full 24-beam ring or 2D LiDAR.
-3. **Imitation learning without interactive DAgger:** Pure behavioral cloning on fixed laps cannot guarantee recovery from out-of-distribution poses (as our clean-sonar LSTM circular limit cycle demonstrated); online interactive aggregation (DAgger) [@ross2011reduction] or hybrid physics-safety shields are required for certified autonomy.
+1. **Four fixed commands vs. smooth steering:** This dataset forces steering into four discrete buttons; a production mobile robot usually outputs smooth continuous speed and turn rates using a proportional-derivative (PD) controller or Model Predictive Control [@siegwart2011introduction].
+2. **Only front and left sensors:** Collapsing `24` sonar readings into `front` and `left` leaves the robot blind on its right and rear, so narrow dead ends would require the full sensor ring or a 2D LiDAR.
+3. **Training on fixed recordings:** Training a neural network strictly on recorded laps cannot teach it how to recover once it drifts into open space (as our 2D simulator showed). Making learned controllers safe in practice requires interactive data collection like DAgger [@ross2011reduction] or a hard-coded safety backup.
 
-**Conclusion:** Starting from first-principles sensor physics and unicycle kinematics clarifies *both* sides of the robotics-versus-deep-learning debate. On noiseless range data, wall-following is a **memoryless 3-threshold geometric corridor (`100.00%`)**, and throwing a non-causal BiLSTM at it sacrifices both accuracy (`94.12%`) and physical deployability. Under realistic ultrasonic noise, however, **temporal memory becomes indispensable** to suppress `6.1×` boundary chatter—and combining **causal Kalman filtering** with the analytical safety corridor (or training a **noise-regularized causal LSTM** running at `0.054 ms/step`) achieves smooth, collision-free real-time navigation.
+**Bottom line:** Looking at the sensor physics first saves you from using the wrong model. On clean data, wall-following is just **three distance thresholds (`100%`)**, and MATLAB's BiLSTM both scores lower (`94.12%`) and cannot run on a live robot because it peeks at future readings. Once ultrasonic noise enters the picture, memory *does* become necessary to stop `6.1×` steering chatter—and pairing a **1D Kalman filter** with those three thresholds (or running a noise-trained forward-only LSTM at `0.054 ms` per step) keeps the robot smooth, fast, and collision-free.

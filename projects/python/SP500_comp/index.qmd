@@ -1,57 +1,57 @@
 ---
 title: "S&P 500 Market Mode & Factor Analysis: Dimensionality Reduction with PCA"
-description: "High-dimensional time-series analysis and eigen-portfolio construction using PCA to isolate market-wide systemic risk, sector factors and idiosyncratic noise."
+description: "Principal component analysis of daily S&P 500 returns to separate market-wide risk, sector movements, and stock-specific noise."
 date: "2023-12-30"
 image: pca_Mmode.svg
 categories: [Python, Big Data Analytics, Machine Learning, PCA]
 code-annotations: below
 ---
 
-## Introduction & Theoretical Background
+## Introduction & Background
 
-Modern financial markets generate massive, high-dimensional time-series datasets. Analyzing the joint behavior of hundreds of equities—such as the constituents of the **S&P 500 Index**—poses a classic high-dimensional statistical challenge: estimating and interpreting an $N \times N$ covariance matrix where the number of assets ($N \approx 500$) is of the same order of magnitude as the number of historical trading days ($T \approx 750$).
+Analyzing the joint movement of hundreds of stocks—such as the constituents of the **S&P 500 Index**—creates a standard high-dimensional statistics problem: estimating and interpreting an $N \times N$ covariance matrix when the number of stocks ($N \approx 500$) is close to the number of trading days ($T \approx 750$).
 
-**Principal Component Analysis (PCA)** is an unsupervised linear dimensionality reduction technique that transforms a high-dimensional set of correlated variables into a smaller set of orthogonal (mutually uncorrelated) latent variables called **Principal Components (PCs)**.
+**Principal Component Analysis (PCA)** is an unsupervised linear dimensionality reduction method that converts a set of correlated variables into a set of orthogonal (uncorrelated) variables called **Principal Components (PCs)**.
 
 ### Key Technical Definitions
 
 ::: {.callout-note}
-## Core Mathematical & Statistical Concepts in PCA
+## Mathematical & Statistical Concepts in PCA
 
-- **Variance ($\sigma^2$)**: In statistics, variance measures how far a set of observations is spread out from their average value:
+- **Variance ($\sigma^2$)**: Variance measures how far observations spread around their mean:
   $$\sigma^2 = \frac{1}{T-1} \sum_{t=1}^{T} (r_t - \bar{r})^2$$ {#eq-variance}
-  In quantitative finance, the variance of daily asset returns directly measures **total return volatility (risk)**. Directions of maximum variance in a multi-asset return space correspond to the most significant sources of collective price movement.
-- **Covariance ($\Sigma$)**: While variance measures the dispersion of a single asset, **covariance** measures the degree to which two assets move together over time. A positive covariance indicates that two stocks tend to rise and fall simultaneously.
-- **Principal Components (Eigenvectors, $v_k$)**: Principal components are orthogonal axes constructed as linear combinations of the original asset returns:
+  In finance, the variance of daily returns measures **total return volatility (risk)**. Directions of maximum variance across multiple stocks correspond to the largest shared price movements.
+- **Covariance ($\Sigma$)**: Covariance measures how two assets move together over time. A positive covariance means the two stocks tend to rise and fall together.
+- **Principal Components (Eigenvectors, $v_k$)**: Principal components are orthogonal axes formed as linear combinations of the original asset returns:
   $$\text{PC}_k = \sum_{i=1}^{N} w_{ki} r_i$$ {#eq-pc}
-  Geometrically, the first principal component ($\text{PC}_1$) points in the direction of maximum variance across the entire dataset. Each subsequent component ($\text{PC}_2, \text{PC}_3, \dots$) maximizes the remaining variance subject to being strictly orthogonal (uncorrelated) to all preceding components. In finance, the weight vector $v_k = [w_{k1}, w_{k2}, \dots, w_{kN}]^\top$ is often interpreted as an **eigenportfolio**.
-- **Eigenvalues ($\lambda_k$) & Explained Variance Ratio**: Performing eigendecomposition on the return covariance matrix $\Sigma$ yields
-  $$\Sigma v_k = \lambda_k v_k$$ {#eq-eigen} Each **eigenvalue** $\lambda_k$ in @eq-eigen equals the exact variance of the data projected onto the $k$-th principal component. The **Explained Variance Ratio** measures the proportion of total market variance captured by component $k$:
+  The first principal component ($\text{PC}_1$) points in the direction of maximum variance across the dataset. Each following component ($\text{PC}_2, \text{PC}_3, \dots$) maximizes the remaining variance while staying orthogonal (uncorrelated) to all earlier components. In finance, the weight vector $v_k = [w_{k1}, w_{k2}, \dots, w_{kN}]^\top$ is called an **eigenportfolio**.
+- **Eigenvalues ($\lambda_k$) & Explained Variance Ratio**: Eigendecomposition of the return covariance matrix $\Sigma$ gives
+  $$\Sigma v_k = \lambda_k v_k$$ {#eq-eigen} Each **eigenvalue** $\lambda_k$ in @eq-eigen equals the variance of the data projected onto the $k$-th principal component. The **Explained Variance Ratio** is the share of total market variance explained by component $k$:
   $$\text{Explained Variance Ratio}_k = \frac{\lambda_k}{\sum_{i=1}^{N} \lambda_i}$$ {#eq-evr}
 :::
 
 ### Financial Interpretation: Market Mode, Sector Factors, and Noise
 
-When applied to daily equity returns across a broad index like the S&P 500, the eigenvalue spectrum naturally separates into three distinct regimes:
+When applied to daily returns across a broad index like the S&P 500, the eigenvalue spectrum falls into three parts:
 
-1. **The Dominant "Market Mode" ($\text{PC}_1$)**: The first principal component typically captures between $25\%$ and $40\%$ of the total variance across all stocks. Its loadings ($w_{1i}$) almost uniformly share the same sign, reflecting systematic macroeconomic risk—interest rate shifts, GDP growth expectations, and broad market sentiment—that moves the entire equity market in tandem.
-2. **Sector & Style Factors ($\text{PC}_2$ to $\text{PC}_K$)**: The next several components capture mesoscopic co-movements across specific industries (e.g., Financials vs. Utilities, Energy vs. Airlines, High-Growth Tech vs. Defensive Consumer Staples).
-3. **Idiosyncratic Noise (Higher-Order PCs)**: The long tail of remaining components accounts for firm-specific events (e.g., earnings surprises, litigation, product launches) and random microstructure noise that cannot be compressed into low-dimensional systematic factors.
+1. **The Market Mode ($\text{PC}_1$)**: The first principal component usually accounts for $25\%$ to $40\%$ of total variance across all stocks. Almost all of its loadings ($w_{1i}$) have the same sign, reflecting broad macroeconomic forces—interest-rate changes, GDP growth expectations, and overall market sentiment—that move equities together.
+2. **Sector & Style Factors ($\text{PC}_2$ to $\text{PC}_K$)**: The next several components reflect co-movement within and across industries (for example, Financials vs. Utilities, Energy vs. Airlines, or Growth Tech vs. Defensive Consumer Staples).
+3. **Idiosyncratic Noise (Higher-Order PCs)**: The remaining components capture company-specific events (earnings surprises, litigation, product launches) and short-term trading noise that cannot be summarized by a few common factors.
 
 ### Covariance-Based PCA vs. Correlation-Based PCA
 
-A critical modeling decision in financial PCA is whether to decompose the **sample covariance matrix** (unnormalized returns) or the **sample correlation matrix** (standardized returns):
+A key choice in financial PCA is whether to decompose the **sample covariance matrix** (raw returns) or the **sample correlation matrix** (standardised returns):
 
-- **Covariance-Based PCA (Unnormalized)**: Operates directly on mean-centered daily percentage returns. Because variance scales quadratically with return magnitude, highly volatile stocks (such as Biotech, Semiconductor, or Energy firms) exert a disproportionate influence on the leading eigenvectors.
-- **Correlation-Based PCA (Normalized via `StandardScaler`)**: Standardizes each stock's return series to zero mean ($\mu = 0$) and unit variance ($\sigma = 1$) prior to fitting PCA:
+- **Covariance-Based PCA (Unnormalized)**: Uses mean-centered daily percentage returns directly. Because variance grows with the square of return size, more volatile stocks (such as Biotech, Semiconductor, or Energy firms) have a larger influence on the leading eigenvectors.
+- **Correlation-Based PCA (Normalized via `StandardScaler`)**: Standardizes each stock's return series to zero mean ($\mu = 0$) and unit variance ($\sigma = 1$) before fitting PCA:
   $$z_{i,t} = \frac{r_{i,t} - \mu_i}{\sigma_i}$$ {#eq-zscore}
-  Decomposing the covariance matrix of $Z$-scores is mathematically equivalent to decomposing the **correlation matrix** of raw returns. Every stock contributes exactly $1.0$ unit of variance to the total system ($\sum \lambda_i = N$), placing low-beta defensive stocks and high-beta growth stocks on an equal footing.
+  Decomposing the covariance matrix of $Z$-scores is mathematically the same as decomposing the **correlation matrix** of raw returns. Every stock contributes $1.0$ unit of variance to the total ($\sum \lambda_i = N$), putting low-volatility defensive stocks and high-volatility growth stocks on an equal scale.
 
 ---
 
 ## Data Cleaning & Pipeline (Parts 1 – 6)
 
-To perform a valid spectral decomposition on a panel of asset returns, the input matrix must be a strictly balanced, non-missing time-series matrix of dimension $T \times N$. Any missing values (`NaN`) or misaligned trading dates would distort pairwise covariance estimates. In Parts 1 through 6, we build a reproducible preprocessing pipeline to transform the raw transaction log into a clean wide return matrix.
+PCA on a return panel requires a balanced $T \times N$ matrix with no missing values (`NaN`) or misaligned trading dates, which would distort pairwise covariances. Parts 1 through 6 convert the raw long-format CSV into a clean wide return matrix.
 
 ### Environment Setup
 
@@ -279,8 +279,8 @@ print(f"Percentage of variance explained by the First Principal Component is: {p
 ::: {.callout-tip}
 ## Financial Interpretation: Why $\text{PC}_1$ Captures 28.81% of Variance & Elbow at $\text{PC}_4$
 
-1. **The Market Mode ($\text{PC}_1 = 28.81\%$)**: Nearly **one-third of all daily return variance** across 486 diverse corporations is driven by a single latent variable. In Capital Asset Pricing Model (CAPM) terms, $\text{PC}_1$ empirically recovers the **systematic market factor ($\beta_{\text{market}}$)**. When macroeconomic news hits the market, correlations across all equities spike, causing a single dimension to account for $28.81\%$ of total volatility.
-2. **The Elbow Point at $\text{PC}_4$**: Components 2 and 3 capture major cross-sector rotations (explaining $\sim 6.3\%$ and $\sim 3.7\%$ of variance, respectively, such as energy/commodity sensitivity and interest-rate sensitivity). By **$\text{PC}_4$** ($\sim 2.0\%$ of variance), the marginal explanatory power of additional components levels off dramatically. Thus, the top 3–4 components represent the primary systematic macro and sector factors, while components beyond $\text{PC}_4$ transition into granular industry and firm-specific risk.
+1. **The Market Mode ($\text{PC}_1 = 28.81\%$)**: Nearly **one-third of all daily return variance** across 486 companies comes from a single factor. In Capital Asset Pricing Model (CAPM) terms, $\text{PC}_1$ corresponds to the **systematic market factor ($\beta_{\text{market}}$)**. When macroeconomic news moves the market, stocks move together and a single dimension accounts for $28.81\%$ of total volatility.
+2. **The Elbow Point at $\text{PC}_4$**: Components 2 and 3 capture major cross-sector moves (explaining $\sim 6.3\%$ and $\sim 3.7\%$ of variance, such as energy/commodity and interest-rate sensitivity). By **$\text{PC}_4$** ($\sim 2.0\%$ of variance), each extra component adds much less variance. The first 3–4 components capture the main market and sector factors, while later components reflect narrower industry and firm-specific risk.
 :::
 
 ### Part 9: Cumulative Variance & The 95% Reconstruction Threshold
@@ -322,9 +322,9 @@ While the first 4 components capture roughly $40.8\%$ of total market variance, 
 
 ### The Role of `StandardScaler` in Financial Factor Extraction
 
-In Parts 7–9, PCA was fitted on raw returns. However, individual S&P 500 stocks exhibit vastly different baseline volatilities: high-beta stocks (e.g., airlines, energy exploration, semiconductors) experience much larger daily percentage swings than low-beta defensive utilities or consumer staples.
+In Parts 7–9, PCA was fitted on raw returns. Individual S&P 500 stocks have very different baseline volatilities: high-beta stocks (such as airlines, energy producers, and semiconductors) have much larger daily swings than low-beta utilities or consumer staples.
 
-By applying `StandardScaler`, we normalize each stock $i$ to have zero mean and unit variance ($\sigma_i^2 = 1$) using @eq-zscore. This transforms our analysis from **Covariance-based PCA** to **Correlation-based PCA**, ensuring that every constituent has an equal voice in determining the principal components.
+Applying `StandardScaler` normalizes each stock $i$ to zero mean and unit variance ($\sigma_i^2 = 1$) using @eq-zscore. This switches from **covariance-based PCA** to **correlation-based PCA**, giving every stock equal weight in the decomposition.
 
 ```{python}
 # Initialize StandardScaler and normalize the returns matrix (mean=0, std=1 per stock)
@@ -349,7 +349,7 @@ for i in range(5):
 ```
 
 **Normalized Eigenvalue Spectrum:**  
-Because each of the 486 standardized stocks has a sample variance of $\frac{744}{743} \approx 1.001345$, the sum of all eigenvalues equals $\approx 486.65$. The first eigenvalue jumps to **$\lambda_1 = 154.83$**, meaning that $\text{PC}_1$ absorbs the equivalent variance of roughly **155 individual stocks**!
+Because each of the 486 standardized stocks has a sample variance of $\frac{744}{743} \approx 1.001345$, the sum of all eigenvalues equals $\approx 486.65$. The first eigenvalue is **$\lambda_1 = 154.83$**, equal to the variance of roughly **155 individual stocks**.
 
 ### Normalized Scree Plot Analysis
 
@@ -427,10 +427,10 @@ show_fig(style_fig(fig, height=480).update_layout(hovermode="closest"))
 ::: {.callout-note}
 ## Why Normalization Increases Both $\text{PC}_1$ Share (31.82%) and the 95% Threshold (253 PCs)
 
-Comparing the normalized results against the unnormalized baseline reveals an intriguing dual shift:
+Comparing the normalized and raw results shows two opposite effects:
 
-1. **Higher $\text{PC}_1$ Explained Variance ($31.82\%$ vs. $28.81\%$)**: In unnormalized PCA, a handful of ultra-volatile stocks with large idiosyncratic swings inflate the total variance denominator and pull early components toward specific high-volatility sub-sectors. Once `StandardScaler` equalizes volatility across all 486 stocks, the underlying **co-movement (correlation)** of low-volatility blue-chip stocks with the broader market becomes fully visible, strengthening the dominant Market Mode by $+3.01$ percentage points.
-2. **More Components Required for 95% Variance ($253$ vs. $226$)**: Without normalization, total variance is concentrated in the most volatile stocks; capturing their movements allows fewer components ($226$) to reach $95\%$ of total raw variance. After standardization, every single stock—including quiet, low-volatility firms with unique idiosyncratic patterns—contributes an equal $1/486$ share of total variance. Consequently, the residual variance tail is more evenly spread out, requiring **27 additional principal components ($253$ total)** to reach the $95\%$ cumulative threshold.
+1. **Higher $\text{PC}_1$ Explained Variance ($31.82\%$ vs. $28.81\%$)**: In unnormalized PCA, a few highly volatile stocks inflate total variance and pull the leading components toward volatile sub-sectors. Once `StandardScaler` gives all 486 stocks unit variance, the shared market correlation of quieter blue-chip stocks carries equal weight, increasing the $\text{PC}_1$ share by $+3.01$ percentage points.
+2. **More Components Required for 95% Variance ($253$ vs. $226$)**: Without normalization, total variance is concentrated in the most volatile stocks, so $226$ components are enough to explain $95\%$ of raw variance. After standardization, every stock—including low-volatility firms with stock-specific movements—contributes an equal $1/486$ share of total variance. That spreads out the tail, requiring **27 more components ($253$ total)** to reach $95\%$.
 :::
 
 ---
@@ -446,18 +446,18 @@ Comparing the normalized results against the unnormalized baseline reveals an in
 | **Input Matrix Dimension** | $744 \times 486$ | $744 \times 486$ | 744 trading days across 486 continuously active S&P 500 stocks |
 | **Preprocessing Applied** | Mean-centering only | `StandardScaler` ($\mu=0, \sigma=1$) | Equalizes volatility across high-beta and low-beta stocks |
 | **$\text{PC}_1$ Eigenvalue ($\lambda_1$)** | $0.0398$ | $154.8321$ | In correlation PCA, $\text{PC}_1$ equals the variance of $\sim 155$ stocks |
-| **$\text{PC}_1$ Variance Explained** | **28.81%** | **31.82%** | Standardization reveals stronger market-wide correlation ($+3.01\%$) |
-| **Scree Plot Elbow Point** | **PC 4** | **PC 4** | Robust structural boundary between macro/sector factors and noise |
-| **Components for 95% Variance** | **226 PCs** ($46.5\%$ of features) | **253 PCs** ($52.1\%$ of features) | Equal weighting spreads idiosyncratic tail risk across more dimensions |
+| **$\text{PC}_1$ Variance Explained** | **28.81%** | **31.82%** | Standardization raises the market-mode share ($+3.01\%$) |
+| **Scree Plot Elbow Point** | **PC 4** | **PC 4** | Consistent boundary between macro/sector factors and noise |
+| **Components for 95% Variance** | **226 PCs** ($46.5\%$ of features) | **253 PCs** ($52.1\%$ of features) | Equal weighting spreads idiosyncratic risk across more components |
 
 :::
 
-### Key Financial & Big Data Takeaways
+### Key Takeaways
 
 ::: {.callout-tip}
-## Portfolio Risk & Dimensionality Reduction Insights
+## Portfolio Risk & Dimensionality Reduction Takeaways
 
-1. **Limits of Naive Diversification**: Because the first principal component alone explains **$28.81\%$ to $31.82\%$** of total return variance, holding a large number of S&P 500 stocks does **not** eliminate systematic risk. Approximately one-third of portfolio volatility is tied to the undiversifiable "Market Mode" ($\text{PC}_1$). True market-neutral hedging requires constructing portfolios that are orthogonal to $\text{PC}_1$ ($\sum w_i v_{1i} = 0$).
-2. **Low-Rank Factor Structure (The Top 4 PCs)**: Both unnormalized and normalized Scree Plots exhibit a clear **Elbow Point at $\text{PC}_4$**. This confirms the core premise of **Arbitrage Pricing Theory (APT)** and multi-factor risk models: systematic co-movement across hundreds of equities is governed by a compact set of 3 to 4 dominant macroeconomic and sector factors.
-3. **High Idiosyncratic Dimensionality in the Tail**: While the systematic signal is low-dimensional, achieving $95\%$ reconstruction accuracy requires **226 to 253 components**. In financial big data, noise is not negligible—over half of total return variance stems from firm-specific events, meaning aggressive dimensionality reduction (e.g., keeping only 10–20 PCs) acts as a **denoising filter** that strips away idiosyncratic stock risk while retaining core systematic drivers.
+1. **Limits of Naive Diversification**: Because $\text{PC}_1$ explains **$28.81\%$ to $31.82\%$** of total return variance, holding many S&P 500 stocks does **not** remove systematic risk. Roughly one-third of portfolio variance comes from the market mode ($\text{PC}_1$). A market-neutral portfolio must be orthogonal to $\text{PC}_1$ ($\sum w_i v_{1i} = 0$).
+2. **Low-Rank Factor Structure (The Top 4 PCs)**: Both unnormalized and normalized scree plots have an **elbow at $\text{PC}_4$**. This matches **Arbitrage Pricing Theory (APT)** and multi-factor risk models: broad co-movement across hundreds of stocks is driven by 3 to 4 main macroeconomic and sector factors.
+3. **High Idiosyncratic Dimensionality in the Tail**: Reaching $95\%$ variance reconstruction takes **226 to 253 components**. Over half of daily return variance comes from company-specific events, so keeping only the top 10–20 PCs acts as a **denoising filter** that removes firm-specific noise while retaining the main systematic factors.
 :::

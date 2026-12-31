@@ -1,6 +1,6 @@
 ---
 title: "Logistic Regression from First Principles: Convex Optimization, L2 Regularization & Non-Linear Decision Geometry"
-description: "Maximum-likelihood and MAP logistic regression derived from scratch in NumPy/SciPy: convexity, quasi-Newton BFGS optimization, degree-6 polynomial feature mapping, L2 regularization paths, stratified cross-validation, and interactive OJS explorers."
+description: "Maximum-likelihood and L2-regularized MAP logistic regression implemented from scratch in NumPy and SciPy, covering convexity, quasi-Newton BFGS optimization, degree-6 polynomial features, L2 regularization paths, 5-fold stratified cross-validation, and interactive browser explorers."
 date: "2025-02-14"
 image: logreg_boundary.svg
 categories: [Python, Machine Learning, Statistical Modelling]
@@ -36,7 +36,7 @@ Let $\mathcal{D} = \{(\mathbf{x}^{(i)}, y^{(i)})\}_{i=1}^{m}$ with augmented fea
 
 - **$L_2$ Regularization as Bayesian MAP Estimation:** Placing a zero-mean isotropic Gaussian prior $\theta_j \sim \mathcal{N}(0, \tau^2)$ on the slope parameters $j \ge 1$ while leaving the intercept $\theta_0$ unpenalized yields the penalized objective [@hoerl1970ridge; @bishop2006pattern]:
   $$J_{\lambda}(\boldsymbol{\theta}) = J(\boldsymbol{\theta}) + \frac{\lambda}{2m}\sum_{j=1}^{d}\theta_j^2, \qquad \lambda = \frac{1}{\tau^2} \ge 0.$$ {#eq-map-reg}
-  Leaving $\theta_0$ unpenalized preserves invariance to shifts in the baseline log-odds [@hastie2009elements]. Critically, when $\lambda > 0$, $\mathbf{H}_{\lambda}(\boldsymbol{\theta}) = \frac{1}{m}\mathbf{X}^\top\mathbf{W}\mathbf{X} + \frac{\lambda}{m}\operatorname{diag}(0, 1, \dots, 1)$ becomes strictly positive definite on the slope subspace, guaranteeing a **unique finite MAP solution** even under complete or quasi-complete separation where the unregularized MLE diverges to infinity [@albert1984existence].
+  Leaving $\theta_0$ unpenalized preserves invariance to shifts in the baseline log-odds [@hastie2009elements]. When $\lambda > 0$, $\mathbf{H}_{\lambda}(\boldsymbol{\theta}) = \frac{1}{m}\mathbf{X}^\top\mathbf{W}\mathbf{X} + \frac{\lambda}{m}\operatorname{diag}(0, 1, \dots, 1)$ is strictly positive definite on the slope subspace, ensuring a **unique finite MAP solution** even under complete or quasi-complete separation where the unregularized MLE diverges to infinity [@albert1984existence].
 :::
 
 ---
@@ -568,7 +568,7 @@ pd.DataFrame({
 }).round(4)
 ```
 
-The dataset is complete ($n = 118$, zero missing values) and almost perfectly balanced (**49.2% accepted**, 50.8% rejected). Crucially, accepted microchips occupy an interior elliptical tolerance region centered near $(0.0, 0.25)$ surrounded on all sides by rejected chips: any single linear hyperplane achieves near-chance performance (**5-fold OOF Accuracy = 45.8%, ROC-AUC = 0.435**).
+The dataset is complete ($n = 118$, zero missing values) and nearly balanced (**49.2% accepted**, 50.8% rejected). Accepted microchips sit inside an elliptical tolerance region centered near $(0.0, 0.25)$ surrounded on all sides by rejected chips, so any single linear hyperplane performs near chance (**5-fold OOF Accuracy = 45.8%, ROC-AUC = 0.435**).
 
 ### Degree-6 Polynomial Basis & The Regularization Path ($\lambda$-Sweep)
 
@@ -659,7 +659,7 @@ show_fig(style_fig(fig, height=430))
 The regularization path in @fig-reg-path illustrates three textbook regimes of statistical learning theory [@hastie2009elements; @bishop2006pattern]:
 
 1. **Variance explosion / quasi-separation ($\lambda = 0$):** With no prior constraint, BFGS drives $\|\hat{\boldsymbol{\theta}}_{1:}\|_2$ above **$7{,}800$**, pushing training accuracy to **91.5%** while out-of-fold log-loss explodes to **6.47** and OOF accuracy plunges to **67.8%** (OOF ROC-AUC **0.699**). High-degree monomials carve jagged, non-generalizing pockets around individual training points.
-2. **Optimal bias–variance balance ($\lambda^* \in [0.1, 0.5]$):** Regularization contracts $\|\hat{\boldsymbol{\theta}}_{1:}\|_2$ by three orders of magnitude (to $5.5\text{–}10.0$), minimizing out-of-fold log-loss at **0.480** ($\lambda = 0.1$) and peaking OOF ROC-AUC at **0.852** ($\lambda = 0.5$, with **0.850** at $\lambda = 0.1$). Notably, cross-validation outperforms the common heuristic $\lambda = 1.0$ (OOF Log-Loss $= 0.530$, OOF AUC $= 0.847$), demonstrating why hyperparameter selection must be driven by validation loss rather than training accuracy.
+2. **Optimal bias–variance balance ($\lambda^* \in [0.1, 0.5]$):** Regularization contracts $\|\hat{\boldsymbol{\theta}}_{1:}\|_2$ by three orders of magnitude (to $5.5\text{–}10.0$), minimizing out-of-fold log-loss at **0.480** ($\lambda = 0.1$) and peaking OOF ROC-AUC at **0.852** ($\lambda = 0.5$, with **0.850** at $\lambda = 0.1$). Cross-validation improves on the common default $\lambda = 1.0$ (OOF Log-Loss $= 0.530$, OOF AUC $= 0.847$), showing why penalty selection should follow validation loss rather than training accuracy.
 3. **Severe shrinkage / underfitting ($\lambda = 100$):** The Gaussian prior dominates the data likelihood, collapsing $\|\hat{\boldsymbol{\theta}}_{1:}\|_2$ to **0.12** and shrinking the accepted contour inward until OOF ROC-AUC falls to **0.664** and accuracy drops to **59.3%**.
 
 ### Visualizing Decision Boundary Evolution Across $\lambda$
@@ -817,16 +817,16 @@ fig.update_yaxes(title="True Positive Rate")
 show_fig(style_fig(fig, height=410))
 ```
 
-The benchmark highlights two key structural insights:
+The comparison highlights two findings:
 
 - **Feature geometry beats algorithm complexity:** Moving from a linear boundary to a degree-6 polynomial basis lifts pooled OOF ROC-AUC from **0.435 to 0.851** (+0.415 AUC) and cuts log-loss from **0.707 to 0.479**.
-- **Polynomial basis vs. RBF kernel equivalence:** Our CV-tuned regularized polynomial logistic model achieves **better probabilistic calibration** than the calibrated RBF-kernel SVM (OOF Log-Loss **0.479 vs. 0.498**; Brier Score **0.1555 vs. 0.1626**) while staying within $0.011$ on ROC-AUC (**0.851 vs. 0.862**) and retaining a transparent 28-term closed-form probability equation that executes in a few dozen floating-point operations.
+- **Polynomial basis vs. RBF kernel:** The CV-tuned regularized polynomial logistic model achieves **better probabilistic calibration** than the calibrated RBF-kernel SVM (OOF Log-Loss **0.479 vs. 0.498**; Brier Score **0.1555 vs. 0.1626**) while staying within $0.011$ on ROC-AUC (**0.851 vs. 0.862**) and keeping a closed-form 28-term probability equation that runs in a few dozen floating-point operations.
 
 ---
 
 ### Interactive Regularization ($\lambda$) & Decision Boundary Explorer
 
-To make the bias–variance trade-off tangible, we export the 28-element coefficient vectors $\hat{\boldsymbol{\theta}}(\lambda)$ across eight regularization levels ($\lambda \in \{0, 0.01, 0.1, 0.5, 1, 5, 10, 100\}$) together with all 118 microchip records into Observable JS. Selecting any $\lambda$ re-evaluates the 28-term polynomial over a $45 \times 45$ grid live in the browser and scores a user-chosen test coordinate `(Test 1, Test 2)`.
+To inspect the bias–variance trade-off directly, we export the 28-element coefficient vectors $\hat{\boldsymbol{\theta}}(\lambda)$ across eight regularization levels ($\lambda \in \{0, 0.01, 0.1, 0.5, 1, 5, 10, 100\}$) together with all 118 microchip records into Observable JS. Selecting any $\lambda$ evaluates the 28-term polynomial over a $45 \times 45$ grid in the browser and scores any chosen test point `(Test 1, Test 2)`.
 
 ```{python}
 #| echo: false
@@ -968,14 +968,14 @@ md`**In-browser faithfulness check:** Observable JS re-evaluated the 28-feature 
 
 ---
 
-## Methodological Synthesis & Takeaways
+## Summary & Key Takeaways
 
 ::: {.callout-tip}
-## Key Theoretical & Empirical Lessons
+## Main Findings
 
-1. **Convexity & Second-Order Curvature:** Because the Bernoulli negative log-likelihood Hessian $\mathbf{H}(\boldsymbol{\theta}) = \frac{1}{m}\mathbf{X}^\top \mathbf{W} \mathbf{X}$ is positive semi-definite everywhere, quasi-Newton BFGS locates the unique global optimum in 26 iterations without feature rescaling or learning-rate heuristics, matching `scikit-learn` to $3.8 \times 10^{-5}$.
-2. **Separation Pathology & MAP Regularization:** Expanding a 2D problem into 28 polynomial features on $n = 118$ observations triggers Albert–Anderson quasi-separation at $\lambda = 0$ ($\|\hat{\boldsymbol{\theta}}_{1:}\|_2 > 7{,}800$, OOF Log-Loss $= 6.47$). An isotropic Gaussian prior on slope parameters ($\lambda > 0$) restores strict convexity and reduces out-of-fold log-loss by more than an order of magnitude (to $0.480$).
-3. **Validation-Driven Penalty Selection:** While $\lambda = 1.0$ is a common pedagogical default, stratified 5-fold cross-validation identifies $\lambda^* \in [0.1, 0.5]$ as superior on both proper scoring rules (Log-Loss $= 0.479$ vs. $0.530$) and rank discrimination (OOF ROC-AUC $= 0.851$ vs. $0.847$), beating a calibrated RBF-kernel SVM on log-loss and Brier score while remaining closed-form and lightweight enough to execute verbatim in the browser.
+1. **Convexity & Second-Order Curvature:** Because the Bernoulli negative log-likelihood Hessian $\mathbf{H}(\boldsymbol{\theta}) = \frac{1}{m}\mathbf{X}^\top \mathbf{W} \mathbf{X}$ is positive semi-definite everywhere, quasi-Newton BFGS finds the unique global minimum in 26 iterations without feature rescaling or learning-rate tuning, matching `scikit-learn` to $3.8 \times 10^{-5}$.
+2. **Separation Pathology & MAP Regularization:** Expanding a 2D problem into 28 polynomial features on $n = 118$ observations causes Albert–Anderson quasi-separation at $\lambda = 0$ ($\|\hat{\boldsymbol{\theta}}_{1:}\|_2 > 7{,}800$, OOF Log-Loss $= 6.47$). An isotropic Gaussian prior on slope parameters ($\lambda > 0$) restores strict convexity and cuts out-of-fold log-loss by more than an order of magnitude (to $0.480$).
+3. **Validation-Driven Penalty Selection:** While $\lambda = 1.0$ is a common default, stratified 5-fold cross-validation selects $\lambda^* \in [0.1, 0.5]$, which improves both proper scoring rules (Log-Loss $= 0.479$ vs. $0.530$) and rank discrimination (OOF ROC-AUC $= 0.851$ vs. $0.847$), beating a calibrated RBF-kernel SVM on log-loss and Brier score while remaining closed-form and fast enough to run directly in the browser.
 :::
 
 ---

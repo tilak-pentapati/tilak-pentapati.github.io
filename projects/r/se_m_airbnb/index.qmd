@@ -65,7 +65,7 @@ data_path <- data_candidates[file.exists(data_candidates)][1]
 mad_abb <- st_read(data_path, quiet = TRUE)
 ```
 
-Let us inspect the available attributes, coordinate reference system (CRS), and summary statistics of the dataset.
+We inspect the available columns, coordinate reference system (CRS), and summary statistics of the dataset.
 
 ```{r inspect_data}
 colnames(mad_abb)
@@ -197,7 +197,7 @@ kde_surface
 ```
 
 **Interpretation of the KDE Surface:**
-The spatial KDE reveals an intense, monocentric concentration of AirBnb properties in the historic and tourist core of Madrid (`Centro` district, around longitudes $-3.71^\circ$ to $-3.69^\circ$ and latitudes $40.41^\circ$ to $40.43^\circ$, covering neighbourhoods such as *Sol*, *Embajadores*, *Palacio*, *Cortes*, *Justicia*, and *Universidad*). Density decays radially outward into surrounding residential districts (*Chamberí*, *Salamanca*, *Arganzuela*, *Retiro*, and *Tetuán*), with peripheral suburban districts exhibiting very sparse listing density.
+The KDE surface shows a dense central concentration of AirBnb listings in the historic core of Madrid (`Centro` district, longitudes $-3.71^\circ$ to $-3.69^\circ$ and latitudes $40.41^\circ$ to $40.43^\circ$, covering *Sol*, *Embajadores*, *Palacio*, *Cortes*, *Justicia*, and *Universidad*). Density drops outward into surrounding residential districts (*Chamberí*, *Salamanca*, *Arganzuela*, *Retiro*, and *Tetuán*), with sparse listings in outer suburbs.
 
 ### Task 4.2: Spatial Interpolation of AirBnb Prices via Inverse Distance Weighting (IDW)
 
@@ -241,7 +241,7 @@ idw.log <- idw(
   cbind(st_coordinates(.))
 ```
 
-Let us inspect the first rows of the interpolated IDW spatial object and plot both the raw price surface and the log-price surface.
+Below are the first five rows of the interpolated IDW object, followed by maps of both the raw price and log-price surfaces.
 
 ```{r idw_head}
 head(st_drop_geometry(idw.raw), 5)
@@ -291,7 +291,7 @@ cat("Predicted nightly price near El Retiro Park: $", round(idw.one$var1.pred[1]
 ```
 
 **Interpretation of the IDW Price Surface:**
-Unlike the KDE map—where intensity peaks strictly in the historic center—the IDW price surface highlights distinct high-price corridors extending into affluent districts such as *Salamanca*, *Chamberí*, *Chamartín* (north-central Madrid), and the eastern perimeter near *San Blas-Canillejas* (around the Wanda Metropolitano stadium and IFEMA exhibition centre), while southern districts (*Usera*, *Villaverde*, *Puente de Vallecas*, *Carabanchel*) form a persistent low-price belt.
+Unlike the KDE map—where density peaks in the historic centre—the IDW price surface shows higher prices extending into *Salamanca*, *Chamberí*, and *Chamartín* in north-central Madrid, and east near *San Blas-Canillejas* (around the Wanda Metropolitano stadium and IFEMA exhibition centre). Southern districts (*Usera*, *Villaverde*, *Puente de Vallecas*, *Carabanchel*) form a consistent lower-price area.
 
 ---
 
@@ -325,7 +325,7 @@ ba.log_price <- lm(log1p_price_usd ~ accommodates + bathrooms + bedrooms + beds,
 summary(ba.log_price)
 ```
 
-Let us compare the parameter estimates and fit statistics of both models in a formatted table.
+Table 2.1 compares the parameter estimates and fit statistics of both models.
 
 ```{r table_ch5_models}
 ch5_comp <- tibble(
@@ -476,13 +476,13 @@ par(mfrow = c(1, 1))
 **Discussion and Model Selection:**
 
 1. **Explanatory Power ($R^2$) and Coefficient Interpretation**:
-   - In both models, `accommodates`, `bathrooms`, and `bedrooms` have statistically significant positive effects on price ($p < 0.001$), whereas `beds` has a statistically significant negative coefficient holding the other predictors constant. This negative partial effect of `beds` arises because, for a fixed number of bedrooms and guests (`bedrooms` and `accommodates` held constant), adding more beds indicates shared/crowded sleeping arrangements (e.g., hostels or subdivided rooms), which command lower nightly rates.
-   - However, the **raw price model (`ba.price`)** explains only **`r round(summary(ba.price)$r.squared * 100, 1)`%** of the variance in price ($R^2 = `r round(summary(ba.price)$r.squared, 4)`$), with a massive residual standard error of **\$`r round(summary(ba.price)$sigma, 2)`**.
-   - By contrast, the **log-price model (`ba.log_price`)** more than doubles the explained variance to **`r round(summary(ba.log_price)$r.squared * 100, 1)`%** ($R^2 = `r round(summary(ba.log_price)$r.squared, 4)`$). Its coefficients have a clean multiplicative (semi-elasticity) interpretation: each additional guest accommodated increases price by approximately **`r round(coef(ba.log_price)["accommodates"] * 100, 1)`%**, an additional bathroom increases price by **`r round(coef(ba.log_price)["bathrooms"] * 100, 1)`%**, an additional bedroom adds **`r round(coef(ba.log_price)["bedrooms"] * 100, 1)`%**, and an extra bed (holding capacity and bedrooms constant) reduces price by **`r abs(round(coef(ba.log_price)["beds"] * 100, 1))`%**.
+   - In both models, `accommodates`, `bathrooms`, and `bedrooms` have statistically significant positive effects on price ($p < 0.001$), whereas `beds` has a negative coefficient holding the other predictors constant. When bedroom count and guest capacity are fixed, extra beds point to denser shared or hostel-style rooms, which have lower nightly rates.
+   - The **raw price model (`ba.price`)** explains **`r round(summary(ba.price)$r.squared * 100, 1)`%** of price variance ($R^2 = `r round(summary(ba.price)$r.squared, 4)`$), with a large residual standard error of **\$`r round(summary(ba.price)$sigma, 2)`**.
+   - The **log-price model (`ba.log_price`)** raises explained variance to **`r round(summary(ba.log_price)$r.squared * 100, 1)`%** ($R^2 = `r round(summary(ba.log_price)$r.squared, 4)`$). Its coefficients have a direct percentage (semi-elasticity) interpretation: each additional guest increases price by about **`r round(coef(ba.log_price)["accommodates"] * 100, 1)`%**, an additional bathroom by **`r round(coef(ba.log_price)["bathrooms"] * 100, 1)`%**, an additional bedroom by **`r round(coef(ba.log_price)["bedrooms"] * 100, 1)`%**, and an extra bed (holding capacity and bedrooms constant) reduces price by **`r abs(round(coef(ba.log_price)["beds"] * 100, 1))`%**.
 
-2. **Predictive Check Comparison (Why the Log-Price Model is Preferred)**:
-   - **Failure of the Raw Price Model**: Because `price_usd` has extreme positive outliers, the Gaussian error assumption $\epsilon_i \sim \mathcal{N}(0, \sigma^2)$ inflates $\hat{\sigma}$ to \$`r round(summary(ba.price)$sigma, 1)`. Consequently, the 250 simulated draws (Figure 2.2, left) form a flat, wide normal curve that completely misses the sharp empirical peak around \$50–\$80 and assigns substantial probability mass to **impossible negative prices** (left of the dashed blue line at \$0).
-   - **Superiority of the Log-Price Model**: In the log-price specification (Figure 2.2, right), while the deterministic point estimates (black curve) are naturally narrower than the observed data (since $\text{Var}(\hat{y}) < \text{Var}(y)$), the 250 simulated draws (grey band) closely envelope the actual empirical distribution (red curve) in location, spread, and symmetry. Furthermore, exponentiating log-price predictions ($\hat{P}_i = \exp(\widehat{\log P_i}) - 1$) guarantees strictly positive price predictions. Therefore, the **log-price model (`ba.log_price`) is strongly preferred**.
+2. **Predictive Check Comparison**:
+   - **Raw Price Model**: Because `price_usd` has extreme high outliers, the normal error assumption $\epsilon_i \sim \mathcal{N}(0, \sigma^2)$ inflates $\hat{\sigma}$ to \$`r round(summary(ba.price)$sigma, 1)`. The 250 simulated draws (Figure 2.2, left) form a wide, flat curve that misses the empirical peak around \$50–\$80 and assigns substantial probability to **negative prices** (left of the dashed blue line at \$0).
+   - **Log-Price Model**: In the log-price model (Figure 2.2, right), the deterministic fitted values (black curve) are narrower than the observed data ($\text{Var}(\hat{y}) < \text{Var}(y)$), as expected, while the 250 simulated draws (grey band) closely match the observed distribution (red curve) in location, spread, and symmetry. Back-transforming ($\hat{P}_i = \exp(\widehat{\log P_i}) - 1$) also ensures all predicted prices are positive. For these reasons, we use the **log-price model (`ba.log_price`)** going forward.
 
 ---
 
@@ -665,7 +665,7 @@ ggplot(nei.fes, aes(color = coef)) +
 :::
 
 **Interpretation (`m2`):**
-Introducing neighbourhood fixed effects isolates *within-neighbourhood* variation, controlling for unobserved time-invariant spatial confounders (such as historic architecture, metro access, and prestige). The structural coefficients remain highly significant (`accommodates` = `r round(coef(m2)["accommodates"], 3)`, `bathrooms` = `r round(coef(m2)["bathrooms"], 3)`, `bedrooms` = `r round(coef(m2)["bedrooms"], 3)`, `beds` = `r round(coef(m2)["beds"], 3)`), and the mapped $\hat{\alpha}_r$ estimates (Figure 3.2) reveal a clear core-periphery and north-south gradient: central and wealthy northern neighbourhoods (*Recoletos*, *Castellana*, *Jerónimos*, *Sol*, *Goya*) command the highest baseline willingness-to-pay, whereas southern working-class neighbourhoods (*San Cristóbal*, *Amposta*, *Entrevías*, *Zofío*) have the lowest baseline intercepts.
+Neighbourhood fixed effects isolate *within-neighbourhood* variation and control for unobserved location differences such as architecture, transit access, and neighbourhood prestige. The structural coefficients remain significant (`accommodates` = `r round(coef(m2)["accommodates"], 3)`, `bathrooms` = `r round(coef(m2)["bathrooms"], 3)`, `bedrooms` = `r round(coef(m2)["bedrooms"], 3)`, `beds` = `r round(coef(m2)["beds"], 3)`). Mapping $\hat{\alpha}_r$ (Figure 3.2) shows a clear core-periphery and north-south gradient: central and wealthier northern neighbourhoods (*Recoletos*, *Castellana*, *Jerónimos*, *Sol*, *Goya*) have the highest baseline intercepts, while southern neighbourhoods (*San Cristóbal*, *Amposta*, *Entrevías*, *Zofío*) have the lowest.
 
 ### Task 6.3: Spatial Regimes at the Neighbourhood Level (`m3`)
 
@@ -687,7 +687,7 @@ cat("Spatial Regimes R-squared:", round(summary(m3)$r.squared, 4),
     "| Adjusted R-squared:", round(summary(m3)$adj.r.squared, 4), "\n")
 ```
 
-Let us compare the nested progression from `m1` (Pooled OLS) to `m2` (Spatial Fixed Effects) to `m3` (Spatial Regimes) using an $F$-test (`anova`) and visualise the distribution of neighbourhood-specific slope estimates $\hat{\beta}_{rk}$ across Madrid.
+We compare the nested models `m1` (Pooled OLS), `m2` (Spatial Fixed Effects), and `m3` (Spatial Regimes) with an $F$-test (`anova`) and plot the distribution of neighbourhood-specific slopes $\hat{\beta}_{rk}$.
 
 ```{r anova_heterogeneity}
 anova(m1, m2, m3)
@@ -729,7 +729,7 @@ ggplot(sr_coefs, aes(x = estimate)) +
 ```
 
 **Interpretation (`m3`):**
-Allowing slopes to vary by neighbourhood significantly reduces the residual sum of squares compared to both `m1` and `m2` ($p < 0.001$ in the `anova` $F$-test), raising the unadjusted $R^2$ from **`r round(summary(m1)$r.squared, 3)`** (`m1`) to **`r round(summary(m3)$r.squared, 3)`** (`m3`). This indicates that the marginal valuation of an extra bedroom or bathroom differs across sub-markets (e.g., central tourist apartments vs. suburban family homes). However, estimating 5 parameters across 128 neighbourhoods consumes over 600 degrees of freedom, causing some small neighbourhoods with few listings to exhibit noisy or unidentifiable (`NA`) slope estimates—a classic bias-variance trade-off in unrestricted spatial regime models.
+Allowing slopes to vary by neighbourhood reduces the residual sum of squares compared to both `m1` and `m2` ($p < 0.001$ in the `anova` $F$-test), raising unadjusted $R^2$ from **`r round(summary(m1)$r.squared, 3)`** (`m1`) to **`r round(summary(m3)$r.squared, 3)`** (`m3`). The price of an extra bedroom or bathroom differs across sub-markets, such as central tourist flats versus suburban family homes. However, estimating 5 parameters across 128 neighbourhoods uses over 600 degrees of freedom, so small neighbourhoods with few listings produce noisy or unidentifiable (`NA`) slope estimates—a standard bias–variance trade-off.
 
 ### Task 6.4: Spatial Weights Matrix & Exogenous Spatial Lag Model (`m4` & `m5`)
 
@@ -788,7 +788,7 @@ m5 <- lm(
 summary(m5)
 ```
 
-Let us synthesise all Chapter 6 spatial econometric models in a comprehensive comparison table (`Table 3.1`) and demonstrate out-of-sample price prediction for a hypothetical Madrid property.
+Table 3.1 compares all five Chapter 6 models, followed by an out-of-sample price prediction for a hypothetical Madrid property.
 
 ```{r table_ch6_summary}
 model_summary_tbl <- tibble(
@@ -872,7 +872,7 @@ cat("Predicted log1p(price):", round(new.log.price, 4),
 ```
 
 **Interpretation (`m4` & `m5`):**
-In `m4`, the spatial lag of bathrooms (`w_bathrooms`) is positive (`r round(coef(m4)["w_bathrooms"], 4)`) and highly statistically significant ($p < 0.001$), and its magnitude is substantially larger than the property's own bathroom coefficient (`bathrooms` = `r round(coef(m4)["bathrooms"], 4)`). Econometrically, this demonstrates strong **exogenous spatial spillovers**: while a single apartment's bathroom count is noisy, the average bathroom count of the 50 surrounding listings acts as a robust local indicator of housing stock wealth and neighbourhood prestige. In `m5`, adding `w_accommodates` (`r round(coef(m5)["w_accommodates"], 4)`, $p < 0.001$) and distance to El Retiro Park (`km_to_retiro` = `r round(coef(m5)["km_to_retiro"], 4)`, $p < 0.001$, indicating an approximate `r abs(round(coef(m5)["km_to_retiro"] * 100, 1))`% price decay per kilometre away from El Retiro) further improves model fit (Adjusted $R^2 = `r round(summary(m5)$adj.r.squared, 4)`$, AIC = `r round(AIC(m5), 1)`), confirming that both local spatial context and urban centrality are critical determinants of AirBnb prices in Madrid.
+In `m4`, the spatial lag of bathrooms (`w_bathrooms`) is positive (`r round(coef(m4)["w_bathrooms"], 4)`) and statistically significant ($p < 0.001$), and much larger in magnitude than the listing's own bathroom coefficient (`bathrooms` = `r round(coef(m4)["bathrooms"], 4)`). While a single apartment's bathroom count is noisy, the average bathroom count of the 50 nearest listings acts as an indicator of surrounding housing stock and neighbourhood quality. In `m5`, adding `w_accommodates` (`r round(coef(m5)["w_accommodates"], 4)`, $p < 0.001$) and distance to El Retiro Park (`km_to_retiro` = `r round(coef(m5)["km_to_retiro"], 4)`, $p < 0.001$, an approximate `r abs(round(coef(m5)["km_to_retiro"] * 100, 1))`% change per kilometre from El Retiro) further improves fit (Adjusted $R^2 = `r round(summary(m5)$adj.r.squared, 4)`$, AIC = `r round(AIC(m5), 1)`), showing that both nearby housing context and distance to the centre help explain AirBnb prices in Madrid.
 
 ---
 

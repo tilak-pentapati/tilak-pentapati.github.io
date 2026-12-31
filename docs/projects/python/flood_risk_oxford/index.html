@@ -9,7 +9,7 @@
 <meta name="author" content="Jay Tilak Pentapati">
 <meta name="dcterms.date" content="2026-12-05">
 <meta name="keywords" content="flood risk, flood exposure, social vulnerability, environmental justice, climate change, LIDAR, dasymetric mapping, Oxford">
-<meta name="description" content="A neighbourhood-scale study of flood exposure in Oxford using the Environment Agency’s 2025 national flood risk assessment, 2 m LIDAR terrain, address and building data, Census 2021 and the Indices of Deprivation 2025: how many people live in areas at risk from rivers and surface water, how that changes by the 2050s, and whether exposure falls on the most socially vulnerable places.">
+<meta name="description" content="Neighbourhood-level study of river and surface-water flood exposure in Oxford using 2025 Environment Agency maps, 2 m LIDAR, building footprints, Census 2021, and IoD 2025, comparing present-day risk, 2050s climate scenarios, and social vulnerability.">
 
 <title>Who Lives with Flood Risk in Oxford? Exposure, Climate Change and Social Vulnerability – Jay Tilak Pentapati</title>
 <style>
@@ -107,9 +107,9 @@ div.csl-indent {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-b46a57a36d86032215ac6a5cfb49d821.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../../site_libs/bootstrap/bootstrap-dark-0b2137b118dfd43b724dc18de24abdde.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../../site_libs/bootstrap/bootstrap-b46a57a36d86032215ac6a5cfb49d821.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-2003d48aff5664a128e702e830eb71cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-05e6bf198f5cad9e20d0f9b0ac743409.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-2003d48aff5664a128e702e830eb71cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -143,11 +143,11 @@ div.csl-indent {
 
 
 <meta property="og:title" content="Who Lives with Flood Risk in Oxford? Exposure, Climate Change and Social Vulnerability – Jay Tilak Pentapati">
-<meta property="og:description" content="A neighbourhood-scale study of flood exposure in Oxford using the Environment Agency’s 2025 national flood risk assessment, 2 m LIDAR terrain, address and building data, Census 2021 and the Indices of Deprivation 2025: how many people live in areas at risk from rivers and surface water, how that changes by the 2050s, and whether exposure falls on the most socially vulnerable places.">
+<meta property="og:description" content="Neighbourhood-level study of river and surface-water flood exposure in Oxford using 2025 Environment Agency maps, 2 m LIDAR, building footprints, Census 2021, and IoD 2025, comparing present-day risk, 2050s climate scenarios, and social vulnerability.">
 <meta property="og:image" content="https://tilak-pentapati.github.io/projects/python/flood_risk_oxford/thumbnail.svg">
 <meta property="og:site_name" content="Jay Tilak Pentapati">
 <meta name="twitter:title" content="Who Lives with Flood Risk in Oxford? Exposure, Climate Change and Social Vulnerability – Jay Tilak Pentapati">
-<meta name="twitter:description" content="A neighbourhood-scale study of flood exposure in Oxford using the Environment Agency’s 2025 national flood risk assessment, 2 m LIDAR terrain, address and building data, Census 2021 and the Indices of Deprivation 2025: how many people live in areas at risk from rivers and surface water, how that changes by the 2050s, and whether exposure falls on the most socially vulnerable places.">
+<meta name="twitter:description" content="Neighbourhood-level study of river and surface-water flood exposure in Oxford using 2025 Environment Agency maps, 2 m LIDAR, building footprints, Census 2021, and IoD 2025, comparing present-day risk, 2050s climate scenarios, and social vulnerability.">
 <meta name="twitter:image" content="https://tilak-pentapati.github.io/projects/python/flood_risk_oxford/thumbnail.svg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://tilak-pentapati.github.io/projects/python/flood_risk_oxford/">
@@ -437,7 +437,7 @@ div.csl-indent {
 
 <div>
   <div class="description">
-    A neighbourhood-scale study of flood exposure in Oxford using the Environment Agency’s 2025 national flood risk assessment, 2 m LIDAR terrain, address and building data, Census 2021 and the Indices of Deprivation 2025: how many people live in areas at risk from rivers and surface water, how that changes by the 2050s, and whether exposure falls on the most socially vulnerable places.
+    Neighbourhood-level study of river and surface-water flood exposure in Oxford using 2025 Environment Agency maps, 2 m LIDAR, building footprints, Census 2021, and IoD 2025, comparing present-day risk, 2050s climate scenarios, and social vulnerability.
   </div>
 </div>
 
@@ -493,7 +493,7 @@ div.csl-indent {
 </div>
 </div>
 </div>
-<div id="project-summary" class="eng-summary" role="note" aria-label="Project summary">
+<div id="project-summary" class="eng-summary" aria-label="Project summary" role="note">
 <div class="es-title">
 <i class="bi bi-clipboard-data" aria-hidden="true"></i>At a glance<a href="brief.html" class="es-brief-link" title="Read the technical brief with key research questions, maps, and cited findings">← Technical Brief</a>
 </div>
@@ -502,7 +502,7 @@ div.csl-indent {
 Problem
 </div>
 <div class="es-value">
-Who in Oxford lives with flood risk from rivers and surface water, how will that change by the 2050s, and does exposure fall on the most socially vulnerable neighbourhoods?
+Who in Oxford lives with river and surface-water flood risk, how does that change by the 2050s, and does exposure fall on the most socially vulnerable neighbourhoods?
 </div>
 </div>
 <div class="es-row">
@@ -510,7 +510,7 @@ Who in Oxford lives with flood risk from rivers and surface water, how will that
 Data
 </div>
 <div class="es-value">
-Environment Agency NaFRA2 flood-likelihood maps (2025; present day and 2050s), recorded flood outlines and 2 m LIDAR terrain; OS Open UPRN and OpenMap Local buildings; Census 2021 and IoD 2025 for 84 LSOAs.
+Environment Agency NaFRA2 flood-likelihood maps (2025; present day and 2050s), recorded flood outlines, 2 m LIDAR terrain, OS Open UPRN and OpenMap Local buildings, Census 2021, and IoD 2025 for 84 LSOAs.
 </div>
 </div>
 <div class="es-row">
@@ -518,7 +518,7 @@ Environment Agency NaFRA2 flood-likelihood maps (2025; present day and 2050s), r
 Methods
 </div>
 <div class="es-value">
-Address- and building-weighted (dasymetric) exposure counts, terrain validation with a relative elevation model and ROC analysis, two-domain social flood vulnerability index with Monte Carlo uncertainty analysis, concentration indices, global, local and bivariate Moran’s I.
+Address- and building-weighted (dasymetric) exposure counts, relative elevation model and ROC terrain checks, two-domain social flood vulnerability index with Monte Carlo uncertainty analysis, concentration indices, and global, local, and bivariate Moran’s I.
 </div>
 </div>
 <div class="es-row es-result">
@@ -526,7 +526,7 @@ Address- and building-weighted (dasymetric) exposure counts, terrain validation 
 Key result
 </div>
 <div class="es-value">
-About 19,300 residents (11.9%) are at ≥1% annual risk from rivers or surface water, rising 37% by the 2050s; the maps agree with terrain (AUC 0.97) and with every recorded flood since 1977; exposure is not concentrated among deprived areas (C ≈ 0) but grows fastest there (+58%), and eight LSOAs combine high exposure and vulnerability.
+About 19,300 residents (11.9%) face ≥1% annual risk from rivers or surface water, rising 37% by the 2050s; the maps match terrain (AUC 0.97) and recorded floods since 1977; exposure is not concentrated in deprived areas (C ≈ 0) but grows fastest there (+58%), and eight LSOAs combine high exposure and vulnerability.
 </div>
 </div>
 <div class="es-row">
@@ -1863,15 +1863,30 @@ document.addEventListener("DOMContentLoaded", function () {
     switcher.setAttribute("role", "group");
     switcher.setAttribute("aria-label", "Color mode");
 
+    var sunSvg =
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="4"></circle>' +
+      '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>' +
+      '</svg>';
+
+    var moonSvg =
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
+      '</svg>';
+
     var btnLight = document.createElement("button");
     btnLight.type = "button";
     btnLight.className = "ts-btn";
-    btnLight.textContent = "Light";
+    btnLight.setAttribute("aria-label", "Light mode");
+    btnLight.setAttribute("title", "Light mode");
+    btnLight.innerHTML = sunSvg;
 
     var btnDark = document.createElement("button");
     btnDark.type = "button";
     btnDark.className = "ts-btn";
-    btnDark.textContent = "Dark";
+    btnDark.setAttribute("aria-label", "Dark mode");
+    btnDark.setAttribute("title", "Dark mode");
+    btnDark.innerHTML = moonSvg;
 
     switcher.appendChild(btnLight);
     switcher.appendChild(btnDark);
@@ -2547,7 +2562,7 @@ document.addEventListener("DOMContentLoaded", function () {
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Who Lives with Flood Risk in Oxford? Exposure, Climate Change and Social Vulnerability"</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "A neighbourhood-scale study of flood exposure in Oxford using the Environment Agency's 2025 national flood risk assessment, 2 m LIDAR terrain, address and building data, Census 2021 and the Indices of Deprivation 2025: how many people live in areas at risk from rivers and surface water, how that changes by the 2050s, and whether exposure falls on the most socially vulnerable places."</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Neighbourhood-level study of river and surface-water flood exposure in Oxford using 2025 Environment Agency maps, 2 m LIDAR, building footprints, Census 2021, and IoD 2025, comparing present-day risk, 2050s climate scenarios, and social vulnerability."</span></span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-12-05"</span></span>
 <span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="an">image:</span><span class="co"> thumbnail.svg</span></span>
 <span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [Python, Spatial Analysis]</span></span>

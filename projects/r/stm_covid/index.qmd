@@ -1,6 +1,6 @@
 ---
 title: "Multilevel, Geographically Weighted and Spatio-Temporal Modelling of COVID-19 in England"
-description: "Empirical investigation of England's Alpha variant wave revealing how household overcrowding, ethnic diversity and health vulnerability drove local infection risk and south-to-north space-time viral diffusion."
+description: "Multilevel, geographically weighted, and spatio-temporal models of COVID-19 cases during England's third (Alpha) wave."
 date: "2024-05-16"
 image: stm_map.svg
 categories: [R, Spatial Modelling, Multilevel Modelling, GWR, Spatio-Temporal Analysis]
@@ -89,7 +89,7 @@ sdf <- sf::st_make_valid(sdf)
 reg_shp <- sf::st_make_valid(reg_shp)
 ```
 
-Let us inspect a selection of key administrative, demographic, deprivation, and daily COVID-19 columns across the first five Upper Tier Local Authority Districts (UTLADs).
+Below are selected administrative, demographic, deprivation, and daily COVID-19 columns for the first five Upper Tier Local Authority Districts (UTLADs).
 
 ```{r preview_sdf}
 head(st_drop_geometry(sdf[1:5, c(3, 4, 9, 10, 381, 385, 386, 387, 403, 406)]))
@@ -101,7 +101,7 @@ The dataset exhibits a strict two-level nested geographical hierarchy:
 - **Level-1 Units (Individual/Micro Scale)**: **$N = `r nrow(sdf)`$ Upper Tier Local Authority Districts (UTLADs)** (comprising Counties, Metropolitan Districts, Unitary Authorities, and London Boroughs, identified by `ctyua19cd` and `ctyua19nm`), projected in British National Grid (`EPSG:27700`).
 - **Level-2 Units (Group/Macro Scale)**: **$J = `r length(unique(sdf$Region))`$ Government Office Regions** (`Region`: *North East*, *North West*, *Yorkshire and The Humber*, *East Midlands*, *West Midlands*, *East of England*, *London*, *South East*, and *South West*).
 
-Let us examine the distribution of Level-1 UTLADs nested within each Level-2 Region.
+Below is the distribution of Level-1 UTLADs within each Level-2 Region.
 
 ```{r hierarchy_summary, fig.width=8, fig.height=4, fig.cap="Figure 1.1: Number of Level-1 UTLADs Nested within Each Level-2 English Region."}
 reg_counts <- sdf %>%
@@ -132,7 +132,7 @@ Following the guidance in Chapter 7, we construct a consistent set of variables 
    $$
    \text{covid19\_r}_i = \text{round}\left(\frac{\text{cum\_covid}_i}{\text{Residents}_i} \times 1000\right)
    $$
-2. **Explanatory Variables (Compositional Proportions)**: We select four theoretically grounded socio-demographic and housing proportions capturing local vulnerability and transmission exposure:
+2. **Explanatory Variables (Compositional Proportions)**: We select four socio-demographic and housing proportions that measure local vulnerability and exposure:
    - `crowded_hou` ($\text{Crowded\_housing} / \text{Households}$): Share of households living in overcrowded accommodation ($\ge 1$ person per room), which facilitates indoor household transmission.
    - `elderly` ($(\text{Age\_65\_to\_84} + \text{Age\_85plus}) / \text{Residents}$): Share of residents aged 65 and over, capturing demographic age structure and shielding behaviour.
    - `ethnic` ($(\text{Mixed} + \text{Indian} + \text{Pakistani} + \text{Bangladeshi} + \text{Chinese} + \text{Other\_Asian} + \text{Black} + \text{Other\_ethnicity}) / \text{Residents}$): Share of non-white ethnic minority population, reflecting structural, urban, and front-line occupational exposure disparities.
@@ -176,7 +176,7 @@ nsdf <- sdf %>%
   )
 ```
 
-Let us examine the summary statistics, density distribution, and spatial pattern of Third-Wave COVID-19 infection risk (`covid19_r`) across England.
+Table 1.1 and Figures 1.2–1.3 summarise the distribution and spatial pattern of Third-Wave COVID-19 infection risk (`covid19_r`) across England.
 
 ```{r summary_table_a2}
 a2_summary <- nsdf %>%
@@ -369,7 +369,7 @@ tmap_arrange(map_re1, map_re2, ncol = 2)
 
 2. **Interpretation of Fixed Effects and Varying Intercepts**:
    - In `m2_mlm`, `crowded_hou` ($\hat{\beta}_1 = `r round(fixef(m2_mlm)["crowded_hou"], 2)`$), `ethnic` ($\hat{\beta}_3 = `r round(fixef(m2_mlm)["ethnic"], 2)`$), and `lt_illness` ($\hat{\beta}_4 = `r round(fixef(m2_mlm)["lt_illness"], 2)`$) are positively associated with COVID-19 infection risk, whereas `elderly` ($\hat{\beta}_2 = `r round(fixef(m2_mlm)["elderly"], 2)`$) is negatively associated after controlling for long-term illness (reflecting stricter shielding and lower workplace mobility among older cohorts).
-   - The caterpillar plots (Figure 2.1) show statistically significant regional differences (bold confidence intervals not overlapping zero): in `m1_mlm`, *London* exhibits a large positive residual above the national average ($\hat{u}_{0,\text{London}} = +`r round(ranef(m1_mlm)$Region["London", 1], 2)`$), while *South West* ($\hat{u}_{0,\text{SW}} = `r round(ranef(m1_mlm)$Region["South West", 1], 2)`$) and *Yorkshire and The Humber* ($\hat{u}_{0,\text{YH}} = `r round(ranef(m1_mlm)$Region["Yorkshire and The Humber", 1], 2)`$) lie significantly below average. Crucially, in `m2_mlm`, once London's high household overcrowding and ethnic diversity are controlled for, London's regional intercept residual shrinks dramatically toward zero ($\hat{u}_{0,\text{London}} = `r round(ranef(m2_mlm)$Region["London", 1], 2)`$), whereas the *North West*, *East of England*, and *South East* remain significantly above average and the *South West* and *Yorkshire and The Humber* remain significantly below average.
+   - The caterpillar plots (Figure 2.1) show statistically significant regional differences (bold confidence intervals not overlapping zero): in `m1_mlm`, *London* has a large positive residual above the national average ($\hat{u}_{0,\text{London}} = +`r round(ranef(m1_mlm)$Region["London", 1], 2)`$), while *South West* ($\hat{u}_{0,\text{SW}} = `r round(ranef(m1_mlm)$Region["South West", 1], 2)`$) and *Yorkshire and The Humber* ($\hat{u}_{0,\text{YH}} = `r round(ranef(m1_mlm)$Region["Yorkshire and The Humber", 1], 2)`$) lie significantly below average. In `m2_mlm`, once London's high household overcrowding and ethnic minority share are controlled for, London's regional residual shrinks toward zero ($\hat{u}_{0,\text{London}} = `r round(ranef(m2_mlm)$Region["London", 1], 2)`$), while the *North West*, *East of England*, and *South East* remain above average and the *South West* and *Yorkshire and The Humber* remain below average.
 
 ---
 
@@ -394,7 +394,7 @@ ggplot(nsdf, aes(x = lt_illness * 100, y = covid19_r)) +
   theme_classic()
 ```
 
-Figure 3.1 reveals pronounced regional heterogeneity in slopes: the association between long-term illness (`lt_illness`) and COVID-19 infection rate is strongly positive in the *North West*, *North East*, *West Midlands*, and *Yorkshire and The Humber*, but flat or slightly negative in *London* and the *South West*. This motivates allowing the slope of `z_lt_illness` (mean-centered long-term illness share) to vary by `Region`.
+Figure 3.1 shows clear regional differences in slopes: the relationship between long-term illness (`lt_illness`) and COVID-19 infection rate is strongly positive in the *North West*, *North East*, *West Midlands*, and *Yorkshire and The Humber*, but flat or slightly negative in *London* and the *South West*. This motivates allowing the slope of `z_lt_illness` (mean-centered long-term illness share) to vary by `Region`.
 
 ### Task 8.1: Varying-Slope Model (`m3_mlm`)
 
@@ -436,7 +436,7 @@ m4_mlm <- lmer(
 summary(m4_mlm)
 ```
 
-Let us inspect the fixed effects, regional random intercept and slope deviations (`ranef`), and total regional coefficients (`coef`) for `m4_mlm`, and visualise them with a caterpillar plot and choropleth map.
+Next, we inspect the fixed effects, regional random intercept and slope deviations (`ranef`), and total regional coefficients (`coef`) for `m4_mlm`, and plot them as a caterpillar plot and choropleth map.
 
 ```{r ch8_m4_ranef}
 fixef(m4_mlm)
@@ -492,8 +492,8 @@ anova_res
 **Analysis and Discussion (Chapter 8):**
 
 1. **Comparison of Varying-Slope (`m3_mlm`) vs. Varying-Intercept + Varying-Slope (`m4_mlm`)**:
-   - **Which is better and why?** The varying-intercept and varying-slope model (`m4_mlm`, or the parsimonious varying-intercept model `m2_mlm_c`) vastly outperforms the varying-slope-only model (`m3_mlm`). Specifically, `m3_mlm` yields an AIC of **`r round(anova_res["m3_mlm", "AIC"], 1)`** (deviance = **`r round(anova_res["m3_mlm", "deviance"], 1)`**), whereas adding varying regional intercepts in `m4_mlm` lowers AIC dramatically to **`r round(anova_res["m4_mlm", "AIC"], 1)`** (deviance = **`r round(anova_res["m4_mlm", "deviance"], 1)`**, $p < 0.001$). As emphasised by @gelman2006data, forcing all regions to share a single baseline intercept (`m3_mlm`) while allowing only the slope to tilt severely misspecifies the large baseline differences in regional infection waves across England.
-   - Comparing `m2_mlm_c` (varying-intercept) against `m4_mlm` (varying-intercept and varying-slope), adding the random slope and covariance parameters lowers deviance marginally, showing that while the relationship between long-term illness and COVID-19 exhibits regional heterogeneity (stronger positive slopes in northern industrial regions such as the *North West* and *Yorkshire and The Humber*), the dominant source of regional hierarchy is baseline intercept variation ($u_{0j}$).
+   - **Which model fits better?** The varying-intercept and varying-slope model (`m4_mlm`, or the simpler varying-intercept model `m2_mlm_c`) fits much better than the varying-slope-only model (`m3_mlm`). `m3_mlm` has an AIC of **`r round(anova_res["m3_mlm", "AIC"], 1)`** (deviance = **`r round(anova_res["m3_mlm", "deviance"], 1)`**), whereas adding varying regional intercepts in `m4_mlm` lowers AIC to **`r round(anova_res["m4_mlm", "AIC"], 1)`** (deviance = **`r round(anova_res["m4_mlm", "deviance"], 1)`**, $p < 0.001$). As noted by @gelman2006data, forcing all regions to share one baseline intercept (`m3_mlm`) while letting only the slope vary ignores the large baseline differences between regional waves across England.
+   - Comparing `m2_mlm_c` (varying-intercept) with `m4_mlm` (varying-intercept and varying-slope), adding the random slope and covariance parameters lowers deviance modestly, showing that while the slope of long-term illness varies across regions (steeper positive slopes in northern industrial regions such as the *North West* and *Yorkshire and The Humber*), baseline intercept variation ($u_{0j}$) is the main source of regional differences.
 
 2. **Varying Slope Estimates and Intercept-Slope Correlation**:
    - Across all UTLADs, the fixed average slope for `z_lt_illness` in `m4_mlm` is strongly positive ($\hat{\beta}_4 = `r round(fixef(m4_mlm)["z_lt_illness"], 2)`$), indicating that a 1 percentage point increase in long-term illness share is associated with roughly **`r round(fixef(m4_mlm)["z_lt_illness"] / 100, 2)`** additional COVID-19 cases per 1,000 residents on average.
@@ -862,14 +862,14 @@ kable(
 **Analysis and Discussion (Chapter 9):**
 
 1. **Spatial Non-Stationarity (Variation in Size, Direction, and Significance)**:
-   - Both GWR models raise the explained variance from **`r round(summary(ols_gwr)$r.squared * 100, 1)`%** (global OLS) to over **`r round(r2_ab * 100, 1)`%** (Quasi-global $R^2$), demonstrating pronounced spatial non-stationarity across England.
-   - **Long-Term Illness (`lt_illness`)**: Exhibits a stark North–South and urban–periphery divide (`Figure 4.4d` and `Figure 4.5d`), ranging from **`r round(min(nsdf$amb_lt_ill), 1)`** to **`r round(max(nsdf$amb_lt_ill), 1)`**, with **`r sum(nsdf$t_lt_ill > 2)`** UTLADs showing statistically significant positive effects ($t > 2$, concentrated across the North West, North East, Midlands, and Thames Estuary) and **`r sum(nsdf$t_lt_ill < -2)`** UTLADs showing significant negative effects.
-   - **Elderly Population (`elderly`)**: Ranges from **`r round(min(nsdf$amb_elderly), 1)`** to **`r round(max(nsdf$amb_elderly), 1)`**, with **`r sum(nsdf$t_elderly < -2)`** UTLADs displaying statistically significant negative associations ($t < -2$), indicating that areas with older demographic profiles experienced significantly lower Wave-3 transmission rates once chronic illness and overcrowding are controlled for.
-   - **Overcrowded Housing (`crowded_hou`) & Non-White Ethnic Share (`ethnic`)**: Both display strong positive local effects in specific regional clusters (`r sum(nsdf$t_crowded > 2)` and `r sum(nsdf$t_ethnic > 2)` UTLADs with $t > 2$, respectively), particularly across outer London, the South East, the Midlands, and Lancashire/Greater Manchester, while becoming statistically insignificant in rural shire counties where ethnic minority and overcrowded household shares are uniformly low.
+   - Both GWR models raise explained variance from **`r round(summary(ols_gwr)$r.squared * 100, 1)`%** (global OLS) to over **`r round(r2_ab * 100, 1)`%** (Quasi-global $R^2$), showing strong spatial non-stationarity across England.
+   - **Long-Term Illness (`lt_illness`)**: Shows a clear North–South and urban–periphery divide (`Figure 4.4d` and `Figure 4.5d`), ranging from **`r round(min(nsdf$amb_lt_ill), 1)`** to **`r round(max(nsdf$amb_lt_ill), 1)`**, with **`r sum(nsdf$t_lt_ill > 2)`** UTLADs having statistically significant positive effects ($t > 2$, concentrated in the North West, North East, Midlands, and Thames Estuary) and **`r sum(nsdf$t_lt_ill < -2)`** UTLADs having significant negative effects.
+   - **Elderly Population (`elderly`)**: Ranges from **`r round(min(nsdf$amb_elderly), 1)`** to **`r round(max(nsdf$amb_elderly), 1)`**, with **`r sum(nsdf$t_elderly < -2)`** UTLADs showing statistically significant negative associations ($t < -2$), indicating lower Wave-3 rates in areas with older populations once chronic illness and overcrowding are controlled for.
+   - **Overcrowded Housing (`crowded_hou`) & Non-White Ethnic Share (`ethnic`)**: Both have positive local effects in specific regional clusters (`r sum(nsdf$t_crowded > 2)` and `r sum(nsdf$t_ethnic > 2)` UTLADs with $t > 2$, respectively), especially across outer London, the South East, the Midlands, and Lancashire/Greater Manchester, while becoming statistically non-significant in rural shire counties where ethnic minority and overcrowded household shares are uniformly low.
 
-2. **Appropriate Bandwidth Selection (Fixed vs. Adaptive Kernel)**:
-   - The **Adaptive Bandwidth (`abw = `r round(abw, 3)``)** is theoretically and empirically superior to the Fixed Bandwidth (`fbw = `r round(fbw, 1)` km`) for England's UTLAD geography.
-   - **Why?** English UTLADs vary drastically in physical area and centroid spacing: London comprises 32 compact boroughs within a ~25 km radius, and metropolitan regions (*Greater Manchester*, *Merseyside*, *West Midlands*, *Tyne and Wear*) also consist of tightly packed districts, whereas rural shire counties (*Cumbria*, *Northumberland*, *Cornwall*, *Devon*, *North Yorkshire*) span vast territories. A fixed distance kernel (`r round(fbw, 1)` km) encompasses dozens of dissimilar authorities in London (over-smoothing urban heterogeneity and Increasing bias) while capturing very few neighbours in rural Cornwall or Cumbria (inflating variance and standard errors). The adaptive kernel dynamically expands in sparse rural areas and contracts in dense metropolitan cores, achieving a lower AIC (**`r round(ab_gwr$results$AICh, 1)`** vs. **`r round(fb_gwr$results$AICh, 1)`**) and higher Quasi-global $R^2$ (**`r round(r2_ab, 3)`** vs. **`r round(r2_fb, 3)`**).
+2. **Bandwidth Selection (Fixed vs. Adaptive Kernel)**:
+   - The **Adaptive Bandwidth (`abw = `r round(abw, 3)``)** fits England's UTLAD geography better than the Fixed Bandwidth (`fbw = `r round(fbw, 1)` km`).
+   - **Why?** English UTLADs differ greatly in area and centroid spacing: London has 32 compact boroughs within a ~25 km radius, and metropolitan regions (*Greater Manchester*, *Merseyside*, *West Midlands*, *Tyne and Wear*) also consist of tightly packed districts, whereas rural shire counties (*Cumbria*, *Northumberland*, *Cornwall*, *Devon*, *North Yorkshire*) cover large areas. A fixed distance kernel (`r round(fbw, 1)` km) averages across dozens of dissimilar authorities in London (over-smoothing urban variation and increasing bias) while capturing very few neighbours in rural Cornwall or Cumbria (inflating variance and standard errors). The adaptive kernel expands in sparse rural areas and narrows in dense urban cores, giving a lower AIC (**`r round(ab_gwr$results$AICh, 1)`** vs. **`r round(fb_gwr$results$AICh, 1)`**) and higher Quasi-global $R^2$ (**`r round(r2_ab, 3)`** vs. **`r round(r2_fb, 3)`**).
 
 ---
 
@@ -935,7 +935,7 @@ class(covid19_stobj)
 
 ### Task 10.1: Spatio-Temporal Visualisations & Exploratory Dependence Analysis
 
-We produce four complementary spatio-temporal visualisations to interrogate the space-time dynamics of the outbreak:
+We produce four spatio-temporal plots to examine how the outbreak evolved over space and time:
 
 1. **Faceted Weekly Spatial Choropleth Maps (`tmap`)**: Tracking the geographic spread of weekly new COVID-19 cases per 100,000 residents across UTLADs.
 2. **Highlighted Time-Series Trajectories (`gghighlight`)**: Comparing daily and cumulative trajectories in the highest-incidence UTLADs against the national ensemble.
@@ -1258,7 +1258,7 @@ nb_m2 <- MASS::glm.nb(formula = eq_st2, data = reg_data_clean)
 summary(nb_m2)
 ```
 
-Let us compare the parameter estimates, deviance, and AIC across our spatio-temporal models (`Table 5.1`) and evaluate predictive performance via the correlation between observed and predicted values (`Figure 5.5`).
+Table 5.1 compares the parameter estimates, deviance, and AIC across the spatio-temporal models, and Figure 5.5 compares the correlations between observed and predicted values.
 
 ```{r table_ch10_models}
 extract_st_row <- function(m, term_name) {
@@ -1345,8 +1345,8 @@ corrplot::corrplot.mixed(
 
 2. **Significant Variations Over Time and Space-Time Interactions**:
    - **Temporal Autocorrelation and Trend**: The exploratory analysis demonstrates strong positive first-order temporal autocorrelation ($r_{t, t-1} = `r round(lag_cor, 3)`$) and a clear 7-day seasonal reporting cycle (Figure 5.4), alongside an inverted-U wave trajectory that surged through December 2020 and peaked in early January 2021 before declining under national lockdown.
-   - **Space-Time Interaction Terms (`nb_m2`)**: In `nb_m1`, the main effect of `time_index` is positive and highly statistically significant ($\hat{\beta}_{\text{time}} = `r round(coef(nb_m1)["time_index"], 4)`$, $p < 0.001$), confirming a significant upward temporal trend across the Wave-3 window. Even more revealingly, in `nb_m2`, the space-time interaction terms **`long:time_index`** and **`lat:time_index`** (as well as **`long:lat`**) are highly statistically significant:
-     - The significant **`lat:time_index`** interaction captures the south-to-north diffusion of the Alpha variant during Wave 3: whereas early December 2020 cases were heavily concentrated in Kent, London, and the South East (lower latitude, higher longitude), infection rates accelerated northward and westward (`long:time_index` and `lat:time_index`) into the Midlands, North West, and Cumbria as time progressed through January 2021 (as visually confirmed by the weekly maps in Figure 5.1 and the Hovmöller diagram in Figure 5.3).
+   - **Space-Time Interaction Terms (`nb_m2`)**: In `nb_m1`, the main effect of `time_index` is positive and statistically significant ($\hat{\beta}_{\text{time}} = `r round(coef(nb_m1)["time_index"], 4)`$, $p < 0.001$), reflecting the upward trend over the Wave-3 window. In `nb_m2`, the space-time interaction terms **`long:time_index`** and **`lat:time_index`** (as well as **`long:lat`**) are also statistically significant:
+     - The **`lat:time_index`** interaction captures the south-to-north spread of the Alpha variant during Wave 3: early December 2020 cases were concentrated in Kent, London, and the South East (lower latitude, higher longitude), while infection rates rose further north and west (`long:time_index` and `lat:time_index`) into the Midlands, North West, and Cumbria through January 2021 (matching the weekly maps in Figure 5.1 and the Hovmöller plot in Figure 5.3).
 
 ---
 

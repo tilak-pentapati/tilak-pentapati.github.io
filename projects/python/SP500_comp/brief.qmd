@@ -1,6 +1,6 @@
 ---
 title: "S&P 500 Market Mode & Factor Analysis: Dimensionality Reduction with PCA"
-description: "High-dimensional time-series analysis and eigen-portfolio construction using PCA to isolate market-wide systemic risk, sector factors and idiosyncratic noise."
+description: "Principal component analysis of daily S&P 500 returns to separate market-wide risk, sector movements, and stock-specific noise."
 date: "2023-12-30"
 image: pca_Mmode.svg
 categories: [Python, Big Data Analytics, Machine Learning, PCA]
@@ -16,7 +16,7 @@ format:
 
 ::: {.brief-banner}
 <div>
-[Technical Brief]{.brief-badge} Structured synthesis of research questions, spectral-decomposition evidence, eigenportfolio structure, and empirical conclusions.
+[Technical Brief]{.brief-badge} Summary of the research questions, PCA results, eigenvector structure, and main conclusions.
 </div>
 
 [Read Full Technical Study →](index.html){.btn .btn-primary .btn-sm}
@@ -46,72 +46,58 @@ format:
 
 ## 1. Research Scope & Questions
 
-Estimating and interpreting the $N \times N$ covariance structure of broad equity markets poses a canonical high-dimensional statistical challenge whenever cross-sectional breadth $N$ is comparable to temporal depth $T$ [2], [10]. This study constructs a strictly balanced three-year panel (`2014-07-01` to `2017-06-30`) from S&P 500 daily closing prices: starting from **505** raw ticker symbols (reflecting dual-class shares and index turnover), continuous-coverage filtering removes **19** incomplete constituents (including 2015 corporate spin-offs and mergers such as `PYPL`, `HPE`, `FTV`, and `KHC`), and cross-sectional date alignment yields **745** common trading days across **486** active equities—producing a complete **$744 \times 486$** daily percentage-return matrix ($q = N/T = 0.653$) with zero imputation. Contrasting unnormalised (covariance-matrix) and `StandardScaler`-normalised (correlation-matrix) Principal Component Analysis (PCA) [8], the analysis addresses four core questions:
+Estimating and interpreting the $N \times N$ covariance matrix of a broad equity index is difficult when the number of stocks $N$ is close to the number of trading days $T$ [2], [10]. This study builds a balanced three-year panel (`2014-07-01` to `2017-06-30`) from daily S&P 500 closing prices. Starting from **505** raw ticker symbols (which include dual-class shares and index changes), filtering for continuous coverage removes **19** stocks with incomplete histories (including 2015 spin-offs and mergers such as `PYPL`, `HPE`, `FTV`, and `KHC`). Aligning dates across the remaining **486** stocks leaves **745** common trading days and a **$744 \times 486$** daily percentage-return matrix ($q = N/T = 0.653$) with no missing values or imputation. By comparing unnormalised (covariance-matrix) and `StandardScaler`-normalised (correlation-matrix) Principal Component Analysis (PCA) [8], the study answers four questions:
 
 ::: {.brief-rqs}
 ::: {.brief-rq}
 [RQ1 · Market Mode & Systemic Risk]{.rq-tag}
 
-What share of cross-sectional daily return variance is captured by the leading principal component ($\text{PC}_1$), and do its eigenvector weights behave as a market-wide collective mode?
+What share of daily return variance is explained by the first principal component ($\text{PC}_1$), and do its eigenvector weights move all stocks in the same direction?
 :::
 
 ::: {.brief-rq}
 [RQ2 · Sector Eigenportfolios & Factor Cutoff]{.rq-tag}
 
-Where does the eigenvalue spectrum separate systematic macro-sector co-movement from idiosyncratic noise, and do sub-leading eigenvectors recover interpretable sector spreads?
+Where does the eigenvalue spectrum separate broad market and sector co-movement from stock-specific noise, and do the next few eigenvectors match recognizable sector spreads?
 :::
 
 ::: {.brief-rq}
 [RQ3 · Covariance vs. Correlation Scaling]{.rq-tag}
 
-How does equalising cross-sectional volatility via $Z$-score standardisation alter the leading factor share, scree inflection, and cumulative variance profile relative to raw covariance PCA?
+How does standardising each stock's returns to zero mean and unit variance change the leading factor share, the scree elbow, and the cumulative variance curve compared with raw covariance PCA?
 :::
 
 ::: {.brief-rq}
 [RQ4 · Tail Dimensionality & Spectral Denoising]{.rq-tag}
 
-How many orthogonal components are required to reconstruct **95%** of daily return variance, and how does this threshold compare with the **Marchenko–Pastur** random-matrix noise edge?
+How many orthogonal components are needed to explain **95%** of daily return variance, and how does that count compare with the **Marchenko–Pastur** random-matrix noise bound?
 :::
 :::
 
 ---
 
-## 2. Empirical Findings, Spectral Evidence & Literature Justification
+## 2. Findings & Evidence
 
-Interactive charts below are rendered directly from the study's verified spectral decomposition outputs; hover over any bar or marker for exact values.
+The interactive charts below plot the PCA outputs directly; hover over any bar or marker to inspect exact values.
 
 ::: {.brief-finding}
-### Finding 1: Dominance of the Collective Market Mode & Limits of Naive Diversification (RQ1)
+### Finding 1: Dominance of the Market Mode & Limits of Diversification (RQ1)
 
-Across the 486 continuously traded S&P 500 equities, a single orthogonal factor ($\text{PC}_1$) absorbs roughly one-third of all daily return variance. In unnormalised covariance PCA, the leading eigenvalue ($\lambda_1 = 0.0398$) explains **28.81%** of total market variance—**4.56×** larger than $\lambda_2$ ($0.0087$) and **14.24×** larger than $\lambda_4$ ($0.0028$). Under standardised correlation PCA (where trace $\sum_{i=1}^{486}\lambda_i = 486.65$), $\lambda_1$ reaches **154.84**, absorbing the variance equivalent of roughly **155 individual stocks** and lifting $\text{PC}_1$'s share to **31.82%** (**4.93×** $\lambda_2 = 31.39$).
+Across the 486 continuously traded S&P 500 stocks, a single orthogonal factor ($\text{PC}_1$) accounts for roughly one-third of all daily return variance. In unnormalised covariance PCA, the first eigenvalue ($\lambda_1 = 0.0398$) explains **28.81%** of total variance—**4.56×** larger than $\lambda_2$ ($0.0087$) and **14.24×** larger than $\lambda_4$ ($0.0028$). Under standardised correlation PCA (where the trace $\sum_{i=1}^{486}\lambda_i = 486.65$), $\lambda_1$ reaches **154.84**, equal to the variance of roughly **155 individual stocks**, and raises $\text{PC}_1$'s share to **31.82%** (**4.93×** $\lambda_2 = 31.39$).
 
-Inspecting the standardised $\text{PC}_1$ eigenportfolio confirms its collective structure: **all 486 out of 486 stock loadings share the exact same sign** (strictly positive, ranging from `0.0092` for gold miner `NEM` and `0.0114` for utility `LNT` up to `0.0655` for `PFG`, `0.0654` for `BLK`, and `0.0651` for `BRK.B`; median `0.0445`). Its inverse participation ratio $\text{IPR}_1 = \sum_{i=1}^{486} w_{1i}^4 = 0.00243$ corresponds to $N_{\text{eff}} = 1/\text{IPR}_1 = \mathbf{411.7}$ effective constituents (**84.7%** of the index). In line with the Capital Asset Pricing Model [1] and econophysics random-matrix studies [2], [3], $\text{PC}_1$ empirically isolates the Perron–Frobenius **Market Mode**: holding hundreds of equities diversifies firm-specific shocks, yet leaves nearly one-third of total variance exposed to a single undiversifiable macroeconomic factor [4].
-
-::: {.bf-metrics}
-[PC1 EVR: 28.81% (raw) → 31.82% (std)]{}
-[Std λ₁ = 154.84 (≈ 155 stocks)]{}
-[Same-sign PC1 loadings: 486 / 486]{}
-[Effective breadth 1/IPR₁ = 411.7 stocks (84.7%)]{}
-:::
+The standardised $\text{PC}_1$ eigenvector weights confirm that this factor acts across the whole index: **all 486 out of 486 stock loadings have the same sign** (strictly positive, from `0.0092` for gold miner `NEM` and `0.0114` for utility `LNT` up to `0.0655` for `PFG`, `0.0654` for `BLK`, and `0.0651` for `BRK.B`; median `0.0445`). Its inverse participation ratio $\text{IPR}_1 = \sum_{i=1}^{486} w_{1i}^4 = 0.00243$ gives $N_{\text{eff}} = 1/\text{IPR}_1 = \mathbf{411.7}$ effective stocks (**84.7%** of the index). Consistent with the Capital Asset Pricing Model [1] and random-matrix studies of financial correlations [2], [3], $\text{PC}_1$ recovers the Perron–Frobenius **market mode**: holding hundreds of stocks averages out firm-specific shocks, but leaves nearly one-third of total variance tied to a single market-wide factor [4].
 :::
 
 ::: {.brief-finding}
-### Finding 2: Robust $\text{PC}_4$ Scree Elbow & Interpretable Sector Eigenportfolios (RQ2)
+### Finding 2: $\text{PC}_4$ Scree Elbow & Sector Eigenportfolios (RQ2)
 
-Applying Cattell's scree criterion [5] reveals an invariant structural elbow at **$\text{PC}_4$** under both covariance and correlation decompositions. Together, the first four components capture **40.81%** of unnormalised variance (`28.81%`, `6.31%`, `3.66%`, `2.02%`) and **43.52%** of standardised variance (`31.82%`, `6.45%`, `3.30%`, `1.95%`), after which marginal explanatory power flattens steeply into a long tail.
+Under Cattell's scree criterion [5], both the covariance and correlation spectra show a clear elbow at **$\text{PC}_4$**. The first four components explain **40.81%** of unnormalised variance (`28.81%`, `6.31%`, `3.66%`, `2.02%`) and **43.52%** of standardised variance (`31.82%`, `6.45%`, `3.30%`, `1.95%`), after which each additional component adds much less variance.
 
-Unlike the delocalised market mode ($N_{\text{eff}} = 411.7$), sub-leading eigenvectors are sharply localised ($N_{\text{eff}} = 114.3$ for $\text{PC}_2$, $110.1$ for $\text{PC}_3$, and $190.4$ for $\text{PC}_4$) and behave as pure zero-net-beta long–short sector eigenportfolios—recovering Arbitrage Pricing Theory (APT) factor structure without any exogenous industry labels [4], [6], [7]:
+Unlike the broad market mode ($N_{\text{eff}} = 411.7$), the next three eigenvectors are concentrated on smaller groups of stocks ($N_{\text{eff}} = 114.3$ for $\text{PC}_2$, $110.1$ for $\text{PC}_3$, and $190.4$ for $\text{PC}_4$) and act as long–short sector spreads. Without any industry labels in the input data, they recover factor structure consistent with Arbitrage Pricing Theory (APT) [4], [6], [7]:
 
-- **$\text{PC}_2$ (6.45% std / 6.31% raw — Rate-Sensitivity Spread):** Loads strongly positively on regulated **Utilities** (`ED +0.1392`, `CMS +0.1370`, `WEC +0.1362`, `XEL +0.1360`, `ES +0.1350`, `PNW +0.1335`, `SO +0.1301`, `DTE +0.1295`) against negative weights on rate-benefiting **Regional/Diversified Banks & Life Insurers** (`ZION −0.0864`, `BAC −0.0814`, `RF −0.0812`, `CMA −0.0812`, `SCHW −0.0762`, `LNC −0.0758`, `FITB −0.0747`, `MET −0.0735`).
-- **$\text{PC}_3$ (3.30% std / 3.66% raw — Crude-Oil & Commodity Regime):** Contrasts **Oil & Gas Drilling/E&P** producers (`HP +0.1472`, `DVN +0.1446`, `EOG +0.1410`, `MRO +0.1398`, `APA +0.1388`, `HES +0.1381`, `COP +0.1352`, `NBL +0.1348`) against fuel-sensitive **Airlines & Cruise Operators** alongside **Biotech/Healthcare** (`DAL −0.0735`, `HOLX −0.0725`, `ALK −0.0723`, `LUV −0.0702`, `REGN −0.0695`, `NCLH −0.0682`, `CCL −0.0681`), directly reflecting the 2014–2016 oil-price collapse.
-- **$\text{PC}_4$ (1.95% std / 2.02% raw — Financials vs. Healthcare Rotation):** Separates **Banks & Exchanges** (`MTB +0.1120`, `USB +0.1006`, `HBAN +0.0999`, `CME +0.0993`) from **Hospitals & Biopharma** (`HCA −0.1049`, `INCY −0.1014`, `IQV −0.0985`, `CNC −0.0974`, `ABBV −0.0966`).
-
-::: {.bf-metrics}
-[Scree elbow: PC 4 (raw & std)]{}
-[Top-4 cumulative: 40.81% (raw) / 43.52% (std)]{}
-[PC2: Utilities (+) vs Financials (−) · 6.45%]{}
-[PC3: Oil E&P (+) vs Airlines/Biotech (−) · 3.30%]{}
-:::
+- **$\text{PC}_2$ (6.45% std / 6.31% raw — Rate-Sensitivity Spread):** Places positive weights on regulated **Utilities** (`ED +0.1392`, `CMS +0.1370`, `WEC +0.1362`, `XEL +0.1360`, `ES +0.1350`, `PNW +0.1335`, `SO +0.1301`, `DTE +0.1295`) and negative weights on rate-sensitive **Regional/Diversified Banks & Life Insurers** (`ZION −0.0864`, `BAC −0.0814`, `RF −0.0812`, `CMA −0.0812`, `SCHW −0.0762`, `LNC −0.0758`, `FITB −0.0747`, `MET −0.0735`).
+- **$\text{PC}_3$ (3.30% std / 3.66% raw — Crude-Oil & Commodity Spread):** Contrasts **Oil & Gas Drilling/E&P** producers (`HP +0.1472`, `DVN +0.1446`, `EOG +0.1410`, `MRO +0.1398`, `APA +0.1388`, `HES +0.1381`, `COP +0.1352`, `NBL +0.1348`) against fuel-sensitive **Airlines & Cruise Operators** and **Biotech/Healthcare** (`DAL −0.0735`, `HOLX −0.0725`, `ALK −0.0723`, `LUV −0.0702`, `REGN −0.0695`, `NCLH −0.0682`, `CCL −0.0681`), reflecting the 2014–2016 drop in oil prices.
+- **$\text{PC}_4$ (1.95% std / 2.02% raw — Financials vs. Healthcare):** Separates **Banks & Exchanges** (`MTB +0.1120`, `USB +0.1006`, `HBAN +0.0999`, `CME +0.0993`) from **Hospitals & Biopharma** (`HCA −0.1049`, `INCY −0.1014`, `IQV −0.0985`, `CNC −0.0974`, `ABBV −0.0966`).
 
 ```{ojs}
 //| echo: false
@@ -188,16 +174,16 @@ Plot.plot({
 })
 ```
 
-*Extreme positive and negative equity loadings on standardised $\text{PC}_2$ (6.45% of variance, $N_{\text{eff}} = 114.3$). Without sector labels, PCA cleanly isolates the interest-rate duration spread between regulated utilities (top 8) and banks/insurers (bottom 8).*
+*Extreme positive and negative stock loadings on standardised $\text{PC}_2$ (6.45% of variance, $N_{\text{eff}} = 114.3$). Without sector labels, PCA separates regulated utilities (top 8) from banks and insurers (bottom 8).*
 :::
 
 ::: {.brief-finding}
-### Finding 3: Dual Spectral Shift Under Volatility Standardisation (RQ3)
+### Finding 3: How Volatility Standardisation Changes the Spectrum (RQ3)
 
-Standardising each return series to zero mean and unit variance ($\sigma_i = 1$) converts covariance-matrix PCA into **correlation-matrix PCA** [8], producing an asymmetric two-regime shift across the spectrum:
+Standardising each stock's return series to zero mean and unit variance ($\sigma_i = 1$) turns covariance-matrix PCA into **correlation-matrix PCA** [8] and shifts the spectrum in two opposite ways:
 
-1. **Stronger Leading Factor (+3.01 pp at $\text{PC}_1$):** In raw covariance PCA, high-volatility energy, airline, and biotech constituents inflate the trace ($\text{tr}(\Sigma) \approx 0.1381$) and skew variance share toward high-beta sub-sectors. Equalising variance removes volatility dominance and exposes the broad synchronous correlation of defensive blue-chip equities, raising $\text{PC}_1$'s share from **28.81% to 31.82%** and lifting top-4 cumulative variance from **40.81% to 43.52%**.
-2. **Wider Idiosyncratic Tail (+27 Components at 95%):** Because every constituent now contributes an identical $1/486$ share of total variance, firm-specific fluctuations of low-volatility stocks no longer vanish inside the trace. Consequently, the two cumulative curves cross just before $\text{PC}_{20}$ (**56.91%** standardised vs. **57.32%** raw), and reaching 95% cumulative variance expands from **226 PCs** (46.5% of features; 53.5% reduction) to **253 PCs** (52.1% of features; 47.9% reduction).
+1. **Stronger Leading Factor (+3.01 pp at $\text{PC}_1$):** In raw covariance PCA, volatile energy, airline, and biotech stocks make up a large share of the trace ($\text{tr}(\Sigma) \approx 0.1381$) and pull variance toward high-volatility sub-sectors. Giving every stock unit variance removes that skew and brings out the shared movement of lower-volatility blue-chip stocks, raising $\text{PC}_1$'s share from **28.81% to 31.82%** and top-4 cumulative variance from **40.81% to 43.52%**.
+2. **Wider Idiosyncratic Tail (+27 Components at 95%):** Because every stock now contributes an equal $1/486$ share of total variance, firm-specific movements in quieter stocks carry more weight. As a result, the two cumulative curves cross just before $\text{PC}_{20}$ (**56.91%** standardised vs. **57.32%** raw), and reaching 95% cumulative variance increases from **226 PCs** (46.5% of features; 53.5% reduction) to **253 PCs** (52.1% of features; 47.9% reduction).
 
 | Spectral Metric | Unnormalised PCA (Covariance) | Standardised PCA (Correlation) | Shift (Std − Raw) |
 | :--- | :---: | :---: | :---: |
@@ -205,15 +191,8 @@ Standardising each return series to zero mean and unit variance ($\sigma_i = 1$)
 | **$\text{PC}_1$ Explained Variance** | **28.81%** | **31.82%** | **+3.01 pp** |
 | **Top-4 Cumulative Variance** | **40.81%** | **43.52%** | **+2.71 pp** |
 | **Top-20 Cumulative Variance** | **57.32%** | **56.91%** | **−0.41 pp** (tail crossover) |
-| **Scree Elbow Point** | **PC 4** | **PC 4** | Invariant |
+| **Scree Elbow Point** | **PC 4** | **PC 4** | Unchanged |
 | **Components for 95% Variance** | **226 PCs** (46.5%) | **253 PCs** (52.1%) | **+27 PCs** (+5.6 pp) |
-
-::: {.bf-metrics}
-[PC1 lift: +3.01 pp (28.81% → 31.82%)]{}
-[Cumulative crossover: ~PC 18–20]{}
-[95% threshold: 226 → 253 PCs (+27)]{}
-[Dimensionality cut at 95%: 53.5% vs 47.9%]{}
-:::
 
 ```{ojs}
 //| echo: false
@@ -381,38 +360,31 @@ spectralMode === "Scree Spectrum (PC 1–20)"
     })
 ```
 
-*Spectral comparison of standardised (correlation) versus raw (covariance) PCA across the 486 S&P 500 equities. Toggle between the first 20 eigenvalues (marking the $\text{PC}_4$ elbow and Marchenko–Pastur noise bound) and full cumulative variance (highlighting the crossover near $\text{PC}_{20}$ and the 95% divergence at 226 vs. 253 PCs).*
+*Comparison of standardised (correlation) and raw (covariance) PCA across the 486 S&P 500 stocks. Switch between the first 20 eigenvalues (with the $\text{PC}_4$ elbow and Marchenko–Pastur bound marked) and the full cumulative variance curve (showing the crossover near $\text{PC}_{20}$ and the 95% thresholds at 226 and 253 PCs).*
 :::
 
 ::: {.brief-finding}
-### Finding 4: High-Dimensional Noise Bulk & Random-Matrix Denoising (RQ4)
+### Finding 4: Noise Bulk & Random-Matrix Denoising (RQ4)
 
-Requiring **226–253 components** to hit 95% variance reflects an essential structural property of equity panels: beyond the top macro and sector factors, more than half of daily return variance is firm-specific idiosyncratic noise (earnings surprises, litigation, product announcements) that cannot be compressed linearly.
+Needing **226–253 components** to reach 95% variance reflects a basic feature of stock returns: beyond the top market and sector factors, more than half of daily return variance comes from company-specific events (earnings surprises, litigation, product news) that do not compress into a small number of linear factors.
 
-Evaluating the standardised correlation spectrum against **Random Matrix Theory** makes this boundary quantitative. For an i.i.d. white-noise panel of dimensions $N = 486$ and $T = 744$ ($q = N/T = 0.653$), the Marchenko–Pastur distribution [9] predicts an eigenvalue bulk bounded strictly between $\lambda_- = (1 - \sqrt{q})^2 = 0.037$ and $\lambda_+ = (1 + \sqrt{q})^2 = \mathbf{3.270}$ (`0.67%` of total variance). Only **12 eigenvalues** ($\lambda_1 = 154.84$ down to $\lambda_{12} = 3.487$; cumulative variance **52.39%**) rise above the raw Marchenko–Pastur upper edge ($\lambda_{13} = 3.255 < 3.270$). Adjusting the residual noise variance for the dominant market mode ($\sigma_{\text{eff}}^2 = 1 - \lambda_1/N = 0.682$, giving $\lambda_+^{\text{eff}} = 2.229$, following Laloux et al. [2]) identifies **22** signal eigenvalues (**57.84%** of variance). Nearly **95% of all 486 eigenvalues**—including more than 230 components required to cross the 95% variance threshold—therefore reside inside the random-matrix noise bulk, confirming that aggressive low-rank truncation or shrinkage outperforms high-variance reconstruction for out-of-sample risk modelling [2], [3], [10], [11].
-
-::: {.bf-metrics}
-[Aspect ratio q = N/T = 0.653]{}
-[MP upper edge λ₊ = 3.270 (0.67% EVR)]{}
-[Signal PCs > λ₊: 12 PCs (52.39% variance)]{}
-[Market-adjusted signal PCs: 22 PCs (57.84%)]{}
-:::
+Comparing the standardised correlation spectrum against **Random Matrix Theory** makes this boundary explicit. For an i.i.d. white-noise matrix with $N = 486$ and $T = 744$ ($q = N/T = 0.653$), the Marchenko–Pastur distribution [9] predicts that random eigenvalues fall between $\lambda_- = (1 - \sqrt{q})^2 = 0.037$ and $\lambda_+ = (1 + \sqrt{q})^2 = \mathbf{3.270}$ (`0.67%` of total variance). Only **12 eigenvalues** ($\lambda_1 = 154.84$ down to $\lambda_{12} = 3.487$; cumulative variance **52.39%**) exceed the raw Marchenko–Pastur upper edge ($\lambda_{13} = 3.255 < 3.270$). Adjusting the residual noise variance for the market mode ($\sigma_{\text{eff}}^2 = 1 - \lambda_1/N = 0.682$, giving $\lambda_+^{\text{eff}} = 2.229$, following Laloux et al. [2]) leaves **22** eigenvalues above the noise edge (**57.84%** of variance). Nearly **95% of all 486 eigenvalues**—including more than 230 of the components needed to reach 95% in-sample variance—fall inside the random-matrix bulk. For out-of-sample risk estimation, keeping only the top factors or applying covariance shrinkage works better than reconstructing 95% of in-sample variance [2], [3], [10], [11].
 :::
 
 ---
 
-## 3. Portfolio Implications & Methodological Caveats
+## 3. Portfolio Implications & Caveats
 
-- **Orthogonal hedging supersedes naive stock count:** Because $\text{PC}_1$ alone carries **28.81%–31.82%** of variance across all 486 equities with uniformly signed weights, holding a large equity basket does not eliminate market risk; true market-neutral construction requires zeroing exposure to $\mathbf{v}_1$ ($\mathbf{w}^\top \mathbf{v}_1 = 0$) and monitoring residual tilts along $\text{PC}_2$–$\text{PC}_4$ (rate sensitivity, crude oil, and financial–healthcare rotations) [1], [4].
-- **Truncate or shrink the noise bulk before Markowitz optimisation:** At $q = N/T = 0.653$, empirical covariance matrices suffer severe estimation error in the smallest eigenvalues; keeping 226–253 PCs to hit 95% in-sample variance preserves sampling noise, whereas retaining only eigenvalues above the Marchenko–Pastur threshold ($\lambda > 3.27$, top 12–22 PCs) or applying Ledoit–Wolf shrinkage produces markedly better-conditioned out-of-sample risk estimates [2], [10], [11].
-- **Survivorship, stationarity, and linearity caveats:** Restricting the panel to constituents continuously active from `2014-07-01` to `2017-06-30` (excluding 19 spin-offs/mergers) introduces mild survivorship conditioning; static full-window PCA averages across regime shifts (including the 2015–2016 oil and global-growth volatility episodes), and linear Pearson covariances do not capture non-linear tail dependence or asymmetric crisis co-movement.
+- **Stock count alone does not hedge market risk:** Because $\text{PC}_1$ accounts for **28.81%–31.82%** of variance across all 486 stocks with same-sign weights, holding a large basket of stocks leaves substantial market exposure. A market-neutral portfolio must be orthogonal to $\mathbf{v}_1$ ($\mathbf{w}^\top \mathbf{v}_1 = 0$) and control tilts along $\text{PC}_2$–$\text{PC}_4$ (interest-rate sensitivity, crude oil, and financial–healthcare spreads) [1], [4].
+- **Denoise the covariance matrix before portfolio optimisation:** At $q = N/T = 0.653$, the sample covariance matrix has large estimation error in its smaller eigenvalues. Keeping 226–253 PCs to hit 95% in-sample variance retains sampling noise; keeping only eigenvalues above the Marchenko–Pastur bound ($\lambda > 3.27$, top 12–22 PCs) or applying Ledoit–Wolf shrinkage yields better-conditioned out-of-sample risk estimates [2], [10], [11].
+- **Survivorship, stationarity, and linearity limits:** Restricting the panel to stocks traded continuously from `2014-07-01` to `2017-06-30` (excluding 19 spin-offs and mergers) introduces mild survivorship bias. Static full-window PCA averages across regime changes (including the 2015–2016 oil and global-growth sell-offs), and linear Pearson covariances miss non-linear tail dependence during market stress.
 
 ---
 
 ::: {.brief-cta}
 ### Explore the Full Technical Study
 
-View the complete interactive analysis including the 6-stage data-alignment pipeline, mathematical formulations, interactive Plotly scree/cumulative/eigenportfolio-loading visualisations across $\text{PC}_1$–$\text{PC}_4$, and reproducible Python (`scikit-learn`) code.
+Read the full notebook, including the 6-stage data-alignment pipeline, mathematical definitions, interactive Plotly charts for $\text{PC}_1$–$\text{PC}_4$, and Python (`scikit-learn`) code.
 
 ::: {.brief-cta-actions}
 [Open Full Technical Study →](index.html){.btn .btn-primary}

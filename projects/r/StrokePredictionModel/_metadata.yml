@@ -9,9 +9,9 @@ code-links:
     href: https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/StrokePredictionModel/index.qmd
 summary:
   problem: "Can routine clinical and lifestyle variables flag patients at high risk of stroke?"
-  data: "Healthcare Dataset Stroke Data: 5,110 patients × 12 clinical and lifestyle features, with a strongly imbalanced outcome."
-  methods: "Stratified BMI imputation, clinical feature engineering, SMOTE inside tidymodels recipes, 5-fold stratified CV, logistic regression vs random forest vs XGBoost, Youden's J threshold."
-  result: "SMOTE-balanced logistic regression reaches test AUC = 0.82, above random forest (0.79) and XGBoost (0.79), while keeping interpretable odds ratios; at the Youden threshold it catches 71% of strokes at 78% specificity."
+  data: "Healthcare Dataset Stroke Data: 5,110 patient records and 12 clinical and lifestyle variables, with a 19.5:1 class imbalance."
+  methods: "Stratified median BMI imputation, clinical risk categories, SMOTE inside tidymodels recipes, 5-fold stratified cross-validation, logistic regression, random forest, and XGBoost, with Youden's J threshold."
+  result: "SMOTE-balanced logistic regression reaches test AUC = 0.82, ahead of random forest (0.79) and XGBoost (0.79), while keeping interpretable odds ratios; at the Youden threshold it catches 71% of strokes at 78% specificity."
   stack: ["R", "tidymodels", "themis", "ranger", "xgboost", "pROC", "ggplot2"]
 # Short label for the home-page skills network.
 short_title: "Stroke prediction"

@@ -107,9 +107,9 @@ div.csl-indent {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-b46a57a36d86032215ac6a5cfb49d821.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../../site_libs/bootstrap/bootstrap-dark-0b2137b118dfd43b724dc18de24abdde.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../../site_libs/bootstrap/bootstrap-b46a57a36d86032215ac6a5cfb49d821.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-2003d48aff5664a128e702e830eb71cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-05e6bf198f5cad9e20d0f9b0ac743409.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-2003d48aff5664a128e702e830eb71cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -590,7 +590,7 @@ Stack
 Code
 </div>
 <div class="es-value">
-<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/se_m_airbnb/index.qmd" class="es-code-link" target="_blank" rel="noopener">Page source (.qmd)</a>
+<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/se_m_airbnb/index.qmd" class="es-code-link" rel="noopener" target="_blank">Page source (.qmd)</a>
 </div>
 </div>
 </div>
@@ -654,7 +654,7 @@ Code
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>mad_abb <span class="ot">&lt;-</span> <span class="fu">st_read</span>(data_path, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Let us inspect the available attributes, coordinate reference system (CRS), and summary statistics of the dataset.</p>
+<p>We inspect the available columns, coordinate reference system (CRS), and summary statistics of the dataset.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -917,7 +917,7 @@ Code
 </div>
 </div>
 </div>
-<p><strong>Interpretation of the KDE Surface:</strong> The spatial KDE reveals an intense, monocentric concentration of AirBnb properties in the historic and tourist core of Madrid (<code>Centro</code> district, around longitudes <span class="math inline">-3.71^\circ</span> to <span class="math inline">-3.69^\circ</span> and latitudes <span class="math inline">40.41^\circ</span> to <span class="math inline">40.43^\circ</span>, covering neighbourhoods such as <em>Sol</em>, <em>Embajadores</em>, <em>Palacio</em>, <em>Cortes</em>, <em>Justicia</em>, and <em>Universidad</em>). Density decays radially outward into surrounding residential districts (<em>Chamberí</em>, <em>Salamanca</em>, <em>Arganzuela</em>, <em>Retiro</em>, and <em>Tetuán</em>), with peripheral suburban districts exhibiting very sparse listing density.</p>
+<p><strong>Interpretation of the KDE Surface:</strong> The KDE surface shows a dense central concentration of AirBnb listings in the historic core of Madrid (<code>Centro</code> district, longitudes <span class="math inline">-3.71^\circ</span> to <span class="math inline">-3.69^\circ</span> and latitudes <span class="math inline">40.41^\circ</span> to <span class="math inline">40.43^\circ</span>, covering <em>Sol</em>, <em>Embajadores</em>, <em>Palacio</em>, <em>Cortes</em>, <em>Justicia</em>, and <em>Universidad</em>). Density drops outward into surrounding residential districts (<em>Chamberí</em>, <em>Salamanca</em>, <em>Arganzuela</em>, <em>Retiro</em>, and <em>Tetuán</em>), with sparse listings in outer suburbs.</p>
 </section>
 <section id="task-4.2-spatial-interpolation-of-airbnb-prices-via-inverse-distance-weighting-idw" class="level3" data-number="2.3">
 <h3 data-number="2.3" class="anchored" data-anchor-id="task-4.2-spatial-interpolation-of-airbnb-prices-via-inverse-distance-weighting-idw"><span class="header-section-number">2.3</span> Task 4.2: Spatial Interpolation of AirBnb Prices via Inverse Distance Weighting (IDW)</h3>
@@ -963,7 +963,7 @@ Code
 <span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cbind</span>(<span class="fu">st_coordinates</span>(.))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Let us inspect the first rows of the interpolated IDW spatial object and plot both the raw price surface and the log-price surface.</p>
+<p>Below are the first five rows of the interpolated IDW object, followed by maps of both the raw price and log-price surfaces.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -1036,7 +1036,7 @@ Code
 <pre><code>Predicted nightly price near El Retiro Park: $ 166.67 USD</code></pre>
 </div>
 </div>
-<p><strong>Interpretation of the IDW Price Surface:</strong> Unlike the KDE map—where intensity peaks strictly in the historic center—the IDW price surface highlights distinct high-price corridors extending into affluent districts such as <em>Salamanca</em>, <em>Chamberí</em>, <em>Chamartín</em> (north-central Madrid), and the eastern perimeter near <em>San Blas-Canillejas</em> (around the Wanda Metropolitano stadium and IFEMA exhibition centre), while southern districts (<em>Usera</em>, <em>Villaverde</em>, <em>Puente de Vallecas</em>, <em>Carabanchel</em>) form a persistent low-price belt.</p>
+<p><strong>Interpretation of the IDW Price Surface:</strong> Unlike the KDE map—where density peaks in the historic centre—the IDW price surface shows higher prices extending into <em>Salamanca</em>, <em>Chamberí</em>, and <em>Chamartín</em> in north-central Madrid, and east near <em>San Blas-Canillejas</em> (around the Wanda Metropolitano stadium and IFEMA exhibition centre). Southern districts (<em>Usera</em>, <em>Villaverde</em>, <em>Puente de Vallecas</em>, <em>Carabanchel</em>) form a consistent lower-price area.</p>
 <hr>
 </section>
 </section>
@@ -1118,7 +1118,7 @@ Multiple R-squared:  0.244, Adjusted R-squared:  0.2438
 F-statistic:  1484 on 4 and 18394 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 </div>
-<p>Let us compare the parameter estimates and fit statistics of both models in a formatted table.</p>
+<p>Table 2.1 compares the parameter estimates and fit statistics of both models.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -1349,14 +1349,14 @@ F-statistic:  1484 on 4 and 18394 DF,  p-value: &lt; 2.2e-16</code></pre>
 <ol type="1">
 <li><strong>Explanatory Power (<span class="math inline">R^2</span>) and Coefficient Interpretation</strong>:
 <ul>
-<li>In both models, <code>accommodates</code>, <code>bathrooms</code>, and <code>bedrooms</code> have statistically significant positive effects on price (<span class="math inline">p &lt; 0.001</span>), whereas <code>beds</code> has a statistically significant negative coefficient holding the other predictors constant. This negative partial effect of <code>beds</code> arises because, for a fixed number of bedrooms and guests (<code>bedrooms</code> and <code>accommodates</code> held constant), adding more beds indicates shared/crowded sleeping arrangements (e.g., hostels or subdivided rooms), which command lower nightly rates.</li>
-<li>However, the <strong>raw price model (<code>ba.price</code>)</strong> explains only <strong>2.3%</strong> of the variance in price (<span class="math inline">R^2 = 0.0228</span>), with a massive residual standard error of <strong>$358.89</strong>.</li>
-<li>By contrast, the <strong>log-price model (<code>ba.log_price</code>)</strong> more than doubles the explained variance to <strong>24.4%</strong> (<span class="math inline">R^2 = 0.244</span>). Its coefficients have a clean multiplicative (semi-elasticity) interpretation: each additional guest accommodated increases price by approximately <strong>22%</strong>, an additional bathroom increases price by <strong>-4.4%</strong>, an additional bedroom adds <strong>12.3%</strong>, and an extra bed (holding capacity and bedrooms constant) reduces price by <strong>6.1%</strong>.</li>
+<li>In both models, <code>accommodates</code>, <code>bathrooms</code>, and <code>bedrooms</code> have statistically significant positive effects on price (<span class="math inline">p &lt; 0.001</span>), whereas <code>beds</code> has a negative coefficient holding the other predictors constant. When bedroom count and guest capacity are fixed, extra beds point to denser shared or hostel-style rooms, which have lower nightly rates.</li>
+<li>The <strong>raw price model (<code>ba.price</code>)</strong> explains <strong>2.3%</strong> of price variance (<span class="math inline">R^2 = 0.0228</span>), with a large residual standard error of <strong>$358.89</strong>.</li>
+<li>The <strong>log-price model (<code>ba.log_price</code>)</strong> raises explained variance to <strong>24.4%</strong> (<span class="math inline">R^2 = 0.244</span>). Its coefficients have a direct percentage (semi-elasticity) interpretation: each additional guest increases price by about <strong>22%</strong>, an additional bathroom by <strong>-4.4%</strong>, an additional bedroom by <strong>12.3%</strong>, and an extra bed (holding capacity and bedrooms constant) reduces price by <strong>6.1%</strong>.</li>
 </ul></li>
-<li><strong>Predictive Check Comparison (Why the Log-Price Model is Preferred)</strong>:
+<li><strong>Predictive Check Comparison</strong>:
 <ul>
-<li><strong>Failure of the Raw Price Model</strong>: Because <code>price_usd</code> has extreme positive outliers, the Gaussian error assumption <span class="math inline">\epsilon_i \sim \mathcal{N}(0, \sigma^2)</span> inflates <span class="math inline">\hat{\sigma}</span> to $358.9. Consequently, the 250 simulated draws (Figure 2.2, left) form a flat, wide normal curve that completely misses the sharp empirical peak around $50–$80 and assigns substantial probability mass to <strong>impossible negative prices</strong> (left of the dashed blue line at $0).</li>
-<li><strong>Superiority of the Log-Price Model</strong>: In the log-price specification (Figure 2.2, right), while the deterministic point estimates (black curve) are naturally narrower than the observed data (since <span class="math inline">\text{Var}(\hat{y}) &lt; \text{Var}(y)</span>), the 250 simulated draws (grey band) closely envelope the actual empirical distribution (red curve) in location, spread, and symmetry. Furthermore, exponentiating log-price predictions (<span class="math inline">\hat{P}_i = \exp(\widehat{\log P_i}) - 1</span>) guarantees strictly positive price predictions. Therefore, the <strong>log-price model (<code>ba.log_price</code>) is strongly preferred</strong>.</li>
+<li><strong>Raw Price Model</strong>: Because <code>price_usd</code> has extreme high outliers, the normal error assumption <span class="math inline">\epsilon_i \sim \mathcal{N}(0, \sigma^2)</span> inflates <span class="math inline">\hat{\sigma}</span> to $358.9. The 250 simulated draws (Figure 2.2, left) form a wide, flat curve that misses the empirical peak around $50–$80 and assigns substantial probability to <strong>negative prices</strong> (left of the dashed blue line at $0).</li>
+<li><strong>Log-Price Model</strong>: In the log-price model (Figure 2.2, right), the deterministic fitted values (black curve) are narrower than the observed data (<span class="math inline">\text{Var}(\hat{y}) &lt; \text{Var}(y)</span>), as expected, while the 250 simulated draws (grey band) closely match the observed distribution (red curve) in location, spread, and symmetry. Back-transforming (<span class="math inline">\hat{P}_i = \exp(\widehat{\log P_i}) - 1</span>) also ensures all predicted prices are positive. For these reasons, we use the <strong>log-price model (<code>ba.log_price</code>)</strong> going forward.</li>
 </ul></li>
 </ol>
 <hr>
@@ -1601,7 +1601,7 @@ beds          -0.0592     0.0056 -10.5978        0</code></pre>
 </div>
 </div>
 </div>
-<p><strong>Interpretation (<code>m2</code>):</strong> Introducing neighbourhood fixed effects isolates <em>within-neighbourhood</em> variation, controlling for unobserved time-invariant spatial confounders (such as historic architecture, metro access, and prestige). The structural coefficients remain highly significant (<code>accommodates</code> = 0.212, <code>bathrooms</code> = -0.078, <code>bedrooms</code> = 0.132, <code>beds</code> = -0.059), and the mapped <span class="math inline">\hat{\alpha}_r</span> estimates (Figure 3.2) reveal a clear core-periphery and north-south gradient: central and wealthy northern neighbourhoods (<em>Recoletos</em>, <em>Castellana</em>, <em>Jerónimos</em>, <em>Sol</em>, <em>Goya</em>) command the highest baseline willingness-to-pay, whereas southern working-class neighbourhoods (<em>San Cristóbal</em>, <em>Amposta</em>, <em>Entrevías</em>, <em>Zofío</em>) have the lowest baseline intercepts.</p>
+<p><strong>Interpretation (<code>m2</code>):</strong> Neighbourhood fixed effects isolate <em>within-neighbourhood</em> variation and control for unobserved location differences such as architecture, transit access, and neighbourhood prestige. The structural coefficients remain significant (<code>accommodates</code> = 0.212, <code>bathrooms</code> = -0.078, <code>bedrooms</code> = 0.132, <code>beds</code> = -0.059). Mapping <span class="math inline">\hat{\alpha}_r</span> (Figure 3.2) shows a clear core-periphery and north-south gradient: central and wealthier northern neighbourhoods (<em>Recoletos</em>, <em>Castellana</em>, <em>Jerónimos</em>, <em>Sol</em>, <em>Goya</em>) have the highest baseline intercepts, while southern neighbourhoods (<em>San Cristóbal</em>, <em>Amposta</em>, <em>Entrevías</em>, <em>Zofío</em>) have the lowest.</p>
 </section>
 <section id="task-6.3-spatial-regimes-at-the-neighbourhood-level-m3" class="level3" data-number="4.3">
 <h3 data-number="4.3" class="anchored" data-anchor-id="task-6.3-spatial-regimes-at-the-neighbourhood-level-m3"><span class="header-section-number">4.3</span> Task 6.3: Spatial Regimes at the Neighbourhood Level (<code>m3</code>)</h3>
@@ -1626,7 +1626,7 @@ beds          -0.0592     0.0056 -10.5978        0</code></pre>
 <pre><code>Spatial Regimes R-squared: 0.9722 | Adjusted R-squared: 0.9712 </code></pre>
 </div>
 </div>
-<p>Let us compare the nested progression from <code>m1</code> (Pooled OLS) to <code>m2</code> (Spatial Fixed Effects) to <code>m3</code> (Spatial Regimes) using an <span class="math inline">F</span>-test (<code>anova</code>) and visualise the distribution of neighbourhood-specific slope estimates <span class="math inline">\hat{\beta}_{rk}</span> across Madrid.</p>
+<p>We compare the nested models <code>m1</code> (Pooled OLS), <code>m2</code> (Spatial Fixed Effects), and <code>m3</code> (Spatial Regimes) with an <span class="math inline">F</span>-test (<code>anova</code>) and plot the distribution of neighbourhood-specific slopes <span class="math inline">\hat{\beta}_{rk}</span>.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -1685,7 +1685,7 @@ beds          -0.0592     0.0056 -10.5978        0</code></pre>
 </div>
 </div>
 </div>
-<p><strong>Interpretation (<code>m3</code>):</strong> Allowing slopes to vary by neighbourhood significantly reduces the residual sum of squares compared to both <code>m1</code> and <code>m2</code> (<span class="math inline">p &lt; 0.001</span> in the <code>anova</code> <span class="math inline">F</span>-test), raising the unadjusted <span class="math inline">R^2</span> from <strong>0.244</strong> (<code>m1</code>) to <strong>0.972</strong> (<code>m3</code>). This indicates that the marginal valuation of an extra bedroom or bathroom differs across sub-markets (e.g., central tourist apartments vs.&nbsp;suburban family homes). However, estimating 5 parameters across 128 neighbourhoods consumes over 600 degrees of freedom, causing some small neighbourhoods with few listings to exhibit noisy or unidentifiable (<code>NA</code>) slope estimates—a classic bias-variance trade-off in unrestricted spatial regime models.</p>
+<p><strong>Interpretation (<code>m3</code>):</strong> Allowing slopes to vary by neighbourhood reduces the residual sum of squares compared to both <code>m1</code> and <code>m2</code> (<span class="math inline">p &lt; 0.001</span> in the <code>anova</code> <span class="math inline">F</span>-test), raising unadjusted <span class="math inline">R^2</span> from <strong>0.244</strong> (<code>m1</code>) to <strong>0.972</strong> (<code>m3</code>). The price of an extra bedroom or bathroom differs across sub-markets, such as central tourist flats versus suburban family homes. However, estimating 5 parameters across 128 neighbourhoods uses over 600 degrees of freedom, so small neighbourhoods with few listings produce noisy or unidentifiable (<code>NA</code>) slope estimates—a standard bias–variance trade-off.</p>
 </section>
 <section id="task-6.4-spatial-weights-matrix-exogenous-spatial-lag-model-m4-m5" class="level3" data-number="4.4">
 <h3 data-number="4.4" class="anchored" data-anchor-id="task-6.4-spatial-weights-matrix-exogenous-spatial-lag-model-m4-m5"><span class="header-section-number">4.4</span> Task 6.4: Spatial Weights Matrix &amp; Exogenous Spatial Lag Model (<code>m4</code> &amp; <code>m5</code>)</h3>
@@ -1824,7 +1824,7 @@ Multiple R-squared:  0.2515,    Adjusted R-squared:  0.2512
 F-statistic: 882.6 on 7 and 18391 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 </div>
-<p>Let us synthesise all Chapter 6 spatial econometric models in a comprehensive comparison table (<code>Table 3.1</code>) and demonstrate out-of-sample price prediction for a hypothetical Madrid property.</p>
+<p>Table 3.1 compares all five Chapter 6 models, followed by an out-of-sample price prediction for a hypothetical Madrid property.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -1982,7 +1982,7 @@ F-statistic: 882.6 on 7 and 18391 DF,  p-value: &lt; 2.2e-16</code></pre>
 <pre><code>Predicted log1p(price): 4.4468 | Predicted nightly price: $ 84.35 USD</code></pre>
 </div>
 </div>
-<p><strong>Interpretation (<code>m4</code> &amp; <code>m5</code>):</strong> In <code>m4</code>, the spatial lag of bathrooms (<code>w_bathrooms</code>) is positive (0.3205) and highly statistically significant (<span class="math inline">p &lt; 0.001</span>), and its magnitude is substantially larger than the property’s own bathroom coefficient (<code>bathrooms</code> = -0.0727). Econometrically, this demonstrates strong <strong>exogenous spatial spillovers</strong>: while a single apartment’s bathroom count is noisy, the average bathroom count of the 50 surrounding listings acts as a robust local indicator of housing stock wealth and neighbourhood prestige. In <code>m5</code>, adding <code>w_accommodates</code> (0.091, <span class="math inline">p &lt; 0.001</span>) and distance to El Retiro Park (<code>km_to_retiro</code> = 0.0156, <span class="math inline">p &lt; 0.001</span>, indicating an approximate 1.6% price decay per kilometre away from El Retiro) further improves model fit (Adjusted <span class="math inline">R^2 = 0.2512</span>, AIC = 4.27438^{4}), confirming that both local spatial context and urban centrality are critical determinants of AirBnb prices in Madrid.</p>
+<p><strong>Interpretation (<code>m4</code> &amp; <code>m5</code>):</strong> In <code>m4</code>, the spatial lag of bathrooms (<code>w_bathrooms</code>) is positive (0.3205) and statistically significant (<span class="math inline">p &lt; 0.001</span>), and much larger in magnitude than the listing’s own bathroom coefficient (<code>bathrooms</code> = -0.0727). While a single apartment’s bathroom count is noisy, the average bathroom count of the 50 nearest listings acts as an indicator of surrounding housing stock and neighbourhood quality. In <code>m5</code>, adding <code>w_accommodates</code> (0.091, <span class="math inline">p &lt; 0.001</span>) and distance to El Retiro Park (<code>km_to_retiro</code> = 0.0156, <span class="math inline">p &lt; 0.001</span>, an approximate 1.6% change per kilometre from El Retiro) further improves fit (Adjusted <span class="math inline">R^2 = 0.2512</span>, AIC = 4.27438^{4}), showing that both nearby housing context and distance to the centre help explain AirBnb prices in Madrid.</p>
 <hr>
 </section>
 </section>
@@ -2120,15 +2120,30 @@ document.addEventListener("DOMContentLoaded", function () {
     switcher.setAttribute("role", "group");
     switcher.setAttribute("aria-label", "Color mode");
 
+    var sunSvg =
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="4"></circle>' +
+      '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>' +
+      '</svg>';
+
+    var moonSvg =
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
+      '</svg>';
+
     var btnLight = document.createElement("button");
     btnLight.type = "button";
     btnLight.className = "ts-btn";
-    btnLight.textContent = "Light";
+    btnLight.setAttribute("aria-label", "Light mode");
+    btnLight.setAttribute("title", "Light mode");
+    btnLight.innerHTML = sunSvg;
 
     var btnDark = document.createElement("button");
     btnDark.type = "button";
     btnDark.className = "ts-btn";
-    btnDark.textContent = "Dark";
+    btnDark.setAttribute("aria-label", "Dark mode");
+    btnDark.setAttribute("title", "Dark mode");
+    btnDark.innerHTML = moonSvg;
 
     switcher.appendChild(btnLight);
     switcher.appendChild(btnDark);
@@ -2869,7 +2884,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb53-65"><a href="#cb53-65" aria-hidden="true" tabindex="-1"></a>mad_abb <span class="ot">&lt;-</span> <span class="fu">st_read</span>(data_path, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb53-66"><a href="#cb53-66" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb53-67"><a href="#cb53-67" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-68"><a href="#cb53-68" aria-hidden="true" tabindex="-1"></a>Let us inspect the available attributes, coordinate reference system (CRS), and summary statistics of the dataset.</span>
+<span id="cb53-68"><a href="#cb53-68" aria-hidden="true" tabindex="-1"></a>We inspect the available columns, coordinate reference system (CRS), and summary statistics of the dataset.</span>
 <span id="cb53-69"><a href="#cb53-69" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-70"><a href="#cb53-70" aria-hidden="true" tabindex="-1"></a><span class="in">```{r inspect_data}</span></span>
 <span id="cb53-71"><a href="#cb53-71" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(mad_abb)</span>
@@ -3001,7 +3016,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb53-197"><a href="#cb53-197" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb53-198"><a href="#cb53-198" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-199"><a href="#cb53-199" aria-hidden="true" tabindex="-1"></a>**Interpretation of the KDE Surface:**</span>
-<span id="cb53-200"><a href="#cb53-200" aria-hidden="true" tabindex="-1"></a>The spatial KDE reveals an intense, monocentric concentration of AirBnb properties in the historic and tourist core of Madrid (<span class="in">`Centro`</span> district, around longitudes $-3.71^\circ$ to $-3.69^\circ$ and latitudes $40.41^\circ$ to $40.43^\circ$, covering neighbourhoods such as *Sol*, *Embajadores*, *Palacio*, *Cortes*, *Justicia*, and *Universidad*). Density decays radially outward into surrounding residential districts (*Chamberí*, *Salamanca*, *Arganzuela*, *Retiro*, and *Tetuán*), with peripheral suburban districts exhibiting very sparse listing density.</span>
+<span id="cb53-200"><a href="#cb53-200" aria-hidden="true" tabindex="-1"></a>The KDE surface shows a dense central concentration of AirBnb listings in the historic core of Madrid (<span class="in">`Centro`</span> district, longitudes $-3.71^\circ$ to $-3.69^\circ$ and latitudes $40.41^\circ$ to $40.43^\circ$, covering *Sol*, *Embajadores*, *Palacio*, *Cortes*, *Justicia*, and *Universidad*). Density drops outward into surrounding residential districts (*Chamberí*, *Salamanca*, *Arganzuela*, *Retiro*, and *Tetuán*), with sparse listings in outer suburbs.</span>
 <span id="cb53-201"><a href="#cb53-201" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-202"><a href="#cb53-202" aria-hidden="true" tabindex="-1"></a><span class="fu">### Task 4.2: Spatial Interpolation of AirBnb Prices via Inverse Distance Weighting (IDW)</span></span>
 <span id="cb53-203"><a href="#cb53-203" aria-hidden="true" tabindex="-1"></a></span>
@@ -3045,7 +3060,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb53-241"><a href="#cb53-241" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cbind</span>(<span class="fu">st_coordinates</span>(.))</span>
 <span id="cb53-242"><a href="#cb53-242" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb53-243"><a href="#cb53-243" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-244"><a href="#cb53-244" aria-hidden="true" tabindex="-1"></a>Let us inspect the first rows of the interpolated IDW spatial object and plot both the raw price surface and the log-price surface.</span>
+<span id="cb53-244"><a href="#cb53-244" aria-hidden="true" tabindex="-1"></a>Below are the first five rows of the interpolated IDW object, followed by maps of both the raw price and log-price surfaces.</span>
 <span id="cb53-245"><a href="#cb53-245" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-246"><a href="#cb53-246" aria-hidden="true" tabindex="-1"></a><span class="in">```{r idw_head}</span></span>
 <span id="cb53-247"><a href="#cb53-247" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">st_drop_geometry</span>(idw.raw), <span class="dv">5</span>)</span>
@@ -3095,7 +3110,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb53-291"><a href="#cb53-291" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb53-292"><a href="#cb53-292" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-293"><a href="#cb53-293" aria-hidden="true" tabindex="-1"></a>**Interpretation of the IDW Price Surface:**</span>
-<span id="cb53-294"><a href="#cb53-294" aria-hidden="true" tabindex="-1"></a>Unlike the KDE map—where intensity peaks strictly in the historic center—the IDW price surface highlights distinct high-price corridors extending into affluent districts such as *Salamanca*, *Chamberí*, *Chamartín* (north-central Madrid), and the eastern perimeter near *San Blas-Canillejas* (around the Wanda Metropolitano stadium and IFEMA exhibition centre), while southern districts (*Usera*, *Villaverde*, *Puente de Vallecas*, *Carabanchel*) form a persistent low-price belt.</span>
+<span id="cb53-294"><a href="#cb53-294" aria-hidden="true" tabindex="-1"></a>Unlike the KDE map—where density peaks in the historic centre—the IDW price surface shows higher prices extending into *Salamanca*, *Chamberí*, and *Chamartín* in north-central Madrid, and east near *San Blas-Canillejas* (around the Wanda Metropolitano stadium and IFEMA exhibition centre). Southern districts (*Usera*, *Villaverde*, *Puente de Vallecas*, *Carabanchel*) form a consistent lower-price area.</span>
 <span id="cb53-295"><a href="#cb53-295" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-296"><a href="#cb53-296" aria-hidden="true" tabindex="-1"></a>---</span>
 <span id="cb53-297"><a href="#cb53-297" aria-hidden="true" tabindex="-1"></a></span>
@@ -3129,7 +3144,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb53-325"><a href="#cb53-325" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(ba.log_price)</span>
 <span id="cb53-326"><a href="#cb53-326" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb53-327"><a href="#cb53-327" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-328"><a href="#cb53-328" aria-hidden="true" tabindex="-1"></a>Let us compare the parameter estimates and fit statistics of both models in a formatted table.</span>
+<span id="cb53-328"><a href="#cb53-328" aria-hidden="true" tabindex="-1"></a>Table 2.1 compares the parameter estimates and fit statistics of both models.</span>
 <span id="cb53-329"><a href="#cb53-329" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-330"><a href="#cb53-330" aria-hidden="true" tabindex="-1"></a><span class="in">```{r table_ch5_models}</span></span>
 <span id="cb53-331"><a href="#cb53-331" aria-hidden="true" tabindex="-1"></a>ch5_comp <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
@@ -3280,13 +3295,13 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb53-476"><a href="#cb53-476" aria-hidden="true" tabindex="-1"></a>**Discussion and Model Selection:**</span>
 <span id="cb53-477"><a href="#cb53-477" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-478"><a href="#cb53-478" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Explanatory Power ($R^2$) and Coefficient Interpretation**:</span>
-<span id="cb53-479"><a href="#cb53-479" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>In both models, <span class="in">`accommodates`</span>, <span class="in">`bathrooms`</span>, and <span class="in">`bedrooms`</span> have statistically significant positive effects on price ($p &lt; 0.001$), whereas <span class="in">`beds`</span> has a statistically significant negative coefficient holding the other predictors constant. This negative partial effect of <span class="in">`beds`</span> arises because, for a fixed number of bedrooms and guests (<span class="in">`bedrooms`</span> and <span class="in">`accommodates`</span> held constant), adding more beds indicates shared/crowded sleeping arrangements (e.g., hostels or subdivided rooms), which command lower nightly rates.</span>
-<span id="cb53-480"><a href="#cb53-480" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>However, the **raw price model (`ba.price`)** explains only **`r round(summary(ba.price)$r.squared * 100, 1)`%** of the variance in price ($R^2 = `r round(summary(ba.price)$r.squared, 4)`$), with a massive residual standard error of **\$`r round(summary(ba.price)$sigma, 2)`**.</span>
-<span id="cb53-481"><a href="#cb53-481" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>By contrast, the **log-price model (`ba.log_price`)** more than doubles the explained variance to **`r round(summary(ba.log_price)$r.squared * 100, 1)`%** ($R^2 = `r round(summary(ba.log_price)$r.squared, 4)`$). Its coefficients have a clean multiplicative (semi-elasticity) interpretation: each additional guest accommodated increases price by approximately **`r round(coef(ba.log_price)["accommodates"] * 100, 1)`%**, an additional bathroom increases price by **`r round(coef(ba.log_price)["bathrooms"] * 100, 1)`%**, an additional bedroom adds **`r round(coef(ba.log_price)["bedrooms"] * 100, 1)`%**, and an extra bed (holding capacity and bedrooms constant) reduces price by **`r abs(round(coef(ba.log_price)["beds"] * 100, 1))`%**.</span>
+<span id="cb53-479"><a href="#cb53-479" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>In both models, <span class="in">`accommodates`</span>, <span class="in">`bathrooms`</span>, and <span class="in">`bedrooms`</span> have statistically significant positive effects on price ($p &lt; 0.001$), whereas <span class="in">`beds`</span> has a negative coefficient holding the other predictors constant. When bedroom count and guest capacity are fixed, extra beds point to denser shared or hostel-style rooms, which have lower nightly rates.</span>
+<span id="cb53-480"><a href="#cb53-480" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>The **raw price model (`ba.price`)** explains **`r round(summary(ba.price)$r.squared * 100, 1)`%** of price variance ($R^2 = `r round(summary(ba.price)$r.squared, 4)`$), with a large residual standard error of **\$`r round(summary(ba.price)$sigma, 2)`**.</span>
+<span id="cb53-481"><a href="#cb53-481" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>The **log-price model (`ba.log_price`)** raises explained variance to **`r round(summary(ba.log_price)$r.squared * 100, 1)`%** ($R^2 = `r round(summary(ba.log_price)$r.squared, 4)`$). Its coefficients have a direct percentage (semi-elasticity) interpretation: each additional guest increases price by about **`r round(coef(ba.log_price)["accommodates"] * 100, 1)`%**, an additional bathroom by **`r round(coef(ba.log_price)["bathrooms"] * 100, 1)`%**, an additional bedroom by **`r round(coef(ba.log_price)["bedrooms"] * 100, 1)`%**, and an extra bed (holding capacity and bedrooms constant) reduces price by **`r abs(round(coef(ba.log_price)["beds"] * 100, 1))`%**.</span>
 <span id="cb53-482"><a href="#cb53-482" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-483"><a href="#cb53-483" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Predictive Check Comparison (Why the Log-Price Model is Preferred)**:</span>
-<span id="cb53-484"><a href="#cb53-484" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>**Failure of the Raw Price Model**: Because `price_usd` has extreme positive outliers, the Gaussian error assumption $\epsilon_i \sim \mathcal{N}(0, \sigma^2)$ inflates $\hat{\sigma}$ to \$`r round(summary(ba.price)$sigma, 1)`. Consequently, the 250 simulated draws (Figure 2.2, left) form a flat, wide normal curve that completely misses the sharp empirical peak around \$50–\$80 and assigns substantial probability mass to **impossible negative prices** (left of the dashed blue line at \$0).</span>
-<span id="cb53-485"><a href="#cb53-485" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>**Superiority of the Log-Price Model**: In the log-price specification (Figure 2.2, right), while the deterministic point estimates (black curve) are naturally narrower than the observed data (since $\text{Var}(\hat{y}) &lt; \text{Var}(y)$), the 250 simulated draws (grey band) closely envelope the actual empirical distribution (red curve) in location, spread, and symmetry. Furthermore, exponentiating log-price predictions ($\hat{P}_i = \exp(\widehat{\log P_i}) - 1$) guarantees strictly positive price predictions. Therefore, the **log-price model (`ba.log_price`) is strongly preferred**.</span>
+<span id="cb53-483"><a href="#cb53-483" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Predictive Check Comparison**:</span>
+<span id="cb53-484"><a href="#cb53-484" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>**Raw Price Model**: Because `price_usd` has extreme high outliers, the normal error assumption $\epsilon_i \sim \mathcal{N}(0, \sigma^2)$ inflates $\hat{\sigma}$ to \$`r round(summary(ba.price)$sigma, 1)`. The 250 simulated draws (Figure 2.2, left) form a wide, flat curve that misses the empirical peak around \$50–\$80 and assigns substantial probability to **negative prices** (left of the dashed blue line at \$0).</span>
+<span id="cb53-485"><a href="#cb53-485" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>**Log-Price Model**: In the log-price model (Figure 2.2, right), the deterministic fitted values (black curve) are narrower than the observed data ($\text{Var}(\hat{y}) &lt; \text{Var}(y)$), as expected, while the 250 simulated draws (grey band) closely match the observed distribution (red curve) in location, spread, and symmetry. Back-transforming ($\hat{P}_i = \exp(\widehat{\log P_i}) - 1$) also ensures all predicted prices are positive. For these reasons, we use the **log-price model (`ba.log_price`)** going forward.</span>
 <span id="cb53-486"><a href="#cb53-486" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-487"><a href="#cb53-487" aria-hidden="true" tabindex="-1"></a>---</span>
 <span id="cb53-488"><a href="#cb53-488" aria-hidden="true" tabindex="-1"></a></span>
@@ -3469,7 +3484,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb53-665"><a href="#cb53-665" aria-hidden="true" tabindex="-1"></a>:::</span>
 <span id="cb53-666"><a href="#cb53-666" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-667"><a href="#cb53-667" aria-hidden="true" tabindex="-1"></a>**Interpretation (`m2`):**</span>
-<span id="cb53-668"><a href="#cb53-668" aria-hidden="true" tabindex="-1"></a>Introducing neighbourhood fixed effects isolates *within-neighbourhood* variation, controlling for unobserved time-invariant spatial confounders (such as historic architecture, metro access, and prestige). The structural coefficients remain highly significant (`accommodates` = `r round(coef(m2)["accommodates"], 3)`, `bathrooms` = `r round(coef(m2)["bathrooms"], 3)`, `bedrooms` = `r round(coef(m2)["bedrooms"], 3)`, `beds` = `r round(coef(m2)["beds"], 3)`), and the mapped $\hat{\alpha}_r$ estimates (Figure 3.2) reveal a clear core-periphery and north-south gradient: central and wealthy northern neighbourhoods (*Recoletos*, *Castellana*, *Jerónimos*, *Sol*, *Goya*) command the highest baseline willingness-to-pay, whereas southern working-class neighbourhoods (*San Cristóbal*, *Amposta*, *Entrevías*, *Zofío*) have the lowest baseline intercepts.</span>
+<span id="cb53-668"><a href="#cb53-668" aria-hidden="true" tabindex="-1"></a>Neighbourhood fixed effects isolate *within-neighbourhood* variation and control for unobserved location differences such as architecture, transit access, and neighbourhood prestige. The structural coefficients remain significant (`accommodates` = `r round(coef(m2)["accommodates"], 3)`, `bathrooms` = `r round(coef(m2)["bathrooms"], 3)`, `bedrooms` = `r round(coef(m2)["bedrooms"], 3)`, `beds` = `r round(coef(m2)["beds"], 3)`). Mapping $\hat{\alpha}_r$ (Figure 3.2) shows a clear core-periphery and north-south gradient: central and wealthier northern neighbourhoods (*Recoletos*, *Castellana*, *Jerónimos*, *Sol*, *Goya*) have the highest baseline intercepts, while southern neighbourhoods (*San Cristóbal*, *Amposta*, *Entrevías*, *Zofío*) have the lowest.</span>
 <span id="cb53-669"><a href="#cb53-669" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-670"><a href="#cb53-670" aria-hidden="true" tabindex="-1"></a><span class="fu">### Task 6.3: Spatial Regimes at the Neighbourhood Level (`m3`)</span></span>
 <span id="cb53-671"><a href="#cb53-671" aria-hidden="true" tabindex="-1"></a></span>
@@ -3491,7 +3506,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb53-687"><a href="#cb53-687" aria-hidden="true" tabindex="-1"></a>    <span class="st">"| Adjusted R-squared:"</span>, <span class="fu">round</span>(<span class="fu">summary</span>(m3)<span class="sc">$</span>adj.r.squared, <span class="dv">4</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
 <span id="cb53-688"><a href="#cb53-688" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb53-689"><a href="#cb53-689" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-690"><a href="#cb53-690" aria-hidden="true" tabindex="-1"></a>Let us compare the nested progression from <span class="in">`m1`</span> (Pooled OLS) to <span class="in">`m2`</span> (Spatial Fixed Effects) to <span class="in">`m3`</span> (Spatial Regimes) using an $F$-test (<span class="in">`anova`</span>) and visualise the distribution of neighbourhood-specific slope estimates $\hat{\beta}_{rk}$ across Madrid.</span>
+<span id="cb53-690"><a href="#cb53-690" aria-hidden="true" tabindex="-1"></a>We compare the nested models <span class="in">`m1`</span> (Pooled OLS), <span class="in">`m2`</span> (Spatial Fixed Effects), and <span class="in">`m3`</span> (Spatial Regimes) with an $F$-test (<span class="in">`anova`</span>) and plot the distribution of neighbourhood-specific slopes $\hat{\beta}_{rk}$.</span>
 <span id="cb53-691"><a href="#cb53-691" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-692"><a href="#cb53-692" aria-hidden="true" tabindex="-1"></a><span class="in">```{r anova_heterogeneity}</span></span>
 <span id="cb53-693"><a href="#cb53-693" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(m1, m2, m3)</span>
@@ -3533,7 +3548,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb53-729"><a href="#cb53-729" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb53-730"><a href="#cb53-730" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-731"><a href="#cb53-731" aria-hidden="true" tabindex="-1"></a>**Interpretation (`m3`):**</span>
-<span id="cb53-732"><a href="#cb53-732" aria-hidden="true" tabindex="-1"></a>Allowing slopes to vary by neighbourhood significantly reduces the residual sum of squares compared to both <span class="in">`m1`</span> and <span class="in">`m2`</span> ($p &lt; 0.001$ in the <span class="in">`anova`</span> $F$-test), raising the unadjusted $R^2$ from **`r round(summary(m1)$r.squared, 3)`** (`m1`) to **`r round(summary(m3)$r.squared, 3)`** (<span class="in">`m3`</span>). This indicates that the marginal valuation of an extra bedroom or bathroom differs across sub-markets (e.g., central tourist apartments vs. suburban family homes). However, estimating 5 parameters across 128 neighbourhoods consumes over 600 degrees of freedom, causing some small neighbourhoods with few listings to exhibit noisy or unidentifiable (<span class="in">`NA`</span>) slope estimates—a classic bias-variance trade-off in unrestricted spatial regime models.</span>
+<span id="cb53-732"><a href="#cb53-732" aria-hidden="true" tabindex="-1"></a>Allowing slopes to vary by neighbourhood reduces the residual sum of squares compared to both <span class="in">`m1`</span> and <span class="in">`m2`</span> ($p &lt; 0.001$ in the <span class="in">`anova`</span> $F$-test), raising unadjusted $R^2$ from **`r round(summary(m1)$r.squared, 3)`** (`m1`) to **`r round(summary(m3)$r.squared, 3)`** (<span class="in">`m3`</span>). The price of an extra bedroom or bathroom differs across sub-markets, such as central tourist flats versus suburban family homes. However, estimating 5 parameters across 128 neighbourhoods uses over 600 degrees of freedom, so small neighbourhoods with few listings produce noisy or unidentifiable (<span class="in">`NA`</span>) slope estimates—a standard bias–variance trade-off.</span>
 <span id="cb53-733"><a href="#cb53-733" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-734"><a href="#cb53-734" aria-hidden="true" tabindex="-1"></a><span class="fu">### Task 6.4: Spatial Weights Matrix &amp; Exogenous Spatial Lag Model (`m4` &amp; `m5`)</span></span>
 <span id="cb53-735"><a href="#cb53-735" aria-hidden="true" tabindex="-1"></a></span>
@@ -3592,7 +3607,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb53-788"><a href="#cb53-788" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m5)</span>
 <span id="cb53-789"><a href="#cb53-789" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb53-790"><a href="#cb53-790" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-791"><a href="#cb53-791" aria-hidden="true" tabindex="-1"></a>Let us synthesise all Chapter 6 spatial econometric models in a comprehensive comparison table (<span class="in">`Table 3.1`</span>) and demonstrate out-of-sample price prediction for a hypothetical Madrid property.</span>
+<span id="cb53-791"><a href="#cb53-791" aria-hidden="true" tabindex="-1"></a>Table 3.1 compares all five Chapter 6 models, followed by an out-of-sample price prediction for a hypothetical Madrid property.</span>
 <span id="cb53-792"><a href="#cb53-792" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-793"><a href="#cb53-793" aria-hidden="true" tabindex="-1"></a><span class="in">```{r table_ch6_summary}</span></span>
 <span id="cb53-794"><a href="#cb53-794" aria-hidden="true" tabindex="-1"></a>model_summary_tbl <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
@@ -3676,7 +3691,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb53-872"><a href="#cb53-872" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb53-873"><a href="#cb53-873" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-874"><a href="#cb53-874" aria-hidden="true" tabindex="-1"></a>**Interpretation (`m4` &amp; `m5`):**</span>
-<span id="cb53-875"><a href="#cb53-875" aria-hidden="true" tabindex="-1"></a>In <span class="in">`m4`</span>, the spatial lag of bathrooms (<span class="in">`w_bathrooms`</span>) is positive (<span class="in">`r round(coef(m4)["w_bathrooms"], 4)`</span>) and highly statistically significant ($p &lt; 0.001$), and its magnitude is substantially larger than the property's own bathroom coefficient (<span class="in">`bathrooms`</span> = <span class="in">`r round(coef(m4)["bathrooms"], 4)`</span>). Econometrically, this demonstrates strong **exogenous spatial spillovers**: while a single apartment's bathroom count is noisy, the average bathroom count of the 50 surrounding listings acts as a robust local indicator of housing stock wealth and neighbourhood prestige. In <span class="in">`m5`</span>, adding <span class="in">`w_accommodates`</span> (<span class="in">`r round(coef(m5)["w_accommodates"], 4)`</span>, $p &lt; 0.001$) and distance to El Retiro Park (<span class="in">`km_to_retiro`</span> = <span class="in">`r round(coef(m5)["km_to_retiro"], 4)`</span>, $p &lt; 0.001$, indicating an approximate <span class="in">`r abs(round(coef(m5)["km_to_retiro"] * 100, 1))`</span>% price decay per kilometre away from El Retiro) further improves model fit (Adjusted $R^2 = <span class="in">`r round(summary(m5)$adj.r.squared, 4)`</span>$, AIC = <span class="in">`r round(AIC(m5), 1)`</span>), confirming that both local spatial context and urban centrality are critical determinants of AirBnb prices in Madrid.</span>
+<span id="cb53-875"><a href="#cb53-875" aria-hidden="true" tabindex="-1"></a>In <span class="in">`m4`</span>, the spatial lag of bathrooms (<span class="in">`w_bathrooms`</span>) is positive (<span class="in">`r round(coef(m4)["w_bathrooms"], 4)`</span>) and statistically significant ($p &lt; 0.001$), and much larger in magnitude than the listing's own bathroom coefficient (<span class="in">`bathrooms`</span> = <span class="in">`r round(coef(m4)["bathrooms"], 4)`</span>). While a single apartment's bathroom count is noisy, the average bathroom count of the 50 nearest listings acts as an indicator of surrounding housing stock and neighbourhood quality. In <span class="in">`m5`</span>, adding <span class="in">`w_accommodates`</span> (<span class="in">`r round(coef(m5)["w_accommodates"], 4)`</span>, $p &lt; 0.001$) and distance to El Retiro Park (<span class="in">`km_to_retiro`</span> = <span class="in">`r round(coef(m5)["km_to_retiro"], 4)`</span>, $p &lt; 0.001$, an approximate <span class="in">`r abs(round(coef(m5)["km_to_retiro"] * 100, 1))`</span>% change per kilometre from El Retiro) further improves fit (Adjusted $R^2 = <span class="in">`r round(summary(m5)$adj.r.squared, 4)`</span>$, AIC = <span class="in">`r round(AIC(m5), 1)`</span>), showing that both nearby housing context and distance to the centre help explain AirBnb prices in Madrid.</span>
 <span id="cb53-876"><a href="#cb53-876" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-877"><a href="#cb53-877" aria-hidden="true" tabindex="-1"></a>---</span>
 <span id="cb53-878"><a href="#cb53-878" aria-hidden="true" tabindex="-1"></a></span>

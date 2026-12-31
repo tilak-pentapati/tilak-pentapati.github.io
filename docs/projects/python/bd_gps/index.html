@@ -9,7 +9,7 @@
 <meta name="author" content="Jay Tilak Pentapati">
 <meta name="dcterms.date" content="2023-11-21">
 <meta name="keywords" content="Apache Spark, PySpark, GPS trajectories, GeoLife, human mobility, geodesic distance, big data">
-<meta name="description" content="Distributed processing and spatiotemporal trajectory analysis of Microsoft GeoLife GPS logs using Apache Spark (PySpark).">
+<meta name="description" content="PySpark pipeline for cleaning and analyzing Microsoft GeoLife GPS trajectories across 12 users.">
 
 <title>Big Data Trajectory Analysis: Microsoft GeoLife GPS Dataset – Jay Tilak Pentapati</title>
 <style>
@@ -107,9 +107,9 @@ div.csl-indent {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-b46a57a36d86032215ac6a5cfb49d821.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../../site_libs/bootstrap/bootstrap-dark-0b2137b118dfd43b724dc18de24abdde.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../../site_libs/bootstrap/bootstrap-b46a57a36d86032215ac6a5cfb49d821.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-2003d48aff5664a128e702e830eb71cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-05e6bf198f5cad9e20d0f9b0ac743409.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-2003d48aff5664a128e702e830eb71cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -188,11 +188,11 @@ window.Quarto = {
 </script>
 
 <meta property="og:title" content="Big Data Trajectory Analysis: Microsoft GeoLife GPS Dataset – Jay Tilak Pentapati">
-<meta property="og:description" content="Distributed processing and spatiotemporal trajectory analysis of Microsoft GeoLife GPS logs using Apache Spark (PySpark).">
+<meta property="og:description" content="PySpark pipeline for cleaning and analyzing Microsoft GeoLife GPS trajectories across 12 users.">
 <meta property="og:image" content="https://tilak-pentapati.github.io/projects/python/bd_gps/bd_gps.svg">
 <meta property="og:site_name" content="Jay Tilak Pentapati">
 <meta name="twitter:title" content="Big Data Trajectory Analysis: Microsoft GeoLife GPS Dataset – Jay Tilak Pentapati">
-<meta name="twitter:description" content="Distributed processing and spatiotemporal trajectory analysis of Microsoft GeoLife GPS logs using Apache Spark (PySpark).">
+<meta name="twitter:description" content="PySpark pipeline for cleaning and analyzing Microsoft GeoLife GPS trajectories across 12 users.">
 <meta name="twitter:image" content="https://tilak-pentapati.github.io/projects/python/bd_gps/bd_gps.svg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://tilak-pentapati.github.io/projects/python/bd_gps/">
@@ -462,7 +462,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    Distributed processing and spatiotemporal trajectory analysis of Microsoft GeoLife GPS logs using Apache Spark (PySpark).
+    PySpark pipeline for cleaning and analyzing Microsoft GeoLife GPS trajectories across 12 users.
   </div>
 </div>
 
@@ -527,7 +527,7 @@ window.Quarto = {
 Problem
 </div>
 <div class="es-value">
-Extract per-user mobility metrics (activity, extremes, distance, speed) from raw GPS trajectory logs with distributed processing.
+Compute per-user mobility metrics—active days, travel distance, altitude span, spatial reach, and peak speed—from raw GPS logs using Apache Spark.
 </div>
 </div>
 <div class="es-row">
@@ -535,7 +535,7 @@ Extract per-user mobility metrics (activity, extremes, distance, speed) from raw
 Data
 </div>
 <div class="es-value">
-A sample of the Microsoft GeoLife GPS Trajectory Dataset (12 users, IDs 130–141).
+A 12-user sample (IDs 130–141) from the Microsoft GeoLife GPS Trajectory Dataset.
 </div>
 </div>
 <div class="es-row">
@@ -543,7 +543,7 @@ A sample of the Microsoft GeoLife GPS Trajectory Dataset (12 users, IDs 130–14
 Methods
 </div>
 <div class="es-value">
-Explicit Spark schema → GMT to GMT+8 timestamp conversion → window functions with <code>lag</code> → geodesic-distance UDF → grouped aggregation and ranking.
+Load CSV logs with an explicit Spark schema, shift timestamps from GMT to GMT+8, compute point-to-point geodesic distances with Spark window functions and a Python UDF, and aggregate daily and weekly summaries.
 </div>
 </div>
 <div class="es-row es-result">
@@ -551,7 +551,7 @@ Explicit Spark schema → GMT to GMT+8 timestamp conversion → window functions
 Key result
 </div>
 <div class="es-value">
-73,712 km of cumulative geodesic distance across all users, plus top-5 rankings for active days, weekly volume, altitude span and peak speed.
+73,712 km of total geodesic distance across 429 active user-days, with per-user rankings for tracking frequency, distance, altitude span, and peak speed.
 </div>
 </div>
 <div class="es-row">
@@ -567,19 +567,19 @@ Stack
 Code
 </div>
 <div class="es-value">
-<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/bd_gps/index.qmd" class="es-code-link" rel="noopener" target="_blank">Page source (.qmd)</a>
+<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/bd_gps/index.qmd" class="es-code-link" target="_blank" rel="noopener">Page source (.qmd)</a>
 </div>
 </div>
 </div>
 <section id="project-overview" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="project-overview"><span class="header-section-number">1</span> Project Overview</h2>
-<p>This project analyzes a sample of the <strong>Microsoft GeoLife GPS Trajectory Dataset</strong> <span class="citation" data-cites="zheng2008understanding zheng2009mining zheng2010geolife"><a href="#ref-zheng2008understanding" role="doc-biblioref">[1]</a>, <a href="#ref-zheng2009mining" role="doc-biblioref">[2]</a>, <a href="#ref-zheng2010geolife" role="doc-biblioref">[3]</a></span> (originally completed for the <em>Big Data Analytics COMP 336/529</em> module at the University of Liverpool). Using <strong>Apache Spark (<code>PySpark</code>)</strong>, the pipeline cleans raw trajectory logs, performs timezone standardization, and executes distributed window and aggregation operations to extract user mobility metrics—including activity frequency, spatial extremes, altitude spans, geodesic travel distances, and peak velocities.</p>
+<p>This project analyzes a 12-user sample of the <strong>Microsoft GeoLife GPS Trajectory Dataset</strong> <span class="citation" data-cites="zheng2008understanding zheng2009mining zheng2010geolife"><a href="#ref-zheng2008understanding" role="doc-biblioref">[1]</a>, <a href="#ref-zheng2009mining" role="doc-biblioref">[2]</a>, <a href="#ref-zheng2010geolife" role="doc-biblioref">[3]</a></span> (originally completed for the <em>Big Data Analytics COMP 336/529</em> module at the University of Liverpool). Using <strong>Apache Spark (<code>PySpark</code>)</strong>, the pipeline cleans raw GPS logs, converts timestamps to China Standard Time, and runs Spark window and aggregation queries to compute per-user activity counts, southernmost latitude, daily altitude spans, geodesic travel distances, and peak speeds.</p>
 <hr>
 </section>
 <section id="environment-setup-schema-definition" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="environment-setup-schema-definition"><span class="header-section-number">2</span> Environment Setup &amp; Schema Definition</h2>
-<p>To optimize ingestion performance and ensure strict type safety across the cluster, an explicit schema (<code>StructType</code>) is defined prior to loading the raw CSV logs. A User-Defined Function (<code>distance_udf</code>) leveraging <code>geopy.distance.geodesic</code> is also registered to compute point-to-point ellipsoidal distances in kilometers.</p>
-<div id="d61109c7" class="cell" data-execution_count="1">
+<p>To avoid schema inference overhead and keep column types consistent, an explicit <code>StructType</code> schema is defined before reading the CSV logs. A User-Defined Function (<code>distance_udf</code>) using <code>geopy.distance.geodesic</code> is also registered to compute point-to-point ellipsoidal distances in kilometers.</p>
+<div id="d61109c7" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
@@ -702,7 +702,7 @@ only showing top 2 rows</code></pre>
 <li><strong>Delphi Timestamp Conversion:</strong> The raw <code>Timestamp</code> represents the number of days passed since <code>1899-12-30 00:00:00 GMT</code> <span class="citation" data-cites="geolife2011guide"><a href="#ref-geolife2011guide" role="doc-biblioref">[4]</a></span>. To shift from GMT to China Standard Time (<span class="math inline">\text{GMT}+8</span>), we add <span class="math inline">\frac{8\text{ hours}}{24\text{ hours}} = \frac{1}{3}\text{ day}</span> to each record, storing the result as <code>DelphiDateChina</code>.</li>
 <li><strong>Calendar Date &amp; Time Conversion:</strong> The <code>Date</code> and <code>Time</code> columns are concatenated into a unified timestamp (<code>OgTimeStamp</code>), converted to Unix epoch seconds with <code>unix_timestamp()</code> <span class="citation" data-cites="nelamali2019unix"><a href="#ref-nelamali2019unix" role="doc-biblioref">[5]</a></span>, shifted forward by <span class="math inline">28,800\text{ seconds}</span> (<span class="math inline">8\text{ hours}</span>), and converted back into <code>ChinaTimestamp</code> and <code>ChinaDate</code>.</li>
 </ol>
-<div id="942f0627" class="cell" data-execution_count="2">
+<div id="942f0627" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Standardize coordinate and metric precision</span></span>
@@ -740,7 +740,7 @@ only showing top 5 rows</code></pre>
 <section id="part-2-user-consistency-days-with-ge-5-data-points" class="level2" data-number="4">
 <h2 data-number="4" class="anchored" data-anchor-id="part-2-user-consistency-days-with-ge-5-data-points"><span class="header-section-number">4</span> Part 2: User Consistency (Days with <span class="math inline">\ge 5</span> Data Points)</h2>
 <p>We extract <code>ChinaDate</code> from <code>ChinaTimestamp</code> and group by <code>UserID</code> and <code>ChinaDate</code> to count daily records (<code>DataPointsPerEachDay</code>). After filtering for days with at least 5 records, we count the qualifying days per user and output the Top 5 users, breaking ties by preferring smaller <code>UserID</code> values.</p>
-<div id="2fc300f6" class="cell" data-execution_count="3">
+<div id="2fc300f6" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> data.withColumn(<span class="st">"ChinaDate"</span>, to_date(col(<span class="st">"ChinaTimestamp"</span>)))</span>
@@ -779,7 +779,7 @@ only showing top 5 rows</code></pre>
 <section id="part-3-weekly-tracking-volume-100-data-points-per-week" class="level2" data-number="5">
 <h2 data-number="5" class="anchored" data-anchor-id="part-3-weekly-tracking-volume-100-data-points-per-week"><span class="header-section-number">5</span> Part 3: Weekly Tracking Volume (<span class="math inline">&gt; 100</span> Data Points per Week)</h2>
 <p>Using <code>year()</code> and <code>weekofyear()</code> on <code>ChinaDate</code>, we group by <code>UserID</code>, <code>Year</code>, and <code>WeekNo</code> so identical week numbers across different calendar years remain distinct. We filter for high-volume weeks exceeding 100 data points and aggregate the total number of qualifying weeks per user.</p>
-<div id="dd1636a4" class="cell" data-execution_count="4">
+<div id="dd1636a4" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> data.withColumn(<span class="st">"Year"</span>, year(col(<span class="st">"ChinaDate"</span>)))</span>
@@ -820,7 +820,7 @@ only showing top 5 rows</code></pre>
 <section id="part-4-southernmost-reach-minimum-latitude-per-user" class="level2" data-number="6">
 <h2 data-number="6" class="anchored" data-anchor-id="part-4-southernmost-reach-minimum-latitude-per-user"><span class="header-section-number">6</span> Part 4: Southernmost Reach (Minimum Latitude per User)</h2>
 <p>To find the southernmost point reached by each user and the earliest date it occurred, we aggregate <code>min("Latitude")</code> per user and join the result back to the main dataset. A Window specification partitioned by <code>UserID</code> and <code>Latitude</code> ordered chronologically by <code>ChinaDate</code> extracts the first date (<code>first("ChinaDate")</code>) in the event of ties.</p>
-<div id="425c7abf" class="cell" data-execution_count="5">
+<div id="425c7abf" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>min_latitude <span class="op">=</span> data.groupBy(<span class="st">"UserID"</span>).agg(_min(<span class="st">"Latitude"</span>).alias(<span class="st">"MinLatitude"</span>))</span>
@@ -866,7 +866,7 @@ only showing top 5 rows</code></pre>
 <section id="part-5-maximum-daily-altitude-span" class="level2" data-number="7">
 <h2 data-number="7" class="anchored" data-anchor-id="part-5-maximum-daily-altitude-span"><span class="header-section-number">7</span> Part 5: Maximum Daily Altitude Span</h2>
 <p>For every user and date, we compute the vertical elevation span: <span class="math display">\text{DailyAltitudeSpan} = \max(\text{Altitude}) - \min(\text{Altitude})</span> We then aggregate by <code>UserID</code> to find each user’s maximum single-day elevation change and rank the Top 5 users.</p>
-<div id="adbf8a09" class="cell" data-execution_count="6">
+<div id="adbf8a09" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>daily_altitude_span <span class="op">=</span> data.groupBy(<span class="st">"UserID"</span>, <span class="st">"ChinaDate"</span>).agg(</span>
@@ -898,7 +898,7 @@ only showing top 5 rows</code></pre>
 <section id="part-6-geodesic-distance-traveled-daily-peak-cumulative-total" class="level2" data-number="8">
 <h2 data-number="8" class="anchored" data-anchor-id="part-6-geodesic-distance-traveled-daily-peak-cumulative-total"><span class="header-section-number">8</span> Part 6: Geodesic Distance Traveled (Daily Peak &amp; Cumulative Total)</h2>
 <p>Using a Window partitioned by <code>UserID</code> and ordered by <code>ChinaTimestamp</code>, we lag <code>Latitude</code> and <code>Longitude</code> to pair each observation with its preceding coordinate. Initial <code>NULL</code> values per user are coalesced with the current coordinate so the starting point distance evaluates to <code>0.0 km</code>. Segment distances are computed via <code>distance_udf</code>, summed by day, and aggregated to identify each user’s highest-mileage day alongside the cumulative distance across all users.</p>
-<div id="e7a98cb1" class="cell" data-execution_count="7">
+<div id="e7a98cb1" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>windowAbstract <span class="op">=</span> Window.partitionBy(<span class="st">"UserID"</span>).orderBy(<span class="st">"ChinaTimestamp"</span>)</span>
@@ -973,7 +973,7 @@ only showing top 5 rows</code></pre>
 <section id="part-7-peak-travel-speed-kmhr-earliest-occurrence" class="level2" data-number="9">
 <h2 data-number="9" class="anchored" data-anchor-id="part-7-peak-travel-speed-kmhr-earliest-occurrence"><span class="header-section-number">9</span> Part 7: Peak Travel Speed (<span class="math inline">km/hr</span>) &amp; Earliest Occurrence</h2>
 <p>To compute segment velocities, <code>ChinaTimestamp</code> is lagged across the user-ordered window (<code>prevChinaTimestamp</code>), with initial nulls defaulted to <code>2001-01-15 00:00:00</code> to prevent division-by-zero errors. Elapsed time in seconds (<code>TimeDiffSecs</code>) is converted to hours, and speed is calculated as: <span class="math display">\text{SpeedKmHour} = \frac{\text{Distance}}{\text{TimeDiffSecs} / 3600}</span> After joining each user’s maximum speed back to the main DataFrame, <code>row_number()</code> over a <code>ChinaDate</code>-ordered window isolates the earliest date (<code>rank == 1</code>) that peak speed was achieved.</p>
-<div id="8a3adc4e" class="cell" data-execution_count="8">
+<div id="8a3adc4e" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>null_timestamp <span class="op">=</span> to_timestamp(lit(<span class="st">"2001-01-15 00:00:00"</span>))</span>
@@ -1037,7 +1037,7 @@ only showing top 5 rows</code></pre>
 <section id="part-8-interactive-beijing-trajectory-heatmap-user-mobility-explorer" class="level2" data-number="10">
 <h2 data-number="10" class="anchored" data-anchor-id="part-8-interactive-beijing-trajectory-heatmap-user-mobility-explorer"><span class="header-section-number">10</span> Part 8: Interactive Beijing Trajectory Heatmap &amp; User Mobility Explorer</h2>
 <p>Rather than shipping hundreds of thousands of raw GPS fixes to the browser, Spark aggregates all Beijing-area trajectory points onto a <span class="math inline">0.005^\circ</span> (<span class="math inline">\approx 500\text{ m}</span>) spatial grid and exports per-user mobility summaries for interactive inspection.</p>
-<div id="c79f031a" class="cell" data-execution_count="9">
+<div id="c79f031a" class="cell" data-execution_count="10">
 <details class="code-fold">
 <summary>Pre-aggregate Beijing GPS grid and per-user mobility summaries in PySpark</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
@@ -1087,7 +1087,7 @@ only showing top 5 rows</code></pre>
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Spatial Heatmap (Beijing)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">User Mobility Explorer</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<div id="30338414" class="cell" data-execution_count="10">
+<div id="30338414" class="cell" data-execution_count="11">
 <details class="code-fold">
 <summary>Interactive Folium heatmap of pre-aggregated 500 m GPS grid cells in Beijing</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> folium</span>
@@ -1765,15 +1765,30 @@ document.addEventListener("DOMContentLoaded", function () {
     switcher.setAttribute("role", "group");
     switcher.setAttribute("aria-label", "Color mode");
 
+    var sunSvg =
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="4"></circle>' +
+      '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>' +
+      '</svg>';
+
+    var moonSvg =
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
+      '</svg>';
+
     var btnLight = document.createElement("button");
     btnLight.type = "button";
     btnLight.className = "ts-btn";
-    btnLight.textContent = "Light";
+    btnLight.setAttribute("aria-label", "Light mode");
+    btnLight.setAttribute("title", "Light mode");
+    btnLight.innerHTML = sunSvg;
 
     var btnDark = document.createElement("button");
     btnDark.type = "button";
     btnDark.className = "ts-btn";
-    btnDark.textContent = "Dark";
+    btnDark.setAttribute("aria-label", "Dark mode");
+    btnDark.setAttribute("title", "Dark mode");
+    btnDark.innerHTML = moonSvg;
 
     switcher.appendChild(btnLight);
     switcher.appendChild(btnDark);
@@ -2460,7 +2475,7 @@ window._ojs.runtime.interpretFromScriptTags();
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Big Data Trajectory Analysis: Microsoft GeoLife GPS Dataset"</span></span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Distributed processing and spatiotemporal trajectory analysis of Microsoft GeoLife GPS logs using Apache Spark (PySpark)."</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "PySpark pipeline for cleaning and analyzing Microsoft GeoLife GPS trajectories across 12 users."</span></span>
 <span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2023-11-21"</span></span>
 <span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="an">image:</span><span class="co"> bd_gps.svg</span></span>
 <span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [Python, PySpark, Big Data Analytics, Spatial Analysis]</span></span>
@@ -2472,13 +2487,13 @@ window._ojs.runtime.interpretFromScriptTags();
 <span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="fu">## Project Overview</span></span>
 <span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>This project analyzes a sample of the **Microsoft GeoLife GPS Trajectory Dataset** [@zheng2008understanding; @zheng2009mining; @zheng2010geolife] (originally completed for the *Big Data Analytics COMP 336/529* module at the University of Liverpool). Using **Apache Spark (`PySpark`)**, the pipeline cleans raw trajectory logs, performs timezone standardization, and executes distributed window and aggregation operations to extract user mobility metrics—including activity frequency, spatial extremes, altitude spans, geodesic travel distances, and peak velocities.</span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>This project analyzes a 12-user sample of the **Microsoft GeoLife GPS Trajectory Dataset** [@zheng2008understanding; @zheng2009mining; @zheng2010geolife] (originally completed for the *Big Data Analytics COMP 336/529* module at the University of Liverpool). Using **Apache Spark (`PySpark`)**, the pipeline cleans raw GPS logs, converts timestamps to China Standard Time, and runs Spark window and aggregation queries to compute per-user activity counts, southernmost latitude, daily altitude spans, geodesic travel distances, and peak speeds.</span>
 <span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>---</span>
 <span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a><span class="fu">## Environment Setup &amp; Schema Definition</span></span>
 <span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a>To optimize ingestion performance and ensure strict type safety across the cluster, an explicit schema (<span class="in">`StructType`</span>) is defined prior to loading the raw CSV logs. A User-Defined Function (<span class="in">`distance_udf`</span>) leveraging <span class="in">`geopy.distance.geodesic`</span> is also registered to compute point-to-point ellipsoidal distances in kilometers.</span>
+<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a>To avoid schema inference overhead and keep column types consistent, an explicit <span class="in">`StructType`</span> schema is defined before reading the CSV logs. A User-Defined Function (<span class="in">`distance_udf`</span>) using <span class="in">`geopy.distance.geodesic`</span> is also registered to compute point-to-point ellipsoidal distances in kilometers.</span>
 <span id="cb24-22"><a href="#cb24-22" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-25"><a href="#cb24-25" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
 <span id="cb24-26"><a href="#cb24-26" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>

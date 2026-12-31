@@ -8,10 +8,10 @@ code-links:
     icon: github
     href: https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/SP500_comp/index.qmd
 summary:
-  problem: "How much of S&P 500 return variance is market-wide systemic risk, and how much is sector factors or stock-specific noise?"
-  data: "Daily prices for 486 continuously listed S&P 500 constituents, July 2014 to June 2017 (about 750 trading days)."
-  methods: "Daily-return matrix → unnormalised and standardised PCA → scree-elbow and cumulative-variance analysis → eigenportfolio interpretation."
-  result: "PC1 (the \"market mode\") explains 28.8–31.8% of variance; the scree elbow is at PC4; 226–253 PCs are needed to reach 95%."
+  problem: "How much of daily S&P 500 return variance comes from the overall market, how much from sector groups, and how much from stock-specific noise?"
+  data: "Daily closing prices for 486 S&P 500 stocks continuously listed from July 2014 to June 2017 (745 trading days, 744 return days)."
+  methods: "Build a daily return matrix, run PCA on both raw and standardised returns, inspect the scree plot and cumulative variance, and examine eigenvector weights."
+  result: "PC1 (the market mode) explains 28.8%–31.8% of variance; the scree elbow sits at PC4; reaching 95% variance takes 226–253 components."
   stack: ["Python", "pandas", "NumPy", "scikit-learn", "Matplotlib"]
 # Short label for the home-page skills network.
 short_title: "S&P 500 PCA"

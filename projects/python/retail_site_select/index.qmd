@@ -1,6 +1,6 @@
 ---
 title: "Retail Site Selection & Catchment Analysis for a New C-Store with Click & Collect in Liverpool"
-description: "Multi-criteria GIS site selection and network catchment modelling in Python to identify the optimal location for a new Marks & Spencer convenience store and Click & Collect facility in Liverpool."
+description: "GIS multi-criteria site selection and road-network catchment analysis in Python to choose a Liverpool location for a new Marks & Spencer convenience store with Click & Collect."
 date: "2023-12-15"
 image: retail_site.svg
 categories: [Python, Spatial Analysis, Retail Analytics, Network Analysis]
@@ -10,15 +10,15 @@ lightbox: true
 
 ## Executive Summary & Retail Location Problem
 
-The rapid growth of e-commerce and hybrid **Click & Collect (C&C)** grocery fulfilment has transformed urban retail location strategy. Rather than relying solely on large out-of-town superstores, major UK grocery retailers increasingly deploy neighbourhood **convenience stores (`c-stores`) equipped with Click & Collect facilities** to capture time-poor commuters, small urban households, and digitally engaged neighbourhoods.
+Online grocery shopping and **Click & Collect (C&C)** services have changed how UK grocers plan their store networks. Rather than relying only on large out-of-town superstores, major retailers have opened neighbourhood **convenience stores (`c-stores`) with Click & Collect** to serve commuters, small urban households, and neighbourhoods with high online shopping uptake.
 
-In this assignment, we conduct a multi-stage GIS site-selection analysis across **Liverpool (`E08000012`, 298 LSOAs)** to identify the **optimal location for a new Marks & Spencer (M&S) convenience store with a Click & Collect (C&C) facility**. Originally developed across **QGIS**, **ArcGIS Pro (Network Analyst)**, and **R**, the entire spatial workflow and cartographic output series (`map1` through `map6`) are reproduced here directly from the underlying shapefiles in Python.
+This study runs a multi-stage GIS site-selection analysis across **Liverpool (`E08000012`, 298 LSOAs)** to choose the **best location for a new Marks & Spencer (M&S) convenience store with a Click & Collect (C&C) facility**. Originally built in **QGIS**, **ArcGIS Pro (Network Analyst)**, and **R**, the full workflow and map series (`map1` through `map6`) are reproduced here directly from the shapefiles in Python.
 
 ---
 
 ## Three-Stage Site Selection Methodology
 
-The site-selection model integrates **Demand-Side Socio-Demographics** and **Supply-Side Retail Competition** across three sequential filtering stages:
+The site-selection workflow combines **demand-side demographics** and **supply-side retail competition** in three sequential stages:
 
 ```{mermaid}
 %%{init: {
@@ -61,9 +61,9 @@ flowchart TD
 
 ---
 
-## Understanding the Workspace Data (`.gpkg` and 6-File `.shp` Sets)
+## Workspace Data (`.gpkg` and 6-File `.shp` Sets)
 
-All required boundaries, demand layers, supply points, fixed buffers, and road-network service area polygons are stored in the project data repository at `data/data_python/retail_site_select/`. Every ESRI Shapefile (`.shp`) is accompanied by its complete set of 6 files (`.shp` geometry, `.shx` positional index, `.dbf` attribute table, `.prj` coordinate system WKT, `.cpg` encoding, and `.qmd` QGIS metadata), alongside the GeoPackage `RetailCentres_Liverpool.gpkg`.
+All boundaries, demand layers, supply points, fixed buffers, and road-network service area polygons are stored in `data/data_python/retail_site_select/`. Each ESRI Shapefile (`.shp`) includes its 6 companion files (`.shp` geometry, `.shx` positional index, `.dbf` attribute table, `.prj` coordinate system WKT, `.cpg` encoding, and `.qmd` QGIS metadata), alongside the GeoPackage `RetailCentres_Liverpool.gpkg`.
 
 ```{python}
 import os
@@ -235,9 +235,9 @@ def label_stores_on_map(ax, include_optimal=False):
 
 ### Map 1: Online Grocery Shopping Prevalence Across Liverpool LSOAs (`IUC 2018`)
 
-The Consumer Data Research Centre (CDRC) **2018 Internet User Classification (`IUC 2018`)** segments Great Britain neighbourhoods into 10 distinct digital engagement profiles using Small Area Estimation (SAE) and gradient-boosted decision trees trained on British Population Survey (BPS) online shopping transactions, Ofcom broadband infrastructure, and ONS Census demographics.
+The Consumer Data Research Centre (CDRC) **2018 Internet User Classification (`IUC 2018`)** groups Great Britain neighbourhoods into 10 internet-use profiles using Small Area Estimation (SAE) and gradient-boosted decision trees trained on British Population Survey (BPS) online shopping records, Ofcom broadband data, and ONS Census demographics.
 
-Based on each IUC group's *Buy Groceries Online* propensity $z$-score in the CDRC User Guide, Liverpool's 298 LSOAs are classified into four ordinal **Online Grocery Shopping Prevalence** tiers (`OrdinalTes`):
+Using each IUC group's *Buy Groceries Online* propensity $z$-score from the CDRC User Guide, Liverpool's 298 LSOAs are sorted into four **Online Grocery Shopping Prevalence** tiers (`OrdinalTes`):
 
 * **High Prevalence (`4`, Blue Hatching `///`):** *e-Cultural Creators* (`GRP 1`, $z = +1.6$), *e-Professionals* (`GRP 2`, $z = +1.4$), *e-Veterans* (`GRP 3`, $z = +0.9$), and *e-Rational Utilitarians* (`GRP 5`, $z = +0.65$) — $61$ LSOAs ($20.5\%$).
 * **Moderate Prevalence (`3`, Green Hatching `///`):** *e-Mainstream* (`GRP 6`, $z = +0.05$) — $38$ LSOAs ($12.8\%$).
@@ -298,13 +298,13 @@ plt.show()
 
 ### Map 2: Overlaying Deprivation (`IMD 2019`) with Online Grocery Shopping Prevalence
 
-A new Marks & Spencer C-Store with Click & Collect requires a catchment that is not only digitally engaged (`High Prevalence`) but also economically affluent enough to sustain premium convenience expenditure. In Map 2, we classify the **English Index of Multiple Deprivation (`IMD 2019`) Rank** across Liverpool (`1` = most deprived in England, `32,844` = least deprived) into three tiers:
+A new Marks & Spencer C-Store with Click & Collect needs a catchment with both high online grocery demand (`High Prevalence`) and enough household affluence to support M&S convenience spending. In Map 2, the **English Index of Multiple Deprivation (`IMD 2019`) Rank** across Liverpool (`1` = most deprived in England, `32,844` = least deprived) is grouped into three tiers:
 
-1. **More Deprived (`Rank 10 – 1,416`, Solid Red):** Severely deprived neighbourhoods concentrated in north Liverpool (*Kirkdale*, *Everton*, *Anfield*, *Walton*) and outer social housing estates (*Speke*, *Norris Green*).
-2. **Moderate (`Rank 1,416 – 15,000`, Salmon Pink):** Transitional middle-income urban neighbourhoods.
+1. **More Deprived (`Rank 10 – 1,416`, Solid Red):** High-deprivation neighbourhoods in north Liverpool (*Kirkdale*, *Everton*, *Anfield*, *Walton*) and outer estates (*Speke*, *Norris Green*).
+2. **Moderate (`Rank 1,416 – 15,000`, Salmon Pink):** Middle-income urban neighbourhoods.
 3. **More Affluent (`Rank 15,000 – 31,562`, White):** Affluent suburban and waterfront neighbourhoods (*Allerton Road*, *Mossley Hill*, *Childwall*, *Woolton*, *Wavertree*, and *Liverpool City Centre Waterfront*).
 
-Overlaying the hatched `Online Grocery Shopping Prevalence` layer reveals a striking spatial inverse correlation: **High Online Grocery Shopping Prevalence (blue hatching over white/pink background) clusters tightly in south-central and central Liverpool** around the **Allerton Road**, **Smithdown Road**, **Woolton**, and **City Centre** corridors, as well as an affluent pocket north of **Old Swan**.
+Overlaying the hatched `Online Grocery Shopping Prevalence` layer shows a clear inverse relationship with deprivation: **High Online Grocery Shopping Prevalence (blue hatching over white/pink background) clusters in south-central and central Liverpool** around **Allerton Road**, **Smithdown Road**, **Woolton**, and the **City Centre**, plus an affluent pocket north of **Old Swan**.
 
 ```{python}
 fig, ax = plt.subplots(figsize=(10.5, 12.5), dpi=150)
@@ -366,12 +366,12 @@ plt.show()
 
 ### Map 3 / 4: Daytime Population (2020), Existing C-Stores, Cannibalisation & Competing C&C Supermarkets
 
-Click & Collect convenience stores thrive on **commuter and workplace footfall** (`Daytime Population 2020`, sourced from the ONS Business Register and Employment Survey, BRES). In Map 4, `Total_Work` is classified into four tiers (*Very Low* `0–91`, *Low* `91–500`, *Moderate* `500–950`, *High* `950–31,200`) and overlaid with:
+Click & Collect convenience stores depend heavily on **commuter and workplace footfall** (`Daytime Population 2020`, from the ONS Business Register and Employment Survey, BRES). In Map 4, `Total_Work` is grouped into four tiers (*Very Low* `0–91`, *Low* `91–500`, *Moderate* `500–950`, *High* `950–31,200`) and overlaid with:
 
 * **Binary Online Grocery Shopping Prevalence (`OnlineShop = 1`):** High-prevalence LSOAs hatched in blue.
-* **All 68 Existing Convenience Stores (`C-Stores 2023`):** Shown with their **$500\text{ m}$ Fixed Distance Buffers** (`Buffer500_CStores.shp`), representing a standard 5–7 minute walk catchment.
-* **Chosen Retailer's Existing Stores (Marks & Spencer):** M&S operates **3 existing stores** in Liverpool (`Central Liverpool L1 1JD`, `Fincham / East Prescot Rd L12 2AP`, and `Speke L24 1YD`), highlighted in red. Any new M&S site must lie outside these three catchments to **prevent revenue cannibalisation**.
-* **Competing Supermarkets with C&C Facilities:** Only **2 large supermarkets** in Liverpool currently operate dedicated Click & Collect grocery facilities — **Tesco Superstore (`Allerton Road, L18 6HF`)** and **Sainsbury's Superstore (`Woolton, L25 5QA`)** — shown with **$1,500\text{ m}$ Fixed Distance Buffers**.
+* **All 68 Existing Convenience Stores (`C-Stores 2023`):** Shown with **$500\text{ m}$ Fixed Distance Buffers** (`Buffer500_CStores.shp`), roughly a 5–7 minute walk.
+* **Existing Marks & Spencer Stores:** M&S operates **3 stores** in Liverpool (`Central Liverpool L1 1JD`, `Fincham / East Prescot Rd L12 2AP`, and `Speke L24 1YD`), highlighted in red. Any new M&S site should sit outside these catchments to **avoid cannibalising existing sales**.
+* **Competing Supermarkets with C&C:** Only **2 large supermarkets** in Liverpool offer dedicated Click & Collect grocery pickup — **Tesco Superstore (`Allerton Road, L18 6HF`)** and **Sainsbury's Superstore (`Woolton, L25 5QA`)** — shown with **$1,500\text{ m}$ Fixed Distance Buffers**.
 
 ```{python}
 fig, ax = plt.subplots(figsize=(10.5, 12.5), dpi=150)
@@ -438,7 +438,7 @@ plt.show()
 
 ### Map 5: Density of 1- or 2-Person Households (`Census 2011 QS406EW`)
 
-Small households (`1 or 2 persons per household`, comprising young professionals, couples, and single-person urban dwellers) have the highest propensity to use convenience stores and Click & Collect lockers for top-up shopping rather than bulk weekly family supermarket trips. In Map 5, we compute `Hh_1 + Hh_2` from Census 2011 Table `QS406EW` and classify LSOAs into *Low* (`218–388`), *Moderate* (`388–650`), and *High* (`650–1,108`).
+Small households (`1 or 2 persons per household`, including young professionals, couples, and single-person urban dwellers) use convenience stores and Click & Collect lockers for top-up shopping more often than larger families who rely on weekly supermarket trips. In Map 5, `Hh_1 + Hh_2` from Census 2011 Table `QS406EW` is grouped into *Low* (`218–388`), *Moderate* (`388–650`), and *High* (`650–1,108`).
 
 ```{python}
 fig, ax = plt.subplots(figsize=(10.5, 12.5), dpi=150)
@@ -502,12 +502,12 @@ plt.show()
 
 ### Map 6: Optimal Site Selection & Euclidean Fixed Buffers vs. Network Drive-Distance Buffers
 
-Synthesising the demand and supply surfaces from Maps 1–5 identifies an unserved, high-potential gap in **Childwall / Wavertree / North Allerton** at British National Grid coordinates **`E: 340,650.3, N: 388,487.1`** (near the Queens Drive `A5058` / Childwall Valley Road arterial intersection):
+Combining the demand and supply layers from Maps 1–5 points to an unserved gap in **Childwall / Wavertree / North Allerton** at British National Grid coordinates **`E: 340,650.3, N: 388,487.1`** (near the Queens Drive `A5058` / Childwall Valley Road junction):
 
-1. **Strong Online Grocery Demand & Affluence:** Located directly inside a contiguous cluster of **High Online Grocery Shopping Prevalence** (`IUC 2018` *e-Veterans* and *e-Professionals*) and **Low Deprivation / High Affluence** (`IMD 2019 Rank > 15,000`).
-2. **High Daytime & Small-Household Demand:** Positioned along a high-daytime-population and moderate-to-high 1–2 person household density corridor.
-3. **Zero Internal Cannibalisation:** Situated **$3.6\text{ km}$ south of M&S Fincham (`L12 2AP`)**, **$5.8\text{ km}$ east of M&S Central Liverpool (`L1 1JD`)**, and **$6.9\text{ km}$ north-west of M&S Speke (`L24 1YD`)**.
-4. **Realistic Road-Network Catchment Gap:** While simple Euclidean circular buffers ($500\text{ m}$ for C-Stores and $1,500\text{ m}$ for Supermarkets) overestimate accessibility across railway lines, parks, and cul-de-sacs, computing **Road-Network Drive-Distance Buffers** along `RoadLiv.shp` ($18,171$ road links) reveals that the competing **Tesco Allerton Road** and **Sainsbury's Woolton** $1,500\text{ m}$ network service areas contract substantially, leaving our **new M&S site (`Location 69`, network service area $= 566,250\text{ m}^2$)** with an uncontested local catchment.
+1. **Online Grocery Demand & Affluence:** The site sits inside a cluster of **High Online Grocery Shopping Prevalence** (`IUC 2018` *e-Veterans* and *e-Professionals*) and **Low Deprivation / High Affluence** (`IMD 2019 Rank > 15,000`).
+2. **Daytime & Small-Household Demand:** It lies along a corridor with high daytime workplace footfall and moderate-to-high 1–2 person household density.
+3. **No Overlap with Existing M&S Stores:** It is **$3.6\text{ km}$ south of M&S Fincham (`L12 2AP`)**, **$5.8\text{ km}$ east of M&S Central Liverpool (`L1 1JD`)**, and **$6.9\text{ km}$ north-west of M&S Speke (`L24 1YD`)**.
+4. **Road-Network Catchment Gap:** Circular Euclidean buffers ($500\text{ m}$ for C-Stores and $1,500\text{ m}$ for Supermarkets) overestimate travel reach across rail lines, parks, and cul-de-sacs. Computing **Road-Network Drive-Distance Buffers** along `RoadLiv.shp` ($18,171$ road links) shrinks the competing **Tesco Allerton Road** and **Sainsbury's Woolton** $1,500\text{ m}$ catchments, leaving the **new M&S site (`Location 69`, network service area $= 566,250\text{ m}^2$)** outside both competing C&C drive catchments.
 
 ::: {.panel-tabset}
 
@@ -664,7 +664,7 @@ plt.show()
 
 ## Quantitative Catchment Comparison & Store-to-LSOA Distance Matrix 
 
-To complement the cartographic overlay, we reproduce the **Store-to-LSOA Centroid Distance Matrix** analysis (`69 stores × 298 LSOA centroids = 20,562 origin-destination pairs`) and compare the spatial footprint and captured demand of the **Optimal M&S Site** under **Euclidean Fixed Buffering ($500\text{ m}$)** versus **Road-Network Drive-Distance Buffering ($500\text{ m}$)**.
+To support the map overlay, we compute the **Store-to-LSOA Centroid Distance Matrix** (`69 stores × 298 LSOA centroids = 20,562 origin-destination pairs`) and compare the area and captured population of the **Optimal M&S Site** under **Euclidean Fixed Buffering ($500\text{ m}$)** versus **Road-Network Drive-Distance Buffering ($500\text{ m}$)**.
 
 ```{python}
 # 1. Compute the 69 x 298 Store-to-LSOA Centroid Euclidean Distance Matrix (reproducing practice.R)
@@ -726,7 +726,7 @@ catchment_comparison
 
 ### Interactive Multi-Criteria Site Scoring & Sensitivity Explorer
 
-Test how sensitive the Liverpool candidate LSOA ranking is to strategic priorities. Adjust the four criterion weights below (each metric is min–max scaled $0\text{–}1$ across all 298 LSOAs) and toggle the **cannibalisation & supermarket exclusion** filter; LSOAs intersecting our selected **Optimal M&S 500 m drive catchment** are highlighted in amber.
+Test how sensitive the candidate LSOA ranking is to different criterion weights. Adjust the four sliders below (each metric is min–max scaled $0\text{–}1$ across all 298 LSOAs) and toggle the **cannibalisation & supermarket exclusion** filter; LSOAs inside the selected **Optimal M&S 500 m drive catchment** are shown in amber.
 
 ```{python}
 #| code-summary: "Export normalized 298-LSOA multi-criteria scoring matrix to Observable JS"
@@ -846,11 +846,11 @@ Amber bars denote LSOAs inside our chosen **Optimal M&S 500 m drive-distance cat
 
 ---
 
-## Key Conclusions & Strategic Recommendations
+## Key Conclusions & Recommendations
 
-1. **Optimal M&S Click & Collect Location:** The selected site at **`E: 340,650.3, N: 388,487.1`** (Wavertree / Childwall / North Allerton border) sits at the nexus of Liverpool's most affluent, digitally engaged residential suburbs (*e-Veterans* and *e-Professionals*, `IMD Rank > 18,000`) while maintaining high arterial road visibility and workplace accessibility.
-2. **Avoidance of Cannibalisation & Direct Superstore Overlap:** The site is completely separated from Marks & Spencer's three existing Liverpool stores (`L1 1JD` City Centre, `L12 2AP` Fincham, and `L24 1YD` Speke) and lies outside the **$1,500\text{ m}$ road-network drive-distance service areas** of both competing Click & Collect supermarkets (**Tesco Allerton Road** and **Sainsbury's Woolton**).
-3. **Superiority of Network Drive-Distance over Euclidean Buffers:** Whereas a $500\text{ m}$ Euclidean circle covers **$78.5\text{ ha}$** ($785,398\text{ m}^2$) by assuming isotropic straight-line travel across barriers, the **$500\text{ m}$ Road-Network Service Area** covers **$56.63\text{ ha}$** ($566,250\text{ m}^2$ — a **$27.9\%$ reduction**), accurately reflecting real street connectivity and physical barriers.
+1. **Selected M&S Click & Collect Location:** The site at **`E: 340,650.3, N: 388,487.1`** (Wavertree / Childwall / North Allerton border) sits in an affluent residential area with high online grocery demand (*e-Veterans* and *e-Professionals*, `IMD Rank > 18,000`), good main-road visibility, and nearby workplace footfall.
+2. **No Cannibalisation or Direct Superstore Overlap:** The site is well separated from Marks & Spencer's three existing Liverpool stores (`L1 1JD` City Centre, `L12 2AP` Fincham, and `L24 1YD` Speke) and sits outside the **$1,500\text{ m}$ road-network drive-distance service areas** of both competing Click & Collect supermarkets (**Tesco Allerton Road** and **Sainsbury's Woolton**).
+3. **Road-Network vs. Euclidean Buffers:** A $500\text{ m}$ Euclidean circle covers **$78.5\text{ ha}$** ($785,398\text{ m}^2$) by assuming straight-line travel across barriers, whereas the **$500\text{ m}$ Road-Network Service Area** covers **$56.63\text{ ha}$** ($566,250\text{ m}^2$ — a **$27.9\%$ reduction**) and reflects actual street connectivity.
 
 ---
 

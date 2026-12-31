@@ -9,7 +9,7 @@
 <meta name="author" content="Jay Tilak Pentapati">
 <meta name="dcterms.date" content="2023-12-30">
 <meta name="keywords" content="stroke prediction, clinical machine learning, class imbalance, SMOTE, tidymodels, ROC analysis, risk stratification">
-<meta name="description" content="End-to-end clinical machine learning pipeline in R: exploratory data analysis, SMOTE resampling with themis/tidymodels, multi-model evaluation, and live interactive decision tool.">
+<meta name="description" content="Stroke risk prediction in R using tidymodels and SMOTE to handle 19.5:1 class imbalance, comparing logistic regression, random forest, and XGBoost with an interactive browser calculator.">
 
 <title>Clinical Stroke Prediction &amp; Risk Stratification: Machine Learning Pipeline in R – Jay Tilak Pentapati</title>
 <style>
@@ -107,9 +107,9 @@ div.csl-indent {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-886401abd66b684bd75f2f6e9275b3c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-b46a57a36d86032215ac6a5cfb49d821.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../../site_libs/bootstrap/bootstrap-dark-0b2137b118dfd43b724dc18de24abdde.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../../site_libs/bootstrap/bootstrap-b46a57a36d86032215ac6a5cfb49d821.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-2003d48aff5664a128e702e830eb71cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-05e6bf198f5cad9e20d0f9b0ac743409.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-2003d48aff5664a128e702e830eb71cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -190,11 +190,11 @@ window.Quarto = {
 </script>
 
 <meta property="og:title" content="Clinical Stroke Prediction &amp; Risk Stratification: Machine Learning Pipeline in R – Jay Tilak Pentapati">
-<meta property="og:description" content="End-to-end clinical machine learning pipeline in R: exploratory data analysis, SMOTE resampling with themis/tidymodels, multi-model evaluation, and live interactive decision tool.">
+<meta property="og:description" content="Stroke risk prediction in R using tidymodels and SMOTE to handle 19.5:1 class imbalance, comparing logistic regression, random forest, and XGBoost with an interactive browser calculator.">
 <meta property="og:image" content="https://tilak-pentapati.github.io/projects/r/StrokePredictionModel/strokePM.svg">
 <meta property="og:site_name" content="Jay Tilak Pentapati">
 <meta name="twitter:title" content="Clinical Stroke Prediction &amp; Risk Stratification: Machine Learning Pipeline in R – Jay Tilak Pentapati">
-<meta name="twitter:description" content="End-to-end clinical machine learning pipeline in R: exploratory data analysis, SMOTE resampling with themis/tidymodels, multi-model evaluation, and live interactive decision tool.">
+<meta name="twitter:description" content="Stroke risk prediction in R using tidymodels and SMOTE to handle 19.5:1 class imbalance, comparing logistic regression, random forest, and XGBoost with an interactive browser calculator.">
 <meta name="twitter:image" content="https://tilak-pentapati.github.io/projects/r/StrokePredictionModel/strokePM.svg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://tilak-pentapati.github.io/projects/r/StrokePredictionModel/">
@@ -407,9 +407,9 @@ window.Quarto = {
   <ul>
   <li><a href="#project-overview" id="toc-project-overview" class="nav-link active" data-scroll-target="#project-overview"><span class="header-section-number">1</span> Project Overview</a></li>
   <li><a href="#environment-setup-data-ingestion" id="toc-environment-setup-data-ingestion" class="nav-link" data-scroll-target="#environment-setup-data-ingestion"><span class="header-section-number">2</span> Environment Setup &amp; Data Ingestion</a></li>
-  <li><a href="#part-1-data-cleaning-factor-encoding-missingness-mechanics" id="toc-part-1-data-cleaning-factor-encoding-missingness-mechanics" class="nav-link" data-scroll-target="#part-1-data-cleaning-factor-encoding-missingness-mechanics"><span class="header-section-number">3</span> Part 1: Data Cleaning, Factor Encoding &amp; Missingness Mechanics</a>
+  <li><a href="#part-1-data-cleaning-factor-encoding-missing-data" id="toc-part-1-data-cleaning-factor-encoding-missing-data" class="nav-link" data-scroll-target="#part-1-data-cleaning-factor-encoding-missing-data"><span class="header-section-number">3</span> Part 1: Data Cleaning, Factor Encoding &amp; Missing Data</a>
   <ul>
-  <li><a href="#factor-theory-and-type-coercion-in-r" id="toc-factor-theory-and-type-coercion-in-r" class="nav-link" data-scroll-target="#factor-theory-and-type-coercion-in-r"><span class="header-section-number">3.1</span> Factor Theory and Type Coercion in R</a></li>
+  <li><a href="#factor-encoding-and-type-coercion-in-r" id="toc-factor-encoding-and-type-coercion-in-r" class="nav-link" data-scroll-target="#factor-encoding-and-type-coercion-in-r"><span class="header-section-number">3.1</span> Factor Encoding and Type Coercion in R</a></li>
   <li><a href="#missing-data-taxonomy-imputation-vs.-informative-missingness" id="toc-missing-data-taxonomy-imputation-vs.-informative-missingness" class="nav-link" data-scroll-target="#missing-data-taxonomy-imputation-vs.-informative-missingness"><span class="header-section-number">3.2</span> Missing Data Taxonomy: Imputation vs.&nbsp;Informative Missingness</a></li>
   </ul></li>
   <li><a href="#part-2-exploratory-data-analysis-bivariate-profiling" id="toc-part-2-exploratory-data-analysis-bivariate-profiling" class="nav-link" data-scroll-target="#part-2-exploratory-data-analysis-bivariate-profiling"><span class="header-section-number">4</span> Part 2: Exploratory Data Analysis &amp; Bivariate Profiling</a>
@@ -437,7 +437,7 @@ window.Quarto = {
   <li><a href="#part-8-epidemiological-findings-methodological-takeaways" id="toc-part-8-epidemiological-findings-methodological-takeaways" class="nav-link" data-scroll-target="#part-8-epidemiological-findings-methodological-takeaways"><span class="header-section-number">10</span> Part 8: Epidemiological Findings &amp; Methodological Takeaways</a>
   <ul>
   <li><a href="#key-clinical-findings" id="toc-key-clinical-findings" class="nav-link" data-scroll-target="#key-clinical-findings"><span class="header-section-number">10.1</span> Key Clinical Findings</a></li>
-  <li><a href="#methodological-lessons-in-medical-machine-learning" id="toc-methodological-lessons-in-medical-machine-learning" class="nav-link" data-scroll-target="#methodological-lessons-in-medical-machine-learning"><span class="header-section-number">10.2</span> Methodological Lessons in Medical Machine Learning</a></li>
+  <li><a href="#methodological-lessons" id="toc-methodological-lessons" class="nav-link" data-scroll-target="#methodological-lessons"><span class="header-section-number">10.2</span> Methodological Lessons</a></li>
   </ul></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">11</span> References</a></li>
   </ul>
@@ -487,7 +487,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    End-to-end clinical machine learning pipeline in R: exploratory data analysis, SMOTE resampling with themis/tidymodels, multi-model evaluation, and live interactive decision tool.
+    Stroke risk prediction in R using tidymodels and SMOTE to handle 19.5:1 class imbalance, comparing logistic regression, random forest, and XGBoost with an interactive browser calculator.
   </div>
 </div>
 
@@ -543,7 +543,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="project-summary" class="eng-summary" aria-label="Project summary" role="note">
+<div id="project-summary" class="eng-summary" role="note" aria-label="Project summary">
 <div class="es-title">
 <i class="bi bi-clipboard-data" aria-hidden="true"></i>At a glance<a href="brief.html" class="es-brief-link" title="Read the technical brief with key research questions, maps, and cited findings">← Technical Brief</a>
 </div>
@@ -560,7 +560,7 @@ Can routine clinical and lifestyle variables flag patients at high risk of strok
 Data
 </div>
 <div class="es-value">
-Healthcare Dataset Stroke Data: 5,110 patients × 12 clinical and lifestyle features, with a strongly imbalanced outcome.
+Healthcare Dataset Stroke Data: 5,110 patient records and 12 clinical and lifestyle variables, with a 19.5:1 class imbalance.
 </div>
 </div>
 <div class="es-row">
@@ -568,7 +568,7 @@ Healthcare Dataset Stroke Data: 5,110 patients × 12 clinical and lifestyle feat
 Methods
 </div>
 <div class="es-value">
-Stratified BMI imputation, clinical feature engineering, SMOTE inside tidymodels recipes, 5-fold stratified CV, logistic regression vs random forest vs XGBoost, Youden’s J threshold.
+Stratified median BMI imputation, clinical risk categories, SMOTE inside tidymodels recipes, 5-fold stratified cross-validation, logistic regression, random forest, and XGBoost, with Youden’s J threshold.
 </div>
 </div>
 <div class="es-row es-result">
@@ -576,7 +576,7 @@ Stratified BMI imputation, clinical feature engineering, SMOTE inside tidymodels
 Key result
 </div>
 <div class="es-value">
-SMOTE-balanced logistic regression reaches test AUC = 0.82, above random forest (0.79) and XGBoost (0.79), while keeping interpretable odds ratios; at the Youden threshold it catches 71% of strokes at 78% specificity.
+SMOTE-balanced logistic regression reaches test AUC = 0.82, ahead of random forest (0.79) and XGBoost (0.79), while keeping interpretable odds ratios; at the Youden threshold it catches 71% of strokes at 78% specificity.
 </div>
 </div>
 <div class="es-row">
@@ -592,30 +592,30 @@ Stack
 Code
 </div>
 <div class="es-value">
-<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/StrokePredictionModel/index.qmd" class="es-code-link" target="_blank" rel="noopener">Page source (.qmd)</a>
+<a href="https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/StrokePredictionModel/index.qmd" class="es-code-link" rel="noopener" target="_blank">Page source (.qmd)</a>
 </div>
 </div>
 </div>
 <section id="project-overview" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="project-overview"><span class="header-section-number">1</span> Project Overview</h2>
-<p>According to the <strong>World Health Organization (WHO)</strong>, stroke is the second leading cause of mortality globally, responsible for approximately <span class="math inline">11\%</span> of total deaths worldwide (over 6.6 million deaths annually) <span class="citation" data-cites="who2020stroke feigin2021global"><a href="#ref-who2020stroke" role="doc-biblioref">[1]</a>, <a href="#ref-feigin2021global" role="doc-biblioref">[2]</a></span>. Characterized by an acute focal neurological deficit resulting from vascular injury to the central nervous system—primarily ischemic cerebral infarction (<span class="math inline">87\%</span>) or intracranial hemorrhage (<span class="math inline">13\%</span>)—stroke is also a preeminent driver of chronic disability-adjusted life years (DALYs) <span class="citation" data-cites="boehme2017stroke"><a href="#ref-boehme2017stroke" role="doc-biblioref">[3]</a></span>.</p>
-<p>Epidemiological evidence indicates that up to <strong><span class="math inline">80\%</span> of premature strokes are preventable</strong> through early detection, clinical risk stratification, and targeted management of modifiable vascular risk factors, including hypertension, hyperglycemia, dyslipidemia, and smoking <span class="citation" data-cites="goldstein2011primary wolf1991probability"><a href="#ref-goldstein2011primary" role="doc-biblioref">[4]</a>, <a href="#ref-wolf1991probability" role="doc-biblioref">[5]</a></span>.</p>
-<p>While traditional clinical risk tools like the <strong>Framingham Stroke Risk Profile (FSRP)</strong> rely on linear cox-proportional hazard regressions with fixed risk factors <span class="citation" data-cites="d1994stroke"><a href="#ref-d1994stroke" role="doc-biblioref">[6]</a></span>, modern machine learning (ML) architectures trained on Electronic Health Record (EHR) data offer opportunities to capture complex, non-linear interactions across multifaceted patient histories <span class="citation" data-cites="kuhn2013applied steyerberg2010assessing"><a href="#ref-kuhn2013applied" role="doc-biblioref">[7]</a>, <a href="#ref-steyerberg2010assessing" role="doc-biblioref">[8]</a></span>.</p>
+<p>According to the <strong>World Health Organization (WHO)</strong>, stroke is the second leading cause of death worldwide, responsible for about <span class="math inline">11\%</span> of all deaths (over 6.6 million deaths per year) <span class="citation" data-cites="who2020stroke feigin2021global"><a href="#ref-who2020stroke" role="doc-biblioref">[1]</a>, <a href="#ref-feigin2021global" role="doc-biblioref">[2]</a></span>. Caused by an acute disruption of blood flow to the brain—primarily ischemic stroke (<span class="math inline">87\%</span>) or intracranial hemorrhage (<span class="math inline">13\%</span>)—stroke is also a major cause of long-term disability-adjusted life years (DALYs) <span class="citation" data-cites="boehme2017stroke"><a href="#ref-boehme2017stroke" role="doc-biblioref">[3]</a></span>.</p>
+<p>Epidemiological evidence suggests that up to <strong><span class="math inline">80\%</span> of premature strokes are preventable</strong> through early risk screening and control of modifiable vascular risk factors, including hypertension, hyperglycemia, dyslipidemia, and smoking <span class="citation" data-cites="goldstein2011primary wolf1991probability"><a href="#ref-goldstein2011primary" role="doc-biblioref">[4]</a>, <a href="#ref-wolf1991probability" role="doc-biblioref">[5]</a></span>.</p>
+<p>Traditional risk tools such as the <strong>Framingham Stroke Risk Profile (FSRP)</strong> use Cox proportional-hazards models with fixed linear terms <span class="citation" data-cites="d1994stroke"><a href="#ref-d1994stroke" role="doc-biblioref">[6]</a></span>, whereas machine learning models trained on Electronic Health Record (EHR) data can test both linear and non-linear relationships across patient histories <span class="citation" data-cites="kuhn2013applied steyerberg2010assessing"><a href="#ref-kuhn2013applied" role="doc-biblioref">[7]</a>, <a href="#ref-steyerberg2010assessing" role="doc-biblioref">[8]</a></span>.</p>
 <pre><code>+---------------------------------------------------------------------------------------------------+
-|                                  CLINICAL TRANSLATION PIPELINE                                    |
+|                                     STROKE PREDICTION PIPELINE                                    |
 +-------------------+     +--------------------+     +--------------------+     +-------------------+
 |  1. Ingestion &amp;   | --&gt; | 2. Imbalance &amp;     | --&gt; | 3. Evaluation &amp;    | --&gt; | 4. Decision       |
 |     Preprocessing |     |    Tidymodels      |     |    Thresholding    |     |    Tool           |
-|  - Matrix hygiene |     |  - Accuracy paradox|     |  - Sensitivity     |     |  - Bedside triage |
-|  - Factor theory  |     |  - SMOTE (themis)  |     |  - AUC-ROC / PR    |     |  - Risk scoring   |
+|  - Cleaning/types |     |  - Accuracy paradox|     |  - Sensitivity     |     |  - Risk bands     |
+|  - Factor encoding|     |  - SMOTE (themis)  |     |  - AUC-ROC / PR    |     |  - Risk scoring   |
 |  - Informative NA |     |  - GLM, RF, XGBoost|     |  - Youden's J      |     |  - Live widget    |
 +-------------------+     +--------------------+     +--------------------+     +-------------------+</code></pre>
-<p>This research project presents an end-to-end, reproducible clinical predictive modeling pipeline in R using the <strong>Healthcare Dataset Stroke Data</strong> (<span class="math inline">N = 5,110</span> patient encounters across 12 clinical and lifestyle dimensions).</p>
+<p>This study builds a reproducible clinical classification workflow in R using the <strong>Healthcare Dataset Stroke Data</strong> (<span class="math inline">N = 5,110</span> patient records across 12 clinical and lifestyle variables).</p>
 <hr>
 </section>
 <section id="environment-setup-data-ingestion" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="environment-setup-data-ingestion"><span class="header-section-number">2</span> Environment Setup &amp; Data Ingestion</h2>
-<p>To optimize processing performance and maintain strict reproducibility, we load the core <code>tidyverse</code> ecosystem alongside <code>tidymodels</code>, <code>themis</code> for class imbalance, <code>skimr</code> for summary profiling, <code>pROC</code> for ROC diagnostics, <code>patchwork</code> and <code>corrplot</code> for visualizations, and <code>knitr</code>/<code>kableExtra</code> for publication-ready table rendering.</p>
+<p>We load the <code>tidyverse</code>, <code>tidymodels</code>, <code>themis</code> (for SMOTE), <code>skimr</code>, <code>pROC</code>, <code>patchwork</code>, <code>corrplot</code>, and <code>knitr</code>/<code>kableExtra</code> packages, then read the raw CSV dataset.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -698,17 +698,17 @@ $ stroke            &lt;dbl&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 </ul>
 <hr>
 </section>
-<section id="part-1-data-cleaning-factor-encoding-missingness-mechanics" class="level2" data-number="3">
-<h2 data-number="3" class="anchored" data-anchor-id="part-1-data-cleaning-factor-encoding-missingness-mechanics"><span class="header-section-number">3</span> Part 1: Data Cleaning, Factor Encoding &amp; Missingness Mechanics</h2>
-<section id="factor-theory-and-type-coercion-in-r" class="level3" data-number="3.1">
-<h3 data-number="3.1" class="anchored" data-anchor-id="factor-theory-and-type-coercion-in-r"><span class="header-section-number">3.1</span> Factor Theory and Type Coercion in R</h3>
-<p>In statistical computing, transforming raw categorical data into R <code>factor</code> data structures is essential for both computational performance and statistical validity:</p>
+<section id="part-1-data-cleaning-factor-encoding-missing-data" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="part-1-data-cleaning-factor-encoding-missing-data"><span class="header-section-number">3</span> Part 1: Data Cleaning, Factor Encoding &amp; Missing Data</h2>
+<section id="factor-encoding-and-type-coercion-in-r" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="factor-encoding-and-type-coercion-in-r"><span class="header-section-number">3.1</span> Factor Encoding and Type Coercion in R</h3>
+<p>Converting categorical columns into R <code>factor</code> variables is important for both memory efficiency and statistical modeling:</p>
 <ol type="1">
-<li><strong>Memory Optimization:</strong> Rather than storing redundant character strings across 5,110 rows, R factors store an integer vector combined with a single attribute containing distinct string <code>levels</code>.</li>
-<li><strong>Preventing Mathematical Distortion:</strong> Storing categorical predictors (such as <code>work_type</code> or <code>smoking_status</code>) as numeric codes risks statistical routines misinterpreting nominal labels as continuous intervals.</li>
-<li><strong>Contrast Encoding in Model Matrices:</strong> When building design matrices <span class="math inline">\mathbf{X}_{\text{model}}</span> via model formulas (<code>~ .</code>), R dynamically converts <span class="math inline">K</span>-level factors into <span class="math inline">K - 1</span> orthogonal dummy indicator variables relative to an established reference level <span class="citation" data-cites="kuhn2013applied"><a href="#ref-kuhn2013applied" role="doc-biblioref">[7]</a></span>.</li>
+<li><strong>Memory Efficiency:</strong> Instead of repeating character strings across 5,110 rows, R factors store integer codes mapped to a single vector of <code>levels</code>.</li>
+<li><strong>Preventing Numeric Misinterpretation:</strong> Storing nominal categories (such as <code>work_type</code> or <code>smoking_status</code>) as integers risks having models treat arbitrary codes as ordered numeric scales.</li>
+<li><strong>Dummy Coding in Model Matrices:</strong> When building design matrices <span class="math inline">\mathbf{X}_{\text{model}}</span> from formulas (<code>~ .</code>), R expands a <span class="math inline">K</span>-level factor into <span class="math inline">K - 1</span> dummy indicator columns relative to a reference level <span class="citation" data-cites="kuhn2013applied"><a href="#ref-kuhn2013applied" role="doc-biblioref">[7]</a></span>.</li>
 </ol>
-<p>In the raw CSV, missing BMI entries are recorded as <code>"N/A"</code> text strings, which forced <code>read_csv()</code> to parse the entire column as character. In addition, one isolated record contains <code>gender == "Other"</code>, which constitutes a singleton factor level that causes cross-validation split failures. We resolve these issues below:</p>
+<p>In the raw CSV, missing BMI values are stored as <code>"N/A"</code> strings, causing <code>read_csv()</code> to read the column as text. One row also has <code>gender == "Other"</code>, a singleton level that breaks stratified cross-validation splits. We clean both below:</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -786,8 +786,8 @@ $ stroke            &lt;dbl&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 </table>
 </div>
 </div>
-<p>For <code>bmi</code>, exactly <span class="math inline">201</span> values (<span class="math inline">3.93\%</span>) are missing. Simple listwise deletion would discard <span class="math inline">201</span> patient records, including <span class="math inline">40</span> confirmed stroke cases (<span class="math inline">16\%</span> of all positive cases in the dataset), introducing severe selection bias. Because BMI displays a pronounced positive skew (<span class="math inline">\text{Skewness} &gt; 1.0</span>), we impute missing values via the <strong>conditional median stratified by sex and age cohort</strong>.</p>
-<p>In <code>smoking_status</code>, <span class="math inline">1,544</span> records (<span class="math inline">30.22\%</span>) are labeled <code>"Unknown"</code>. In medical informatics, <strong>missingness in electronic health records is rarely random—it is informative</strong> <span class="citation" data-cites="groenwold2020informative sterne2009multiple"><a href="#ref-groenwold2020informative" role="doc-biblioref">[10]</a>, <a href="#ref-sterne2009multiple" role="doc-biblioref">[11]</a></span>. Pediatric patients and healthy young adults are rarely queried about smoking during routine care. By retaining <code>"Unknown"</code> as a <strong>dedicated factor level</strong>, the algorithm directly evaluates whether documentation omission correlates with stroke risk.</p>
+<p>For <code>bmi</code>, <span class="math inline">201</span> values (<span class="math inline">3.93\%</span>) are missing. Dropping incomplete rows would remove <span class="math inline">201</span> patients, including <span class="math inline">40</span> stroke cases (<span class="math inline">16\%</span> of all positive cases), biasing the minority class. Because BMI is right-skewed (<span class="math inline">\text{Skewness} &gt; 1.0</span>), we impute missing values using the <strong>median within each sex and age decile</strong>.</p>
+<p>In <code>smoking_status</code>, <span class="math inline">1,544</span> records (<span class="math inline">30.22\%</span>) are labeled <code>"Unknown"</code>. In electronic health records, <strong>missingness is often informative rather than random</strong> <span class="citation" data-cites="groenwold2020informative sterne2009multiple"><a href="#ref-groenwold2020informative" role="doc-biblioref">[10]</a>, <a href="#ref-sterne2009multiple" role="doc-biblioref">[11]</a></span>—children and healthy young adults are rarely asked about smoking during routine visits. Keeping <code>"Unknown"</code> as its own factor level lets the model test whether unrecorded smoking status carries risk information.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -964,7 +964,7 @@ $ stroke            &lt;dbl&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 </section>
 <section id="part-3-clinical-feature-engineering" class="level2" data-number="5">
 <h2 data-number="5" class="anchored" data-anchor-id="part-3-clinical-feature-engineering"><span class="header-section-number">5</span> Part 3: Clinical Feature Engineering</h2>
-<p>Informed by clinical practice guidelines <span class="citation" data-cites="ada2023standards boehme2017stroke"><a href="#ref-boehme2017stroke" role="doc-biblioref">[3]</a>, <a href="#ref-ada2023standards" role="doc-biblioref">[12]</a></span>, we engineer three domain-specific biomarkers:</p>
+<p>Following clinical practice guidelines <span class="citation" data-cites="ada2023standards boehme2017stroke"><a href="#ref-boehme2017stroke" role="doc-biblioref">[3]</a>, <a href="#ref-ada2023standards" role="doc-biblioref">[12]</a></span>, we create three categorical variables:</p>
 <ol type="1">
 <li><strong><code>glucose_tier</code> (ADA Criteria):</strong>
 <ul>
@@ -1111,7 +1111,7 @@ $ stroke            &lt;dbl&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 </section>
 <section id="part-5-multi-model-training-evaluation-glm-ranger-xgboost" class="level2" data-number="7">
 <h2 data-number="7" class="anchored" data-anchor-id="part-5-multi-model-training-evaluation-glm-ranger-xgboost"><span class="header-section-number">7</span> Part 5: Multi-Model Training &amp; Evaluation (GLM, Ranger, XGBoost)</h2>
-<p>We specify four diverse classification architectures:</p>
+<p>We compare four classification models:</p>
 <ol type="1">
 <li><strong>Model 1: Baseline Unweighted Logistic Regression (<code>glm</code>)</strong></li>
 <li><strong>Model 2: SMOTE-Balanced Logistic Regression</strong></li>
@@ -1844,17 +1844,17 @@ $ stroke            &lt;dbl&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
 <section id="key-clinical-findings" class="level3" data-number="10.1">
 <h3 data-number="10.1" class="anchored" data-anchor-id="key-clinical-findings"><span class="header-section-number">10.1</span> Key Clinical Findings</h3>
 <ol type="1">
-<li><strong>Age as the Primary Non-Modifiable Determinant:</strong> Consistent with the Global Burden of Disease Stroke Study <span class="citation" data-cites="feigin2021global"><a href="#ref-feigin2021global" role="doc-biblioref">[2]</a></span>, patient age is the single most powerful predictor of cerebrovascular events. Stroke incidence increases non-linearly past age <span class="math inline">60</span>, driven by progressive vascular stiffening, endothelial dysfunction, and subclinical atherosclerosis.</li>
-<li><strong>Actionable Metabolic &amp; Vascular Catalysts:</strong> Chronic hyperglycemia (<span class="math inline">&gt; 126 \text{ mg/dL}</span>) and diagnosed hypertension function as potent risk catalysts. Co-occurrence of hypertension and heart disease quadruples empirical stroke incidence.</li>
-<li><strong>The Informative Value of EHR “Unknowns”:</strong> Retaining <code>"Unknown"</code> entries in <code>smoking_status</code> avoided the loss of over <span class="math inline">30\%</span> of the cohort while surfacing an important demographic signal: unrecorded smoking status frequently corresponds to younger patients with fewer healthcare encounters, exhibiting low baseline stroke rates.</li>
+<li><strong>Age as the Strongest Non-Modifiable Risk Factor:</strong> Consistent with the Global Burden of Disease Stroke Study <span class="citation" data-cites="feigin2021global"><a href="#ref-feigin2021global" role="doc-biblioref">[2]</a></span>, patient age is the strongest predictor of stroke. Stroke incidence rises sharply past age <span class="math inline">60</span>, reflecting vascular stiffening, endothelial dysfunction, and subclinical atherosclerosis.</li>
+<li><strong>Modifiable Metabolic and Vascular Risk Factors:</strong> High blood glucose (<span class="math inline">&gt; 126 \text{ mg/dL}</span>) and diagnosed hypertension are strongly associated with stroke. Having both hypertension and heart disease quadruples empirical stroke incidence.</li>
+<li><strong>Informative Missingness in EHR Data:</strong> Keeping <code>"Unknown"</code> as a level in <code>smoking_status</code> retained over <span class="math inline">30\%</span> of the cohort and preserved a clear pattern: unrecorded smoking status occurs mostly in younger patients with lower baseline stroke rates.</li>
 </ol>
 </section>
-<section id="methodological-lessons-in-medical-machine-learning" class="level3" data-number="10.2">
-<h3 data-number="10.2" class="anchored" data-anchor-id="methodological-lessons-in-medical-machine-learning"><span class="header-section-number">10.2</span> Methodological Lessons in Medical Machine Learning</h3>
+<section id="methodological-lessons" class="level3" data-number="10.2">
+<h3 data-number="10.2" class="anchored" data-anchor-id="methodological-lessons"><span class="header-section-number">10.2</span> Methodological Lessons</h3>
 <ul>
-<li><strong>Abandoning Raw Classification Accuracy:</strong> In rare-event clinical epidemiology (<span class="math inline">4.9\%</span> prevalence), standard accuracy is fundamentally flawed. Relying on default <span class="math inline">0.50</span> thresholds in unweighted models yielded <span class="math inline">95.2\%</span> accuracy but missed <span class="math inline">100\%</span> of actual stroke events.</li>
-<li><strong>The Value of Synthetic Resampling (SMOTE):</strong> Incorporating SMOTE within a unified <code>tidymodels</code> pipeline elevated model sensitivity from <span class="math inline">0.0\%</span> to <strong><span class="math inline">69.4\%</span></strong> (both at <span class="math inline">p = 0.50</span>), enabling the classifier to capture subtle physiological signals across the minority class.</li>
-<li><strong>Explainability vs.&nbsp;Ensembles:</strong> Random Forest and XGBoost reached <span class="math inline">\text{AUC} = 0.79</span> and <span class="math inline">0.79</span>; <strong>SMOTE-balanced Logistic Regression</strong> discriminated better (<span class="math inline">\text{AUC} = 0.81</span>) while providing interpretable odds ratios that clinicians can review and understand at the bedside.</li>
+<li><strong>Why Raw Accuracy Fails:</strong> At a <span class="math inline">4.9\%</span> event rate, overall accuracy is misleading. An unweighted logistic regression at the default <span class="math inline">0.50</span> cut-off reached <span class="math inline">95.2\%</span> accuracy while missing <span class="math inline">100\%</span> of stroke cases.</li>
+<li><strong>Effect of SMOTE Resampling:</strong> Adding SMOTE inside the <code>tidymodels</code> recipe raised sensitivity at <span class="math inline">p = 0.50</span> from <span class="math inline">0.0\%</span> to <strong><span class="math inline">69.4\%</span></strong> without leaking information into the test set.</li>
+<li><strong>Interpretability vs.&nbsp;Tree Ensembles:</strong> Random Forest and XGBoost reached <span class="math inline">\text{AUC} = 0.79</span> and <span class="math inline">0.79</span>, whereas <strong>SMOTE-balanced Logistic Regression</strong> achieved higher discrimination (<span class="math inline">\text{AUC} = 0.81</span>) while providing interpretable odds ratios.</li>
 </ul>
 <hr>
 </section>
@@ -2011,15 +2011,30 @@ document.addEventListener("DOMContentLoaded", function () {
     switcher.setAttribute("role", "group");
     switcher.setAttribute("aria-label", "Color mode");
 
+    var sunSvg =
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="4"></circle>' +
+      '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>' +
+      '</svg>';
+
+    var moonSvg =
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
+      '</svg>';
+
     var btnLight = document.createElement("button");
     btnLight.type = "button";
     btnLight.className = "ts-btn";
-    btnLight.textContent = "Light";
+    btnLight.setAttribute("aria-label", "Light mode");
+    btnLight.setAttribute("title", "Light mode");
+    btnLight.innerHTML = sunSvg;
 
     var btnDark = document.createElement("button");
     btnDark.type = "button";
     btnDark.className = "ts-btn";
-    btnDark.textContent = "Dark";
+    btnDark.setAttribute("aria-label", "Dark mode");
+    btnDark.setAttribute("title", "Dark mode");
+    btnDark.innerHTML = moonSvg;
 
     switcher.appendChild(btnLight);
     switcher.appendChild(btnDark);
@@ -2706,7 +2721,7 @@ window._ojs.runtime.interpretFromScriptTags();
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Clinical Stroke Prediction &amp; Risk Stratification: Machine Learning Pipeline in R"</span></span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "End-to-end clinical machine learning pipeline in R: exploratory data analysis, SMOTE resampling with themis/tidymodels, multi-model evaluation, and live interactive decision tool."</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Stroke risk prediction in R using tidymodels and SMOTE to handle 19.5:1 class imbalance, comparing logistic regression, random forest, and XGBoost with an interactive browser calculator."</span></span>
 <span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2023-12-30"</span></span>
 <span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="an">image:</span><span class="co"> strokePM.svg</span></span>
 <span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [R, Machine Learning, Healthcare Analytics]</span></span>
@@ -2720,31 +2735,31 @@ window._ojs.runtime.interpretFromScriptTags();
 <span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a><span class="fu">## Project Overview</span></span>
 <span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>According to the **World Health Organization (WHO)**, stroke is the second leading cause of mortality globally, responsible for approximately $11\%$ of total deaths worldwide (over 6.6 million deaths annually) <span class="co">[</span><span class="ot">@who2020stroke; @feigin2021global</span><span class="co">]</span>. Characterized by an acute focal neurological deficit resulting from vascular injury to the central nervous system—primarily ischemic cerebral infarction ($87\%$) or intracranial hemorrhage ($13\%$)—stroke is also a preeminent driver of chronic disability-adjusted life years (DALYs) <span class="co">[</span><span class="ot">@boehme2017stroke</span><span class="co">]</span>.</span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>According to the **World Health Organization (WHO)**, stroke is the second leading cause of death worldwide, responsible for about $11\%$ of all deaths (over 6.6 million deaths per year) <span class="co">[</span><span class="ot">@who2020stroke; @feigin2021global</span><span class="co">]</span>. Caused by an acute disruption of blood flow to the brain—primarily ischemic stroke ($87\%$) or intracranial hemorrhage ($13\%$)—stroke is also a major cause of long-term disability-adjusted life years (DALYs) <span class="co">[</span><span class="ot">@boehme2017stroke</span><span class="co">]</span>.</span>
 <span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a>Epidemiological evidence indicates that up to **$80\%$ of premature strokes are preventable** through early detection, clinical risk stratification, and targeted management of modifiable vascular risk factors, including hypertension, hyperglycemia, dyslipidemia, and smoking <span class="co">[</span><span class="ot">@goldstein2011primary; @wolf1991probability</span><span class="co">]</span>. </span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a>Epidemiological evidence suggests that up to **$80\%$ of premature strokes are preventable** through early risk screening and control of modifiable vascular risk factors, including hypertension, hyperglycemia, dyslipidemia, and smoking <span class="co">[</span><span class="ot">@goldstein2011primary; @wolf1991probability</span><span class="co">]</span>.</span>
 <span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a>While traditional clinical risk tools like the **Framingham Stroke Risk Profile (FSRP)** rely on linear cox-proportional hazard regressions with fixed risk factors <span class="co">[</span><span class="ot">@d1994stroke</span><span class="co">]</span>, modern machine learning (ML) architectures trained on Electronic Health Record (EHR) data offer opportunities to capture complex, non-linear interactions across multifaceted patient histories <span class="co">[</span><span class="ot">@kuhn2013applied; @steyerberg2010assessing</span><span class="co">]</span>.</span>
+<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a>Traditional risk tools such as the **Framingham Stroke Risk Profile (FSRP)** use Cox proportional-hazards models with fixed linear terms <span class="co">[</span><span class="ot">@d1994stroke</span><span class="co">]</span>, whereas machine learning models trained on Electronic Health Record (EHR) data can test both linear and non-linear relationships across patient histories <span class="co">[</span><span class="ot">@kuhn2013applied; @steyerberg2010assessing</span><span class="co">]</span>.</span>
 <span id="cb24-22"><a href="#cb24-22" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-23"><a href="#cb24-23" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb24-24"><a href="#cb24-24" aria-hidden="true" tabindex="-1"></a><span class="in">+---------------------------------------------------------------------------------------------------+</span></span>
-<span id="cb24-25"><a href="#cb24-25" aria-hidden="true" tabindex="-1"></a><span class="in">|                                  CLINICAL TRANSLATION PIPELINE                                    |</span></span>
+<span id="cb24-25"><a href="#cb24-25" aria-hidden="true" tabindex="-1"></a><span class="in">|                                     STROKE PREDICTION PIPELINE                                    |</span></span>
 <span id="cb24-26"><a href="#cb24-26" aria-hidden="true" tabindex="-1"></a><span class="in">+-------------------+     +--------------------+     +--------------------+     +-------------------+</span></span>
 <span id="cb24-27"><a href="#cb24-27" aria-hidden="true" tabindex="-1"></a><span class="in">|  1. Ingestion &amp;   | --&gt; | 2. Imbalance &amp;     | --&gt; | 3. Evaluation &amp;    | --&gt; | 4. Decision       |</span></span>
 <span id="cb24-28"><a href="#cb24-28" aria-hidden="true" tabindex="-1"></a><span class="in">|     Preprocessing |     |    Tidymodels      |     |    Thresholding    |     |    Tool           |</span></span>
-<span id="cb24-29"><a href="#cb24-29" aria-hidden="true" tabindex="-1"></a><span class="in">|  - Matrix hygiene |     |  - Accuracy paradox|     |  - Sensitivity     |     |  - Bedside triage |</span></span>
-<span id="cb24-30"><a href="#cb24-30" aria-hidden="true" tabindex="-1"></a><span class="in">|  - Factor theory  |     |  - SMOTE (themis)  |     |  - AUC-ROC / PR    |     |  - Risk scoring   |</span></span>
+<span id="cb24-29"><a href="#cb24-29" aria-hidden="true" tabindex="-1"></a><span class="in">|  - Cleaning/types |     |  - Accuracy paradox|     |  - Sensitivity     |     |  - Risk bands     |</span></span>
+<span id="cb24-30"><a href="#cb24-30" aria-hidden="true" tabindex="-1"></a><span class="in">|  - Factor encoding|     |  - SMOTE (themis)  |     |  - AUC-ROC / PR    |     |  - Risk scoring   |</span></span>
 <span id="cb24-31"><a href="#cb24-31" aria-hidden="true" tabindex="-1"></a><span class="in">|  - Informative NA |     |  - GLM, RF, XGBoost|     |  - Youden's J      |     |  - Live widget    |</span></span>
 <span id="cb24-32"><a href="#cb24-32" aria-hidden="true" tabindex="-1"></a><span class="in">+-------------------+     +--------------------+     +--------------------+     +-------------------+</span></span>
 <span id="cb24-33"><a href="#cb24-33" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb24-34"><a href="#cb24-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-35"><a href="#cb24-35" aria-hidden="true" tabindex="-1"></a>This research project presents an end-to-end, reproducible clinical predictive modeling pipeline in R using the **Healthcare Dataset Stroke Data** ($N = 5,110$ patient encounters across 12 clinical and lifestyle dimensions).</span>
+<span id="cb24-35"><a href="#cb24-35" aria-hidden="true" tabindex="-1"></a>This study builds a reproducible clinical classification workflow in R using the **Healthcare Dataset Stroke Data** ($N = 5,110$ patient records across 12 clinical and lifestyle variables).</span>
 <span id="cb24-36"><a href="#cb24-36" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-37"><a href="#cb24-37" aria-hidden="true" tabindex="-1"></a>---</span>
 <span id="cb24-38"><a href="#cb24-38" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-39"><a href="#cb24-39" aria-hidden="true" tabindex="-1"></a><span class="fu">## Environment Setup &amp; Data Ingestion</span></span>
 <span id="cb24-40"><a href="#cb24-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-41"><a href="#cb24-41" aria-hidden="true" tabindex="-1"></a>To optimize processing performance and maintain strict reproducibility, we load the core <span class="in">`tidyverse`</span> ecosystem alongside <span class="in">`tidymodels`</span>, <span class="in">`themis`</span> for class imbalance, <span class="in">`skimr`</span> for summary profiling, <span class="in">`pROC`</span> for ROC diagnostics, <span class="in">`patchwork`</span> and <span class="in">`corrplot`</span> for visualizations, and <span class="in">`knitr`</span>/<span class="in">`kableExtra`</span> for publication-ready table rendering.</span>
+<span id="cb24-41"><a href="#cb24-41" aria-hidden="true" tabindex="-1"></a>We load the <span class="in">`tidyverse`</span>, <span class="in">`tidymodels`</span>, <span class="in">`themis`</span> (for SMOTE), <span class="in">`skimr`</span>, <span class="in">`pROC`</span>, <span class="in">`patchwork`</span>, <span class="in">`corrplot`</span>, and <span class="in">`knitr`</span>/<span class="in">`kableExtra`</span> packages, then read the raw CSV dataset.</span>
 <span id="cb24-42"><a href="#cb24-42" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-43"><a href="#cb24-43" aria-hidden="true" tabindex="-1"></a><span class="in">```{r setup-environment}</span></span>
 <span id="cb24-44"><a href="#cb24-44" aria-hidden="true" tabindex="-1"></a><span class="co"># Core data science and manipulation</span></span>
@@ -2810,17 +2825,17 @@ window._ojs.runtime.interpretFromScriptTags();
 <span id="cb24-104"><a href="#cb24-104" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-105"><a href="#cb24-105" aria-hidden="true" tabindex="-1"></a>---</span>
 <span id="cb24-106"><a href="#cb24-106" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-107"><a href="#cb24-107" aria-hidden="true" tabindex="-1"></a><span class="fu">## Part 1: Data Cleaning, Factor Encoding &amp; Missingness Mechanics</span></span>
+<span id="cb24-107"><a href="#cb24-107" aria-hidden="true" tabindex="-1"></a><span class="fu">## Part 1: Data Cleaning, Factor Encoding &amp; Missing Data</span></span>
 <span id="cb24-108"><a href="#cb24-108" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-109"><a href="#cb24-109" aria-hidden="true" tabindex="-1"></a><span class="fu">### Factor Theory and Type Coercion in R</span></span>
+<span id="cb24-109"><a href="#cb24-109" aria-hidden="true" tabindex="-1"></a><span class="fu">### Factor Encoding and Type Coercion in R</span></span>
 <span id="cb24-110"><a href="#cb24-110" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-111"><a href="#cb24-111" aria-hidden="true" tabindex="-1"></a>In statistical computing, transforming raw categorical data into R <span class="in">`factor`</span> data structures is essential for both computational performance and statistical validity:</span>
+<span id="cb24-111"><a href="#cb24-111" aria-hidden="true" tabindex="-1"></a>Converting categorical columns into R <span class="in">`factor`</span> variables is important for both memory efficiency and statistical modeling:</span>
 <span id="cb24-112"><a href="#cb24-112" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-113"><a href="#cb24-113" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Memory Optimization:** Rather than storing redundant character strings across 5,110 rows, R factors store an integer vector combined with a single attribute containing distinct string <span class="in">`levels`</span>.</span>
-<span id="cb24-114"><a href="#cb24-114" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Preventing Mathematical Distortion:** Storing categorical predictors (such as <span class="in">`work_type`</span> or <span class="in">`smoking_status`</span>) as numeric codes risks statistical routines misinterpreting nominal labels as continuous intervals.</span>
-<span id="cb24-115"><a href="#cb24-115" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Contrast Encoding in Model Matrices:** When building design matrices $\mathbf{X}_{\text{model}}$ via model formulas (<span class="in">`~ .`</span>), R dynamically converts $K$-level factors into $K - 1$ orthogonal dummy indicator variables relative to an established reference level <span class="co">[</span><span class="ot">@kuhn2013applied</span><span class="co">]</span>.</span>
+<span id="cb24-113"><a href="#cb24-113" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Memory Efficiency:** Instead of repeating character strings across 5,110 rows, R factors store integer codes mapped to a single vector of <span class="in">`levels`</span>.</span>
+<span id="cb24-114"><a href="#cb24-114" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Preventing Numeric Misinterpretation:** Storing nominal categories (such as <span class="in">`work_type`</span> or <span class="in">`smoking_status`</span>) as integers risks having models treat arbitrary codes as ordered numeric scales.</span>
+<span id="cb24-115"><a href="#cb24-115" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Dummy Coding in Model Matrices:** When building design matrices $\mathbf{X}_{\text{model}}$ from formulas (<span class="in">`~ .`</span>), R expands a $K$-level factor into $K - 1$ dummy indicator columns relative to a reference level <span class="co">[</span><span class="ot">@kuhn2013applied</span><span class="co">]</span>.</span>
 <span id="cb24-116"><a href="#cb24-116" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-117"><a href="#cb24-117" aria-hidden="true" tabindex="-1"></a>In the raw CSV, missing BMI entries are recorded as <span class="in">`"N/A"`</span> text strings, which forced <span class="in">`read_csv()`</span> to parse the entire column as character. In addition, one isolated record contains <span class="in">`gender == "Other"`</span>, which constitutes a singleton factor level that causes cross-validation split failures. We resolve these issues below:</span>
+<span id="cb24-117"><a href="#cb24-117" aria-hidden="true" tabindex="-1"></a>In the raw CSV, missing BMI values are stored as <span class="in">`"N/A"`</span> strings, causing <span class="in">`read_csv()`</span> to read the column as text. One row also has <span class="in">`gender == "Other"`</span>, a singleton level that breaks stratified cross-validation splits. We clean both below:</span>
 <span id="cb24-118"><a href="#cb24-118" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-119"><a href="#cb24-119" aria-hidden="true" tabindex="-1"></a><span class="in">```{r clean-types}</span></span>
 <span id="cb24-120"><a href="#cb24-120" aria-hidden="true" tabindex="-1"></a>stroke_clean <span class="ot">&lt;-</span> stroke_raw <span class="sc">%&gt;%</span></span>
@@ -2873,9 +2888,9 @@ window._ojs.runtime.interpretFromScriptTags();
 <span id="cb24-167"><a href="#cb24-167" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">bootstrap_options =</span> <span class="fu">c</span>(<span class="st">"striped"</span>, <span class="st">"hover"</span>, <span class="st">"condensed"</span>), <span class="at">full_width =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb24-168"><a href="#cb24-168" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb24-169"><a href="#cb24-169" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-170"><a href="#cb24-170" aria-hidden="true" tabindex="-1"></a>For <span class="in">`bmi`</span>, exactly $201$ values ($3.93\%$) are missing. Simple listwise deletion would discard $201$ patient records, including $40$ confirmed stroke cases ($16\%$ of all positive cases in the dataset), introducing severe selection bias. Because BMI displays a pronounced positive skew ($\text{Skewness} &gt; 1.0$), we impute missing values via the **conditional median stratified by sex and age cohort**.</span>
+<span id="cb24-170"><a href="#cb24-170" aria-hidden="true" tabindex="-1"></a>For <span class="in">`bmi`</span>, $201$ values ($3.93\%$) are missing. Dropping incomplete rows would remove $201$ patients, including $40$ stroke cases ($16\%$ of all positive cases), biasing the minority class. Because BMI is right-skewed ($\text{Skewness} &gt; 1.0$), we impute missing values using the **median within each sex and age decile**.</span>
 <span id="cb24-171"><a href="#cb24-171" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-172"><a href="#cb24-172" aria-hidden="true" tabindex="-1"></a>In <span class="in">`smoking_status`</span>, $1,544$ records ($30.22\%$) are labeled <span class="in">`"Unknown"`</span>. In medical informatics, **missingness in electronic health records is rarely random—it is informative** [@groenwold2020informative; @sterne2009multiple]. Pediatric patients and healthy young adults are rarely queried about smoking during routine care. By retaining `"Unknown"` as a **dedicated factor level**, the algorithm directly evaluates whether documentation omission correlates with stroke risk.</span>
+<span id="cb24-172"><a href="#cb24-172" aria-hidden="true" tabindex="-1"></a>In <span class="in">`smoking_status`</span>, $1,544$ records ($30.22\%$) are labeled <span class="in">`"Unknown"`</span>. In electronic health records, **missingness is often informative rather than random** <span class="co">[</span><span class="ot">@groenwold2020informative; @sterne2009multiple</span><span class="co">]</span>—children and healthy young adults are rarely asked about smoking during routine visits. Keeping <span class="in">`"Unknown"`</span> as its own factor level lets the model test whether unrecorded smoking status carries risk information.</span>
 <span id="cb24-173"><a href="#cb24-173" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-174"><a href="#cb24-174" aria-hidden="true" tabindex="-1"></a><span class="in">```{r impute-bmi}</span></span>
 <span id="cb24-175"><a href="#cb24-175" aria-hidden="true" tabindex="-1"></a><span class="co"># Conditional median imputation for BMI stratified by age deciles and biological sex</span></span>
@@ -3007,7 +3022,7 @@ window._ojs.runtime.interpretFromScriptTags();
 <span id="cb24-301"><a href="#cb24-301" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-302"><a href="#cb24-302" aria-hidden="true" tabindex="-1"></a><span class="fu">## Part 3: Clinical Feature Engineering</span></span>
 <span id="cb24-303"><a href="#cb24-303" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-304"><a href="#cb24-304" aria-hidden="true" tabindex="-1"></a>Informed by clinical practice guidelines <span class="co">[</span><span class="ot">@ada2023standards; @boehme2017stroke</span><span class="co">]</span>, we engineer three domain-specific biomarkers:</span>
+<span id="cb24-304"><a href="#cb24-304" aria-hidden="true" tabindex="-1"></a>Following clinical practice guidelines <span class="co">[</span><span class="ot">@ada2023standards; @boehme2017stroke</span><span class="co">]</span>, we create three categorical variables:</span>
 <span id="cb24-305"><a href="#cb24-305" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-306"><a href="#cb24-306" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**`glucose_tier` (ADA Criteria):**</span>
 <span id="cb24-307"><a href="#cb24-307" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>*Normal:* $&lt; 100 \text{ mg/dL}$</span>
@@ -3108,7 +3123,7 @@ window._ojs.runtime.interpretFromScriptTags();
 <span id="cb24-402"><a href="#cb24-402" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-403"><a href="#cb24-403" aria-hidden="true" tabindex="-1"></a><span class="fu">## Part 5: Multi-Model Training &amp; Evaluation (GLM, Ranger, XGBoost)</span></span>
 <span id="cb24-404"><a href="#cb24-404" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-405"><a href="#cb24-405" aria-hidden="true" tabindex="-1"></a>We specify four diverse classification architectures:</span>
+<span id="cb24-405"><a href="#cb24-405" aria-hidden="true" tabindex="-1"></a>We compare four classification models:</span>
 <span id="cb24-406"><a href="#cb24-406" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-407"><a href="#cb24-407" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Model 1: Baseline Unweighted Logistic Regression (`glm`)**</span>
 <span id="cb24-408"><a href="#cb24-408" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Model 2: SMOTE-Balanced Logistic Regression**</span>
@@ -3494,15 +3509,15 @@ window._ojs.runtime.interpretFromScriptTags();
 <span id="cb24-798"><a href="#cb24-798" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-799"><a href="#cb24-799" aria-hidden="true" tabindex="-1"></a><span class="fu">### Key Clinical Findings</span></span>
 <span id="cb24-800"><a href="#cb24-800" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-801"><a href="#cb24-801" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Age as the Primary Non-Modifiable Determinant:** Consistent with the Global Burden of Disease Stroke Study <span class="co">[</span><span class="ot">@feigin2021global</span><span class="co">]</span>, patient age is the single most powerful predictor of cerebrovascular events. Stroke incidence increases non-linearly past age $60$, driven by progressive vascular stiffening, endothelial dysfunction, and subclinical atherosclerosis.</span>
-<span id="cb24-802"><a href="#cb24-802" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Actionable Metabolic &amp; Vascular Catalysts:** Chronic hyperglycemia ($&gt; 126 \text{ mg/dL}$) and diagnosed hypertension function as potent risk catalysts. Co-occurrence of hypertension and heart disease quadruples empirical stroke incidence.</span>
-<span id="cb24-803"><a href="#cb24-803" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**The Informative Value of EHR "Unknowns":** Retaining <span class="in">`"Unknown"`</span> entries in <span class="in">`smoking_status`</span> avoided the loss of over $30\%$ of the cohort while surfacing an important demographic signal: unrecorded smoking status frequently corresponds to younger patients with fewer healthcare encounters, exhibiting low baseline stroke rates.</span>
+<span id="cb24-801"><a href="#cb24-801" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Age as the Strongest Non-Modifiable Risk Factor:** Consistent with the Global Burden of Disease Stroke Study <span class="co">[</span><span class="ot">@feigin2021global</span><span class="co">]</span>, patient age is the strongest predictor of stroke. Stroke incidence rises sharply past age $60$, reflecting vascular stiffening, endothelial dysfunction, and subclinical atherosclerosis.</span>
+<span id="cb24-802"><a href="#cb24-802" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Modifiable Metabolic and Vascular Risk Factors:** High blood glucose ($&gt; 126 \text{ mg/dL}$) and diagnosed hypertension are strongly associated with stroke. Having both hypertension and heart disease quadruples empirical stroke incidence.</span>
+<span id="cb24-803"><a href="#cb24-803" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Informative Missingness in EHR Data:** Keeping <span class="in">`"Unknown"`</span> as a level in <span class="in">`smoking_status`</span> retained over $30\%$ of the cohort and preserved a clear pattern: unrecorded smoking status occurs mostly in younger patients with lower baseline stroke rates.</span>
 <span id="cb24-804"><a href="#cb24-804" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-805"><a href="#cb24-805" aria-hidden="true" tabindex="-1"></a><span class="fu">### Methodological Lessons in Medical Machine Learning</span></span>
+<span id="cb24-805"><a href="#cb24-805" aria-hidden="true" tabindex="-1"></a><span class="fu">### Methodological Lessons</span></span>
 <span id="cb24-806"><a href="#cb24-806" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-807"><a href="#cb24-807" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Abandoning Raw Classification Accuracy:** In rare-event clinical epidemiology ($4.9\%$ prevalence), standard accuracy is fundamentally flawed. Relying on default $0.50$ thresholds in unweighted models yielded $95.2\%$ accuracy but missed $<span class="in">`r sprintf("%.0f", 100 * (1 - res_m1$summary$Sensitivity))`</span>\%$ of actual stroke events.</span>
-<span id="cb24-808"><a href="#cb24-808" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The Value of Synthetic Resampling (SMOTE):** Incorporating SMOTE within a unified `tidymodels` pipeline elevated model sensitivity from $`r sprintf("%.1f", 100 * res_m1$summary$Sensitivity)`\%$ to **$`r sprintf("%.1f", 100 * res_m2$summary$Sensitivity)`\%$** (both at $p = 0.50$), enabling the classifier to capture subtle physiological signals across the minority class.</span>
-<span id="cb24-809"><a href="#cb24-809" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Explainability vs. Ensembles:** Random Forest and XGBoost reached $\text{AUC} = `r sprintf("%.2f", res_m3$summary$AUC_ROC)`$ and $`r sprintf("%.2f", res_m4$summary$AUC_ROC)`$; **SMOTE-balanced Logistic Regression** discriminated better ($\text{AUC} = <span class="in">`r sprintf("%.2f", res_m2$summary$AUC_ROC)`</span>$) while providing interpretable odds ratios that clinicians can review and understand at the bedside.</span>
+<span id="cb24-807"><a href="#cb24-807" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Why Raw Accuracy Fails:** At a $4.9\%$ event rate, overall accuracy is misleading. An unweighted logistic regression at the default $0.50$ cut-off reached $95.2\%$ accuracy while missing $<span class="in">`r sprintf("%.0f", 100 * (1 - res_m1$summary$Sensitivity))`</span>\%$ of stroke cases.</span>
+<span id="cb24-808"><a href="#cb24-808" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Effect of SMOTE Resampling:** Adding SMOTE inside the `tidymodels` recipe raised sensitivity at $p = 0.50$ from $`r sprintf("%.1f", 100 * res_m1$summary$Sensitivity)`\%$ to **$`r sprintf("%.1f", 100 * res_m2$summary$Sensitivity)`\%$** without leaking information into the test set.</span>
+<span id="cb24-809"><a href="#cb24-809" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Interpretability vs. Tree Ensembles:** Random Forest and XGBoost reached $\text{AUC} = `r sprintf("%.2f", res_m3$summary$AUC_ROC)`$ and $`r sprintf("%.2f", res_m4$summary$AUC_ROC)`$, whereas **SMOTE-balanced Logistic Regression** achieved higher discrimination ($\text{AUC} = <span class="in">`r sprintf("%.2f", res_m2$summary$AUC_ROC)`</span>$) while providing interpretable odds ratios.</span>
 <span id="cb24-810"><a href="#cb24-810" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-811"><a href="#cb24-811" aria-hidden="true" tabindex="-1"></a>---</span>
 <span id="cb24-812"><a href="#cb24-812" aria-hidden="true" tabindex="-1"></a></span>

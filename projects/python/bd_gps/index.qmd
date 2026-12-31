@@ -1,6 +1,6 @@
 ---
 title: "Big Data Trajectory Analysis: Microsoft GeoLife GPS Dataset"
-description: "Distributed processing and spatiotemporal trajectory analysis of Microsoft GeoLife GPS logs using Apache Spark (PySpark)."
+description: "PySpark pipeline for cleaning and analyzing Microsoft GeoLife GPS trajectories across 12 users."
 date: "2023-11-21"
 image: bd_gps.svg
 categories: [Python, PySpark, Big Data Analytics, Spatial Analysis]
@@ -12,13 +12,13 @@ execute:
 
 ## Project Overview
 
-This project analyzes a sample of the **Microsoft GeoLife GPS Trajectory Dataset** [@zheng2008understanding; @zheng2009mining; @zheng2010geolife] (originally completed for the *Big Data Analytics COMP 336/529* module at the University of Liverpool). Using **Apache Spark (`PySpark`)**, the pipeline cleans raw trajectory logs, performs timezone standardization, and executes distributed window and aggregation operations to extract user mobility metrics—including activity frequency, spatial extremes, altitude spans, geodesic travel distances, and peak velocities.
+This project analyzes a 12-user sample of the **Microsoft GeoLife GPS Trajectory Dataset** [@zheng2008understanding; @zheng2009mining; @zheng2010geolife] (originally completed for the *Big Data Analytics COMP 336/529* module at the University of Liverpool). Using **Apache Spark (`PySpark`)**, the pipeline cleans raw GPS logs, converts timestamps to China Standard Time, and runs Spark window and aggregation queries to compute per-user activity counts, southernmost latitude, daily altitude spans, geodesic travel distances, and peak speeds.
 
 ---
 
 ## Environment Setup & Schema Definition
 
-To optimize ingestion performance and ensure strict type safety across the cluster, an explicit schema (`StructType`) is defined prior to loading the raw CSV logs. A User-Defined Function (`distance_udf`) leveraging `geopy.distance.geodesic` is also registered to compute point-to-point ellipsoidal distances in kilometers.
+To avoid schema inference overhead and keep column types consistent, an explicit `StructType` schema is defined before reading the CSV logs. A User-Defined Function (`distance_udf`) using `geopy.distance.geodesic` is also registered to compute point-to-point ellipsoidal distances in kilometers.
 
 ```{python}
 import os

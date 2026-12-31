@@ -11,10 +11,10 @@ code-links:
     icon: code-square
     href: https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/flood_risk_oxford
 summary:
-  problem: "Who in Oxford lives with flood risk from rivers and surface water, how will that change by the 2050s, and does exposure fall on the most socially vulnerable neighbourhoods?"
-  data: "Environment Agency NaFRA2 flood-likelihood maps (2025; present day and 2050s), recorded flood outlines and 2 m LIDAR terrain; OS Open UPRN and OpenMap Local buildings; Census 2021 and IoD 2025 for 84 LSOAs."
-  methods: "Address- and building-weighted (dasymetric) exposure counts, terrain validation with a relative elevation model and ROC analysis, two-domain social flood vulnerability index with Monte Carlo uncertainty analysis, concentration indices, global, local and bivariate Moran's I."
-  result: "About 19,300 residents (11.9%) are at ≥1% annual risk from rivers or surface water, rising 37% by the 2050s; the maps agree with terrain (AUC 0.97) and with every recorded flood since 1977; exposure is not concentrated among deprived areas (C ≈ 0) but grows fastest there (+58%), and eight LSOAs combine high exposure and vulnerability."
+  problem: "Who in Oxford lives with river and surface-water flood risk, how does that change by the 2050s, and does exposure fall on the most socially vulnerable neighbourhoods?"
+  data: "Environment Agency NaFRA2 flood-likelihood maps (2025; present day and 2050s), recorded flood outlines, 2 m LIDAR terrain, OS Open UPRN and OpenMap Local buildings, Census 2021, and IoD 2025 for 84 LSOAs."
+  methods: "Address- and building-weighted (dasymetric) exposure counts, relative elevation model and ROC terrain checks, two-domain social flood vulnerability index with Monte Carlo uncertainty analysis, concentration indices, and global, local, and bivariate Moran's I."
+  result: "About 19,300 residents (11.9%) face ≥1% annual risk from rivers or surface water, rising 37% by the 2050s; the maps match terrain (AUC 0.97) and recorded floods since 1977; exposure is not concentrated in deprived areas (C ≈ 0) but grows fastest there (+58%), and eight LSOAs combine high exposure and vulnerability."
   stack: ["Python", "GeoPandas", "rasterio", "PySAL (esda, libpysal)", "scikit-learn", "OGC API Features / WCS"]
 # Short label for the home-page skills network.
 short_title: "Oxford flood risk"

@@ -1,6 +1,6 @@
 ---
 title: "Ordinary Least Squares Regression for modelling Green Central Heating in Census 2021"
-description: "Multivariate regression analysis of Census 2021 data revealing how dwelling morphology, off-gas-grid infrastructure and housing tenure affect residential green heating uptake across England and Wales."
+description: "OLS regression of Census 2021 data across 331 districts in England and Wales, examining how detached housing, off-grid heating, homeownership, and employment relate to green central heating use."
 date: "2024-01-08"
 image: greenCH.svg
 categories: [R, Spatial Econometrics, OLS Regression]
@@ -8,29 +8,29 @@ categories: [R, Spatial Econometrics, OLS Regression]
 
 ## Introduction
 
-The focal point of this report centres around the research question: **"What are the key determinants impacting the implementation of green central heating in the districts of the UK?"** This question is highly relevant in the context of rising environmental awareness, residential decarbonisation targets, and the transition toward a sustainable energy future. Domestic heating accounts for a substantial share of national greenhouse gas emissions, meaning that the adoption of green central heating systems—such as heat pumps, biomass boilers, solar thermal, and district or communal heat networks—stands as a crucial pillar in reducing residential carbon footprints and promoting energy-efficient practices.
+This report examines the question: **"What are the key determinants impacting the implementation of green central heating in the districts of the UK?"** Domestic heating accounts for a large share of national greenhouse gas emissions, so shifting homes toward heat pumps, biomass boilers, solar thermal systems, and district or communal heat networks is a central part of UK decarbonisation targets.
 
-Understanding the socio-economic, demographic, and housing-stock factors that shape the uptake of green central heating technologies provides actionable insight for both public policymakers and private-sector energy markets. Effective decarbonisation policy requires more than technological availability; it requires identifying how lifestyle patterns, housing tenure, dwelling structure, and local heating infrastructure interact across different local authorities.
+Understanding how socio-economic, demographic, and housing-stock factors relate to green central heating use helps both policymakers and energy planners. Reaching net-zero heating depends not only on available technology, but also on how housing type, homeownership, employment patterns, and existing heating infrastructure interact across local authorities.
 
-This report is systematically organised to follow the end-to-end statistical modelling workflow required by my coursework:
+The report follows a nine-step statistical modelling workflow:
 
-1. **Literature Review and Variables Selection Rationale** summarises existing empirical research on sustainable household technology adoption and motivates our candidate predictors.
-2. **Methodology & Setup** introduces the **2021 Census** district-level dataset ($N = 331$ local authority districts across $55$ variables) and outlines the quantitative modelling strategy.
-3. **Univariate Description of Outcome Variable** examines the distribution, skewness, central tendency, and dispersion of `Green_Central_Heating`.
-4. **Correlation Analysis of Outcome Variable** screens bivariate associations between `Green_Central_Heating` and all other continuous and categorical variables in the dataset (excluding the identifier `District`) using rank-based correlation (**Table 1**).
-5. **Selection of Predictor Variables** justifies the five chosen candidate predictors (four continuous and one newly constructed binary categorical variable, `Age_Profile`).
-6. **Regression Model Fitting Strategy & Initial 'Best' Model Identification** applies the **Narrative approach** across three sequential Ordinary Least Squares (OLS) models (`model1`, `model2`, `model3`) to assess confounding ("explained away" effects) and identify the initial 'best' main-effects specification (**Tables 2 & 3**).
-7. **Interaction Effect Evaluation** tests all two-way multiplicative interactions among the main predictors (`model2i_first`, **Table 4**) and uses backwards elimination to retain statistically significant interactions (`model2i`, **Table 5** and **Figures 1–3**).
-8. **Enhancing the 'Best' Model (Polynomials)** evaluates non-linear quadratic terms across the continuous predictors (**Table 6**) to arrive at the final preferred model (`M2`, **Table 7**).
-9. **Assessment of the Final Model** conducts regression diagnostics—residual normality (**Figure 4**), homoscedasticity (**Figure 5**), multicollinearity ($\text{VIF}$), and error independence (Durbin-Watson)—evaluates the relative importance of predictors via **Adequacy** (**Figure 6**), and synthesises what the model reveals about the UK housing landscape.
+1. **Literature Review and Variables Selection Rationale** summarises prior research on household technology adoption and motivates the candidate predictors.
+2. **Methodology & Setup** introduces the **2021 Census** district-level dataset ($N = 331$ local authority districts across $55$ variables) and outlines the modelling plan.
+3. **Univariate Description of Outcome Variable** examines the distribution, skewness, median, and interquartile range of `Green_Central_Heating`.
+4. **Correlation Analysis of Outcome Variable** checks bivariate associations between `Green_Central_Heating` and all other continuous and categorical variables (excluding `District`) using rank-based correlation (**Table 1**).
+5. **Selection of Predictor Variables** explains the five chosen predictors (four continuous variables and one binary categorical variable, `Age_Profile`).
+6. **Regression Model Fitting Strategy & Initial 'Best' Model Identification** applies the **Narrative approach** across three sequential Ordinary Least Squares (OLS) models (`model1`, `model2`, `model3`) to test confounding ("explained away" effects) and select the initial main-effects model (**Tables 2 & 3**).
+7. **Interaction Effect Evaluation** tests all two-way interactions among the main predictors (`model2i_first`, **Table 4**) and uses backward elimination to retain statistically significant interactions (`model2i`, **Table 5** and **Figures 1–3**).
+8. **Enhancing the 'Best' Model (Polynomials)** tests quadratic terms across the continuous predictors (**Table 6**) to select the final model (`M2`, **Table 7**).
+9. **Assessment of the Final Model** runs regression diagnostics—residual normality (**Figure 4**), homoscedasticity (**Figure 5**), multicollinearity ($\text{VIF}$), and error independence (Durbin-Watson)—checks predictor importance via **Adequacy** (**Figure 6**), and summarises what the model shows about UK housing.
 
 ---
 
 ## Literature Review and Variables Selection Rationale
 
-Recent studies in environmental sciences and energy socio-economics have investigated the drivers behind household adoption of sustainable technologies such as green central heating. Empirical research demonstrates that residential technology adoption is not merely a function of technological availability, but is strongly conditioned by socio-economic and demographic characteristics (Hooks *et al.*, 2022). Educational attainment, economic activity, housing type, tenure, and environmental awareness play central roles in the uptake of green energy technologies, as highlighted by Bruckmann, Willibald and Blanco (2021) in their regional study of sustainable technology diffusion without strong policy mandates.
+Studies in environmental science and energy economics show that household adoption of green technology depends on socio-economic and demographic context as well as technical availability (Hooks *et al.*, 2022). Education, economic activity, housing type, homeownership, and environmental attitudes all influence uptake, as seen in regional studies of sustainable technology adoption without strong policy mandates (Bruckmann, Willibald and Blanco, 2021).
 
-Drawing on this literature, potential district-level determinants include economic activity and employment structure (`Full_Time_Employee`), dwelling morphology (`Detached`), household tenure (`Owned`), demographic age structure (`Age_Profile`), and existing heating infrastructure (`No_Central_Heating`). In particular, examining the proportion of households with no central heating (`No_Central_Heating`) allows us to test whether off-grid districts lacking conventional mains-gas central heating are more inclined to adopt alternative green central heating options, or whether a lack of central heating instead reflects urban deprivation and lower capacity for capital-intensive energy retrofits.
+Based on this literature, the candidate district-level predictors are full-time employment (`Full_Time_Employee`), detached housing (`Detached`), homeownership (`Owned`), age structure (`Age_Profile`), and lack of conventional central heating (`No_Central_Heating`). Including `No_Central_Heating` lets us test whether off-grid districts without mains-gas central heating adopt alternative green heating systems more often, or whether lacking central heating instead reflects urban deprivation and lower capacity for retrofits.
 
 ---
 
@@ -342,11 +342,11 @@ Following **Instruction #6** (*"Based on your preliminary data exploration, and 
 
 ### Rationale for Predictor Selection
 
-1. **`Full_Time_Employee` (Continuous):** Measures the percentage of working residents in full-time employment ($>30$ hours/week), capturing district-level economic activity and urban labour-market concentration. (Note: while higher education attainment, `Degree_plus`, was initially considered based on the technology-adoption literature, it showed a weak bivariate correlation with `Green_Central_Heating` in Table 1 [$r = -0.077, p = 0.16$], whereas `Full_Time_Employee` showed a strong significant relationship [$r = -0.475, p < 0.01$].)
-2. **`No_Central_Heating` (Continuous):** Captures the percentage of households without central heating, testing whether off-gas-grid districts lacking conventional heating infrastructure are more likely to adopt alternative green central heating systems.
-3. **`Detached` (Continuous):** Represents housing morphology (% detached houses/bungalows), which directly governs the physical space and structural suitability for installing heat pumps, biomass boilers, or tank/bottled gas systems.
-4. **`Owned` (Continuous):** Represents household tenure (% owner-occupied), reflecting the financial autonomy and long-term incentive of homeowners to invest in heating upgrades compared with renters.
-5. **`Age_Profile` (Categorical — `"Ageing"` vs. `"Youthful"`):** Serves as a binary demographic proxy for population age structure and rural-urban demographic sorting.
+1. **`Full_Time_Employee` (Continuous):** Percentage of working residents in full-time employment ($>30$ hours/week), capturing district-level economic activity and urban labour markets. (While higher education, `Degree_plus`, was initially considered based on the adoption literature, its bivariate correlation with `Green_Central_Heating` in Table 1 was weak and non-significant [$r = -0.077, p = 0.16$], whereas `Full_Time_Employee` showed a strong correlation [$r = -0.475, p < 0.01$].)
+2. **`No_Central_Heating` (Continuous):** Percentage of households without central heating, testing whether off-gas-grid districts without conventional heating adopt green central heating more often.
+3. **`Detached` (Continuous):** Percentage of detached houses and bungalows, which affects the physical space and suitability for installing heat pumps, biomass boilers, or tank/bottled gas systems.
+4. **`Owned` (Continuous):** Percentage of owner-occupied households, reflecting the control and long-term financial incentive homeowners have to upgrade heating compared with renters.
+5. **`Age_Profile` (Categorical — `"Ageing"` vs. `"Youthful"`):** Binary indicator of population age structure and rural–urban demographic differences.
 
 ---
 
@@ -1097,16 +1097,16 @@ ggplot(data = slice(variable_adequacy_OLS, -c(1))) +
 
 ### 10.5 Real-World Interpretation: What the Model Reveals About the UK (Instruction #12d)
 
-Our final model (`M2`, explaining **$58.52\%$** of the district-level variation across England and Wales) reveals four key insights into the real-world geography of residential green central heating in 2021:
+The final model (`M2`, explaining **$58.52\%$** of the district-level variation across England and Wales) points to four main conclusions about residential green central heating in 2021:
 
-1. **The Rural & Off-Gas-Grid Housing Effect (`Detached`, `I(Detached^2)`, and `No_Central_Heating`):**
-   Dwelling morphology (`Detached` and `I(Detached^2)`) is the single strongest determinant of green central heating adoption ($54.03\%$ adequacy). Moreover, the positive interaction between `Detached` and `No_Central_Heating` (**Figure 2**) shows that green central heating uptake is concentrated in rural, low-density districts where detached homes are off the UK's mains natural-gas grid. In urban districts dominated by flats and terraced housing, a lack of central heating does not lead to green central heating adoption; in rural detached-housing districts off the gas grid, households rely heavily on renewable heat pumps, biomass boilers, communal heat networks, or tank/bottled gas.
-2. **The Enabling Role of Homeownership (`Owned` Interactions):**
-   While `Owned` has a modest standalone correlation ($r = 0.191$, adequacy $= 6.24\%$), its positive interactions with `Detached` (**Figure 1**, crossover at $36.5\%$ detached) and `No_Central_Heating` highlight a critical tenure divide: in districts with detached, off-grid housing stock, **owner-occupation substantially accelerates green heating adoption**. Homeowners have the property rights and long-term financial horizon required to invest in alternative heating systems, whereas private and social rented sectors face split-incentive barriers.
+1. **Rural and Off-Gas-Grid Housing (`Detached`, `I(Detached^2)`, and `No_Central_Heating`):**
+   Detached housing (`Detached` and `I(Detached^2)`) is the strongest single predictor of green central heating use ($54.03\%$ adequacy). The positive interaction between `Detached` and `No_Central_Heating` (**Figure 2**) shows that green heating is concentrated in rural, low-density districts where detached homes lie off the mains natural-gas grid. In urban districts with many flats and terraces, lacking central heating does not lead to green central heating use; in rural detached-housing districts off the gas grid, households rely much more on heat pumps, biomass boilers, communal heat networks, or tank/bottled gas.
+2. **Homeownership (`Owned` Interactions):**
+   Although `Owned` has a modest standalone correlation ($r = 0.191$, adequacy $= 6.24\%$), its positive interactions with `Detached` (**Figure 1**, crossover at $36.5\%$ detached) and `No_Central_Heating` show a clear tenure gap: in detached, off-grid housing stock, **higher homeownership is linked to steeper green heating adoption**. Homeowners have both the property rights and the long-term payback horizon to invest in alternative heating, whereas private and social rented housing faces landlord–tenant split incentives.
 3. **Urban Labour Markets vs. Rural Demographics (`Full_Time_Employee` and `Age_Profile`):**
-   `Full_Time_Employee` is negatively associated with `Green_Central_Heating` ($\beta = -0.0806^{**}$, **Figure 3**). However, our Narrative modelling (**Table 2**) demonstrated that nearly half of the initial bivariate effect of `Full_Time_Employee` is explained away once we control for housing morphology (`Detached`), heating infrastructure (`No_Central_Heating`), tenure (`Owned`), and demographic ageing (`Age_Profile`). Urban commuter districts with younger, full-time working populations are overwhelmingly connected to the mains gas grid, whereas older, rural districts lead in non-mains/green central heating adoption.
+   `Full_Time_Employee` is negatively associated with `Green_Central_Heating` ($\beta = -0.0806^{**}$, **Figure 3**). However, the Narrative models (**Table 2**) show that nearly half of its initial bivariate effect disappears once housing type (`Detached`), heating infrastructure (`No_Central_Heating`), homeownership (`Owned`), and age structure (`Age_Profile`) are controlled. Urban commuter districts with younger, full-time working populations are mostly connected to the mains gas grid, while older rural districts account for most non-mains and green central heating use.
 4. **Policy Implications:**
-   To achieve broad residential decarbonisation across the UK, climate and energy policy cannot rely solely on off-grid rural homeowners installing heat pumps or biomass in detached houses. Policymakers must address the **urban mains-gas and rented housing sectors**—expanding district heat networks for high-density flats, providing targeted grants for lower-income urban authorities, and introducing regulatory incentives to overcome landlord-tenant split incentives.
+   Reaching national residential decarbonisation targets cannot rely only on off-grid rural homeowners installing heat pumps or biomass in detached houses. Policy also needs to target **urban mains-gas and rented housing**—expanding district heat networks for high-density flats, funding grants for lower-income urban authorities, and setting standards or incentives that address landlord–tenant split incentives.
 
 ---
 

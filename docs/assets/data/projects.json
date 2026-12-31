@@ -33,7 +33,7 @@
    "href": "projects/python/anomaly_recommender/brief.html",
    "external": false,
    "date": "2025-05-27",
-   "blurb": "How can Gaussian log-density geometry isolate rare server failures in high dimensions, and how does regularized matrix factorization predict missing user preferences?",
+   "blurb": "How can Gaussian density estimation spot rare server failures, and how does matrix factorization predict missing movie ratings?",
    "categories": [
     "Python",
     "Machine Learning"
@@ -143,7 +143,7 @@
    "href": "projects/python/logistic_regression/brief.html",
    "external": false,
    "date": "2025-02-14",
-   "blurb": "How do convex optimization, polynomial basis expansion and L2 MAP regularization govern linear and non-linear binary classification?",
+   "blurb": "How do convex optimization, polynomial features, and L2 regularization shape linear and curved decision boundaries in binary classification?",
    "categories": [
     "Python",
     "Machine Learning",
@@ -169,7 +169,7 @@
    "href": "projects/python/photo_ocr/brief.html",
    "external": false,
    "date": "2023-12-19",
-   "blurb": "How do sliding-window text detection, 1D character segmentation, synthetic elastic distortions, and oracle ceiling analysis govern end-to-end Photo OCR accuracy across synthetic and real street-view imagery?",
+   "blurb": "How do sliding-window text detection, character splitting, synthetic training distortions, and ceiling analysis affect accuracy when reading text in street photos?",
    "categories": [
     "Python",
     "Machine Learning"
@@ -278,7 +278,7 @@
    "href": "projects/python/wall_following_robot/brief.html",
    "external": false,
    "date": "2026-12-15",
-   "blurb": "When does autonomous wall-following require temporal memory versus pure geometric control under ultrasonic noise and closed-loop unicycle kinematics?",
+   "blurb": "When does a wall-following robot actually need a neural network instead of simple distance thresholds, and does high offline accuracy hold up when the controller drives a 2D simulator?",
    "categories": [
     "Python",
     "Machine Learning"

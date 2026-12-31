@@ -8,10 +8,10 @@ code-links:
     icon: github
     href: https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/airbnb_sf/index.qmd
 summary:
-  problem: "Which neighbourhood characteristics shape Airbnb activity across Bay Area ZIP codes, and how can policymakers target areas?"
-  data: "Inside Airbnb listings (San Francisco, Oakland, San Mateo), ACS 2016–2020 income and broadband (tidycensus), ZCTA boundaries, vehicles and commercial electricity rates per ZIP (2020)."
-  methods: "Queen-contiguity weights, global Moran's I (Monte Carlo) and LISA, multivariate K-means geodemographic clustering, in EPSG:2227."
-  result: "Airbnb listings cluster in San Francisco and Oakland ZIP codes with high internet use and medium-to-high household income."
+  problem: "Which neighbourhood traits relate to Airbnb activity across Bay Area ZIP codes, and how can policymakers target specific areas?"
+  data: "Inside Airbnb listings (San Francisco, Oakland, San Mateo), ACS 2016–2020 median income and broadband use (tidycensus), ZCTA boundaries, light-duty vehicle counts, and 2020 commercial electricity rates per ZIP."
+  methods: "Queen-contiguity spatial weights, Monte Carlo global Moran's I and LISA, and 6-cluster K-means classification in EPSG:2227."
+  result: "Airbnb listings cluster in San Francisco and Oakland ZIP codes with high broadband use and middle-to-high household income."
   stack: ["R", "sf", "tidycensus", "spdep", "tmap", "cluster"]
 # Short label for the home-page skills network.
 short_title: "Bay Area Airbnb"

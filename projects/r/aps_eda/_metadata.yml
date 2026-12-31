@@ -8,10 +8,10 @@ code-links:
     icon: github
     href: https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/r/aps_eda/index.qmd
 summary:
-  problem: "Is occupational skill level related to how long people have lived at their current address?"
-  data: "APS 2021 teaching extract: 249,997 respondents × 60 variables (108,964 complete cases), plus UK mid-year population estimates."
-  methods: "Recoding SOC 2020 into 4 ONS skill levels, median and SRDI summaries, two-way cross-tabulation, chi-square test, age-based post-stratification reweighting."
-  result: "A significant association (χ² = 637.8, df = 9, p < 2.2 × 10⁻¹⁶); age reweighting lowers the \"10 years or longer\" share from 47.9% to 44.5%."
+  problem: "Does occupational skill level relate to how long people have lived at their current address?"
+  data: "APS 2021 teaching extract (249,997 respondents across 60 variables; 108,964 complete cases) and ONS UK mid-year population estimates."
+  methods: "Recoding SOC 2020 into 4 ONS skill levels, median and SRDI summaries, two-way cross-tabulation, Pearson's chi-square test, and age-based post-stratification reweighting."
+  result: "A statistically significant but modest association (χ² = 637.8, df = 9, p < 2.2 × 10⁻¹⁶; Cramér's V = 0.0442); age reweighting lowers the 10+ year tenure share from 47.9% to 44.5%."
   stack: ["R", "tidyverse", "knitr"]
 # Short label for the home-page skills network.
 short_title: "APS occupations"

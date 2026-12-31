@@ -1,6 +1,6 @@
 ---
 title: "End-to-End Photo OCR: Sliding-Window Detection, Artificial Data Synthesis & Quantitative Ceiling Analysis"
-description: "A mathematically grounded implementation and empirical audit of Andrew Ng's three-stage Photo OCR pipeline (2D sliding-window text detection with morphological expansion, 1D character segmentation, and 36-class recognition with MAP lexicon decoding), benchmarking classical HOG models against lightweight CNNs across synthetic street scenes and Google Street View Text (SVT)."
+description: "Python implementation and evaluation of Andrew Ng's three-stage Photo OCR pipeline (2D sliding-window text detection with morphological dilation, 1D character segmentation, and 36-class recognition with MAP lexicon decoding), comparing HOG models against lightweight CNNs on synthetic street scenes and Google Street View Text (SVT)."
 date: "2023-12-19"
 image: photo_ocr.svg
 categories: [Python, Machine Learning]
@@ -11,7 +11,7 @@ lightbox: true
 
 ## Overview & Mathematical Formulation of the Photo OCR Pipeline
 
-Reading text embedded in unconstrained natural photographs—storefront signage, street plates, and building facades—decomposes naturally into a **cascaded machine learning system** rather than a single monolithic classifier [@ng2011photoocr; @coates2011text; @wang2011end]. Formally, given an input RGB photograph converted to luminance $I \in [0, 1]^{H \times W}$, the end-to-end Photo OCR system computes a set of localized transcriptions $\widehat{\mathcal{Y}} = \{(\hat{b}_m, \hat{w}_m)\}_{m=1}^M$ via the composition of four operators:
+Reading text in street photographs—storefront signs, street plates, and building facades—breaks down into a **multi-stage machine learning pipeline** rather than a single classifier [@ng2011photoocr; @coates2011text; @wang2011end]. Given an RGB photograph converted to grayscale luminance $I \in [0, 1]^{H \times W}$, the system outputs localized word transcriptions $\widehat{\mathcal{Y}} = \{(\hat{b}_m, \hat{w}_m)\}_{m=1}^M$ by composing four operations:
 
 $$
 \widehat{\mathcal{Y}} \;=\; \big(\mathcal{D}_{\text{lex}} \circ \mathcal{R} \circ \mathcal{S} \circ \mathcal{T}\big)(I)
@@ -19,19 +19,19 @@ $$
 
 where:
 
-1. **Stage 1 — Text Detection ($\mathcal{T}$):** Maps the full scene $I$ to candidate word bounding boxes $\hat{b}_m = (x_m, y_m, w_m, h_m)$ via multi-scale 2D sliding-window patch classification, anisotropic **morphological expansion** [@serra1982image], connected-component grouping, and aspect-ratio filtering [@coates2011text; @ng2011photoocr].
-2. **Stage 2 — Character Segmentation ($\mathcal{S}$):** Rescales each detected word crop $I[\hat{b}_m]$ to canonical height $H_0 = 32\text{ px}$ and scans a 1D sliding window horizontally to predict inter-character split points $\{s_1, \dots, s_{K-1}\}$, yielding $K$ normalized glyph patches $\{g_1, \dots, g_K\} \subset [0, 1]^{32 \times 32}$ [@ng2011photoocr].
-3. **Stage 3 — Character Recognition ($\mathcal{R}$):** Assigns a calibrated 36-class posterior distribution $P_t(c) = P(c \mid g_t)$ over the alphanumeric alphabet $\Sigma = \{\text{0--9}, \text{A--Z}\}$ ($|\Sigma| = 36$) to every segmented glyph $g_t$, comparing classical **Histograms of Oriented Gradients (HOG)** [@dalal2005histograms] paired with $L_2$ Logistic Regression, Platt-calibrated Linear SVM [@platt1999probabilistic], and Multi-Layer Perceptrons against a lightweight **Convolutional Neural Network (CNN)** echoing Wang, Wu, Coates & Ng [@wang2012end].
-4. **Stage 4 — Lexicon Decoding ($\mathcal{D}_{\text{lex}}$):** Reconciles raw glyph predictions against a scene lexicon $\mathcal{L}$ via unweighted Levenshtein edit distance [@levenshtein1966binary] and a **confusion-aware dynamic-programming MAP decoder** operating directly on the full log-posterior matrix $-\ln P_t(c)$.
+1. **Stage 1 — Text Detection ($\mathcal{T}$):** Finds candidate word bounding boxes $\hat{b}_m = (x_m, y_m, w_m, h_m)$ in $I$ using multi-scale 2D sliding-window patch classification, horizontal **morphological dilation** [@serra1982image], connected-component grouping, and aspect-ratio filtering [@coates2011text; @ng2011photoocr].
+2. **Stage 2 — Character Segmentation ($\mathcal{S}$):** Rescales each word crop $I[\hat{b}_m]$ to height $H_0 = 32\text{ px}$ and scans a 1D sliding window horizontally to predict inter-character split points $\{s_1, \dots, s_{K-1}\}$, producing $K$ normalized glyph patches $\{g_1, \dots, g_K\} \subset [0, 1]^{32 \times 32}$ [@ng2011photoocr].
+3. **Stage 3 — Character Recognition ($\mathcal{R}$):** Assigns a 36-class probability distribution $P_t(c) = P(c \mid g_t)$ over the alphanumeric alphabet $\Sigma = \{\text{0--9}, \text{A--Z}\}$ ($|\Sigma| = 36$) to each glyph $g_t$, comparing **Histograms of Oriented Gradients (HOG)** [@dalal2005histograms] paired with $L_2$ Logistic Regression, Platt-calibrated Linear SVM [@platt1999probabilistic], and Multi-Layer Perceptrons against a lightweight **Convolutional Neural Network (CNN)** modeled after Wang, Wu, Coates & Ng [@wang2012end].
+4. **Stage 4 — Lexicon Decoding ($\mathcal{D}_{\text{lex}}$):** Matches raw glyph predictions against a per-image lexicon $\mathcal{L}$ using unweighted Levenshtein edit distance [@levenshtein1966binary] and a **dynamic-programming MAP decoder** over the full negative log-posterior matrix $-\ln P_t(c)$.
 
-Beyond building the working pipeline, this study empirically tests the two **ML systems engineering principles** at the heart of Stanford Lecture 18 [@ng2011photoocr]:
+Beyond building the pipeline, this study tests two machine learning engineering principles from Stanford Lecture 18 [@ng2011photoocr]:
 
-- **Artificial Data Synthesis & Distortion Realism:** Using 37 system typefaces strictly split into **27 training families** and **10 unseen test families** composited onto real street-view non-text backgrounds, we run a controlled 4-way ablation contrasting **Simard et al. (2003) smooth elastic displacement fields** [@simard2003best] and realistic optical degradations against **additive Gaussian pixel noise** (Slide 23), alongside $1\times \to 33\times$ **bias–variance learning curves** (Slide 24) [@hastie2009elements; @bishop2006pattern].
-- **Quantitative Oracle Ceiling Analysis:** By evaluating on a **hybrid benchmark**—both **50 held-out synthetic street scenes** (exact ground truth at every stage: word boxes, character boundaries, and labels) and the official **Google Street View Text (`SVT`)** benchmark (`249` test scenes, `647` real storefront words, mean `48.7`-word per-image lexicons, including Andrew Ng's exact *LULA B'S ANTIQUE MALL* storefront `img/06_08.jpg`) [@wang2011end]—we measure the exact marginal error budget of each pipeline module and validate an iterative engineering upgrade (Round-2 hard-negative mining) against its ceiling prediction.
+- **Artificial Data Synthesis & Distortion Realism:** Using 37 system typefaces split into **27 training families** and **10 unseen test families** composited onto real street-view non-text backgrounds, we run a 4-way ablation comparing **Simard et al. (2003) smooth elastic displacement fields** [@simard2003best] and optical degradations against **additive Gaussian pixel noise** (Slide 23), plus $1\times \to 33\times$ **bias–variance learning curves** (Slide 24) [@hastie2009elements; @bishop2006pattern].
+- **Quantitative Oracle Ceiling Analysis:** By evaluating on both **50 held-out synthetic street scenes** (exact ground truth at every stage: word boxes, character boundaries, and labels) and the official **Google Street View Text (`SVT`)** benchmark (`249` test scenes, `647` real storefront words, mean `48.7`-word per-image lexicons, including Andrew Ng's *LULA B'S ANTIQUE MALL* storefront `img/06_08.jpg`) [@wang2011end], we measure the marginal error share of each stage and test a Round-2 hard-negative mining update against its ceiling prediction.
 
 ### Environment & Cached Experiment Loader
 
-All heavy training, hard-negative mining, and multi-scale inference runs live in the modular reproducible pipeline (`scripts/synth_engine.py`, `scripts/models.py`, `scripts/run_experiments.py`) executed with fixed random seeds on Apple Silicon MPS. This page reads the verified JSON outputs directly to keep rendering fast and deterministic while exposing interactive Plotly diagnostics and an in-browser Observable JS explorer.
+Training, hard-negative mining, and multi-scale inference run in the Python scripts (`scripts/synth_engine.py`, `scripts/models.py`, `scripts/run_experiments.py`) with fixed random seeds on Apple Silicon MPS. This page loads the saved JSON results directly for interactive Plotly charts and an in-browser Observable JS explorer.
 
 ```{python}
 #| label: setup
@@ -187,7 +187,7 @@ style_fig(fig, height=440, legend_y=1.08)
 show_fig(fig)
 ```
 
-Even though all five patch classifiers exceed **`0.983` ROC-AUC** in isolation—with **CNN Round 2 (+ Hard-Negative Mining)** reaching **`0.9994` ROC-AUC / `99.23%` patch accuracy**—evaluating over thousands of sliding windows per photograph amplifies even a `0.8%` false-positive rate into tens of spurious candidate boxes (the classic **base-rate fallacy** in object detection). Raising $\tau_{\text{det}}$ from `0.55` to `0.88` simultaneously lifts box Precision (`0.263 → 0.405`) and box Recall (`0.616 → 0.726`, because overly permissive dilation at low $\tau$ merges separate words into oversized boxes that fail the IoU match), pushing synthetic scene box $F_1$ from `0.369` to **`0.520`**.
+Even though all five patch classifiers exceed **`0.983` ROC-AUC** in isolation—with **CNN Round 2 (+ Hard-Negative Mining)** reaching **`0.9994` ROC-AUC / `99.23%` patch accuracy**—evaluating thousands of sliding windows per photograph turns even a `0.8%` false-positive rate into dozens of false candidate boxes (the **base-rate fallacy** in object detection). Raising $\tau_{\text{det}}$ from `0.55` to `0.88` increases both box Precision (`0.263 → 0.405`) and box Recall (`0.616 → 0.726`, because wide dilation at low $\tau$ merges neighboring words into oversized boxes that miss the IoU match), raising synthetic scene box $F_1$ from `0.369` to **`0.520`**.
 
 ---
 
@@ -251,7 +251,7 @@ style_fig(fig, height=420, legend_y=1.08)
 show_fig(fig)
 ```
 
-The empirical separation is dramatic: replacing the vertical-projection heuristic (`F1 = 0.655`, exact character-count accuracy `17.3%`, over-segmentation `69.3%`) with Andrew Ng's supervised 1D sliding window immediately jumps to **`F1 = 0.813`** (`HOG + LogReg`) and **`F1 = 0.844`** (`HOG + MLP`), while the **1D-Split CNN** reaches **`F1 = 0.918`** (Precision `89.2%`, Recall `94.6%`, Patch ROC-AUC `0.9924`) and nearly **quadruples exact word-length recovery to `67.0%`** by slashing false splits inside wide glyphs (`M`, `W`, `H`, `U`) from `69.3%` down to `25.7%`.
+The difference is large: replacing the vertical-projection heuristic (`F1 = 0.655`, exact character-count accuracy `17.3%`, over-segmentation `69.3%`) with a supervised 1D sliding window raises boundary $F_1$ to **`0.813`** (`HOG + LogReg`) and **`0.844`** (`HOG + MLP`). The **1D-Split CNN** reaches **`F1 = 0.918`** (Precision `89.2%`, Recall `94.6%`, Patch ROC-AUC `0.9924`) and nearly quadruples exact word-length recovery to **`67.0%`** by cutting false splits inside wide glyphs (`M`, `W`, `H`, `U`) from `69.3%` down to `25.7%`.
 
 ---
 
@@ -337,12 +337,12 @@ style_fig(fig, height=450, legend_y=1.08)
 show_fig(fig)
 ```
 
-Four research findings stand out immediately from the benchmark across all `647` real SVT-test words:
+Four results stand out from the benchmark across all `647` real SVT-test words:
 
-1. **Handcrafted HOG transforms linear separability:** Switching from raw pixel intensities (`16.9%` unseen-font Top-1, `1.7%` SVT MAP) to `288`-dim HOG lifts linear Logistic Regression by **+55.4 pp** (`72.3%` Top-1, `37.6%` SVT Levenshtein), with Platt-calibrated SVM (`72.0%` / `38.2%`) and HOG+MLP (`74.7%` / `39.3%`) tracking closely behind.
-2. **Spatial weight sharing dominates cross-font invariance:** The lightweight CNN (`163k` params) outperforms HOG+MLP by **+11.7 pp** on unseen fonts (`86.4%` Top-1, **`96.3%` Top-3**) and **+12.4 pp** on zero-shot real SVT-test MAP decoding (`47.4%` vs. `35.1%`), while running faster per 1,000 glyphs (`21.6–47.4 ms`) on MPS.
-3. **Why synthetic data is indispensable under real-data scarcity:** Training the identical CNN solely on `svt_train`'s `1,474` weakly-aligned real glyphs yields severe under-coverage of rare alphanumeric classes (`28.6%` unseen-font Top-1, `19.8%` Macro-F1, `48.4%` SVT MAP). Combining `21,600` synthetic glyphs with `svt_train` unlocks **`86.7%`** unseen-font Top-1 (`96.8%` Top-3) and **`58.1%`** cropped real `SVT-test` word accuracy (**+9.7 pp over real-only** and **+10.7 pp over zero-shot synthetic**), surpassing Wang, Babenko & Belongie's seminal ICCV 2011 `PLEX` benchmark (`57.0%`) [@wang2011end].
-4. **Calibrated MAP DP beats unweighted Levenshtein whenever posteriors are well-calibrated:** Because `O ↔ 0` (`47` bidirectional errors), `1 → I` (`29`), `J → I` (`22`), and `G → 6` (`14`) dominate Top-1 errors yet keep the true class inside the Top-3 (`96.8%` Top-3 accuracy!), weighting substitutions by $-\ln P_i(w_j)$ adds **+7.0 pp** over unweighted Levenshtein (`51.2% → 58.1%`) on `CNN (Synth + SVT-train)`. By contrast, for overconfident or poorly calibrated linear/HOG classifiers under real-world domain shift, unweighted Levenshtein slightly edges MAP DP—confirming that probabilistic sequence decoding rewards probability calibration as much as raw accuracy.
+1. **HOG features improve linear separability:** Switching from raw pixel intensities (`16.9%` unseen-font Top-1, `1.7%` SVT MAP) to `288`-dim HOG raises linear Logistic Regression by **+55.4 pp** (`72.3%` Top-1, `37.6%` SVT Levenshtein), with Platt-calibrated SVM (`72.0%` / `38.2%`) and HOG+MLP (`74.7%` / `39.3%`) close behind.
+2. **Spatial weight sharing improves cross-font generalization:** The lightweight CNN (`163k` params) outperforms HOG+MLP by **+11.7 pp** on unseen fonts (`86.4%` Top-1, **`96.3%` Top-3**) and **+12.4 pp** on zero-shot real SVT-test MAP decoding (`47.4%` vs. `35.1%`), while running faster per 1,000 glyphs (`21.6–47.4 ms`) on MPS.
+3. **Synthetic data compensates for scarce real crops:** Training the same CNN solely on `svt_train`'s `1,474` weakly-aligned real glyphs leaves rare alphanumeric classes under-represented (`28.6%` unseen-font Top-1, `19.8%` Macro-F1, `48.4%` SVT MAP). Combining `21,600` synthetic glyphs with `svt_train` reaches **`86.7%`** unseen-font Top-1 (`96.8%` Top-3) and **`58.1%`** cropped real `SVT-test` word accuracy (**+9.7 pp over real-only** and **+10.7 pp over zero-shot synthetic**), above Wang, Babenko & Belongie's ICCV 2011 `PLEX` result (`57.0%`) [@wang2011end].
+4. **MAP dynamic programming beats unweighted Levenshtein when probabilities are well-calibrated:** Because `O ↔ 0` (`47` bidirectional errors), `1 → I` (`29`), `J → I` (`22`), and `G → 6` (`14`) account for most Top-1 errors while keeping the true class in the Top-3 (`96.8%` Top-3 accuracy), weighting substitutions by $-\ln P_i(w_j)$ adds **+7.0 pp** over unweighted Levenshtein (`51.2% → 58.1%`) on `CNN (Synth + SVT-train)`. For overconfident linear/HOG classifiers under domain shift, unweighted Levenshtein slightly outperforms MAP DP, showing that probabilistic sequence decoding depends on calibrated probabilities as well as raw accuracy.
 
 ---
 
@@ -430,10 +430,10 @@ style_fig(fig, height=465, legend_y=1.08)
 show_fig(fig)
 ```
 
-Both Lecture 18 hypotheses are confirmed with razor-sharp empirical clarity:
+Both Lecture 18 hypotheses are supported by the measurements:
 
-- **Slide 23 Confirmed (Random Pixel Noise vs. Physical Distortions):** Adding i.i.d. Gaussian pixel noise to clean fonts yields a negligible **−0.3 pp** change on real Google Street View recognition (`17.9% → 17.6%` CNN SVT-MAP) and only `+3.0 pp` on unseen distorted glyphs (`41.5% → 44.5%`). By contrast, compositing multi-font glyphs onto real street backgrounds with optical blur/lighting ramps immediately drives CNN real-SVT MAP accuracy from **`17.9% → 46.8%` (+28.9 pp)**, and adding Simard elastic + affine warps lifts unseen-font accuracy to **`82.8%` (+41.3 pp over clean)** and real-SVT transfer to **`47.8%` (+29.9 pp)** (with HOG+MLP jumping `14.6% → 36.9%`, **+22.3 pp**).
-- **Slide 24 Confirmed (Verify Low Bias Before Scaling Data $10\times$):** Scaling synthetic data $33\times$ (`1,080 → 36,000`) causes the high-bias `Raw Pixels + L2 LogReg` model's training accuracy to collapse from `90.6% → 37.7%` while validation stalls at `9.8% → 22.6%`: its linear decision boundary cannot represent shifted/deformed glyphs regardless of sample size. Conversely, the low-bias **Lightweight CNN** holds `95–97%` training accuracy while unseen-font validation climbs steeply from **`60.4% → 88.6%` (+28.2 pp)** and zero-shot real SVT-test MAP rises from **`33.6% → 50.4%` (+16.8 pp)**—validating Jaderberg et al.'s [@jaderberg2014synthetic] finding that synthetic data scaling pays off super-linearly only when paired with a low-bias convolutional representation.
+- **Slide 23 (Random Pixel Noise vs. Physical Distortions):** Adding independent Gaussian pixel noise to clean fonts changes real Google Street View recognition by **−0.3 pp** (`17.9% → 17.6%` CNN SVT-MAP) and adds only `+3.0 pp` on unseen distorted glyphs (`41.5% → 44.5%`). Compositing multi-font glyphs onto real street backgrounds with optical blur and lighting ramps raises CNN real-SVT MAP accuracy from **`17.9% → 46.8%` (+28.9 pp)**, and adding Simard elastic and affine warps lifts unseen-font accuracy to **`82.8%` (+41.3 pp over clean)** and real-SVT transfer to **`47.8%` (+29.9 pp)** (`HOG + MLP` rises `14.6% → 36.9%`, **+22.3 pp**).
+- **Slide 24 (Check Bias Before Scaling Data $10\times$):** Scaling synthetic data $33\times$ (`1,080 → 36,000`) lowers the high-bias `Raw Pixels + L2 LogReg` model's training accuracy from `90.6% → 37.7%` while validation stalls at `9.8% → 22.6%`: a linear boundary on raw pixels cannot fit shifted or warped glyphs at any sample size. The low-bias **Lightweight CNN** maintains `95–97%` training accuracy while unseen-font validation climbs from **`60.4% → 88.6%` (+28.2 pp)** and zero-shot real SVT-test MAP rises from **`33.6% → 50.4%` (+16.8 pp)**, matching Jaderberg et al.'s [@jaderberg2014synthetic] finding that large synthetic datasets require a low-bias convolutional model to pay off.
 
 ---
 
@@ -591,24 +591,24 @@ style_fig(fig, height=440)
 show_fig(fig)
 ```
 
-### Interpreting the Ceiling Budgets & Validating the Engineering Upgrade
+### Interpreting the Ceiling Budgets & Testing the Hard-Negative Mining Update
 
-1. **Stage 1 Text Detection is the decisive bottleneck on BOTH benchmarks — mirroring Lecture 18 Slide 27:**
-   - On **Synthetic Street Scenes (CNN+HNM, MAP)**, end-to-end word accuracy stands at **`48.9%`**, and swapping in Oracle Text Detection immediately vaults accuracy to **`95.7%` ($\Delta_1 = +46.8\text{ pp}$ — `91.7%` of all remaining system error!)**. Once boxes are tight, Oracle Character Segmentation adds just **`+1.4 pp`** (`95.7% → 97.2%`), and Oracle Character Recognition adds **`+2.8 pp`** (`97.2% → 100.0%`). Spending weeks tuning Stage 2's 1D segmenter under MAP decoding can never buy more than `1.4 pp`!
-   - On **Real Google Street View (`SVT-test`, 80 scenes / 201 words)**, the same structural bottleneck governs production performance: Stage 1 accounts for **`+46.8 pp`** (`13.4% → 60.2%`), while Joint Stage 2–3 Segmentation & Recognition accounts for the remaining **`+39.8 pp`** (`60.2% → 100.0%`) driven by extreme perspective skew, neon/script fonts, and low-contrast signage.
-2. **Why Raw Unconstrained E2E Accuracy collapses to `0.0%` under Morphological Dilation:** Notice that without lexicon decoding (`Synth CNN+HNM Raw`), even when Stage 1 reaches `68.1%` box recall ($\text{IoU} \ge 0.40$), morphological dilation's horizontal halo leaves ~10–18 px of background margin on left/right edges, causing Stage 2 to emit 1–2 stray outer characters so exact raw string matching drops to `0.0%`—whereas **Oracle Detection** jumps raw exact-word accuracy straight to **`54.6%`** and **Oracle Segmentation** adds **`+12.8 pp`** (`67.4%`). Crucially, our **MAP DP lexicon decoder** absorbs those leading/trailing dilation artifacts via its insertion/deletion penalty $\gamma$, recovering **`48.9%`** end-to-end accuracy even from loose sliding-window boxes!
-3. **Closing the Loop — Realized Gain from Acting on Ceiling Analysis:** Guided directly by Stage 1's massive $\Delta_1$ ceiling, applying **Round-2 Hard-Negative Mining (`922` `svt_train` false positives)** to the Stage 1 CNN detector lifted:
-   - **Synthetic Street Scenes:** Box $F_1$ from `0.283 → 0.430` (**+14.7 pp**), Box Recall from `40.4% → 68.1%`, and **End-to-End MAP Word Accuracy from `27.7% → 48.9%` (+21.2 pp realized gain!)**.
-   - **Real SVT-test (80 scenes):** Box $F_1$ from `0.081 → 0.111` (**+37% relative**), Box Recall from `19.9% → 24.4%`, and **End-to-End MAP Accuracy** from `6.5%` (Classical HOG+MLP) → `7.5%` (CNN R1) → `8.5%` (CNN R2 Synth Only) → **`13.4%`** (CNN R2 + SVT-train mix, **2.1×** the classical pipeline).
+1. **Stage 1 Text Detection is the main bottleneck on both benchmarks, matching Lecture 18 Slide 27:**
+   - On **Synthetic Street Scenes (CNN+HNM, MAP)**, end-to-end word accuracy is **`48.9%`**, and swapping in Oracle Text Detection raises accuracy to **`95.7%` ($\Delta_1 = +46.8\text{ pp}$, or `91.7%` of all remaining error)**. With accurate boxes, Oracle Character Segmentation adds **`+1.4 pp`** (`95.7% → 97.2%`), and Oracle Character Recognition adds **`+2.8 pp`** (`97.2% → 100.0%`). Tuning Stage 2's 1D segmenter under MAP decoding can gain at most `1.4 pp`.
+   - On **Real Google Street View (`SVT-test`, 80 scenes / 201 words)**, the same bottleneck holds: Stage 1 accounts for **`+46.8 pp`** (`13.4% → 60.2%`), while Joint Stage 2–3 Segmentation & Recognition accounts for the remaining **`+39.8 pp`** (`60.2% → 100.0%`), largely due to perspective skew, script fonts, and low-contrast signs.
+2. **Why raw unconstrained E2E accuracy drops to `0.0%` under morphological dilation:** Without lexicon decoding (`Synth CNN+HNM Raw`), even when Stage 1 reaches `68.1%` box recall ($\text{IoU} \ge 0.40$), horizontal dilation leaves ~10–18 px of background margin on the left and right edges. Stage 2 then emits 1–2 extra outer characters, so exact raw string matching drops to `0.0%`. **Oracle Detection** raises raw exact-word accuracy to **`54.6%`** and **Oracle Segmentation** adds **`+12.8 pp`** (`67.4%`). The **MAP DP lexicon decoder** absorbs those leading and trailing margin characters through its insertion/deletion penalty $\gamma$, recovering **`48.9%`** end-to-end accuracy from loose sliding-window boxes.
+3. **Measured gain from Round-2 Hard-Negative Mining:** Acting on Stage 1's $\Delta_1$ ceiling by retraining the Stage 1 CNN detector with **`922` `svt_train` false positives** improved both benchmarks:
+   - **Synthetic Street Scenes:** Box $F_1$ rose from `0.283 → 0.430` (**+14.7 pp**), Box Recall rose from `40.4% → 68.1%`, and **End-to-End MAP Word Accuracy rose from `27.7% → 48.9%` (+21.2 pp)**.
+   - **Real SVT-test (80 scenes):** Box $F_1$ rose from `0.081 → 0.111` (**+37% relative**), Box Recall rose from `19.9% → 24.4%`, and **End-to-End MAP Accuracy** rose from `6.5%` (Classical HOG+MLP) → `7.5%` (CNN R1) → `8.5%` (CNN R2 Synth Only) → **`13.4%`** (CNN R2 + SVT-train mix, **2.1×** the classical pipeline).
 
 ---
 
 ## Interactive Photo OCR & Ceiling Analysis Explorer (Observable JS)
 
-Explore our empirical data directly in the browser—zero server required:
+Explore the results directly in the browser:
 
-1. **Interactive Oracle Ceiling & Engineering ROI Simulator:** Pick any benchmark below and adjust hypothetical engineering improvement sliders (% of each stage's error budget closed) to see exact projected end-to-end accuracy and marginal gain per module.
-2. **Live 1D Character Segmentation Threshold Explorer (`LULA B'S ANTIQUE MALL` — `"ANTIQUE"`):** Slide the NMS split threshold $\tau_{\text{seg}}$ and minimum pitch $w_{\min}$ across our actual CNN split-probability curve $p_{\text{split}}(x)$ from `img/06_08.jpg` to observe the trade-off between recovering the missed inner cuts (`x = 28, 40`) and over-segmenting wide glyphs!
+1. **Interactive Oracle Ceiling Simulator:** Pick any benchmark below and adjust the sliders (% of each stage's error closed) to see the projected end-to-end accuracy and marginal gain per module.
+2. **Live 1D Character Segmentation Threshold Explorer (`LULA B'S ANTIQUE MALL` — `"ANTIQUE"`):** Adjust the NMS split threshold $\tau_{\text{seg}}$ and minimum pitch $w_{\min}$ on the CNN split-probability curve $p_{\text{split}}(x)$ from `img/06_08.jpg` to see the trade-off between recovering the missed inner cuts (`x = 28, 40`) and over-segmenting wide glyphs.
 
 ```{python}
 #| echo: false
@@ -765,20 +765,20 @@ lulaSegViz = {
 
 ---
 
-## Methodological Caveats, Modern Context & Conclusion
+## Limitations & Conclusion
 
-### Key Methodological Caveats
+### Key Limitations
 
-- **Explicit sliding-window detection bottleneck:** Even with Round-2 hard-negative mining and `0.9994` patch-level ROC-AUC, fixed-stride 2D sliding windows plus morphological dilation struggle with extreme perspective tilt, curved signage, and large scale variations on unconstrained Street View imagery (`SVT-test` box Recall `24.4%`, Precision `7.2%`). This empirical bottleneck explains directly why modern scene-text detection migrated to single-shot dense regression and segmentation networks (e.g., EAST, CRAFT, DBNet) that predict rotated quadrangles or character-affinity heatmaps directly.
-- **Explicit 1D segmentation fragility:** As our live trace on `"ANTIQUE"` demonstrated, thresholding a 1D split curve forces a hard early decision that cannot easily recover when low contrast fuses adjacent characters—motivating modern segmentation-free sequence recognizers (CRNN + CTC loss and Vision Transformer / PARSeq decoders) that align convolutional feature sequences implicitly.
-- **Lexicon dependence:** Official SVT evaluation assumes a `50`-word per-image lexicon [@wang2011end]. Unconstrained raw word accuracy (`14.4%` on `SVT-test`, `54.6%` on cropped synthetic scenes) remains substantially lower than lexicon-guided MAP accuracy (`58.1%` / `95.7%`), underscoring the value of language-model priors when reading noisy wild text.
+- **Sliding-window detection bottleneck:** Even with Round-2 hard-negative mining and `0.9994` patch-level ROC-AUC, fixed-stride 2D sliding windows with morphological dilation struggle with perspective tilt, curved signage, and large scale changes on Street View photos (`SVT-test` box Recall `24.4%`, Precision `7.2%`). This explains why modern scene-text detection moved to single-shot dense regression and segmentation networks (such as EAST, CRAFT, and DBNet) that predict rotated boxes or character-affinity maps directly.
+- **Explicit 1D segmentation fragility:** As the trace on `"ANTIQUE"` showed, thresholding a 1D split curve makes an early hard cut that cannot be reversed when low contrast fuses adjacent characters. Modern sequence recognizers (CRNN with CTC loss, or Vision Transformer / PARSeq decoders) avoid this by aligning convolutional features implicitly.
+- **Lexicon dependence:** Official SVT evaluation supplies a `50`-word per-image lexicon [@wang2011end]. Unconstrained raw word accuracy (`14.4%` on `SVT-test`, `54.6%` on cropped synthetic scenes) is much lower than lexicon-guided MAP accuracy (`58.1%` / `95.7%`), showing how much language-model priors help on noisy street text.
 
-### Synthesis & Takeaways
+### Main Conclusions
 
-By implementing Andrew Ng's complete Lecture 18 Photo OCR system in Python and auditing it across both synthetic street scenes and Google Street View Text (`SVT`), three quantitative conclusions emerge:
+Implementing Andrew Ng's Lecture 18 Photo OCR system in Python and evaluating it on synthetic street scenes and Google Street View Text (`SVT`) yields three main findings:
 
-1. **Realistic synthetic physics beats random noise by ~30 pp:** Matching real-world generative perturbations (multi-font diversity, real background textures, optical blur, illumination ramps, and Simard elastic displacement fields) drives zero-shot real-SVT MAP accuracy from `17.9% → 47.8%` (**+29.9 pp**), whereas additive Gaussian pixel noise yields **−0.3 pp**.
-2. **Low-bias capacity unlocks synthetic scaling & beats classical HOG:** Scaling synthetic data $33\times$ leaves high-bias raw-pixel logistic regression stranded at `22.6%`, while a `163k`-parameter CNN climbs to **`88.6%`** unseen-font accuracy and—combined with `svt_train` and calibrated MAP DP lexicon decoding—reaches **`58.1%`** on all `647` real `SVT-test` words (surpassing Wang et al.'s ICCV 2011 `57.0%` benchmark).
-3. **Ceiling analysis directs engineering ROI with mathematical precision:** Oracle error-budget decomposition pinpoints **Stage 1 text detection ($\Delta_1 = +46.8\text{ pp}$)** as the dominant bottleneck on both synthetic and real benchmarks, and acting on that diagnosis via Round-2 hard-negative mining immediately delivered **`+21.2 pp`** realized end-to-end accuracy on synthetic scenes and **`+37%`** relative detection $F_1$ on real Google Street View imagery.
+1. **Realistic synthetic distortions beat random noise by ~30 pp:** Matching real-world appearance variations (multiple fonts, real background textures, optical blur, lighting ramps, and Simard elastic displacement fields) raises zero-shot real-SVT MAP accuracy from `17.9% → 47.8%` (**+29.9 pp**), whereas additive Gaussian pixel noise yields **−0.3 pp**.
+2. **Low-bias models benefit from synthetic scaling and outperform HOG:** Scaling synthetic data $33\times$ leaves high-bias raw-pixel logistic regression at `22.6%`, while a `163k`-parameter CNN reaches **`88.6%`** unseen-font accuracy and—combined with `svt_train` and calibrated MAP DP lexicon decoding—reaches **`58.1%`** on all `647` real `SVT-test` words (above Wang et al.'s ICCV 2011 `57.0%` result).
+3. **Ceiling analysis locates the main bottleneck:** Oracle error decomposition identifies **Stage 1 text detection ($\Delta_1 = +46.8\text{ pp}$)** as the largest source of error on both synthetic and real benchmarks. Retraining Stage 1 with Round-2 hard-negative mining added **`+21.2 pp`** end-to-end accuracy on synthetic scenes and **`+37%`** relative detection $F_1$ on real Google Street View imagery.
 
 ## References {.unnumbered}

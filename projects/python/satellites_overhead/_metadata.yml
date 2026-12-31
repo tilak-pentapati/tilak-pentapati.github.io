@@ -8,10 +8,10 @@ code-links:
     icon: github
     href: https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/satellites_overhead/index.qmd
 summary:
-  problem: "How many active satellites are above each country at a given moment, and how does that change over a day?"
-  data: "CelesTrak two-line element sets for all active satellites (REST API); Opendatasoft World Administrative Boundaries (256 countries, GeoJSON)."
-  methods: "Skyfield orbit propagation at 4-hour steps over the current UTC day → sub-satellite points → antimeridian fix → point-in-polygon spatial join → Natural Breaks classification."
-  result: "The page builds a country × time satellite-count matrix and an interactive choropleth; counts depend on the live TLE feed."
+  problem: "How many active satellites pass directly over each country at a given time, and how do those counts and densities vary over a day?"
+  data: "CelesTrak Two-Line Element (TLE) sets for all active satellites via REST API, and OpenDataSoft World Administrative Boundaries (256 countries and territories, GeoJSON)."
+  methods: "Skyfield SGP4/SDP4 orbit propagation at 4-hour steps over the UTC day, WGS84 sub-satellite points, antimeridian geometry shift, point-in-polygon spatial join, equal-area density (EPSG:6933), and Natural Breaks classification."
+  result: "Builds a 256 × 6 country-by-time satellite count matrix, equal-area densities, and an interactive Folium choropleth updated nightly from the live TLE feed."
   # Shown as a badge in the card title; the page is re-executed nightly (.github/workflows/publish.yml).
   live: "Live · updated nightly"
   stack: ["Python", "requests", "Skyfield", "GeoPandas", "Shapely", "mapclassify", "Folium"]

@@ -8,10 +8,10 @@ code-links:
     icon: github
     href: https://github.com/tilak-pentapati/tilak-pentapati.github.io/blob/main/projects/python/logistic_regression/index.qmd
 summary:
-  problem: "How do convex optimization, polynomial basis expansion and L2 MAP regularization govern linear and non-linear binary classification?"
-  data: "University admissions exam scores (n = 100) and microchip QA fabrication tests (n = 118), complete binary classification benchmarks."
-  methods: "Bernoulli MLE & MAP logistic regression from scratch in NumPy/SciPy → quasi-Newton BFGS → degree-6 polynomial mapping (28 features) → 5-fold stratified CV regularization sweep → RBF-SVM benchmark → Observable JS live explorers."
-  result: 'BFGS converges in 26 iterations (89.0% OOF accuracy, ROC-AUC 0.961 on admissions); on Microchip QA, L2 regularization eliminates Albert–Anderson parameter explosion (||θ||₂: 7,809 → 9.98), lifting pooled 5-fold OOF ROC-AUC from 0.435 (linear) and 0.699 (unregularized) to 0.851 and cutting log-loss from 6.47 to 0.480.'
+  problem: "How do convex optimization, polynomial features, and L2 MAP regularization affect linear and non-linear binary classification?"
+  data: "University admissions exam scores (n = 100) and microchip QA fabrication tests (n = 118), both complete binary classification datasets."
+  methods: "Bernoulli MLE and MAP logistic regression from scratch in NumPy and SciPy; quasi-Newton BFGS; degree-6 polynomial mapping (28 features); 5-fold stratified CV regularization sweep; RBF-SVM comparison; Observable JS browser explorers."
+  result: 'BFGS converges in 26 iterations (89.0% OOF accuracy, ROC-AUC 0.961 on admissions). On Microchip QA, L2 regularization prevents Albert–Anderson parameter explosion (||θ||₂: 7,809 → 9.98), lifting 5-fold OOF ROC-AUC from 0.435 (linear) and 0.699 (unregularized) to 0.851 and cutting log-loss from 6.47 to 0.480.'
   stack: ["Python", "NumPy", "SciPy", "scikit-learn", "Plotly", "Observable JS"]
 # Short label for the home-page skills network.
 short_title: "Logistic Regression"

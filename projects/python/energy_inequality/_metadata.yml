@@ -11,10 +11,10 @@ code-links:
     icon: code-square
     href: https://github.com/tilak-pentapati/tilak-pentapati.github.io/tree/main/projects/python/energy_inequality
 summary:
-  problem: "Is domestic electricity use spatially unequal across England and Wales neighbourhoods, and do places converge, diverge or hold their positions over time?"
-  data: "DESNZ domestic electricity (and gas) per meter for 35,672 LSOAs, 2010–2024, harmonised to 2021 boundaries; Census 2021, EPC, IMD and population covariates."
-  methods: "Moran's I and FDR-corrected LISA, Theil and spatial Gini decompositions, classic, spatial and LISA Markov chains, Van Kerm mobility decomposition, Phillips–Sul convergence clubs, spatial econometric models, MGWR, event study and basis-function trend surface."
-  result: "Consumption is clustered (I ≈ 0.58) and persistent; three quarters of inequality lies within local authorities; no national convergence but twelve spatially clustered clubs; heating fuel and dwelling size drive levels at distinct spatial scales."
+  problem: "How unevenly is domestic electricity used across neighbourhoods in England and Wales, and do places converge, diverge, or keep their relative positions over time?"
+  data: "DESNZ domestic electricity (and gas) use per meter for 35,672 LSOAs from 2010 to 2024 on 2021 boundaries, paired with Census 2021, EPC, IMD, and population data."
+  methods: "Moran's I and FDR-adjusted LISA, Theil and spatial Gini decompositions, classic, spatial, and LISA Markov chains, Van Kerm mobility decomposition, Phillips–Sul convergence clubs, spatial regression, MGWR, event study, and basis-function trend surface."
+  result: "Consumption is strongly clustered (I ≈ 0.58) and persistent; three quarters of inequality lies within local authorities; national convergence is rejected in favour of twelve spatially clustered clubs; heating fuel and home size explain most variation at distinct spatial scales."
   stack: ["Python", "GeoPandas", "PySAL (esda, giddy, inequality, spreg)", "mgwr", "statsmodels", "Observable Plot"]
 # Short label for the home-page skills network.
 short_title: "Energy inequality E&W"

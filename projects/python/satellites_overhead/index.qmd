@@ -1,6 +1,6 @@
 ---
 title: "Real-Time Orbital Tracking and Country-Level Satellite Density Analysis"
-description: "An automated geoinformatics workflow and interactive Folium web map evaluating global satellite distributions overhead through RESTful API ingestion, Skyfield astrodynamics and spatial polygon intersections."
+description: "Python workflow and interactive Folium map tracking active satellites overhead by country using CelesTrak TLE data, Skyfield SGP4/SDP4 propagation, and spatial joins."
 date: "2024-03-04"
 image: satellite.jpg
 categories: [Python, Spatial Analysis]
@@ -78,19 +78,16 @@ This page is re-executed every night by a GitHub Action: it downloads the curren
 
 # Introduction
 
-## Analysis of Spatial Datasets through APIs
+## Accessing Spatial Datasets through REST APIs
 
-In the rapidly evolving field of Geoinforamtics to address complex scientific questions, the ability to access, analyze, and inference from spatial datasets stands as a cornerstone of research and development. Scientists around the world, trying to gain deeper understanding of many complex geographical phenomena, the dependence on accurate, latest and real-time spatial data has never been more critical. This Assignment uses richness of APIs (Application Programming Interfaces) to access different spatial datasets, offering opportunity to explore satellites/ objects patterns over geographic area.
+Many spatial analyses depend on up-to-date data hosted by public agencies and research organizations. Application Programming Interfaces (APIs) let scripts retrieve those datasets directly from remote servers without manual downloads. This workflow uses REST (Representational State Transfer) APIs over HTTP, which follow a stateless client–server architecture with a uniform interface ([Fielding, 2000](https://ics.uci.edu/~fielding/pubs/dissertation/top.htm)).
 
-APIs work as gatekeepers for programmatically retrieving data from remote servers, enabling researchers to tap into a vast amount of spatial data resources maintained by governments, non-profits, and private organizations. There are many types of APIs, but we are going to use RESTful API which is an type of API that relies on HTTP protocol to retrieve information from remote databases. Not all APIs which use HTTP protocol are RESTful.
-
-RESTful APIs means APIs which adheres to principles and constraints of REST, stands for Representational State Transfer, starting with Null style, which are client-server architecture, statelessness, cacheability, uniform interface, layered system and Code-On-Demand(optional) ([Fielding, 2000](https://ics.uci.edu/~fielding/pubs/dissertation/top.htm)). Terms ‘REST APIs’ and ‘RESTful APIs’ are often used interchangeably in context of web services, saying an APIs is RESTful typically implies strict compliance with REST principles or to REST Architectural Constraints. By leveraging API technology,
-
-**Finally, This assignment aims to analyze active satellites overhead for each country, same methodology can be implemented to track space objects overhead. It also outlines methodology used in accessing and utilizing various spatial datasets for analysis through APIs.**
+**Goal:** Count how many active Earth-orbiting satellites pass directly over each country at four-hour intervals over a 24-hour UTC day, and map both raw counts and area-normalized densities. The same workflow applies to any catalog of tracked space objects.
 
 ## Datasets
 
-Opendatasoft’s Explore API was used to get geographical boundaries of all countries in GeoJSON format. It has limit of getting boundaries of 100 countries in one API Call. This dataset is called World Administrative Boundaries - Countries and Territories in Opendatasoft’s catalog (). Then, Active Satellites information is collected using API developed by Celes Trak ([CelesTrak](https://celestrak.org/NORAD/elements/), 2024), This is also the data providers for TLE API which is one of the NASA APIs that provides two line element set data for earth orbiting objects in JSON format ([NASA Open APIs](https://api.nasa.gov/), 2024).
+- **World Administrative Boundaries – Countries and Territories:** National and territorial polygons fetched in GeoJSON format from OpenDataSoft's Explore v2.1 API (paginated at 100 records per request, 256 territories total).
+- **Active Satellites TLE Feed:** Current Two-Line Element (TLE) sets for all active satellites fetched from CelesTrak ([CelesTrak](https://celestrak.org/NORAD/elements/), 2024), which also supplies orbital element data used by NASA's TLE API ([NASA Open APIs](https://api.nasa.gov/), 2024).
 
 ```{python}
 # Importing Required Packages with aliases and functions
@@ -115,11 +112,11 @@ import matplotlib.font_manager as fm
 import seaborn as sns
 ```
 
-# TLE or rarely known as Two-Line Element Set
+# Two-Line Element (TLE) Sets
 
-Three-Line Element Set (TLE) data is a type of format used to store orbital parameters of Earth-orbiting objects, commonly used by the satellite tracking and astronomy discipline. It is Developed by NORAD and NASA, a TLE consists of two lines of alphanumerical data that represent a satellite’s orbital parameters at a specific point in time, enabling the prediction of its future positions. Each line contains crucial information such as the satellite’s inclination, right ascension of the ascending node, eccentricity, argument of perigee, mean anomaly, mean motion, and the epoch of the element set ([Space-Track.org](https://www.space-track.org/documentation#/tle), 2024). This format is instrumental for satellite tracking software to calculate satellite positions and velocities in the orbits of Earth. TLE data is widely used for various applications, including satellite communication, navigation, space debris tracking, and amateur satellite observation, making it a fundamental resource for understanding and monitoring man-made objects in Earth orbit.
+A Two-Line Element (TLE) set—often distributed in 3-line format with the satellite name on the first line—is a standard text format developed by NORAD and NASA to store the orbital parameters of an Earth-orbiting object at a given epoch. The two data lines encode inclination, right ascension of the ascending node, eccentricity, argument of perigee, mean anomaly, mean motion, and the element epoch ([Space-Track.org](https://www.space-track.org/documentation#/tle), 2024). Orbit propagators use these parameters to compute satellite positions and velocities for communications, navigation, space debris tracking, and observation planning.
 
-Below we are going get TLE data for all active satellites orbiting the earth, using an API developed by Celes Trak([CelesTrak](https://celestrak.org/NORAD/elements/), 2024). Resulting response will be stored as plain text format. Then, we create an dataframe with satellite name, Line1 , Line 2 as columns.
+Here we parse the plain-text TLE feed fetched from CelesTrak ([CelesTrak](https://celestrak.org/NORAD/elements/), 2024) into a DataFrame with `name`, `line1`, and `line2` columns.
 
 ```{python}
 # tle_text comes from the data-refresh cell at the top (one CelesTrak request per run)
@@ -152,9 +149,9 @@ satellites_df.head()
 
 ```
 
-# Satellite Coordinates using Skyfield Library
+# Satellite Coordinates with Skyfield
 
-Skyfield library provides precise astronomical calculations for users, offering a interface to compute positions of planets, stars, and satellites within the solar system and beyond. Leveraging state-of-the-art algorithms and astronomical theories, Skyfield translates complex celestial mechanics into straightforward Python code, enabling the calculation of celestial events, satellite orbits (using TLE data), and astrophotography planning with high accuracy. This library is Ideal for our case, as we need to calculate satellites coordinates in given point in time, then it is possible to estimate **satellites overhead** per country at that instance.
+Skyfield computes positions of planets, stars, and Earth-orbiting satellites in Python using standard SGP4/SDP4 propagation for TLE data. For each active satellite, we compute its WGS84 sub-satellite point (longitude and latitude directly beneath the spacecraft) at six four-hour timestamps across the UTC day so we can count how many satellites are overhead each country.
 
 ```{python}
 
@@ -207,9 +204,7 @@ positions_df.reset_index(inplace=True)
 positions_df.rename(columns={'index': 'Satellite'}, inplace=True)
 ```
 
-To have computational efficiency, We used dictionary type object in intermediate process of function (calculate_positions). Latitude and Longitude are stored as string dataframe(postions_df). We will convert every coords which are as strings to Point Geometry using Shapely Library.
-
-Note: In python, we use (longtiude, latitude). Below code splits the string for each value when encountered an comma and converts to float-type data before passing into Point Function in Shapely Library.
+During propagation, positions are accumulated in a dictionary and then converted to `positions_df` as `"longitude,latitude"` strings. Next, we parse each string into a Shapely `Point(longitude, latitude)` geometry.
 
 ```{python}
 
@@ -224,13 +219,13 @@ positions_df.head()
 
 <!-- Completed Code transfer till before  'World Admin Boundaries' section -->
 
-## Rationale for CRS
+## Coordinate Reference System (CRS)
 
-As this assignment covered, satellites overhead per country, which involves calculating coordinates of satellites i.e. Latitude and Longitude. We are going to use *EPSG:4326-WGS84* as CRS for our spatial analyses, also for its compatibility with global positioning systems (GPS) and web mapping services. WGS84 is cordinate reference system for GPS satellites ([GISGeography, 2023](https://gisgeography.com/wgs84-world-geodetic-system/)).
+Because sub-satellite positions are computed as geographic longitude and latitude on the WGS84 ellipsoid, we use `EPSG:4326` (WGS84) for spatial joins and web mapping, matching GPS and standard GeoJSON services ([GISGeography, 2023](https://gisgeography.com/wgs84-world-geodetic-system/)). Country areas for density calculations are measured separately in the equal-area `EPSG:6933` projection.
 
 # World Administrative Boundaries
 
-OpenDataSoft is a comprehensive website designed to ease the process of publishing, sharing, and utilization of data by organizations and governments. It facilitates users to have access to a wide range of datasets across various domains, enhancing innovation, and collaboration. This API provided by OpenDataSoft, offers access to detailed geographic boundaries of countries and administrative regions around the globe ().
+National and territorial boundaries are downloaded from OpenDataSoft's Explore v2.1 API in paginated chunks of 100 records until all 256 territories are retrieved.
 
 ```{python}
 
@@ -261,7 +256,7 @@ while offset < total_count:
 
 ```
 
-The GeoJSON retrieved from the OpenDataSoft API for world administrative boundaries deviates from the standard naming in GeoJSON structure, which needed an additional cleaning process to ensure compatibility. To address these issues, like features are stored as results in GeoJSON, So I modified response by reformatting the GeoJSON to align with the standards as below.
+The OpenDataSoft response nests each geometry under `results[].geo_shape.geometry` rather than using a standard GeoJSON `FeatureCollection`, so we extract the country names and geometries explicitly and build an `EPSG:4326` `GeoDataFrame`.
 
 ```{python}
 
@@ -296,7 +291,7 @@ countries_gdf.head()
 
 ```
 
-As we can see from the ‘geometry’ column, some of them are polygons, we need to ensure consistency for mapping and visualizations So, we convert to polygons into MultiPolygon. Conversion function, defined, is hided in cell.
+Because the `geometry` column contains a mix of `Polygon` and `MultiPolygon` objects, we normalize all entries to `MultiPolygon` for consistent handling.
 
 ```{python}
 
@@ -324,9 +319,9 @@ countries_gdf['geometry'] = countries_gdf['geometry'].apply(ensure_multipolygon)
 
 ```
 
-## Map Projection Problem
+## Antimeridian Discontinuity
 
-The issue of map projections where geography of countries extending into the International Date Line presents a challenge in plotting latitude and longitude on 2D maps, particularly for areas like east russia near the 180-degree meridian. This problem arises due to the representation of the Earth’s surface on a two-dimensional plane which requires distortions, and the International Date Line acts as a discontinuity for spatial datasets. As a result, geographical features that span across this meridian may appear fragmented or inaccurately placed on either side of the map. Below code rectifies this issue and adds geometry back to Geo dataframe(countries_gdf).
+Territories that cross the `±180°` meridian (International Date Line), such as eastern Russia's Chukotka Peninsula, split across opposite sides of a standard `[-180°, 180°]` 2D map. Shifting negative longitudes by `+360°` while keeping latitude unchanged reunites the landmass in `[0°, 360°]` longitude space for plotting.
 
 ```{python}
 def shift_geom(geometry, offset):
@@ -382,13 +377,9 @@ plt.show()
 
 ```
 
-# Estimation of Satellites Overhead
+# Counting Satellites Overhead by Country
 
-In this assignment, I am interested to analyze the spatial distribution of satellite positions over time and their intersection with various countries around the globe. The core of below process involves iterating over a series of timestamps, each representing a distinct snapshot of satellite positions. For each timestamp, we extracted corresponding satellite position data and transformed it into a GeoDataFrame. This transformation allowed to perform a spatial join with a pre-existing GeoDataFrame of country boundaries, effectively determining which satellites were located within the boundaries of each country at any given moment.
-
-Then, we aggregated these results to compute the count of satellites per country for each timestamp, generating a Series object that mapped each country to its respective satellite count. These counts were then combined into a new DataFrame, where columns represented individual timestamps and rows corresponded to different countries. This DataFrame can serve as a temporal satellite count matrix, capturing the dynamics of satellite distributions across countries over time.
-
-To facilitate visualization of static and interactive maps, we merged this matrix with our original GeoDataFrame of country boundaries. This merge operation creates a unified dataset that has spatial resolution of countries and temporal resolution of 4 hours. Due to constraints of assignment, We calculated satellites distribution with temporal resolution of 4 hours. This resultant spatial dataset can be used to find insights into various issues regarding global digital repression, mass surveillance etc.
+For each of the six four-hour timestamps, we build a `GeoDataFrame` of satellite sub-points in `EPSG:4326` and run an inner spatial join (`predicate='intersects'`) against the country boundary polygons. Grouping by country gives the overhead satellite count at that timestamp (with zero filled in for countries that have no satellites directly overhead). Merging all six timestamp columns back onto `countries_gdf` produces `temporal_satellite_cm`, a unified country-by-time table at four-hour temporal resolution.
 
 ```{python}
 # temporal satellite count matrix estimtion
@@ -483,7 +474,7 @@ def plot_classifications(df, col):
 plot_classifications(temporal_satellite_cm, times[0])
 ```
 
-After observing distribution of satellites distribution at **`{python} times[0]`**, To distinguish High satellites overhead from low, We can plot either Natural Breaks or fisher jenks classification. Therefore, We are going to plot Natural Breaks classification map along with normal map.
+Looking at the distribution at **`{python} times[0]`**, counts are strongly right-skewed, so **Natural Breaks** or **Fisher–Jenks** separates high- and low-count countries much better than Equal Interval or Quantiles. Below we plot a continuous color map alongside a 5-class Natural Breaks choropleth.
 
 ```{python}
 def add_scalebar(ax, length, location=(0.05, 0.05), linewidth=3,
