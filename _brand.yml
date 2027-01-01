@@ -11,7 +11,7 @@ color:
     ink: "#1d2733"
     slate: "#5b6b7a"
     paper: "#ffffff"
-    night: "#1b1e23"
+    night: "#000000"
     mist: "#e4e7eb"
     blue: "#1f5a96"
     blue-light: "#7fb0e8"

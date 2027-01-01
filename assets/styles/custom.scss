@@ -25,6 +25,12 @@ code, pre, kbd, samp { font-family: $font-family-monospace, ui-monospace, Menlo,
   z-index: 1;
 }
 
+// Lift the "Back to top" pill cleanly above the footer so it never gets clipped.
+#quarto-back-to-top {
+  bottom: 4.1rem !important;
+  z-index: 1050 !important;
+}
+
 // Keep cards and navbar crisp while letting the ambient sky breathe subtly around edges.
 .navbar {
   background-color: rgba($body-bg, 0.86) !important;
